@@ -1,0 +1,37 @@
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./Caddyfile.stage:/etc/caddy/Caddyfile:ro,Z
+      - ./apps.caddy:/etc/caddy/apps.caddy:ro,z
+      - ${NORIAH_RELEASES:?Defina NORIAH_RELEASES}:/srv/noriah-apps:ro,z
+  santa-bruma:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "web_campaign.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      SANTA_BRUMA_HOST: "0.0.0.0"
+      SANTA_BRUMA_PORT: "8000"
+      RENDER_GIT_COMMIT: "${NORIAH_SANTA_REVISION:-}"
+      SANTA_BRUMA_SAVE_DIR: "/var/lib/santa-bruma/saves"
+    volumes:
+      - ${NORIAH_SANTA_SOURCE:?Defina NORIAH_SANTA_SOURCE}:/app:ro,Z
+      - santa_bruma_saves:/var/lib/santa-bruma
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/versao', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+volumes:
+  santa_bruma_saves:
+networks:
+  default:
+    name: noriahworks-apps

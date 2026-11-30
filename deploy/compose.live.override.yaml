@@ -1,0 +1,28 @@
+services:
+  portal:
+    networks:
+      - default
+      - noriah_apps
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        noriahworks.tech {
+          encode gzip zstd
+          @apps path /engenharia-livre /engenharia-livre/* /radar-ifs /radar-ifs/* /santa-bruma /santa-bruma/* /decisoes /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new
+          handle @apps {
+            reverse_proxy gateway:80
+          }
+          handle {
+            root * /git/release/site
+            file_server
+          }
+        }
+        www.noriahworks.tech {
+          redir https://noriahworks.tech{uri} permanent
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+networks:
+  noriah_apps:
+    name: noriahworks-apps
+    external: true
