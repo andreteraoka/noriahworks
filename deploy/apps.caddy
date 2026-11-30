@@ -1,0 +1,25 @@
+redir /engenharia-livre /engenharia-livre/ 308
+handle_path /engenharia-livre/* {
+  root * /srv/noriah-apps/current/engenharia-livre
+  file_server
+}
+
+redir /radar-ifs /radar-ifs/ 308
+handle_path /radar-ifs/* {
+  root * /srv/noriah-apps/current/radar-ifs
+  try_files {path} {path}.html
+  file_server
+}
+
+@santa_start path /santa-bruma /santa-bruma/ /decisoes
+redir @santa_start /santa-bruma/decisoes 308
+handle /santa-bruma/decisoes {
+  rewrite * /decisoes
+  reverse_proxy santa-bruma:8000
+}
+
+# Compatibilidade com as URLs absolutas do modo Decisões.
+@santa_assets path /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new
+handle @santa_assets {
+  reverse_proxy santa-bruma:8000
+}
