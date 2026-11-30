@@ -24,6 +24,7 @@ A VPS da Hostinger serve o portal e os três aplicativos por HTTPS. O Caddy púb
 | `deploy/compose.stage.yaml` e `deploy/apps.caddy` | Configuração do gateway dos aplicativos e do serviço Python. |
 | `deploy/compose.live.override.yaml` | Conecta o Caddy público à rede interna e encaminha as rotas dos aplicativos. |
 | `deploy/stage.sh` e `deploy/promote.sh` | Atualização dos aplicativos na VPS e aplicação da configuração pública. |
+| `deploy/PUBLICAR`, `deploy/autodeploy.sh` e `deploy/install-autodeploy.sh` | Pedido de publicação e timer da VPS que executa o `stage.sh` quando o pedido muda. |
 | `Dockerfile` e `Caddyfile` | Imagem estática do portal para execução independente. |
 | `AGENTS.md` | Instruções para agentes de IA. |
 
@@ -32,7 +33,7 @@ A VPS da Hostinger serve o portal e os três aplicativos por HTTPS. O Caddy púb
 **GitHub → VPS da Hostinger → noriahworks.tech**
 
 - **Portal.** Atualize `site/` neste repositório. O sincronizador da VPS consulta `main` a cada minuto e aplica a revisão após validar o `index.html`.
-- **Aplicativos.** Envie as alterações ao repositório correspondente. Depois da validação de código, execute `bash deploy/stage.sh` na VPS para baixar e publicar as revisões via GitHub. A execução é manual. O script registra os commits, preserva o volume do Santa Bruma e testa as rotas internas após a atualização.
+- **Aplicativos.** Envie as alterações ao repositório correspondente. Depois da validação de código, troque a linha de `deploy/PUBLICAR` na `main`. A VPS detecta o pedido em até 2 minutos e executa `deploy/stage.sh` (veja "Publicação automática" no [guia de implantação](deploy/README.md)). O script registra os commits, preserva o volume do Santa Bruma e testa as rotas internas após a atualização.
 - **Infraestrutura.** Alterações de roteamento precisam da configuração base e do arquivo adicional de produção. Consulte o [guia de implantação](deploy/README.md) antes de reimplantar o portal pelo Docker Manager.
 
 Para novos projetos, documente o repositório, a branch de publicação, a rota, o comando de build ou de início e os dados que precisam persistir. Verifique também os caminhos de assets e APIs antes de publicar sob um prefixo.

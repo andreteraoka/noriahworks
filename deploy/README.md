@@ -41,6 +41,18 @@ O preparo exporta apenas versões commitadas. Valida os arquivos essenciais ante
 
 Confirme um cálculo no Engenharia Livre e a consulta de uma ficha no Radar. No Santa Bruma, teste criar uma partida, salvar, reiniciar o serviço e retomar a partida. Antes da migração pública, verifique se há saves na hospedagem anterior e como recuperá-los. O volume `santa_bruma_saves` mantém as partidas mesmo quando o contêiner é substituído.
 
+## Publicação automática
+
+A VPS verifica a branch `main` deste repositório a cada 2 minutos pelo timer systemd `noriahworks-autodeploy`. Quando a primeira linha de `deploy/PUBLICAR` muda, ela executa `deploy/stage.sh` a partir do checkout de controle em `/srv/noriahworks/control`. Para publicar novas versões dos aplicativos, envie as alterações ao repositório do aplicativo e depois troque a linha de `deploy/PUBLICAR` na `main`, por exemplo `2026-12-01-1 radar: data-base 2026-09`.
+
+A instalação é feita uma vez, como root, no terminal da VPS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/andreteraoka/noriahworks/main/deploy/install-autodeploy.sh | bash
+```
+
+O registro fica em `/var/log/noriahworks-autodeploy.log`, e o último resultado em `/srv/noriahworks/state/ultimo-resultado`. Um pedido com falha não é repetido. Para tentar de novo, use uma linha nova em `deploy/PUBLICAR`. O mecanismo não usa chaves novas: aproveita as chaves de leitura em `/root/.ssh/noriahworks-deploy/` e mantém o projeto Compose `noriahworks-apps` com o mesmo volume de partidas. Como o checkout de controle segue a `main`, alterações em `deploy/` chegam à VPS na verificação seguinte.
+
 ## Publicar no domínio após a validação
 
 Na VPS, execute `bash deploy/promote.sh` a partir do checkout deste repositório. O script cria uma partida de teste e verifica se ela pode ser retomada após reiniciar o contêiner do Santa Bruma. Em seguida, guarda uma cópia do Compose ativo e aplica `compose.live.override.yaml` ao serviço do Caddy público. Se um teste HTTPS falhar, tenta restaurar a configuração anterior a partir do Compose original.
