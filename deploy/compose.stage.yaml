@@ -17,6 +17,7 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
       SANTA_BRUMA_HOST: "0.0.0.0"
       SANTA_BRUMA_PORT: "8000"
+      RENDER_GIT_COMMIT: "${NORIAH_SANTA_REVISION:-}"
       SANTA_BRUMA_SAVE_DIR: "/var/lib/santa-bruma/saves"
     volumes:
       - ${NORIAH_SANTA_SOURCE:?Defina NORIAH_SANTA_SOURCE}:/app:ro,Z
