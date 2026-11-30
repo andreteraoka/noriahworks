@@ -41,11 +41,12 @@ O preparo exporta apenas versões commitadas. Valida os arquivos essenciais ante
 
 Confirme um cálculo no Engenharia Livre e a consulta de uma ficha no Radar. No Santa Bruma, teste criar uma partida, salvar, reiniciar o serviço e retomar a partida. Antes da migração pública, verifique se há saves na hospedagem anterior e como recuperá-los. O volume `santa_bruma_saves` mantém as partidas mesmo quando o contêiner é substituído.
 
-## Promover após a validação
+## Publicar no domínio após a validação
 
-1. Guarde uma cópia da configuração em execução do portal. Conecte seu contêiner Caddy à rede externa `noriahworks-apps` criada pela implantação de teste, mantendo a rede existente. Monte `apps.caddy` em `/etc/caddy/apps.caddy` e o mesmo diretório `NORIAH_RELEASES` em `/srv/noriah-apps`, ambos somente leitura. Em hosts com SELinux, use rotulagem compartilhada `z` para os caminhos que também são montados pelo projeto de teste.
-2. Dentro do bloco `noriahworks.tech`, importe `/etc/caddy/apps.caddy`. Coloque a raiz e o `file_server` do portal em um bloco `handle` sem condição. Mantenha o redirecionamento existente de `www` e os volumes dos certificados.
-3. Verifique que as rotas do Engenharia Livre, Radar e Santa Bruma respondem por HTTPS no domínio e que a home continua funcionando. As rotas de compatibilidade `/web/*`, `/assets/*` e os prefixos de API declarados em `apps.caddy` pertencem ao Santa Bruma até que o jogo suporte um prefixo nativo.
-4. Só após os testes, registre as revisões publicadas e atualize o status no README principal. Restaure a configuração anterior do portal se a validação falhar.
+Na VPS, execute `bash deploy/promote.sh` a partir do checkout deste repositório. O script cria uma partida de teste e verifica se ela pode ser retomada após reiniciar o contêiner do Santa Bruma. Em seguida, guarda uma cópia do Compose ativo e aplica `compose.live.override.yaml` ao serviço do Caddy público. Se um teste HTTPS falhar, tenta restaurar a configuração anterior a partir do Compose original.
 
-Atualize os estáticos repetindo o preparo com as novas revisões do GitHub. Para atualizar o jogo, teste outra revisão, aponte `NORIAH_SANTA_SOURCE` para o checkout validado e reaplique o serviço mantendo o volume de saves. Esta configuração estabelece o fluxo de implantação manual. A ativação das rotas em produção e a automação ainda dependem de acesso à VPS.
+O Caddy público encaminha as rotas dos três projetos ao gateway interno do Compose `noriahworks-apps` e continua servindo a home pelo sincronizador do portal. Os certificados permanecem no volume existente. As rotas de compatibilidade `/web/*`, `/assets/*` e os endpoints de API declarados no Caddy ficam vinculados ao Santa Bruma até que o jogo suporte um prefixo nativo.
+
+O teste de persistência cobre partidas novas no volume da VPS. A transferência de partidas do Render é uma operação separada e depende dos arquivos salvos na hospedagem de origem.
+
+Atualize os três aplicativos executando `bash deploy/stage.sh` novamente. O script busca as revisões do GitHub e mantém o volume de saves. Para reaplicar o Caddy público pelo terminal, use `bash deploy/promote.sh`. A configuração adicional precisa acompanhar eventuais reimplantações do projeto do portal pelo Docker Manager.
