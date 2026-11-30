@@ -14,7 +14,9 @@ Use checkouts Git na VPS. Dê à VPS acesso de leitura a cada repositório priva
 
 ## Preparar e testar na VPS
 
-Execute na raiz do checkout deste repositório. Ajuste os caminhos aos checkouts existentes na VPS. Os valores de ambiente abaixo são caminhos locais.
+Com as três chaves específicas em `/root/.ssh/noriahworks-deploy/`, execute `bash deploy/stage.sh` neste checkout. O script identifica o GitHub pela chave pública oficial, baixa as revisões, prepara os estáticos, sobe o ambiente interno e testa as rotas. Os arquivos de teste ficam em `/srv/noriahworks/staging`.
+
+Para executar manualmente, ajuste os caminhos aos checkouts existentes na VPS. Os valores de ambiente abaixo são caminhos locais.
 
 ```sh
 export NORIAH_RELEASES=/srv/noriahworks/releases
