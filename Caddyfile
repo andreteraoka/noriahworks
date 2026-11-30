@@ -1,0 +1,8 @@
+noriahworks.tech {
+  root * /srv/portal
+  encode gzip zstd
+  file_server
+}
+www.noriahworks.tech {
+  redir https://noriahworks.tech{uri} permanent
+}
