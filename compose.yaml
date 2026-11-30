@@ -1,0 +1,41 @@
+services:
+  portal:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - site_content:/git:ro
+    entrypoint: ['/bin/sh', '-ec']
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        noriahworks.tech {
+          root * /git/release/site
+          encode gzip zstd
+          file_server
+        }
+        www.noriahworks.tech {
+          redir https://noriahworks.tech{uri} permanent
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+  sync:
+    image: registry.k8s.io/git-sync/git-sync:v4.7.1
+    restart: unless-stopped
+    command:
+      - --repo=https://github.com/andreteraoka/noriahworks.git
+      - --ref=refs/heads/main
+      - --root=/git
+      - --link=release
+      - --period=60s
+      - --max-failures=-1
+    volumes:
+      - site_content:/git
+volumes:
+  caddy_data:
+  caddy_config:
+  site_content:
