@@ -32,6 +32,8 @@ O serviço `sync` consulta a branch `main` deste repositório a cada minuto. Pre
 
 ### Migração dos aplicativos
 
+A [configuração de teste](deploy/README.md) explica como preparar os três aplicativos localmente na VPS, validar as rotas e promover as versões no Caddy.
+
 1. Conecte a VPS aos três repositórios privados. Use uma chave de deploy de leitura para cada repositório e mantenha as chaves privadas na VPS. [Instruções da Hostinger](https://www.hostinger.com/support/how-to-deploy-from-private-github-repository-on-hostinger-docker-manager/)
 2. Sirva o `dist/` do Engenharia Livre e do Radar pelo Caddy nas rotas da tabela. No Engenharia Livre, extraia e publique só o conteúdo necessário para a execução no navegador. No Radar, publique os módulos e os JSONs junto com o HTML e valide as fichas com consulta por instituição e período. Preserve os scripts de atualização e as fontes públicas dos dados.
 3. Execute o Santa Bruma em um contêiner Python na rede interna da VPS. Use `SANTA_BRUMA_SAVE_DIR` em um volume persistente, verifique se há partidas a importar e preserve os dados de jogo. Ajuste a entrada `/decisoes` e as URLs absolutas de API, CSS, scripts e imagens para o prefixo `/santa-bruma/`. Exponha pelo Caddy apenas as rotas necessárias ao jogo.
