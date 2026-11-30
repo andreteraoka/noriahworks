@@ -45,7 +45,7 @@ checkout() {
 engineering=$(checkout engenharia-livre main)
 radar=$(checkout dados-bcb-radar-ifs main)
 export NORIAH_SANTA_SOURCE
-NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/inspiring-faraday-hrc6m6)
+NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/determined-goldberg-r1rlir)
 export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 

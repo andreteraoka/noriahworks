@@ -8,7 +8,7 @@ A configuração neste diretório prepara os três aplicativos em uma porta loca
 | --- | --- | --- |
 | Engenharia Livre | `andreteraoka/engenharia-livre` | `engenharia-livre-source.zip`, com `dist/` |
 | Radar de IFs | `andreteraoka/dados-bcb-radar-ifs` | `dist/` da branch `main` |
-| Santa Bruma — Decisões | `andreteraoka/santa-bruma` | `web_campaign.py` da revisão a migrar. O blueprint do Render aponta para `claude/inspiring-faraday-hrc6m6`. |
+| Santa Bruma — Decisões | `andreteraoka/santa-bruma` | `web_campaign.py` da revisão a migrar. A VPS publica `claude/determined-goldberg-r1rlir` (0.4.0); o blueprint do Render ainda aponta para `claude/inspiring-faraday-hrc6m6`. |
 
 Use checkouts Git na VPS. Dê à VPS acesso de leitura a cada repositório privado com uma chave de deploy própria, a partir do GitHub. Mantenha as chaves e os checkouts fora dos diretórios de arquivos públicos. Confirme as revisões de origem antes de publicar. Para Santa Bruma, prefira um checkout separado para cada revisão implantada.
 

@@ -19,7 +19,7 @@ handle /santa-bruma/decisoes {
 }
 
 # Compatibilidade com as URLs absolutas do modo Decisões.
-@santa_assets path /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new
+@santa_assets path /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new /api/conta /api/conta/* /api/salas /api/salas/* /api/ranking
 handle @santa_assets {
   reverse_proxy santa-bruma:8000
 }
