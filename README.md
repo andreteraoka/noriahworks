@@ -6,38 +6,35 @@ A [Noriahworks](https://noriahworks.tech/) desenvolve software, jogos independen
 
 | Projeto | O que faz | Repositório e origem | Endereço na Noriahworks |
 | --- | --- | --- | --- |
-| **Santa Bruma — Decisões** | Jogo de estratégia política com campanhas, rodadas e partidas salvas. | [`santa-bruma`](https://github.com/andreteraoka/santa-bruma) · O `render.yaml` da branch `claude/inspiring-faraday-hrc6m6` descreve o modo Decisões com Python 3.12 e `web_campaign.py`. Confira a revisão publicada antes de migrar. | [`/santa-bruma/`](https://noriahworks.tech/santa-bruma/) |
+| **Santa Bruma — Decisões** | Jogo de estratégia política com campanhas, rodadas e partidas salvas. | [`santa-bruma`](https://github.com/andreteraoka/santa-bruma) · A VPS publica a branch `claude/inspiring-faraday-hrc6m6` com Python 3.12 e `web_campaign.py`. | [`/santa-bruma/decisoes`](https://noriahworks.tech/santa-bruma/decisoes) |
 | **Engenharia Livre** | Ferramentas de cálculo e estudos de engenharia estrutural no navegador. | [`engenharia-livre`](https://github.com/andreteraoka/engenharia-livre) · O `dist/` está dentro de `engenharia-livre-source.zip`, com HTML, CSS, módulos JavaScript e materiais de referência. | [`/engenharia-livre/`](https://noriahworks.tech/engenharia-livre/) |
 | **Radar de IFs** | Ranking e fichas de instituições financeiras com dados públicos do IF.data do Banco Central. | [`dados-bcb-radar-ifs`](https://github.com/andreteraoka/dados-bcb-radar-ifs) · A branch `main` contém `dist/` com páginas, módulos e dados em JSON, além de `scripts/`. | [`/radar-ifs/`](https://noriahworks.tech/radar-ifs/) |
 
-### Estado da hospedagem
+### Hospedagem
 
-A página inicial e as três páginas de apresentação acima são servidas pela VPS da Hostinger. Os botões ainda abrem o [Santa Bruma no Render](https://santa-bruma.onrender.com/decisoes), o [Engenharia Livre em concilia-brasil.com](https://concilia-brasil.com/) e o [Radar de IFs no Sites](https://dados-bcb-radar-ifs.aceticzebu4.chatgpt.site/). A migração dos aplicativos e a troca desses destinos estão pendentes.
+A VPS da Hostinger serve o portal e os três aplicativos por HTTPS. O Caddy público recebe o tráfego de `noriahworks.tech` e encaminha as rotas dos projetos para o gateway interno do Docker Compose `noriahworks-apps`. O Engenharia Livre e o Radar são estáticos. O Santa Bruma executa o serviço Python na rede interna e guarda as partidas novas em volume persistente.
 
 ## Estrutura deste repositório
 
 | Caminho | Função |
 | --- | --- |
-| `site/index.html` e `site/style.css` | Página inicial e estilos compartilhados. |
-| `site/{santa-bruma,engenharia-livre,radar-ifs}/index.html` | Páginas de apresentação e botões para os aplicativos. |
-| `compose.yaml` | Configuração implantada pelo Docker Manager da Hostinger. Inclui Caddy e sincronização do portal. |
-| `Dockerfile` e `Caddyfile` | Imagem com uma cópia estática do portal, para execução independente. A VPS usa o Caddy configurado dentro de `compose.yaml`. |
-| `AGENTS.md` | Instruções de trabalho para agentes de IA. |
+| `site/index.html` e `site/style.css` | Portal e estilos compartilhados. |
+| `site/{santa-bruma,engenharia-livre,radar-ifs}/index.html` | Páginas de apresentação usadas na configuração anterior. O Caddy encaminha essas rotas aos aplicativos na VPS. |
+| `compose.yaml` | Configuração base do portal. Inclui Caddy, HTTPS e sincronização do conteúdo. |
+| `deploy/compose.stage.yaml` e `deploy/apps.caddy` | Configuração do gateway dos aplicativos e do serviço Python. |
+| `deploy/compose.live.override.yaml` | Conecta o Caddy público à rede interna e encaminha as rotas dos aplicativos. |
+| `deploy/stage.sh` e `deploy/promote.sh` | Atualização dos aplicativos na VPS e aplicação da configuração pública. |
+| `Dockerfile` e `Caddyfile` | Imagem estática do portal para execução independente. |
+| `AGENTS.md` | Instruções para agentes de IA. |
 
-## Publicação na Hostinger
+## Fluxo de publicação
 
-**Fluxo adotado para o portal e previsto para cada aplicativo e projeto novo:** código e revisões no GitHub → publicação na VPS da Hostinger → acesso por HTTPS em `noriahworks.tech`.
+**GitHub → VPS da Hostinger → noriahworks.tech**
 
-O serviço `sync` consulta a branch `main` deste repositório a cada minuto. Prepara a revisão em um diretório próprio e troca o ponteiro usado pelo Caddy após validar o `site/index.html`. O Caddy usa `/git/release/site` como raiz e redireciona `www` ao domínio principal. Alterações de HTML e CSS entram automaticamente. Alterações de `compose.yaml` precisam ser aplicadas no Docker Manager.
+- **Portal.** Atualize `site/` neste repositório. O sincronizador da VPS consulta `main` a cada minuto e aplica a revisão após validar o `index.html`.
+- **Aplicativos.** Envie as alterações ao repositório correspondente. Depois da validação de código, execute `bash deploy/stage.sh` na VPS para baixar e publicar as revisões via GitHub. A execução é manual. O script registra os commits, preserva o volume do Santa Bruma e testa as rotas internas após a atualização.
+- **Infraestrutura.** Alterações de roteamento precisam da configuração base e do arquivo adicional de produção. Consulte o [guia de implantação](deploy/README.md) antes de reimplantar o portal pelo Docker Manager.
 
-### Migração dos aplicativos
+Para novos projetos, documente o repositório, a branch de publicação, a rota, o comando de build ou de início e os dados que precisam persistir. Verifique também os caminhos de assets e APIs antes de publicar sob um prefixo.
 
-A [configuração de teste](deploy/README.md) explica como preparar os três aplicativos localmente na VPS, validar as rotas e promover as versões no Caddy.
-
-1. Conecte a VPS aos três repositórios privados. Use uma chave de deploy de leitura para cada repositório e mantenha as chaves privadas na VPS. [Instruções da Hostinger](https://www.hostinger.com/support/how-to-deploy-from-private-github-repository-on-hostinger-docker-manager/)
-2. Sirva o `dist/` do Engenharia Livre e do Radar pelo Caddy nas rotas da tabela. No Engenharia Livre, extraia e publique só o conteúdo necessário para a execução no navegador. No Radar, publique os módulos e os JSONs junto com o HTML e valide as fichas com consulta por instituição e período. Preserve os scripts de atualização e as fontes públicas dos dados.
-3. Execute o Santa Bruma em um contêiner Python na rede interna da VPS. Use `SANTA_BRUMA_SAVE_DIR` em um volume persistente, verifique se há partidas a importar e preserve os dados de jogo. Ajuste a entrada `/decisoes` e as URLs absolutas de API, CSS, scripts e imagens para o prefixo `/santa-bruma/`. Exponha pelo Caddy apenas as rotas necessárias ao jogo.
-4. Teste as versões na VPS antes de trocar o acesso público. No Santa Bruma, inicie uma partida de teste e confirme que ela pode ser retomada após reinício. No Engenharia Livre, abra um estudo e execute um cálculo. No Radar, carregue o ranking, abra uma ficha e confira os dados em uma amostra. Registre a revisão testada de cada projeto.
-5. Atualize os botões ou as rotas do portal para as versões na Hostinger depois dos testes. Mantenha a revisão anterior disponível para reversão e atualize o estado da hospedagem neste README.
-
-Para novos projetos, documente o repositório e a branch de publicação, a rota pública, o comando de build ou de início e os dados que precisam persistir. O mesmo domínio atende a aplicações estáticas e a serviços executados na VPS.
+A implantação validou a retomada de uma partida nova do Santa Bruma após reiniciar o serviço. Partidas anteriores gravadas no Render exigem transferência separada.
