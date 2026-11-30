@@ -1,6 +1,7 @@
 """Prepare and activate the committed static builds from two local Git checkouts."""
 import argparse
 import io
+import json
 import shutil
 import subprocess
 import tarfile
@@ -62,6 +63,14 @@ def validate(release):
             raise ValueError(f"Arquivo obrigatório ausente ou vazio: {name}")
 
 
+def write_versions(release, engineering_commit, radar_commit):
+    """Expose the published commit of each static app, like /api/versao in Santa Bruma."""
+    for folder, commit in (("engenharia-livre", engineering_commit), ("radar-ifs", radar_commit)):
+        target = release / folder / "versao.json"
+        if not target.exists():
+            target.write_text(json.dumps({"commit": commit[:7]}) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engenharia", type=Path, required=True)
@@ -83,6 +92,7 @@ def main():
             prepare_radar(options.radar, radar_commit, prepared / "radar-ifs")
             validate(prepared)
             prepared.rename(release)
+        write_versions(release, engineering_commit, radar_commit)
         validate(release)
         # Relative to the final parent so the same link works in the container.
         pointer = staging / "current"

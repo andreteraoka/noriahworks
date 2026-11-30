@@ -51,7 +51,7 @@ A instalação é feita uma vez, como root, no terminal da VPS:
 curl -fsSL https://raw.githubusercontent.com/andreteraoka/noriahworks/main/deploy/install-autodeploy.sh | bash
 ```
 
-O registro fica em `/var/log/noriahworks-autodeploy.log`, e o último resultado em `/srv/noriahworks/state/ultimo-resultado`. Um pedido com falha não é repetido. Para tentar de novo, use uma linha nova em `deploy/PUBLICAR`. O mecanismo não usa chaves novas: aproveita as chaves de leitura em `/root/.ssh/noriahworks-deploy/` e mantém o projeto Compose `noriahworks-apps` com o mesmo volume de partidas. Como o checkout de controle segue a `main`, alterações em `deploy/` chegam à VPS na verificação seguinte.
+Depois da publicação, `/engenharia-livre/versao.json`, `/radar-ifs/versao.json` e `/api/versao` (Santa Bruma) mostram o commit no ar. O registro fica em `/var/log/noriahworks-autodeploy.log`, e o último resultado em `/srv/noriahworks/state/ultimo-resultado`. Um pedido com falha não é repetido. Para tentar de novo, use uma linha nova em `deploy/PUBLICAR`. O mecanismo não usa chaves novas: aproveita as chaves de leitura em `/root/.ssh/noriahworks-deploy/` e mantém o projeto Compose `noriahworks-apps` com o mesmo volume de partidas. Como o checkout de controle segue a `main`, alterações em `deploy/` chegam à VPS na verificação seguinte.
 
 ## Publicar no domínio após a validação
 
