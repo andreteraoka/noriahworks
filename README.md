@@ -18,7 +18,7 @@ A VPS da Hostinger serve o portal e os três aplicativos por HTTPS. O Caddy púb
 
 | Caminho | Função |
 | --- | --- |
-| `site/index.html` e `site/style.css` | Portal e estilos compartilhados. |
+| `site/index.html` e `site/style.css` | Portal e estilos compartilhados. A home usa caminhos absolutos para as rotas públicas e não usa `/assets/` nem `/web/`, que o Caddy encaminha ao Santa Bruma. |
 | `site/{santa-bruma,engenharia-livre,radar-ifs}/index.html` | Páginas de apresentação usadas na configuração anterior. O Caddy encaminha essas rotas aos aplicativos na VPS. |
 | `compose.yaml` | Configuração base do portal. Inclui Caddy, HTTPS e sincronização do conteúdo. |
 | `deploy/compose.stage.yaml` e `deploy/apps.caddy` | Configuração do gateway dos aplicativos e do serviço Python. |
@@ -38,3 +38,13 @@ A VPS da Hostinger serve o portal e os três aplicativos por HTTPS. O Caddy púb
 Para novos projetos, documente o repositório, a branch de publicação, a rota, o comando de build ou de início e os dados que precisam persistir. Verifique também os caminhos de assets e APIs antes de publicar sob um prefixo.
 
 A implantação validou a retomada de uma partida nova do Santa Bruma após reiniciar o serviço. Partidas anteriores gravadas no Render exigem transferência separada.
+
+## Estado dos aplicativos e próximos passos
+
+Levantamento de 30/11/2026, com as rotas públicas respondendo e sem rolagem lateral em 390 px.
+
+| Aplicativo | Estado verificado | Próximo passo |
+| --- | --- | --- |
+| **Santa Bruma — Decisões** | Versão 0.3.2 (`cf01fc6`) em `/api/versao`. A branch padrão do repositório (`codex/ondas-interface-narrativa`) é outra linha de desenvolvimento e não é a publicada. | Criar na VPS uma rotina que apague saves antigos e limitar `POST /api/decisoes/new` por IP, conforme `docs/DEPLOY_HANDOFF.md`. Depois, jogar uma partida completa pela interface, que ainda não foi verificada. A transferência dos saves do Render segue pendente. |
+| **Engenharia Livre** | O repositório guarda somente `engenharia-livre-source.zip`. Os 38 testes de `engine.test.mjs` e `space-frame.test.mjs` passam. O cabeçalho mostra "0.1", e o `book-v1.md` descreve a v1.0. | Definir se o `dist/` passa a ser versionado descompactado, para que as alterações tenham diff. Depois, alinhar a versão exibida. |
+| **Radar de IFs** | Data-base mais recente: 2026-06. `scripts/audit-calculations.mjs` passa. A ficha (`/radar-ifs/instituicao`) pede `market.json`, que não existe em `dist/`. O painel de cotações informa que a série está indisponível. | Gerar `market.json` com as cotações trimestrais e a fonte, ou retirar a requisição. Atualizar os dados quando o IF.data publicar a data-base 2026-09. |
