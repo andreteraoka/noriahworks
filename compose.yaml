@@ -24,15 +24,39 @@ services:
         EOF
         exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
   sync:
-    image: registry.k8s.io/git-sync/git-sync:v4.7.1
+    image: caddy:2-alpine
     restart: unless-stopped
+    entrypoint: ['/bin/sh', '-ec']
     command:
-      - --repo=https://github.com/andreteraoka/noriahworks.git
-      - --ref=refs/heads/main
-      - --root=/git
-      - --link=release
-      - --period=60s
-      - --max-failures=-1
+      - |
+        apk add --no-cache git
+        export GIT_TERMINAL_PROMPT=0
+        mkdir -p /git/repo /git/releases
+        git -C /git/repo init --quiet --bare
+        while :; do
+          if git -C /git/repo fetch --quiet --no-tags --depth=1 https://github.com/andreteraoka/noriahworks.git refs/heads/main; then
+            revision="$$(git -C /git/repo rev-parse FETCH_HEAD)"
+            release="/git/releases/$$revision"
+            if [ "$$(readlink /git/release || true)" != "releases/$$revision" ]; then
+              if [ ! -f "$$release/site/index.html" ]; then
+                staging="$$(mktemp -d /git/releases/.staging.XXXXXX)"
+                if git -C /git/repo archive --output "$$staging/site.tar" "$$revision" site && tar -xf "$$staging/site.tar" -C "$$staging" && test -f "$$staging/site/index.html"; then
+                  rm "$$staging/site.tar"
+                  chmod 755 "$$staging"
+                  mv -T "$$staging" "$$release"
+                else
+                  echo "Versão sem portal válido: $$revision" >&2
+                fi
+              fi
+              if [ -f "$$release/site/index.html" ]; then
+                ln -sfn "releases/$$revision" /git/release.next
+                mv -Tf /git/release.next /git/release
+                echo "Versão publicada: $$revision"
+              fi
+            fi
+          fi
+          sleep 60
+        done
     volumes:
       - site_content:/git
 volumes:
