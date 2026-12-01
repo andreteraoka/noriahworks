@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistemas sob medida · Noriahworks</title>
+<meta name="description" content="A Noriahworks cria sistemas simples, baratos e rápidos de entregar para nichos que o software genérico ignora: consultórios, oficinas, associações, cooperativas e pequenos negócios.">
+<meta name="theme-color" content="#f6f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a16" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noriahworks">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="O sistema que o seu nicho precisa · Noriahworks">
+<meta property="og:description" content="Sistemas simples, baratos e rápidos de entregar, feitos para o tipo de negócio que o software genérico ignora.">
+<meta property="og:url" content="https://noriahworks.tech/sob-medida/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://noriahworks.tech/sob-medida/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23205d48'/%3E%3Cpath d='M9 23V9h2.6l7.8 9.6V9H22v14h-2.6l-7.8-9.6V23z' fill='%23f6f5ef'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5ef;--surface:#ffffff;--surface-2:#eeede4;--ink:#16231e;--muted:#4b5d55;--line:#d9e0d6;
+  --brand:#205d48;--brand-ink:#ffffff;--brand-soft:#e3eee7;--brand-deep:#163f31;--focus:#1f7a5a;
+  --mark:#f2cf6b;--warm:#b5532f;--blue:#2f5d8c;
+  --radius:20px;--shadow:0 1px 2px rgba(22,35,30,.05),0 14px 34px -18px rgba(22,35,30,.28);
+  --wrap:1180px;--gutter:clamp(16px,4vw,56px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1a16;--surface:#16241f;--surface-2:#13201b;--ink:#e8efe9;--muted:#a7b8af;--line:#2a3b34;
+    --brand:#5fc49a;--brand-ink:#0c1612;--brand-soft:#1b3129;--brand-deep:#0b1310;--focus:#7fd8b2;
+    --mark:rgba(95,196,154,.28);--warm:#f08a62;--blue:#7fb0e6;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 36px -18px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl{margin-top:0}
+h1,h2,h3{line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+p{max-width:62ch}
+a{color:var(--brand);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+svg{display:block;max-width:100%}
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.skip{position:absolute;left:12px;top:-60px;background:var(--brand);color:var(--brand-ink);padding:8px 14px;border-radius:8px;z-index:20;text-decoration:none;font-weight:700}
+.skip:focus{top:12px}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;font-weight:700;font-size:1rem;line-height:1.2;text-decoration:none;border:2px solid transparent;transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 10px 24px -14px var(--brand)}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-ghost{border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn-lg{min-height:56px;padding:14px 28px;font-size:1.08rem}
+
+/* Cabeçalho */
+.site-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-.04em}
+.brand svg{width:30px;height:30px}
+.brand span{color:var(--brand)}
+.header-nav{display:flex;align-items:center;gap:4px 18px}
+.header-nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+.header-nav a:hover{color:var(--brand)}
+.header-nav .nav-anchor{display:none}
+.header-nav .btn{min-height:42px;padding:8px 16px;font-size:.92rem;color:var(--brand-ink)}
+.header-nav .btn:hover{color:var(--brand-ink)}
+.header-nav .btn{white-space:nowrap}
+.cta-short{display:none}
+.back{gap:6px}
+.back svg{width:16px;height:16px}
+@media (min-width:900px){.header-nav .nav-anchor{display:inline-flex}}
+@media (max-width:480px){.header-nav{gap:6px}.cta-long{display:none}.cta-short{display:inline}}
+@media (max-width:400px){.site-header .wrap{gap:8px}.brand{gap:8px;font-size:1.1rem}.brand-text>span{display:none}.back-label{display:none}.header-nav .btn{padding:8px 12px}}
+@media (max-width:300px){.brand-text{display:none}}
+
+/* Tipografia de apoio */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--brand);font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;margin-bottom:18px}
+.eyebrow::before{content:"";width:28px;height:2px;background:currentColor;border-radius:2px}
+h2{font-size:clamp(2rem,5.2vw,3.4rem);margin-bottom:18px;max-width:20ch}
+h3{font-size:1.3rem;margin-bottom:8px;letter-spacing:-.02em}
+.section{padding-block:clamp(64px,11vw,128px)}
+.section-intro{font-size:clamp(1.05rem,2vw,1.22rem);color:var(--muted);margin-bottom:clamp(32px,5vw,56px)}
+.mark{background:linear-gradient(transparent 58%,var(--mark) 58%,var(--mark) 92%,transparent 92%);padding-inline:.06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Régua: motivo gráfico de "sob medida" */
+.ruler{height:22px;background:
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10px) bottom/100% 8px no-repeat,
+  repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 50px) bottom/100% 18px no-repeat;
+  border-bottom:2px solid var(--line)}
+
+/* Hero */
+.hero{padding-block:clamp(40px,7vw,96px) clamp(56px,9vw,112px);position:relative}
+.hero-grid{display:grid;gap:clamp(40px,6vw,64px);align-items:center}
+.hero h1{font-size:clamp(2.6rem,7.6vw,5.4rem);font-weight:850;letter-spacing:-.05em;line-height:.98;margin-bottom:24px;max-width:15ch}
+.hero h1 .sub{display:block;color:var(--muted);font-weight:700;font-size:.52em;letter-spacing:-.035em;line-height:1.12;margin-top:.45em;max-width:24ch}
+.lead{font-size:clamp(1.08rem,2.1vw,1.3rem);color:var(--muted);margin-bottom:32px;max-width:52ch}
+.lead strong{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero-note{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.92rem;margin:20px 0 0}
+.hero-note svg{width:18px;height:18px;color:var(--brand);flex:none}
+
+.hero-art{position:relative;max-width:520px;width:100%;justify-self:center}
+.hero-art::before{content:"";position:absolute;inset:8% -4% -6% 10%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 22%,transparent),transparent);filter:blur(10px);z-index:-1}
+.mock{width:100%;height:auto;overflow:visible}
+.mock .win{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.mock .bar{fill:var(--surface-2)}
+.mock .dot{fill:var(--line)}
+.mock .t-strong{fill:var(--ink);font:800 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em}
+.mock .t{fill:var(--muted);font:600 11.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mock .t-ink{fill:var(--ink);font:700 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mock .row{fill:var(--bg);stroke:var(--line)}
+.mock .pill-ok{fill:color-mix(in srgb,var(--brand) 18%,transparent)}
+.mock .pill-ok-t{fill:var(--brand);font:800 10.5px system-ui,-apple-system,sans-serif}
+.mock .pill-wait{fill:color-mix(in srgb,var(--warm) 16%,transparent)}
+.mock .pill-wait-t{fill:var(--warm);font:800 10.5px system-ui,-apple-system,sans-serif}
+.mock .pill-go{fill:color-mix(in srgb,var(--blue) 16%,transparent)}
+.mock .pill-go-t{fill:var(--blue);font:800 10.5px system-ui,-apple-system,sans-serif}
+.mock .brandfill{fill:var(--brand)}
+.mock .brandstroke{stroke:var(--brand)}
+.mock .inkfill{fill:var(--brand-ink)}
+.mock .tick{stroke:var(--muted);opacity:.55}
+.mock .dim{stroke:var(--brand);stroke-width:1.5}
+.mock .dim-t{fill:var(--brand);font:800 11px system-ui,-apple-system,sans-serif;letter-spacing:.08em}
+.mock .chip{fill:var(--surface);stroke:var(--line)}
+.mock .check{fill:none;stroke:var(--brand-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+@media (prefers-reduced-motion:no-preference){
+  .mock .r{opacity:0;animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}
+  .mock .r1{animation-delay:.25s}.mock .r2{animation-delay:.4s}.mock .r3{animation-delay:.55s}.mock .r4{animation-delay:.7s}
+  .mock .float{animation:float 6s ease-in-out infinite}
+  .mock .check{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s 1.2s ease-out forwards}
+  .mock .cursor{animation:blink 1.1s steps(1) infinite}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes blink{50%{opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+@media (min-width:960px){
+  .hero-grid{grid-template-columns:1.12fr .88fr}
+}
+
+/* Problema */
+.problem{background:var(--surface-2);border-block:1px solid var(--line)}
+.pain-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));list-style:none;padding:0;margin:0}
+.pain{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px 24px;box-shadow:var(--shadow)}
+.pain-icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--warm) 12%,var(--surface));color:var(--warm);margin-bottom:18px}
+.pain-icon svg{width:28px;height:28px}
+.pain p{color:var(--muted);margin:0}
+.verdict{margin:clamp(32px,5vw,48px) 0 0;font-size:clamp(1.25rem,3vw,1.75rem);font-weight:750;letter-spacing:-.025em;line-height:1.25;max-width:34ch}
+.verdict span{color:var(--brand)}
+
+/* Pilares */
+.pillars{display:grid;gap:18px;list-style:none;padding:0;margin:0}
+.pillar{position:relative;border-radius:calc(var(--radius) + 4px);padding:30px 26px 28px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.pillar .num{font-size:.8rem;font-weight:800;letter-spacing:.14em;color:var(--muted);margin-bottom:28px;display:flex;justify-content:space-between;align-items:center}
+.pillar .num svg{width:44px;height:44px;color:var(--brand)}
+.pillar h3{font-size:clamp(2rem,4vw,2.6rem);letter-spacing:-.045em;margin-bottom:12px}
+.pillar p{color:var(--muted);margin:0 0 18px}
+.pillar ul{list-style:none;padding:16px 0 0;margin:auto 0 0;border-top:1px dashed var(--line);display:grid;gap:8px;font-size:.95rem;font-weight:600}
+.pillar li{display:flex;gap:10px;align-items:flex-start}
+.pillar li::before{content:"";flex:none;width:18px;height:18px;margin-top:.2em;border-radius:6px;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.pillar.featured{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.pillar.featured .num,.pillar.featured p,.pillar.featured .num svg{color:var(--brand-ink)}
+.pillar.featured p{opacity:.92}
+.pillar.featured ul{border-color:color-mix(in srgb,var(--brand-ink) 35%,transparent)}
+.pillar.featured li::before{background-color:var(--brand-ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='%23205d48' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){
+  .pillar li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='%230c1612' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  .pillar.featured li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='%235fc49a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+}
+@media (min-width:900px){
+  .pillars{grid-template-columns:repeat(3,1fr)}
+  .pillar.featured{transform:translateY(-14px)}
+}
+
+/* Como funciona */
+.how{background:var(--brand-deep);color:#eef5f0}
+@media (prefers-color-scheme:dark){.how{background:#13231d;border-block:1px solid var(--line)}}
+.how .eyebrow{color:#9fe0c3}
+.how .section-intro{color:#c3d6cc}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;counter-reset:step}
+.step{position:relative;padding:24px 22px 24px 82px;border-radius:var(--radius);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.step::before{counter-increment:step;content:counter(step);position:absolute;left:22px;top:22px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#9fe0c3;color:#0c1612;font-weight:850;font-size:1.1rem}
+.step h3{color:#fff;font-size:1.25rem}
+.step p{color:#c3d6cc;margin:0}
+.step .when{display:inline-block;margin-top:12px;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fe0c3}
+.how-foot{margin:36px 0 0;color:#c3d6cc;font-size:1.05rem}
+.how-foot strong{color:#fff}
+@media (min-width:900px){
+  .steps{grid-template-columns:repeat(4,1fr);gap:16px}
+  .step{padding:84px 22px 26px}
+  .step::after{content:"";position:absolute;top:43px;left:72px;right:-17px;height:2px;background:repeating-linear-gradient(90deg,rgba(159,224,195,.55) 0 6px,transparent 6px 12px)}
+  .step:last-child::after{display:none}
+}
+
+/* Nichos */
+.niche-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px}
+.disclaimer{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:700;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:999px;padding:6px 14px;margin:0 0 clamp(28px,4vw,40px)}
+.disclaimer svg{width:16px;height:16px;flex:none}
+.niches{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));list-style:none;padding:0;margin:0}
+.niche{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.niche:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--brand) 45%,var(--line));box-shadow:var(--shadow)}
+.niche-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.niche-icon{width:48px;height:48px;border-radius:14px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+.niche-icon svg{width:26px;height:26px}
+.label{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.niche h3{font-size:1.2rem;margin-bottom:6px}
+.niche p{color:var(--muted);margin:0 0 14px;font-size:.98rem}
+.niche ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.niche li{font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--surface-2);color:var(--ink)}
+.niche-cta{margin:28px 0 0;color:var(--muted)}
+.niche-cta a{font-weight:700}
+
+/* Prova */
+.proof{border-top:1px solid var(--line)}
+.proof-grid{display:grid;gap:16px;list-style:none;padding:0;margin:0}
+@media (min-width:900px){.proof-grid{grid-template-columns:repeat(3,1fr)}}
+.work{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);text-decoration:none;color:inherit;height:100%;transition:transform .2s ease}
+.work:hover{transform:translateY(-3px)}
+.work-art{width:56px;height:56px;color:var(--accent);margin-bottom:16px}
+.work .kind{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.work h3{font-size:1.35rem}
+.work p{color:var(--muted);margin:0 0 14px}
+.work .shows{font-size:.93rem;color:var(--ink);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-radius:12px;padding:12px 14px;margin-bottom:18px}
+.work .go{margin-top:auto;font-weight:800;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+.work:hover .go{text-decoration:underline;text-underline-offset:.2em}
+.work .path{font:600 .85rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+
+/* FAQ */
+.faq-grid{display:grid;gap:clamp(24px,5vw,64px)}
+@media (min-width:960px){.faq-grid{grid-template-columns:.8fr 1.2fr;align-items:start}.faq-grid .faq-side{position:sticky;top:96px}}
+.faq-list{display:grid;gap:12px}
+.faq-list details{background:var(--surface);border:1px solid var(--line);border-radius:16px;transition:border-color .2s ease}
+.faq-list details[open]{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
+.faq-list summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;font-weight:750;font-size:1.06rem;min-height:56px;border-radius:16px}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 8v12M8 14h12' stroke='%23205d48' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat;transition:transform .2s ease}
+@media (prefers-color-scheme:dark){.faq-list summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 8v12M8 14h12' stroke='%235fc49a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}}
+.faq-list details[open] summary::after{transform:rotate(45deg)}
+.faq-list details p{margin:0;padding:0 20px 20px;color:var(--muted)}
+
+/* CTA final */
+.final{padding-block:clamp(24px,6vw,64px) clamp(64px,10vw,120px)}
+.final-card{position:relative;overflow:hidden;border-radius:32px;background:var(--brand);color:var(--brand-ink);padding:clamp(36px,7vw,88px) clamp(22px,6vw,80px);isolation:isolate}
+.final-card::before{content:"";position:absolute;inset:auto 0 0 0;height:36px;opacity:.35;z-index:-1;background:
+  repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 12px) bottom/100% 12px no-repeat,
+  repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 60px) bottom/100% 28px no-repeat}
+.final-card .rings{position:absolute;right:-90px;top:-90px;width:340px;height:340px;z-index:-1;opacity:.16}
+.final-card .eyebrow{color:var(--brand-ink);opacity:.9}
+.final-card h2{color:var(--brand-ink);font-size:clamp(2.2rem,6vw,4.4rem);max-width:16ch;letter-spacing:-.05em}
+.final-card p:not(.eyebrow){font-size:clamp(1.05rem,2vw,1.2rem);opacity:.92;max-width:50ch}
+.email-big{display:inline-block;margin:12px 0 28px;color:var(--brand-ink);font-weight:850;font-size:clamp(1.55rem,5.6vw,3.6rem);letter-spacing:-.04em;line-height:1.1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em;overflow-wrap:anywhere}
+.email-big:hover{text-decoration-thickness:5px}
+.final-card :focus-visible{outline-color:var(--brand-ink)}
+.btn-invert{background:var(--brand-ink);color:var(--brand)}
+.btn-invert:hover{transform:translateY(-2px)}
+.tips{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.tips li{font-size:.9rem;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brand-ink) 40%,transparent)}
+
+/* Rodapé */
+.site-footer{border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.site-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-block:28px 44px}
+.site-footer p{margin:0}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.site-footer a{color:var(--muted)}
+.site-footer a:hover{color:var(--brand)}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Noriahworks, página inicial">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#205d48"/><path d="M9 23V9h2.6l7.8 9.6V9H22v14h-2.6l-7.8-9.6V23z" fill="#f6f5ef"/></svg>
+      <span class="brand-text">Noriahworks<span>.tech</span></span>
+    </a>
+    <nav class="header-nav" aria-label="Navegação principal">
+      <a class="nav-anchor" href="#como-funciona">Como funciona</a>
+      <a class="nav-anchor" href="#exemplos">Exemplos</a>
+      <a class="nav-anchor" href="#perguntas">Perguntas</a>
+      <a class="back" href="/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="back-label">Portal</span><span class="sr-only"> (voltar ao portal)</span></a>
+      <a class="btn btn-primary" href="mailto:contato@noriah.tech?subject=Quero%20um%20sistema%20sob%20medida"><span class="cta-long">Fale com a gente</span><span class="cta-short">E-mail</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="titulo">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Sistemas sob medida para nichos</p>
+        <h1 id="titulo">O sistema que o seu <span class="mark">nicho</span> precisa.<span class="sub">Sem o preço nem a espera de um projeto gigante.</span></h1>
+        <p class="lead">A Noriahworks cria sistemas <strong>simples, baratos e rápidos de entregar</strong> para o tipo de negócio que o software genérico ignora. Você conta como trabalha. A gente transforma isso numa ferramenta que cabe na sua rotina.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="mailto:contato@noriah.tech?subject=Quero%20um%20sistema%20sob%20medida&amp;body=Ol%C3%A1%2C%20Noriahworks!%0A%0AMeu%20neg%C3%B3cio%3A%20%0AComo%20controlo%20hoje%3A%20%0AO%20que%20mais%20d%C3%A1%20trabalho%3A%20%0A">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Conte o seu caso por e-mail
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <p class="hero-note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.2 10.2l2.5 2.5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Poucas linhas bastam. Sem formulário, sem cadastro.</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg class="mock" viewBox="0 0 440 400">
+          <!-- régua superior -->
+          <g class="tick" stroke-width="1.2">
+            <path d="M40 22v10M60 26v6M80 26v6M100 26v6M120 22v10M140 26v6M160 26v6M180 26v6M200 22v10M220 26v6M240 26v6M260 26v6M280 22v10M300 26v6M320 26v6M340 26v6M360 22v10M380 26v6M400 22v10"/>
+          </g>
+          <!-- cota "do tamanho certo" -->
+          <g>
+            <path class="dim" d="M40 46h360"/>
+            <path class="dim" d="M40 40v12M400 40v12"/>
+            <path class="brandfill" d="M40 46l9-4v8zM400 46l-9-4v8z"/>
+            <rect x="152" y="36" width="136" height="20" rx="10" class="chip"/>
+            <text x="220" y="50" text-anchor="middle" class="dim-t">SOB MEDIDA</text>
+          </g>
+          <!-- janela -->
+          <rect class="win" x="40" y="70" width="360" height="300" rx="18"/>
+          <path class="bar" d="M40 88a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v14H40z"/>
+          <circle class="dot" cx="62" cy="87" r="4.5"/><circle class="dot" cx="76" cy="87" r="4.5"/><circle class="dot" cx="90" cy="87" r="4.5"/>
+          <text x="62" y="134" class="t-strong">Ordens de serviço</text>
+          <text x="62" y="152" class="t">Hoje · 4 em andamento</text>
+          <rect x="300" y="118" width="80" height="30" rx="15" class="brandfill"/>
+          <text x="340" y="137.5" text-anchor="middle" class="inkfill" style="font:800 11.5px system-ui,sans-serif">+ Nova</text>
+
+          <g class="r r1">
+            <rect class="row" x="58" y="170" width="324" height="44" rx="12"/>
+            <rect x="72" y="182" width="20" height="20" rx="6" class="brandfill"/>
+            <path class="check" d="M76.5 192.5l3.6 3.6 7-7"/>
+            <text x="104" y="196" class="t-ink">Revisão · Fiat Uno</text>
+            <rect x="300" y="181" width="66" height="22" rx="11" class="pill-ok"/>
+            <text x="333" y="196" text-anchor="middle" class="pill-ok-t">Pronto</text>
+          </g>
+          <g class="r r2">
+            <rect class="row" x="58" y="222" width="324" height="44" rx="12"/>
+            <rect x="72" y="234" width="20" height="20" rx="6" fill="none" class="brandstroke" stroke-width="2"/>
+            <text x="104" y="248" class="t-ink">Freios · Gol G5</text>
+            <rect x="286" y="233" width="80" height="22" rx="11" class="pill-go"/>
+            <text x="326" y="248" text-anchor="middle" class="pill-go-t">Em serviço</text>
+          </g>
+          <g class="r r3">
+            <rect class="row" x="58" y="274" width="324" height="44" rx="12"/>
+            <rect x="72" y="286" width="20" height="20" rx="6" fill="none" class="brandstroke" stroke-width="2"/>
+            <text x="104" y="300" class="t-ink">Embreagem · HB20</text>
+            <rect x="270" y="285" width="96" height="22" rx="11" class="pill-wait"/>
+            <text x="318" y="300" text-anchor="middle" class="pill-wait-t">Aguarda peça</text>
+          </g>
+          <g class="r r4">
+            <rect x="58" y="330" width="210" height="24" rx="8" class="row"/>
+            <text x="70" y="346" class="t">Buscar placa…</text>
+            <rect x="152" y="336" width="1.6" height="12" class="brandfill cursor"/>
+          </g>
+
+          <!-- selo flutuante -->
+          <g class="float">
+            <rect x="282" y="318" width="146" height="62" rx="16" class="chip" style="filter:drop-shadow(0 10px 18px rgba(0,0,0,.16))"/>
+            <circle cx="306" cy="349" r="13" class="brandfill"/>
+            <path class="check" d="M300 349.5l4 4 8-8" style="stroke-dasharray:none;stroke-dashoffset:0;animation:none"/>
+            <text x="326" y="345" class="t-ink">Só o que</text>
+            <text x="326" y="361" class="t-ink">você usa</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. O problema -->
+  <section class="section problem" aria-labelledby="problema-titulo">
+    <div class="wrap">
+      <p class="eyebrow">O problema</p>
+      <h2 id="problema-titulo">Seu negócio não cabe em software de prateleira.</h2>
+      <p class="section-intro">Quem atende um nicho conhece o roteiro: o sistema genérico pede tudo, menos o que você realmente faz. Aí o trabalho vai parar onde dá.</p>
+      <ul class="pain-grid">
+        <li class="pain">
+          <div class="pain-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="4" y="4" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10.5h20M4 17h20M11 4v20" stroke="currentColor" stroke-width="2"/></svg></div>
+          <h3>A planilha que só uma pessoa entende</h3>
+          <p>Fórmula quebrada, versão errada, aba escondida. Se essa pessoa sai de férias, o controle sai junto.</p>
+        </li>
+        <li class="pain">
+          <div class="pain-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M5 22l1.6-4.4A9 9 0 1 1 10 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 12h8M10 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>O WhatsApp virou sistema de pedidos</h3>
+          <p>Pedido em áudio, combinado no meio da conversa, cliente esquecido no fim da rolagem. Nada vira histórico.</p>
+        </li>
+        <li class="pain">
+          <div class="pain-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9h4M7 12h6M7 15h3M16 9h5M16 12h5M16 15h5M10 24h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>O software genérico que custa caro e serve pouco</h3>
+          <p>Mensalidade alta, cem botões que ninguém usa e justamente aquele campo do seu ramo… que não existe.</p>
+        </li>
+      </ul>
+      <p class="verdict">Resultado: retrabalho, informação perdida e horas que deveriam ir para o cliente. <span>Dá para fazer diferente.</span></p>
+    </div>
+  </section>
+
+  <!-- 3. Pilares -->
+  <section class="section" aria-labelledby="proposta-titulo">
+    <div class="wrap">
+      <p class="eyebrow">A proposta</p>
+      <h2 id="proposta-titulo">Simples. Barato. Rápido. <span class="mark">Os três</span>, sem escolher dois.</h2>
+      <p class="section-intro">O segredo não é mágica: é foco. Um sistema que resolve o seu problema, e não os problemas de todo mundo, sai mais leve, mais em conta e mais cedo.</p>
+      <ol class="pillars">
+        <li class="pillar">
+          <div class="num"><span>01</span><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".3"/><path d="M13 22h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <h3>Simples</h3>
+          <p>Só as telas que o seu dia a dia pede, com as palavras do seu ramo. Quem atende o balcão aprende usando, sem manual.</p>
+          <ul><li>Campos do seu negócio, não de um negócio qualquer</li><li>Abre no celular e no computador</li></ul>
+        </li>
+        <li class="pillar featured">
+          <div class="num"><span>02</span><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/><path d="M26 15.5c-1-1.3-2.6-2-4.4-2-2.6 0-4.4 1.4-4.4 3.4 0 4.8 9.4 2.6 9.4 7.8 0 2.1-2 3.6-4.8 3.6-2 0-3.8-.8-4.8-2.2M22 11v3M22 28v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+          <h3>Barato</h3>
+          <p>Escopo enxuto custa menos. Começamos pelo essencial e você investe no próximo passo só depois de ver o primeiro funcionando.</p>
+          <ul><li>Você paga pelo que vai usar</li><li>Cresce por etapas, sem pacotão</li></ul>
+        </li>
+        <li class="pillar">
+          <div class="num"><span>03</span><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".3"/><path d="M24 10l-9 14h7l-2 10 9-14h-7z" fill="currentColor"/></svg></div>
+          <h3>Rápido</h3>
+          <p>Primeiras telas para clicar em poucos dias. Sistema em uso em semanas, não em meses. Sem instalar nada: funciona no navegador.</p>
+          <ul><li>Protótipo antes de qualquer compromisso grande</li><li>Ajustes curtos, com quem usa</li></ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Como funciona -->
+  <section id="como-funciona" class="section how" aria-labelledby="como-titulo">
+    <div class="wrap">
+      <p class="eyebrow">Como funciona</p>
+      <h2 id="como-titulo">Da conversa ao sistema no ar, em quatro passos.</h2>
+      <p class="section-intro">Nada de meses de reunião antes de ver alguma coisa. Você acompanha o sistema tomando forma desde a primeira semana.</p>
+      <ol class="steps">
+        <li class="step">
+          <h3>Conversa</h3>
+          <p>Você conta como trabalha hoje, o que trava e o que precisa sair do papel. A gente escuta mais do que fala.</p>
+          <span class="when">Começa por e-mail</span>
+        </li>
+        <li class="step">
+          <h3>Protótipo</h3>
+          <p>Uma primeira versão das telas principais, para você clicar e dizer: “é isso” ou “não é bem assim”.</p>
+          <span class="when">Em poucos dias</span>
+        </li>
+        <li class="step">
+          <h3>Ajuste</h3>
+          <p>Testamos com quem vai usar de verdade. Sai o que sobra, entra o que falta.</p>
+          <span class="when">Rodadas curtas</span>
+        </li>
+        <li class="step">
+          <h3>No ar</h3>
+          <p>O sistema entra na rotina. Novas funções chegam por etapas, quando a necessidade aparecer.</p>
+          <span class="when">Em semanas, não em meses</span>
+        </li>
+      </ol>
+      <p class="how-foot"><strong>Você decide a cada passo.</strong> Se o protótipo não convencer, a conversa para ali.</p>
+    </div>
+  </section>
+
+  <!-- 5. Exemplos de nichos -->
+  <section id="exemplos" class="section" aria-labelledby="exemplos-titulo">
+    <div class="wrap">
+      <p class="eyebrow">Para quem</p>
+      <h2 id="exemplos-titulo">Feito para quem os grandes sistemas esquecem.</h2>
+      <p class="section-intro">Se o seu negócio tem um jeito próprio de trabalhar, ele merece um sistema que entenda esse jeito. Algumas ideias do que dá para construir:</p>
+      <p class="disclaimer"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Exemplos ilustrativos de ideias. Não são clientes nem casos reais.</p>
+      <ul class="niches">
+        <li class="niche">
+          <div class="niche-top">
+            <div class="niche-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M13 5v16M5 13h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="2" y="2" width="22" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".4"/></svg></div>
+            <span class="label">Exemplo</span>
+          </div>
+          <h3>Consultório</h3>
+          <p>Agenda, retornos e o histórico de cada paciente num lugar só, com aviso de quem precisa voltar.</p>
+          <ul><li>Agenda</li><li>Retornos</li><li>Fichas</li></ul>
+        </li>
+        <li class="niche">
+          <div class="niche-top">
+            <div class="niche-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M16.5 4.5a5 5 0 0 0-6 6.4L4 17.4a2.3 2.3 0 0 0 3.3 3.3l6.5-6.5a5 5 0 0 0 6.4-6l-3 3-3-.6-.7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+            <span class="label">Exemplo</span>
+          </div>
+          <h3>Oficina</h3>
+          <p>Ordem de serviço do orçamento à entrega, peças usadas e o histórico completo de cada placa.</p>
+          <ul><li>Ordens de serviço</li><li>Peças</li><li>Histórico por placa</li></ul>
+        </li>
+        <li class="niche">
+          <div class="niche-top">
+            <div class="niche-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><circle cx="9" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 21c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M15 16.2c.9-.5 1.9-.7 3-.7 2.4 0 4.3 1.5 4.8 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="label">Exemplo</span>
+          </div>
+          <h3>Associação</h3>
+          <p>Cadastro de associados, mensalidades em dia ou atrasadas e avisos para a turma toda.</p>
+          <ul><li>Associados</li><li>Mensalidades</li><li>Avisos</li></ul>
+        </li>
+        <li class="niche">
+          <div class="niche-top">
+            <div class="niche-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M13 22V11M13 11c0-4 2.5-6.5 7-7 0 4.5-2.5 7-7 7zM13 14c0-3.4-2.2-5.6-6-6 0 3.8 2.2 6 6 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 22h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="label">Exemplo</span>
+          </div>
+          <h3>Cooperativa</h3>
+          <p>Entregas de cada cooperado, pesagens registradas na hora e o rateio calculado sem planilha paralela.</p>
+          <ul><li>Entregas</li><li>Pesagens</li><li>Rateio</li></ul>
+        </li>
+        <li class="niche">
+          <div class="niche-top">
+            <div class="niche-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M7 3h9l5 5v15H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 3v5h5M10.5 13h7M10.5 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="label">Exemplo</span>
+          </div>
+          <h3>Escritório técnico</h3>
+          <p>Vistorias, laudos e prazos por cliente, com o status de cada trabalho visível para a equipe.</p>
+          <ul><li>Vistorias</li><li>Laudos</li><li>Prazos</li></ul>
+        </li>
+        <li class="niche">
+          <div class="niche-top">
+            <div class="niche-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M2 7h13v11H2zM15 11h5l4 4v3h-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="20" r="2.2" fill="var(--brand-soft)" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="20" r="2.2" fill="var(--brand-soft)" stroke="currentColor" stroke-width="2"/></svg></div>
+            <span class="label">Exemplo</span>
+          </div>
+          <h3>Pequeno distribuidor</h3>
+          <p>Pedidos que chegam organizados, rota de entrega do dia e um estoque básico que fecha a conta.</p>
+          <ul><li>Pedidos</li><li>Rotas</li><li>Estoque</li></ul>
+        </li>
+      </ul>
+      <p class="niche-cta">O seu ramo não está aqui? Melhor ainda. <a href="mailto:contato@noriah.tech?subject=Meu%20nicho%20precisa%20de%20um%20sistema">Conte qual é o seu nicho</a>.</p>
+    </div>
+  </section>
+
+  <!-- 6. Prova -->
+  <section class="section proof" aria-labelledby="prova-titulo">
+    <div class="wrap">
+      <p class="eyebrow">Trabalho no ar</p>
+      <h2 id="prova-titulo">Não precisa acreditar na palavra. Abra e use.</h2>
+      <p class="section-intro">Estes projetos foram feitos pela Noriahworks e estão no ar, abertos a qualquer pessoa, aqui mesmo no portal.</p>
+      <ul class="proof-grid">
+        <li style="--accent:var(--warm)">
+          <a class="work" href="/santa-bruma/decisoes">
+            <svg class="work-art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="86" cy="34" r="14" fill="currentColor" opacity=".35"/><path d="M8 92c18-6 30-26 46-26 14 0 20 12 34 12 10 0 18-4 24-8v42H8z" fill="currentColor" opacity=".55"/><path d="M8 104c22 0 30-8 52-8s30 8 52 8v8H8z" fill="currentColor"/><path d="M50 66V40l14 6-14 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+            <span class="kind">Jogo de estratégia</span>
+            <h3>Santa Bruma — Decisões</h3>
+            <p>Governe uma ilha fictícia por décadas de crises, decretos e negociações.</p>
+            <p class="shows">Regras encadeadas, contas de usuário, salas multiplayer e partidas salvas no servidor.</p>
+            <span class="go">Jogar agora <span aria-hidden="true">→</span></span>
+            <span class="path">/santa-bruma/decisoes</span>
+          </a>
+        </li>
+        <li style="--accent:var(--blue)">
+          <a class="work" href="/engenharia-livre/">
+            <svg class="work-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M14 40h92M14 40l8 50M106 40l-8 50M22 90h76" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 40l20 50 20-50 20 50 20-50 12 50" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".55" stroke-linejoin="round"/><path d="M16 98l6-8 6 8zM92 98l6-8 6 8z" fill="currentColor"/></svg>
+            <span class="kind">Ferramenta técnica</span>
+            <h3>Engenharia Livre</h3>
+            <p>Estudos de concreto armado no navegador, com vista 3D e memória de cálculo.</p>
+            <p class="shows">Cálculo verificável, relatório para imprimir e dados salvos no próprio navegador.</p>
+            <span class="go">Abrir a bancada <span aria-hidden="true">→</span></span>
+            <span class="path">/engenharia-livre/</span>
+          </a>
+        </li>
+        <li style="--accent:var(--brand)">
+          <a class="work" href="/radar-ifs/">
+            <svg class="work-art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="44" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/><circle cx="60" cy="62" r="28" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><path d="M60 62L92 30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M24 96h14V76H24zM46 96h14V60H46zM68 96h14V68H68zM90 96h10V50H90z" fill="currentColor" opacity=".8"/></svg>
+            <span class="kind">Dados e informação</span>
+            <h3>Radar de IFs</h3>
+            <p>Ranking e fichas de instituições financeiras com dados públicos do Banco Central.</p>
+            <p class="shows">Dados públicos organizados, com fonte e data-base em cada indicador.</p>
+            <span class="go">Consultar o ranking <span aria-hidden="true">→</span></span>
+            <span class="path">/radar-ifs/</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Perguntas -->
+  <section id="perguntas" class="section" aria-labelledby="perguntas-titulo" style="padding-top:0">
+    <div class="wrap">
+      <div class="ruler" aria-hidden="true" style="margin-bottom:clamp(56px,9vw,104px)"></div>
+      <div class="faq-grid">
+        <div class="faq-side">
+          <p class="eyebrow">Perguntas frequentes</p>
+          <h2 id="perguntas-titulo">Antes de escrever, talvez você queira saber.</h2>
+          <p class="section-intro" style="margin-bottom:24px">Ficou alguma dúvida? Pergunte direto. Resposta por e-mail, de gente.</p>
+          <a class="btn btn-ghost" href="mailto:contato@noriah.tech?subject=Tenho%20uma%20d%C3%BAvida%20sobre%20sistemas%20sob%20medida">Mandar uma pergunta</a>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>Quanto custa?</summary>
+            <p>Depende do tamanho do problema. Por isso começamos pequenos: o essencial primeiro, com proposta clara antes de começar. O resto entra por etapas, só se fizer sentido para você.</p>
+          </details>
+          <details>
+            <summary>Em quanto tempo fica pronto?</summary>
+            <p>A meta é ter algo em uso em semanas, não em meses. O prazo de verdade sai da primeira conversa, depois de entender o que o sistema precisa fazer.</p>
+          </details>
+          <details>
+            <summary>Preciso entender de tecnologia?</summary>
+            <p>Não. Você entende do seu negócio; a parte técnica é com a gente. A conversa é na sua língua, não em “informatiquês”.</p>
+          </details>
+          <details>
+            <summary>Funciona no celular?</summary>
+            <p>Sim. Os sistemas rodam no navegador e se ajustam a celular, tablet e computador, sem instalar nada.</p>
+          </details>
+          <details>
+            <summary>Dá para aproveitar minhas planilhas?</summary>
+            <p>Em muitos casos, sim. Mande um exemplo da estrutura, sem dados sensíveis, e avaliamos juntos o que dá para importar.</p>
+          </details>
+          <details>
+            <summary>E se o meu negócio mudar depois?</summary>
+            <p>O sistema acompanha. Como ele é seu e foi feito para você, ajustes e novas funções entram quando a rotina pedir.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. CTA final -->
+  <section class="final" aria-labelledby="final-titulo">
+    <div class="wrap">
+      <div class="final-card">
+        <svg class="rings" viewBox="0 0 340 340" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="170" cy="170" r="160"/><circle cx="170" cy="170" r="120"/><circle cx="170" cy="170" r="80"/><circle cx="170" cy="170" r="40"/></g></svg>
+        <p class="eyebrow">Vamos conversar</p>
+        <h2 id="final-titulo">Qual é o sistema que falta no seu negócio?</h2>
+        <p>Escreva em poucas linhas: o que você faz, como controla hoje e o que mais dá trabalho. Isso basta para começar.</p>
+        <a class="email-big" href="mailto:contato@noriah.tech?subject=Quero%20um%20sistema%20sob%20medida&amp;body=Ol%C3%A1%2C%20Noriahworks!%0A%0AMeu%20neg%C3%B3cio%3A%20%0AComo%20controlo%20hoje%3A%20%0AO%20que%20mais%20d%C3%A1%20trabalho%3A%20%0A">contato@noriah.tech</a>
+        <div class="actions">
+          <a class="btn btn-invert btn-lg" href="mailto:contato@noriah.tech?subject=Quero%20um%20sistema%20sob%20medida&amp;body=Ol%C3%A1%2C%20Noriahworks!%0A%0AMeu%20neg%C3%B3cio%3A%20%0AComo%20controlo%20hoje%3A%20%0AO%20que%20mais%20d%C3%A1%20trabalho%3A%20%0A">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l15-7-5 15-2.5-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Escrever agora
+          </a>
+        </div>
+        <ul class="tips" aria-label="O que incluir no e-mail">
+          <li>O que você faz</li>
+          <li>Como controla hoje</li>
+          <li>O que mais dá trabalho</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Noriahworks</strong> · Sistemas sob medida, simples e rápidos. <a href="mailto:contato@noriah.tech">contato@noriah.tech</a></p>
+    <nav aria-label="Rodapé">
+      <a href="/">Portal</a>
+      <a href="/santa-bruma/decisoes">Santa Bruma</a>
+      <a href="/engenharia-livre/">Engenharia Livre</a>
+      <a href="/radar-ifs/">Radar de IFs</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
