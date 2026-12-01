@@ -20,6 +20,10 @@ services:
         www.noriahworks.tech {
           redir https://noriahworks.tech{uri} permanent
         }
+        studio.noriahworks.tech {
+          header X-Robots-Tag noindex
+          reverse_proxy marketing-studio:8080
+        }
         EOF
         exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
 networks:
