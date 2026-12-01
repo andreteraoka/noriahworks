@@ -58,6 +58,15 @@ h3{font-size:1.35rem;margin-bottom:8px}
 /* Home: abertura */
 .home main{padding-top:clamp(24px,6vw,72px)}
 .hero{padding-bottom:clamp(40px,8vw,88px)}
+.topbar{margin:0;max-width:none;padding:8px 16px;background:var(--brand);color:var(--brand-ink);text-align:center;font-size:.92rem;font-weight:600;line-height:1.4}
+.topbar a{color:var(--brand-ink);font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hero-mail{display:inline-flex;align-items:center;gap:14px;margin-top:28px;padding:14px 22px 14px 16px;border:2px solid var(--brand);border-radius:18px;background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--ink);text-decoration:none;max-width:100%;transition:transform .15s ease,background-color .15s ease}
+.hero-mail:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--brand) 18%,transparent)}
+.hero-mail svg{flex:none;width:40px;height:40px;padding:8px;border-radius:12px;background:var(--brand);color:var(--brand-ink)}
+.hero-mail span{display:flex;flex-direction:column;min-width:0}
+.hero-mail small{color:var(--muted);font-size:.85rem;font-weight:600}
+.hero-mail strong{color:var(--brand);font-size:clamp(1.3rem,4.5vw,1.9rem);font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.hero-mail:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .lead{font-size:clamp(1.05rem,2.2vw,1.25rem);color:var(--muted);margin-bottom:28px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 
