@@ -36,7 +36,7 @@
 }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;text-rendering:optimizeLegibility;overflow-x:clip}
 h1,h2,h3,p,ul,ol,dl{margin-top:0}
 h1,h2,h3{line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
@@ -77,6 +77,8 @@ svg{display:block;max-width:100%}
 .back svg{width:16px;height:16px}
 @media (min-width:900px){.header-nav .nav-anchor{display:inline-flex}}
 @media (max-width:480px){.header-nav{gap:6px}.cta-long{display:none}.cta-short{display:inline}}
+@media (max-width:400px){.site-header .wrap{gap:8px}.brand{gap:8px;font-size:1.1rem}.brand-text>span{display:none}.back-label{display:none}.header-nav .btn{padding:8px 12px}}
+@media (max-width:300px){.brand-text{display:none}}
 
 /* Tipografia de apoio */
 .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--brand);font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;margin-bottom:18px}
