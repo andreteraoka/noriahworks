@@ -45,7 +45,7 @@ checkout() {
 engineering=$(checkout engenharia-livre main)
 radar=$(checkout dados-bcb-radar-ifs main)
 export NORIAH_SANTA_SOURCE
-NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/determined-goldberg-r1rlir)
+NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/eager-lovelace-ky5w7t)
 export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 
@@ -65,3 +65,58 @@ for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/ra
     --output /dev/null "http://127.0.0.1:18080$route"
   printf 'OK %s\n' "$route"
 done
+
+# Limpeza depois dos testes: remove checkouts e releases de revisões anteriores.
+# Mantém as revisões recém-publicadas e qualquer caminho montado por um contêiner em
+# execução. Não toca em volumes do Docker (as partidas do Santa Bruma ficam intactas).
+# Uma falha aqui só gera aviso: a publicação já foi validada.
+mounted=
+
+in_use() {
+  local path
+  path=$(realpath -m -- "$1")
+  while IFS= read -r source; do
+    [ -n "$source" ] || continue
+    source=$(realpath -m -- "$source")
+    if [ "$source" = "$path" ] || [ "${source#"$path"/}" != "$source" ]; then
+      return 0
+    fi
+  done <<<"$mounted"
+  return 1
+}
+
+cleanup() {
+  local repo mirror dir release current
+  mounted=$(docker ps -q | xargs -r docker inspect --format '{{range .Mounts}}{{.Source}}{{println}}{{end}}' | sed '/^$/d' | sort -u) \
+    || { printf 'Docker indisponível; limpeza cancelada.\n' >&2; return 1; }
+  printf '\nLimpeza (antes): %s\n' "$(df -h --output=used,avail / | tail -n 1)"
+  for repo in santa-bruma engenharia-livre dados-bcb-radar-ifs; do
+    mirror="$work/git/$repo.git"
+    for dir in "$work/checkouts/$repo"/*/; do
+      dir=${dir%/}
+      [ -d "$dir" ] || continue
+      case "$dir" in "$engineering" | "$radar" | "$NORIAH_SANTA_SOURCE") continue ;; esac
+      if in_use "$dir"; then
+        printf 'Mantido (em uso): %s\n' "$dir"
+        continue
+      fi
+      git -C "$mirror" worktree remove --force "$dir" 2>/dev/null || rm -rf -- "$dir"
+      printf 'Removido: %s\n' "$dir"
+    done
+    git -C "$mirror" worktree prune
+    git -C "$mirror" reflog expire --expire=now --all
+    git -C "$mirror" gc --quiet --prune=now
+  done
+  current=$(realpath -- "$NORIAH_RELEASES/current")
+  for release in "$NORIAH_RELEASES/versions"/*/; do
+    release=$(realpath -- "$release")
+    [ "$release" != "$current" ] || continue
+    in_use "$release" && continue
+    rm -rf -- "$release"
+    printf 'Removido: %s\n' "$release"
+  done
+  docker image prune -f >/dev/null
+  printf 'Limpeza (depois): %s\n' "$(df -h --output=used,avail / | tail -n 1)"
+}
+
+cleanup || printf 'Aviso: limpeza incompleta; a publicação está válida.\n' >&2

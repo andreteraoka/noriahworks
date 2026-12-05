@@ -6,7 +6,7 @@ A [Noriahworks](https://noriahworks.tech/) desenvolve software, jogos independen
 
 | Projeto | O que faz | Repositório e origem | Endereço na Noriahworks |
 | --- | --- | --- | --- |
-| **Santa Bruma — Decisões** | Jogo de estratégia política com campanhas, rodadas e partidas salvas. | [`santa-bruma`](https://github.com/andreteraoka/santa-bruma) · A VPS publica a branch `claude/determined-goldberg-r1rlir` com Python 3.12 e `web_campaign.py`. | [`/santa-bruma/decisoes`](https://noriahworks.tech/santa-bruma/decisoes) |
+| **Santa Bruma — Decisões** | Jogo de estratégia política com campanhas, rodadas e partidas salvas. | [`santa-bruma`](https://github.com/andreteraoka/santa-bruma) · A VPS publica a branch `claude/eager-lovelace-ky5w7t` com Python 3.12 e `web_campaign.py`. | [`/santa-bruma/decisoes`](https://noriahworks.tech/santa-bruma/decisoes) |
 | **Engenharia Livre** | Ferramentas de cálculo e estudos de engenharia estrutural no navegador. | [`engenharia-livre`](https://github.com/andreteraoka/engenharia-livre) · O `dist/` está dentro de `engenharia-livre-source.zip`, com HTML, CSS, módulos JavaScript e materiais de referência. | [`/engenharia-livre/`](https://noriahworks.tech/engenharia-livre/) |
 | **Radar de IFs** | Ranking e fichas de instituições financeiras com dados públicos do IF.data do Banco Central. | [`dados-bcb-radar-ifs`](https://github.com/andreteraoka/dados-bcb-radar-ifs) · A branch `main` contém `dist/` com páginas, módulos e dados em JSON, além de `scripts/`. | [`/radar-ifs/`](https://noriahworks.tech/radar-ifs/) |
 

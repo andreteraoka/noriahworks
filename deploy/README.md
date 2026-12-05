@@ -8,13 +8,13 @@ A configuração neste diretório prepara os três aplicativos em uma porta loca
 | --- | --- | --- |
 | Engenharia Livre | `andreteraoka/engenharia-livre` | `engenharia-livre-source.zip`, com `dist/` |
 | Radar de IFs | `andreteraoka/dados-bcb-radar-ifs` | `dist/` da branch `main` |
-| Santa Bruma — Decisões | `andreteraoka/santa-bruma` | `web_campaign.py` da revisão a migrar. A VPS publica `claude/determined-goldberg-r1rlir` (0.4.0); o blueprint do Render ainda aponta para `claude/inspiring-faraday-hrc6m6`. |
+| Santa Bruma — Decisões | `andreteraoka/santa-bruma` | `web_campaign.py` da revisão a migrar. A VPS publica `claude/eager-lovelace-ky5w7t` (0.10.1); o blueprint do Render ainda aponta para `claude/inspiring-faraday-hrc6m6`. |
 
 Use checkouts Git na VPS. Dê à VPS acesso de leitura a cada repositório privado com uma chave de deploy própria, a partir do GitHub. Mantenha as chaves e os checkouts fora dos diretórios de arquivos públicos. Confirme as revisões de origem antes de publicar. Para Santa Bruma, prefira um checkout separado para cada revisão implantada.
 
 ## Preparar e testar na VPS
 
-Com as três chaves específicas em `/root/.ssh/noriahworks-deploy/`, execute `bash deploy/stage.sh` neste checkout. O script identifica o GitHub pela chave pública oficial, baixa as revisões, prepara os estáticos, sobe o ambiente interno e testa as rotas. Os arquivos de teste ficam em `/srv/noriahworks/staging`.
+Com as três chaves específicas em `/root/.ssh/noriahworks-deploy/`, execute `bash deploy/stage.sh` neste checkout. O script identifica o GitHub pela chave pública oficial, baixa as revisões, prepara os estáticos, sobe o ambiente interno e testa as rotas. Os arquivos de teste ficam em `/srv/noriahworks/staging`. Ao final, o script remove checkouts e releases de revisões anteriores, preservando as revisões publicadas, qualquer caminho montado por um contêiner em execução e os volumes do Docker. Se o Docker não responder, a limpeza é cancelada sem afetar a publicação.
 
 Para executar manualmente, ajuste os caminhos aos checkouts existentes na VPS. Os valores de ambiente abaixo são caminhos locais.
 
