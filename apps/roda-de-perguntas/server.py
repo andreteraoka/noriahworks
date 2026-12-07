@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
 HOST = os.environ.get("RODA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RODA_PORT", "8020"))
 REVISAO = os.environ.get("RODA_REVISION", "")
@@ -79,6 +79,7 @@ def carregar_banco(pasta=PERGUNTAS):
     for arquivo in sorted(pasta.glob("*.json")):
         conteudo = json.loads(arquivo.read_text("utf-8"))
         tema = {"id": conteudo["tema"], "nome": conteudo["nome"], "ordem": conteudo.get("ordem", 99)}
+        tema["padrao"] = conteudo.get("padrao", True)
         temas.append(tema)
         for p in conteudo["perguntas"]:
             if p["id"] in banco:
@@ -94,7 +95,12 @@ def carregar_banco(pasta=PERGUNTAS):
 
 
 TEMAS, BANCO = carregar_banco()
+TEMAS_PADRAO = tuple(t["id"] for t in TEMAS if t["padrao"])
 NOME_TEMA = {t["id"]: t["nome"] for t in TEMAS}
+
+# As salas da versão 1.0 guardam ids e a ordem das alternativas.
+# O banco legado só é consultado para retomar perguntas já sorteadas.
+BANCO_LEGADO = json.loads((PERGUNTAS / "legado" / "v1.json").read_text("utf-8"))
 
 
 def candidatas(temas, faixa):
@@ -202,7 +208,7 @@ def pergunta_atual(sala):
     if not 0 <= sala["indice"] < len(sala["perguntas"]):
         return None, None
     item = sala["perguntas"][sala["indice"]]
-    return item, BANCO.get(item["id"])
+    return item, BANCO.get(item["id"]) or BANCO_LEGADO.get(item["id"])
 
 
 def ranking(sala):
@@ -243,7 +249,10 @@ def iniciar_partida(sala, vistas_org):
     for jogador in sala["jogadores"]:
         zerar_placar(jogador)
     sala["indice"] = -1
-    temas = ", ".join(NOME_TEMA[t] for t in config["temas"]) if len(config["temas"]) < len(TEMAS) else "todos os temas"
+    temas = (
+        "todos os temas padrão" if tuple(config["temas"]) == TEMAS_PADRAO
+        else ", ".join(NOME_TEMA[t] for t in config["temas"])
+    )
     registrar(sala, f"Partida {sala['partida']} começou! {len(ids)} perguntas de {temas}.")
     proxima_pergunta(sala)
 
@@ -390,7 +399,7 @@ def criar_sala(dados, ip):
         "fase": "espera",
         "partida": 1,
         "config": {
-            "temas": [t["id"] for t in TEMAS],
+            "temas": list(TEMAS_PADRAO),
             "faixa": "infantil" if dados.get("faixa") == "infantil" else "todas",
             "tempo": TEMPO_PADRAO,
         },
@@ -656,6 +665,12 @@ def visao(sala, dispositivo, token):
                 contagem=sala["resultado"]["contagem"],
                 explicacao=pergunta["explicacao"],
             )
+            if "motivos" in pergunta:
+                dados["motivos"] = [
+                    {"alternativa": posicao, "texto": pergunta["motivos"][indice - 1]}
+                    for posicao, indice in enumerate(item["ordem"]) if indice != 0
+                ]
+                dados["fonte"] = pergunta["fonte"]
         resposta["pergunta"] = dados
     if eu:
         minha = sala["respostas"].get(str(eu["id"])) if fase in ("pergunta", "revelacao") else None
@@ -701,7 +716,7 @@ def carregar():
         if sala.get("atualizada", 0) <= limite:
             continue
         # Pergunta removida do banco depois de uma atualização: encerra a partida.
-        if any(p["id"] not in BANCO for p in sala.get("perguntas", [])):
+        if any(p["id"] not in BANCO and p["id"] not in BANCO_LEGADO for p in sala.get("perguntas", [])):
             sala.update(fase="espera", perguntas=[], indice=-1, respostas={}, resultado=None, prazo=None)
         if sala["fase"] == "pergunta" and sala.get("prazo"):
             # O tempo parou enquanto o servidor reiniciava: devolve o que faltava.

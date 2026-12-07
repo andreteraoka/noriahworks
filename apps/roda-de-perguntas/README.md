@@ -15,19 +15,19 @@ Jogo de perguntas e respostas para a família, cada pessoa no próprio celular e
 
 ## Perguntas
 
-São 300 perguntas em `perguntas/`, um arquivo JSON por tema, 30 por tema: Português, Literatura, Ciências, História, Geografia, Atualidades, Música Brasileira, Bíblia, Matemática e Conhecimentos Gerais. O nível é o de quem terminou o ensino médio, sem cara de vestibular. As marcadas com `"nivel": "infantil"` (131 no total, pelo menos 10 por tema) servem ao filtro "até 12 anos".
+O banco padrão tem 300 perguntas em dez temas, com 30 por tema. O filtro “Até 12 anos” inclui 136 perguntas do banco padrão. Elas usam temas que crianças podem conhecer e pedem atenção às pistas, em vez de depender apenas de memorização.
 
-```json
-{"id": "ge01", "nivel": "infantil", "pergunta": "Qual é a capital do Brasil?",
- "certa": "Brasília", "erradas": ["Rio de Janeiro", "São Paulo", "Salvador"],
- "explicacao": "Por que a certa é certa e, em poucas palavras, por que as outras não são."}
-```
+**Encontros cristãos** tem 24 perguntas e começa desmarcado. O organizador pode selecioná-lo junto de outros temas ou jogar apenas com esse tema. As 10 perguntas de parábolas também aparecem com o filtro “Até 12 anos”. A revelação traz uma explicação principal, um comentário para cada alternativa incorreta e a referência bíblica ou histórica.
 
-`certa` é sempre a resposta correta e `erradas` traz 2 ou 3 alternativas; o servidor embaralha a ordem em cada partida. Ao incluir perguntas, use um `id` novo e não reaproveite ids removidos. As perguntas de Atualidades citam o ano do fato para continuarem verdadeiras com o tempo.
+As [100 sugestões de perguntas](sugestoes-100.md) estão disponíveis para revisão editorial.
+
+Cada arquivo JSON direto em `perguntas/` representa um tema. O campo `certa` contém a resposta correta e `erradas` lista duas ou três alternativas. O servidor embaralha as opções. Nas questões com `motivos`, cada comentário segue a posição correspondente em `erradas`, e `fonte` traz uma referência e um link. O servidor envia esses dados somente na revelação.
+
+Use um `id` novo ao substituir perguntas para evitar colisões com o histórico dos jogadores. `perguntas/legado/v1.json` permite retomar salas abertas na versão anterior, preservando o texto e a ordem das alternativas. Essas perguntas não voltam ao sorteio.
 
 ### Sem repetição
 
-Cada aparelho guarda no navegador a lista das perguntas que já viu e a envia ao entrar na sala (o organizador envia a sua ao começar a partida). Na escolha das 15 perguntas, o peso de cada uma é o número de pessoas da sala que já a viram, e as já usadas na sala pesam muito mais. O sorteio pega sempre as de menor peso e, entre as empatadas, alterna os temas. Com todos os temas, uma mesma família joga 20 partidas antes de ver uma pergunta repetida; quando o banco filtrado acaba, repete as menos vistas.
+Cada aparelho guarda no navegador a lista das perguntas que já viu e a envia ao entrar na sala (o organizador envia a sua ao começar a partida). Na escolha das 15 perguntas, o peso de cada uma é o número de pessoas da sala que já a viram, e as já usadas na sala pesam muito mais. O sorteio pega sempre as de menor peso e, entre as empatadas, alterna os temas. Com os temas padrão, uma mesma família joga 20 partidas antes de ver uma pergunta repetida; quando o banco filtrado acaba, repete as menos vistas.
 
 ## Execução
 
