@@ -19,6 +19,18 @@ done
 printf '%s\n' '[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$known_hosts"
 chmod 600 "$known_hosts"
 
+# Aceita uma pasta copiada sem .git quando os arquivos rastreados são idênticos ao commit.
+same_content() {
+  local mirror=$1 revision=$2 destination=$3 index status
+  index=$(mktemp)
+  GIT_INDEX_FILE=$index git --git-dir="$mirror" --work-tree="$destination" read-tree "$revision" \
+    && GIT_INDEX_FILE=$index git --git-dir="$mirror" --work-tree="$destination" update-index -q --refresh >/dev/null \
+    && GIT_INDEX_FILE=$index git --git-dir="$mirror" --work-tree="$destination" diff-files --quiet
+  status=$?
+  rm -f -- "$index"
+  return "$status"
+}
+
 checkout() {
   local repo=$1 branch=$2 mirror="$work/git/$1.git" revision destination ssh_command
   if [ ! -f "$mirror/HEAD" ]; then
@@ -32,10 +44,13 @@ checkout() {
   revision=$(git -C "$mirror" rev-parse FETCH_HEAD)
   destination="$work/checkouts/$repo/$revision"
   mkdir -p -- "$(dirname -- "$destination")"
+  # Mantém os objetos da revisão publicada no espelho durante o git gc da limpeza.
+  git -C "$mirror" update-ref refs/heads/publicado "$revision"
   if [ ! -e "$destination" ]; then
     git -C "$mirror" worktree add --quiet --detach "$destination" "$revision"
   fi
-  if [ "$(git -C "$destination" rev-parse HEAD)" != "$revision" ]; then
+  if [ "$(git -C "$destination" rev-parse HEAD 2>/dev/null)" != "$revision" ] \
+    && ! same_content "$mirror" "$revision" "$destination"; then
     printf 'Revisão inesperada em %s\n' "$destination" >&2
     exit 1
   fi
@@ -116,6 +131,7 @@ cleanup() {
     printf 'Removido: %s\n' "$release"
   done
   docker image prune -f >/dev/null
+  docker builder prune -f >/dev/null
   printf 'Limpeza (depois): %s\n' "$(df -h --output=used,avail / | tail -n 1)"
 }
 
