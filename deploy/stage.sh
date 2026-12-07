@@ -91,6 +91,11 @@ printf 'Santa Bruma %s\n' "$NORIAH_SANTA_REVISION"
 
 compose=(docker compose -p noriahworks-apps -f "$project_root/deploy/compose.stage.yaml")
 "${compose[@]}" config --quiet
+# Valida a configuração do gateway antes de tocar nos contêineres.
+docker run --rm --network none \
+  -v "$project_root/deploy/Caddyfile.stage:/etc/caddy/Caddyfile:ro,z" \
+  -v "$project_root/deploy/apps.caddy:/etc/caddy/apps.caddy:ro,z" \
+  caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 if ! "${compose[@]}" up -d --wait --wait-timeout 100; then
   "${compose[@]}" logs --tail 30 >&2
   exit 1

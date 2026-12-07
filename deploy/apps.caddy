@@ -21,16 +21,7 @@ handle_path /brincadeira-dos-numeros/* {
 }
 
 @santa_start path /santa-bruma /santa-bruma/ /decisoes
-redir # Brincadeira dos Números: o serviço Python atende sem o prefixo e usa caminhos relativos.
-# Repassa o X-Forwarded-For do Caddy público para o limite de salas por rede.
-redir /brincadeira-dos-numeros /brincadeira-dos-numeros/ 308
-handle_path /brincadeira-dos-numeros/* {
-  reverse_proxy brincadeira:8010 {
-    header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
-  }
-}
-
-@santa_start /santa-bruma/decisoes 308
+redir @santa_start /santa-bruma/decisoes 308
 handle /santa-bruma/decisoes {
   rewrite * /decisoes
   reverse_proxy santa-bruma:8000
