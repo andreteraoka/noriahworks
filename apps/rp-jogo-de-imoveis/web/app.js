@@ -4,7 +4,23 @@
 const API = "api/";
 const $app = document.getElementById("app");
 const $topo = document.getElementById("topo-acoes");
-const ICONES = { inicio: "🏁", noticia: "📰", imposto: "🧾", descanso: "🌳" };
+const ICONES = { inicio: "🏁", noticia: "📰", imposto: "🧾", descanso: "🌳", carta: "🎴" };
+// O que se constrói em cada tipo de bairro, uma etapa por melhoria (desenhos em web/construcoes/).
+const CONSTRUCOES = {
+  casas: ["Casa térrea", "Sobrado", "Prédio residencial"],
+  comercio: ["Quitanda", "Padaria", "Supermercado"],
+  predios: ["Escritório", "Edifício comercial", "Arranha-céu"],
+  escola: ["Escolinha", "Colégio", "Universidade"],
+  hospital: ["Posto de saúde", "Hospital", "Complexo hospitalar"],
+};
+const GUARDADAS = { vale_aluguel: "🎟️ Vale-aluguel", isencao_iptu: "🎟️ Isenção de IPTU" };
+const tipoDe = (bairro) => (CONSTRUCOES[bairro.construcao] ? bairro.construcao : "casas");
+const nomeDaObra = (bairro, nivel) => CONSTRUCOES[tipoDe(bairro)][nivel - 1];
+function desenhoObra(bairro, nivel, classe = "obra-img") {
+  if (!nivel) return null;
+  return h("img", { class: classe, src: `construcoes/${tipoDe(bairro)}-${Math.min(nivel, 3)}.webp`, alt: nomeDaObra(bairro, nivel) || "",
+    width: 160, height: 160, decoding: "async", draggable: "false" });
+}
 
 // ------------------------------------------------------------ utilitários
 
@@ -120,7 +136,7 @@ async function enviar(caminho, corpo = {}) {
 // em "Jogar os dados" ou "Comprar" não repete a ação.
 let filaAcoes = Promise.resolve();
 const acoesNaFila = new Set();
-const ACOES_UNICAS = new Set(["iniciar", "encerrar", "nova_partida", "jogar_por", "rolar", "comprar", "passar", "melhorar"]);
+const ACOES_UNICAS = new Set(["iniciar", "encerrar", "nova_partida", "jogar_por", "rolar", "comprar", "passar", "melhorar", "iptu"]);
 function fila(rota, nome, extra = {}) {
   if (ACOES_UNICAS.has(nome)) {
     if (acoesNaFila.has(nome)) return filaAcoes;
@@ -213,12 +229,12 @@ function somDoRegistro(item) {
     case "dados": return "dados";
     case "compra": return texto.includes("melhoria") ? "melhoria" : texto.startsWith("⭐") ? "grupo" : "compra";
     case "aluguel": return "aluguel";
-    case "bom": return texto.startsWith("📰") ? "noticiaBoa" : "moeda";
-    case "ruim": return texto.startsWith("📰") ? "noticiaRuim" : "pagar";
+    case "bom": return texto.startsWith("💰") ? "grupo" : /^(📰|🎴|⚖️)/u.test(texto) ? "noticiaBoa" : "moeda";
+    case "ruim": return /^(📰|🎴|⚖️)/u.test(texto) ? "noticiaRuim" : "pagar";
     case "negocio": return texto.startsWith("✅") ? "negocio" : null;
     case "vitoria": return "vitoria";
     case "rodada": return "rodada";
-    case "vez": return "vez";
+    case "vez": return texto.startsWith("🎲🎲") ? "grupo" : "vez";
     default: return null;
   }
 }
@@ -258,9 +274,15 @@ function efeitos(antes, agora, chegada = 0) {
     agoraSons.push("proposta");
   }
   const virouMinhaVez = minhaVez(agora) && !minhaVez(antes);
+  const duplaMinha = lanceNovo && lance.dupla && eu && lance.jogador === eu.id && minhaVez(agora);
   const terminou = agora.fase === "final" && antes.fase !== "final";
   agoraSons.forEach((nome, i) => setTimeout(() => tocar(nome), i * 650));
   setTimeout(() => {
+    if (duplaMinha) {
+      avisar("🎲🎲 Dados iguais! Jogue de novo.", "vitoria");
+      vibrar([120, 60, 120]);
+      if (!depois.includes("vez")) depois.push("vez");
+    }
     if (virouMinhaVez) {
       avisar("Sua vez! Jogue os dados.", "vitoria");
       vibrar([120, 60, 120]);
@@ -325,6 +347,7 @@ function contextoDeAudio() {
     const Contexto = window.AudioContext || window.webkitAudioContext;
     if (!Contexto) return null;
     som.ctx = new Contexto();
+    carregarAmostras(som.ctx);
   }
   if (som.ctx.state === "suspended") som.ctx.resume().catch(() => {});
   return som.ctx;
@@ -425,11 +448,49 @@ const SONS = {
   },
 };
 
+// Sons gravados (Kenney, domínio público CC0): três jeitos de rolar os dados e quatro passos.
+// Enquanto não carregam, ou se falharem, toca o som sintetizado de mesmo nome.
+const AMOSTRAS = {
+  dados: { arquivos: ["dados-1", "dados-2", "dados-3"], volume: 0.9, sorteia: true },
+  passo: { arquivos: ["passo-0", "passo-1", "passo-2", "passo-3"], volume: 0.55 },
+};
+const amostras = {};
+function carregarAmostras(ctx) {
+  for (const [nome, { arquivos }] of Object.entries(AMOSTRAS)) {
+    amostras[nome] = { buffers: [], proximo: 0 };
+    for (const arquivo of arquivos) {
+      fetch(`sons/${arquivo}.mp3`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+        .then((dados) => new Promise((ok, erro) => ctx.decodeAudioData(dados, ok, erro)))
+        .then((buffer) => amostras[nome].buffers.push(buffer))
+        .catch(() => { /* fica o sintetizado */ });
+    }
+  }
+}
+
+function tocarAmostra(ctx, nome) {
+  const config = AMOSTRAS[nome];
+  const banco = amostras[nome];
+  if (!config || !banco || !banco.buffers.length) return false;
+  const lista = banco.buffers;
+  const buffer = config.sorteia ? lista[Math.floor(Math.random() * lista.length)] : lista[banco.proximo++ % lista.length];
+  const fonte = ctx.createBufferSource();
+  const ganho = ctx.createGain();
+  fonte.buffer = buffer;
+  fonte.playbackRate.value = config.sorteia ? 1 : 0.94 + Math.random() * 0.12;
+  ganho.gain.value = config.volume;
+  fonte.connect(ganho).connect(ctx.destination);
+  fonte.start();
+  return true;
+}
+
 function tocar(nome) {
   if (!som.ligado || document.visibilityState !== "visible") return;
   const ctx = contextoDeAudio();
   if (!ctx || !SONS[nome]) return;
-  try { SONS[nome](ctx); } catch { /* áudio indisponível */ }
+  try {
+    if (!tocarAmostra(ctx, nome)) SONS[nome](ctx);
+  } catch { /* áudio indisponível */ }
 }
 
 // Música ambiente: liga por padrão na tela do organizador (TV) e fica desligada nos celulares.
@@ -547,8 +608,10 @@ function lugar(i) {
 // aparecem o aluguel, a notícia e os sons do que aconteceu. Os redesenhos no meio do caminho
 // (outra pessoa negociando, por exemplo) desenham a ficha na casa em que ela está agora.
 const PASSO_MS = 380;
-const ESPERA_DADOS_MS = 700;
+const ESPERA_DADOS_MS = 1100; // o som dos dados chacoalha e cai em ~1,3 s
 const DESTAQUE_MS = 3200;
+const PAUSA_CARTA_MS = 2200;
+const PASSO_CARTA_MS = 200; // a carta manda andar: a ficha vai mais depressa
 
 // Devolve em quantos milissegundos a ficha chega (0 se não houver caminhada).
 function iniciarPasseio(antes, estado) {
@@ -558,21 +621,26 @@ function iniciarPasseio(antes, estado) {
   const total = app.cidade.casas.length;
   const passos = (lance.para - lance.de + total) % total;
   if (!passos) return 0;
+  const extra = lance.carta_passos || 0; // carta de Imprevisto que manda andar: segundo trecho
   const p = {
-    n: lance.n, jogador: lance.jogador, de: lance.de, passos, k: 0, timer: 0,
+    n: lance.n, jogador: lance.jogador, de: lance.de, passos, extra, k: 0, timer: 0,
     noticia: estado.noticia && estado.noticia.n !== app.vistos.noticia ? estado.noticia.n : null,
     som: Boolean(app.token) || Boolean(estado.eu && estado.eu.id === lance.jogador),
   };
   app.passeio = p;
+  // k conta os passos: primeiro os dos dados, depois, após uma pausa para ler a carta, os da carta.
+  const fim = passos + Math.abs(extra);
   const andar = () => {
     if (app.passeio !== p) return;
     p.k++;
     moverFicha(p);
     if (p.som) tocar("passo");
-    p.timer = setTimeout(p.k >= p.passos ? () => terminarPasseio(true) : andar, p.k >= p.passos ? 250 : PASSO_MS);
+    const pausa = p.k === passos && extra ? PAUSA_CARTA_MS : p.k > passos ? PASSO_CARTA_MS : PASSO_MS;
+    if (p.k === passos && extra) desenhar(); // mostra a carta antes do segundo trecho
+    p.timer = setTimeout(p.k >= fim ? () => terminarPasseio(true) : andar, p.k >= fim ? 250 : pausa);
   };
   p.timer = setTimeout(andar, ESPERA_DADOS_MS);
-  return ESPERA_DADOS_MS + passos * PASSO_MS + 250;
+  return ESPERA_DADOS_MS + passos * PASSO_MS + Math.abs(extra) * PASSO_CARTA_MS + (extra ? PAUSA_CARTA_MS : 0) + 250;
 }
 
 function terminarPasseio(chegou) {
@@ -600,15 +668,22 @@ function destaque(estado) {
   return decorrido < DESTAQUE_MS ? { ...d, decorrido } : null;
 }
 
+// Casa em que a ficha está no passo k da caminhada.
+function casaDoPasso(p, k = p.k) {
+  const total = app.cidade.casas.length;
+  const pos = k <= p.passos ? p.de + k : p.de + p.passos + Math.sign(p.extra) * (k - p.passos);
+  return ((pos % total) + total) % total;
+}
+
 function posicaoNaTela(estado, j) {
   const p = passeioDe(estado);
-  if (p && p.jogador === j.id) return (p.de + p.k) % app.cidade.casas.length;
+  if (p && p.jogador === j.id) return casaDoPasso(p);
   return j.posicao;
 }
 
 // Leva o rosto da casa anterior para a próxima, sem redesenhar a tela inteira.
 function moverFicha(p) {
-  const destino = (p.de + p.k) % app.cidade.casas.length;
+  const destino = casaDoPasso(p);
   for (const tab of document.querySelectorAll(".tabuleiro")) {
     const ficha = tab.querySelector(`.ficha[data-jogador="${p.jogador}"]`);
     const casa = tab.querySelector(`.casa[data-casa="${destino}"]`);
@@ -700,6 +775,10 @@ function tabuleiro(estado) {
     if (casa.especial) {
       classes.push("especial", casa.tipo);
       conteudo = [h("span", { class: "icone-casa", "aria-hidden": "true" }, ICONES[casa.tipo] || "•"), h("span", { class: "nome-casa" }, casa.curto)];
+      if (casa.tipo === "descanso" && estado.pote) {
+        conteudo.push(h("span", { class: "pote" }, `💰 ${grana(estado.pote)}`));
+        rotulo += `, ${grana(estado.pote)} acumulados`;
+      }
     } else {
       const imovel = estado.imoveis[casa.id];
       const valor = estado.valor[casa.id];
@@ -717,12 +796,19 @@ function tabuleiro(estado) {
         valor.pct !== 100 ? h("span", { class: "seta " + (valor.pct > 100 ? "sobe" : "desce") }, valor.pct > 100 ? "▲" : "▼") : null,
         h("span", { class: "nome-casa" }, casa.curto),
         h("span", { class: "preco-casa" }, imovel ? grana(imovel.aluguel) : grana(valor.preco)),
-        imovel && imovel.nivel ? h("span", { class: "niveis", "aria-label": `${imovel.nivel} melhorias` }, "■".repeat(imovel.nivel)) : null,
+        imovel && imovel.nivel ? desenhoObra(casa, imovel.nivel, "obra-casa") : null,
+        imovel && imovel.nivel ? h("span", { class: "niveis", "aria-label": `${nomeDaObra(casa, imovel.nivel)}, ${imovel.nivel} de 3` },
+          [1, 2, 3].map((n) => h("i", { class: n <= imovel.nivel ? "feito" : "" }))) : null,
       ];
+      if (imovel && imovel.nivel) {
+        classes.push("construida", `nivel-${imovel.nivel}`);
+        rotulo += `, ${nomeDaObra(casa, imovel.nivel)}`;
+      }
       if (noticiaNova && noticia.bairros.includes(casa.id) && noticia.bairros.length < cidade.bairros.length) classes.push("noticiada");
     }
-    if (lance && lance.para === i && !passeio) classes.push("chegou");
-    if (agora && lance.para === i) classes.push("pousou");
+    const final = lance ? lance.final ?? lance.para : null;
+    if (final === i && !passeio) classes.push("chegou");
+    if (agora && final === i) classes.push("pousou");
     const quem = fichas[i] || [];
     return h("button", { class: classes.join(" "), type: "button", style: `grid-row:${linha};grid-column:${coluna}`, vars,
       "data-casa": i,
@@ -747,14 +833,15 @@ function dados(estado) {
   const novo = lance.n !== app.vistos.lance;
   const passeio = passeioDe(estado);
   const antigo = !passeio && !destaque(estado) && estado.etapa === "rolar" && lance.jogador !== estado.vez;
-  const destino = app.cidade.casas[lance.para];
+  const destino = app.cidade.casas[lance.final ?? lance.para];
   const nome = quem ? quem.nome : "Alguém";
+  const extras = [lance.salario ? `passou pela Saída: +${grana(app.cidade.regras.salario)}` : "", lance.dupla ? "🎲🎲 dados iguais: joga de novo!" : ""].filter(Boolean);
   return h("div", { class: "lance" + (antigo ? " antigo" : ""), "aria-label": `${nome} tirou ${lance.dados[0]} e ${lance.dados[1]}` },
     h("div", { class: "dados" }, lance.dados.map((d) => h("span", { class: "dado" + (novo ? " rolou" : "") }, d))),
     h("p", { class: "quem-jogou" },
       quem ? avatar(quem.personagem, "mini") : null,
       h("span", {}, `${nome} tirou ${lance.dados[0]} + ${lance.dados[1]}`,
-        h("small", {}, passeio ? "andando…" : `→ ${destino.nome}${lance.salario ? ` · passou pelo início: +${grana(app.cidade.regras.salario)}` : ""}`))));
+        h("small", {}, passeio ? "andando…" : [`→ ${destino.nome}`, ...extras].join(" · ")))));
 }
 
 // O que aconteceu na chegada: aluguel (de quem para quem) ou IPTU. Grande logo depois da chegada.
@@ -783,8 +870,23 @@ function resultadoDoLance(estado) {
     return h("div", { class: classe, vars, role: "status" },
       h("p", { class: "resultado-titulo" }, "🧾 IPTU"),
       h("div", { class: "resultado-troca" }, quem ? avatar(quem.personagem, "grande") : null, h("strong", { class: "resultado-valor" }, grana(r.valor))),
-      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou o imposto dos imóveis`));
+      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou o imposto (${r.opcao === "percentual" ? "10% do patrimônio" : "por imóvel"}); o dinheiro vai para a Represa`));
   }
+  const simples = (titulo, valor, texto, bom = true) => h("div", { class: classe + (bom ? " bom" : ""), vars, role: "status" },
+    h("p", { class: "resultado-titulo" }, titulo),
+    h("div", { class: "resultado-troca" }, quem ? avatar(quem.personagem, "grande") : null, valor ? h("strong", { class: "resultado-valor" }, valor) : null),
+    h("p", { class: "resultado-texto" }, texto));
+  const nome = quem ? quem.nome : "?";
+  if (r.tipo === "vale") {
+    const dono = jogadorPorId(estado, r.dono);
+    return simples("🎟️ Vale-aluguel!", grana(r.valor), `${nome} usou o vale e não pagou a ${dono ? dono.nome : "?"}`);
+  }
+  if (r.tipo === "isencao") return simples("🎟️ Isento do IPTU", grana(r.valor), `${nome} usou a carta de isenção`);
+  if (r.tipo === "recurso") {
+    return r.ganhou ? simples("⚖️ Recurso aceito!", null, `${nome} recorreu e não pagou o IPTU`)
+      : simples("⚖️ Recurso negado", grana(r.valor), `${nome} recorreu, perdeu e pagou o dobro`, false);
+  }
+  if (r.tipo === "pote") return simples("💰 Bolada da Represa!", `+${grana(r.valor)}`, `${nome} levou o dinheiro do IPTU e das multas`);
   return null;
 }
 
@@ -792,11 +894,11 @@ function cartaoNoticia(estado) {
   const n = estado.noticia;
   if (!n) return null;
   const passeio = passeioDe(estado);
-  if (passeio && passeio.noticia === n.n) return null;
+  if (passeio && passeio.noticia === n.n && !(n.carta && passeio.k >= passeio.passos)) return null;
   const agora = destaque(estado);
   const nova = agora ? agora.noticia === n.n : n.n !== app.vistos.noticia;
-  return h("div", { class: `cartao-noticia ${n.bom ? "bom" : "ruim"}${nova ? " novo" : ""}` },
-    h("p", { class: "etiqueta" }, `📰 Notícia · rodada ${n.rodada}`),
+  return h("div", { class: `cartao-noticia ${n.bom ? "bom" : "ruim"}${n.carta ? " carta" : ""}${nova ? " novo" : ""}` },
+    h("p", { class: "etiqueta" }, n.carta ? "🎴 Imprevisto" : `📰 Notícia · rodada ${n.rodada}`),
     h("strong", {}, n.titulo),
     h("p", {}, n.texto),
     n.detalhe ? h("p", { class: "efeito" }, n.detalhe) : null);
@@ -830,7 +932,9 @@ function abrirDetalhe(i) {
   if (casa.especial) {
     corpo = [h("h2", {}, `${ICONES[casa.tipo] || ""} ${casa.nome}`), h("p", {}, casa.descricao)];
     if (casa.tipo === "inicio") corpo.push(h("p", { class: "nota" }, `Salário: ${grana(app.cidade.regras.salario)}`));
-    if (casa.tipo === "imposto") corpo.push(h("p", { class: "nota" }, `${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por melhoria.`));
+    if (casa.tipo === "imposto") corpo.push(h("p", { class: "nota" }, `Por imóvel: ${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por melhoria. Ou 10% do patrimônio. Ou recorrer: metade das vezes não paga, na outra metade paga o dobro.`));
+    if (casa.tipo === "descanso") corpo.push(h("p", { class: "nota" }, `Acumulado agora: ${grana(estado.pote || 0)}`));
+    if (casa.tipo === "carta") corpo.push(h("p", { class: "nota" }, "As cartas podem dar ou tirar dinheiro, mandar andar, cobrar de todos ou dar um vale-aluguel e uma isenção de IPTU para guardar."));
   } else {
     const imovel = estado.imoveis[casa.id];
     const valor = estado.valor[casa.id];
@@ -849,11 +953,23 @@ function abrirDetalhe(i) {
         h("dt", {}, imovel ? "Aluguel agora" : "Aluguel"), h("dd", {}, grana(imovel ? imovel.aluguel : base)),
         h("dt", {}, "Melhoria"), h("dd", {}, `${grana(casa.melhoria)} cada`),
         h("dt", {}, "Aluguel com melhorias"), h("dd", {}, mult.slice(1).map((m) => grana(base * m)).join(" · ")))),
+      evolucao(casa, imovel ? imovel.nivel : 0, base, dono),
       h("p", { class: "nota" }, `Quem tem ${listaNomes(doGrupo)} cobra aluguel em dobro nos bairros sem melhoria.`),
     ];
   }
   abrirModal(h("div", { class: "modal-caixa detalhe-caixa", vars: casa.especial ? {} : { "--grupo": app.cidade.grupo[casa.grupo].cor } },
     corpo, h("button", { class: "btn", onclick: fecharModal }, "Fechar")));
+}
+
+// As três construções do bairro, com a atual em destaque e o aluguel de cada etapa.
+function evolucao(bairro, nivel, base, dono) {
+  const mult = app.cidade.regras.multiplicador_aluguel;
+  return h("div", { class: "evolucao", vars: dono ? { "--dono": dono.cor } : {} },
+    h("p", { class: "etiqueta" }, nivel ? `Construído: ${nomeDaObra(bairro, nivel)}` : "Construções possíveis"),
+    h("ol", {}, [1, 2, 3].map((n) => h("li", { class: n === nivel ? "atual" : n < nivel ? "feita" : "" },
+      desenhoObra(bairro, n),
+      h("strong", {}, nomeDaObra(bairro, n)),
+      h("small", {}, `aluguel ${grana(base * mult[n])}`)))));
 }
 
 // ------------------------------------------------------------ peças visuais
@@ -1010,7 +1126,8 @@ function painelRanking(estado, titulo = "Patrimônio") {
       ? h("ol", { class: "lista" }, estado.ranking.map((r) =>
         h("li", { class: (r.id === meuId ? "eu " : "") + (r.posicao === 1 ? "p1" : "") },
           h("span", { class: "pos" }, `${r.posicao}º`),
-          h("span", { class: "nome" }, avatar(r.personagem, "mini"), r.nome, estado.vez === r.id ? " 🎲" : ""),
+          h("span", { class: "nome" }, avatar(r.personagem, "mini"), r.nome, estado.vez === r.id ? " 🎲" : "",
+            ((jogadorPorId(estado, r.id) || {}).cartas || []).map((c) => h("span", { class: "guardada", title: GUARDADAS[c] || c }, " 🎟️"))),
           h("span", { class: "pts" }, grana(r.patrimonio), h("small", {}, `${grana(r.dinheiro)} · ${r.bairros} ${r.bairros === 1 ? "bairro" : "bairros"}`)))))
       : h("p", { class: "nota" }, "A partida ainda não começou."),
     estado.fase === "jogando" ? h("p", { class: "nota", style: "margin:8px 0 0" }, "Patrimônio = dinheiro + valor dos bairros + melhorias.") : null);
@@ -1212,6 +1329,7 @@ function painelAcao(estado) {
       h("h2", {}, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}`),
       h("p", {}, "Sua ficha está andando…"));
   }
+  if (estado.etapa === "iptu") return escolhaIptu(estado);
   const p = estado.pendente;
   const bairro = app.cidade.bairro[p.bairro];
   const grupo = app.cidade.grupo[bairro.grupo];
@@ -1224,6 +1342,11 @@ function painelAcao(estado) {
   return h("section", { class: "sua-vez" },
     h("h2", {}, comprar ? "Comprar este bairro?" : "Fazer uma melhoria?"),
     h("div", { class: "oferta", vars: { "--grupo": grupo.cor } },
+      comprar ? null : h("div", { class: "obra-proxima" },
+        imovel.nivel ? desenhoObra(bairro, imovel.nivel, "obra-antes") : null,
+        imovel.nivel ? h("span", { "aria-hidden": "true" }, "→") : null,
+        desenhoObra(bairro, imovel.nivel + 1, "obra-depois"),
+        h("small", {}, `Construir: ${nomeDaObra(bairro, imovel.nivel + 1)}`)),
       h("p", { class: "etiqueta" }, `Grupo ${grupo.nome}`),
       h("h3", {}, bairro.nome),
       h("dl", {},
@@ -1234,6 +1357,21 @@ function painelAcao(estado) {
     h("div", { class: "acoes centro" },
       h("button", { class: "btn", onclick: () => jogar("comprar") }, comprar ? `Comprar por ${grana(p.valor)}` : `Melhorar por ${grana(p.valor)}`),
       h("button", { class: "btn secundario", onclick: () => jogar("passar") }, comprar ? "Não comprar" : "Agora não")));
+}
+
+// IPTU: três jeitos de pagar. O dinheiro fica na Represa para quem parar lá.
+function escolhaIptu(estado) {
+  const o = estado.pendente.opcoes;
+  const opcao = (id, titulo, valor, texto) => h("button", { class: "btn opcao-iptu", onclick: () => { vibrar(30); jogar("iptu", { opcao: id }); } },
+    h("strong", {}, titulo), valor ? h("span", { class: "valor" }, valor) : null, h("small", {}, texto));
+  const melhor = o.imovel <= o.percentual ? "imovel" : "percentual";
+  return h("section", { class: "sua-vez iptu" },
+    h("h2", {}, "🧾 IPTU: como você paga?"),
+    h("div", { class: "opcoes-iptu" },
+      opcao("imovel", "Por imóvel", grana(o.imovel), `${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por melhoria${melhor === "imovel" ? " · mais barato" : ""}`),
+      opcao("percentual", "10% do patrimônio", grana(o.percentual), `dinheiro + bairros + melhorias${melhor === "percentual" ? " · mais barato" : ""}`),
+      opcao("recurso", "⚖️ Recorrer na prefeitura", null, `metade das vezes não paga nada; na outra metade, paga o dobro: ${grana(o.recurso)}`)),
+    h("p", { class: "nota" }, "O IPTU fica na Represa: quem parar lá leva tudo."));
 }
 
 // Com 2 bairros do mesmo grupo, dá para fazer uma melhoria por vez antes de jogar os dados.
@@ -1247,7 +1385,7 @@ function obrasAntesDosDados(estado) {
     const base = Math.round(bairro.aluguel * estado.valor[bid].pct / 100);
     return h("li", { vars: { "--grupo": app.cidade.grupo[bairro.grupo].cor } },
       h("button", { class: "btn obra", onclick: () => { vibrar(30); jogar("melhorar", { bairro: bid }); } },
-        h("strong", {}, `🔨 ${bairro.nome}`),
+        h("strong", {}, `🔨 ${bairro.nome}: ${nomeDaObra(bairro, imovel.nivel + 1)}`),
         h("small", {}, `${grana(bairro.melhoria)} · aluguel ${grana(imovel.aluguel)} → ${grana(base * mult[imovel.nivel + 1])}`)));
   };
   // As 4 obras que mais aumentam o aluguel por real gasto ficam à mostra; o resto, em "ver todas".
@@ -1363,8 +1501,9 @@ function painelMeu(estado, compacto = false) {
         const bairro = app.cidade.bairro[b];
         const imovel = estado.imoveis[b];
         const valor = estado.valor[b];
-        return h("li", { vars: { "--grupo": app.cidade.grupo[bairro.grupo].cor } },
-          h("span", { class: "nome" }, bairro.nome, imovel.nivel ? ` ${"■".repeat(imovel.nivel)}` : ""),
+        return h("li", { class: imovel.nivel ? "com-obra" : "", vars: { "--grupo": app.cidade.grupo[bairro.grupo].cor } },
+          desenhoObra(bairro, imovel.nivel, "obra-mini"),
+          h("span", { class: "nome" }, bairro.nome, imovel.nivel ? h("small", { class: "obra-nome" }, ` · ${nomeDaObra(bairro, imovel.nivel)}`) : ""),
           h("small", {}, `aluguel ${grana(imovel.aluguel)} · vale ${grana(valor.preco)}${valor.pct !== 100 ? ` (${valor.pct > 100 ? "+" : ""}${valor.pct - 100}%)` : ""}`));
       }))
       : h("p", { class: "nota" }, "Você ainda não tem bairros."));
@@ -1442,7 +1581,9 @@ function telaJogador(estado) {
   const decidindo = minhaVez(estado) && estado.etapa !== "rolar";
   trocarTela("jogador-jogo",
     statusJogador(estado),
-    decidindo || (passeioDe(estado) && passeioDe(estado).jogador === eu.id) ? painelAcao(estado) : null,
+    decidindo && !minhaCaminhada(estado) ? painelAcao(estado) : null,
+    minhaCaminhada(estado) ? h("section", { class: "sua-vez andando" },
+      h("h2", {}, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}`), h("p", {}, "Sua ficha está andando…")) : null,
     h("section", { class: "painel tab-celular" }, tabuleiro(estado),
       h("p", { class: "nota", style: "margin:8px 0 0" }, "Toque numa casa para ver preço, aluguel e dono.")),
     decidindo ? null : nestaRodada(estado),
@@ -1466,14 +1607,15 @@ function statusJogador(estado) {
       h("strong", {}, minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : ""),
       h("small", {}, `Rodada ${estado.rodada} de ${estado.config.rodadas}`)),
     h("div", { class: "cifra" }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
-    h("div", { class: "cifra" }, h("small", {}, "Patrimônio"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")));
+    h("div", { class: "cifra patrimonio" }, h("small", {}, "Patrimônio"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
+    (meu.cartas || []).length ? h("p", { class: "guardadas" }, "Guardadas: ", meu.cartas.map((c) => h("span", {}, GUARDADAS[c] || c))) : null);
 }
 
 // O que a pessoa pode fazer nesta rodada: melhorias antes dos dados, negociar, e o lembrete dos dados.
 function nestaRodada(estado) {
   const eu = estado.eu;
   if (!eu || !eu.na_partida) return null;
-  const minha = minhaVez(estado) && estado.etapa === "rolar";
+  const minha = minhaVez(estado) && estado.etapa === "rolar" && !minhaCaminhada(estado);
   const vez = jogadorPorId(estado, estado.vez);
   const dicas = [];
   if (minha) dicas.push("Jogue os dados no botão lá embaixo.");
@@ -1488,9 +1630,11 @@ function nestaRodada(estado) {
     dicas.map((d) => h("p", { class: "nota" }, d)));
 }
 
-// Botão dos dados fixo no rodapé, ao alcance do polegar.
+const minhaCaminhada = (estado) => Boolean(estado.eu && passeioDe(estado) && passeioDe(estado).jogador === estado.eu.id);
+
+// Botão dos dados fixo no rodapé, ao alcance do polegar (some enquanto a própria ficha anda).
 function barraDados(estado) {
-  if (!minhaVez(estado) || estado.etapa !== "rolar") return null;
+  if (!minhaVez(estado) || estado.etapa !== "rolar" || minhaCaminhada(estado)) return null;
   return h("div", { class: "barra-dados" },
     h("button", { class: "btn grande primario", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"));
 }

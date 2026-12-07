@@ -12,7 +12,21 @@ from pathlib import Path
 PASTA = Path(__file__).with_name("cidade")
 CASAS = 24  # contorno de uma grade 7 × 7
 TIPOS_ALVO = {"bairro", "grupo", "bairro_sorteado", "grupo_sorteado", "todos_bairros", "jogador", "todos_jogadores"}
-TIPOS_ESPECIAIS = {"inicio", "noticia", "imposto", "descanso"}
+TIPOS_ESPECIAIS = {"inicio", "noticia", "imposto", "descanso", "carta"}
+# Desenho das melhorias de cada bairro (web/construcoes/<tipo>-<nível>.webp). Opcional; o padrão é "casas".
+CONSTRUCOES = {"casas", "comercio", "predios", "escola", "hospital"}
+# Cartas de Imprevisto: o que cada uma faz (campo "acao" de cada carta).
+ACOES_CARTA = {
+    "dinheiro": "recebe (valor > 0) ou paga (valor < 0) ao banco",
+    "multa": "paga o valor; o dinheiro fica na Represa para quem parar lá",
+    "cada_jogador": "recebe de cada jogador (valor > 0) ou paga a cada um (valor < 0)",
+    "andar": "anda o número de casas (negativo volta) e resolve a casa de chegada",
+    "ir_para": "vai até a casa indicada, para a frente (ganha o salário se passar pela Saída)",
+    "reforma": "paga valor por melhoria e por_bairro por bairro que tem",
+    "guardar": "guarda a carta para usar depois: vale_aluguel, isencao_iptu",
+    "obra_gratis": "faz de graça a melhoria que mais aumenta o aluguel (sem bairro: recebe valor)",
+}
+GUARDAVEIS = {"vale_aluguel", "isencao_iptu"}
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 COR = re.compile(r"#[0-9a-fA-F]{6}")
 
@@ -82,6 +96,8 @@ def validar(dados):
             erros.append(f"bairro {bid}: grupo {bairro.get('grupo')!r} não existe.")
         else:
             grupos[bairro["grupo"]] += 1
+        if "construcao" in bairro and bairro["construcao"] not in CONSTRUCOES:
+            erros.append(f"bairro {bid}: construcao deve ser uma de {sorted(CONSTRUCOES)}.")
         if not _inteiro(bairro.get("preco"), 20, 2000):
             erros.append(f"bairro {bid}: preço entre 20 e 2000.")
         elif not (_inteiro(bairro.get("aluguel"), 1, bairro["preco"] // 2)
@@ -145,6 +161,27 @@ def validar(dados):
         texto = evento["texto"]
         if ("{bairro}" in texto) != (tipo == "bairro_sorteado") or ("{grupo}" in texto) != (tipo == "grupo_sorteado"):
             erros.append(f"evento {eid}: use {{bairro}} só com bairro_sorteado e {{grupo}} só com grupo_sorteado.")
+    cartas = dados.get("cartas", [])
+    if any(c.get("tipo") == "carta" for c in especiais.values()) and not cartas:
+        erros.append("cartas: a casa de Imprevisto precisa de cartas.")
+    for n, carta in enumerate(cartas):
+        cid = registrar_id(carta, f"cartas[{n}]")
+        if not _texto(carta.get("titulo"), 40) or not _texto(carta.get("texto"), 160):
+            erros.append(f"carta {cid}: título até 40 letras e texto até 160.")
+        acao = carta.get("acao") or {}
+        tipo = acao.get("tipo")
+        if tipo not in ACOES_CARTA:
+            erros.append(f"carta {cid}: acao.tipo deve ser um de {sorted(ACOES_CARTA)}.")
+        elif tipo in ("dinheiro", "cada_jogador", "multa", "reforma", "obra_gratis") and not _inteiro(acao.get("valor"), -300, 300):
+            erros.append(f"carta {cid}: valor entre -300 e 300.")
+        elif tipo == "andar" and not (_inteiro(acao.get("valor"), -6, 6) and acao["valor"]):
+            erros.append(f"carta {cid}: andar de -6 a 6 casas.")
+        elif tipo == "ir_para" and acao.get("casa") not in set(bairros) | set(especiais):
+            erros.append(f"carta {cid}: casa {acao.get('casa')!r} não existe.")
+        elif tipo == "guardar" and acao.get("carta") not in GUARDAVEIS:
+            erros.append(f"carta {cid}: guardar aceita {sorted(GUARDAVEIS)}.")
+        elif tipo == "reforma" and not _inteiro(acao.get("por_bairro", 0), 0, 100):
+            erros.append(f"carta {cid}: por_bairro entre 0 e 100.")
     sobre_bairros = [e for e in dados["eventos"] if (e.get("efeito") or {}).get("valorizacao")]
     if sobre_bairros and not (any(e["efeito"]["valorizacao"] > 0 for e in sobre_bairros)
                               and any(e["efeito"]["valorizacao"] < 0 for e in sobre_bairros)):

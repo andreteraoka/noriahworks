@@ -65,7 +65,8 @@
    "preco": 110,
    "aluguel": 22,
    "melhoria": 60,
-   "descricao": "Zona Norte, na região do Pinheirinho. Um dos maiores bairros da cidade."
+   "descricao": "Zona Norte, na região do Pinheirinho. Um dos maiores bairros da cidade.",
+   "construcao": "casas"
   },
   {
    "id": "jardim-nazare",
@@ -75,7 +76,8 @@
    "preco": 140,
    "aluguel": 28,
    "melhoria": 70,
-   "descricao": "Zona Norte, na região do Bosque."
+   "descricao": "Zona Norte, na região do Bosque.",
+   "construcao": "comercio"
   },
   {
    "id": "nova-esperanca",
@@ -85,7 +87,8 @@
    "preco": 100,
    "aluguel": 20,
    "melhoria": 50,
-   "descricao": "Zona Norte, na região do Céu, perto do Parque da Cidadania."
+   "descricao": "Zona Norte, na região do Céu, perto do Parque da Cidadania.",
+   "construcao": "escola"
   },
   {
    "id": "eldorado",
@@ -95,7 +98,8 @@
    "preco": 130,
    "aluguel": 20,
    "melhoria": 60,
-   "descricao": "Bairro dos anos 1950, entre as zonas Norte e Oeste."
+   "descricao": "Bairro dos anos 1950, entre as zonas Norte e Oeste.",
+   "construcao": "casas"
   },
   {
    "id": "vila-italia",
@@ -105,7 +109,8 @@
    "preco": 160,
    "aluguel": 24,
    "melhoria": 80,
-   "descricao": "Zona Oeste, na região da Cidade da Criança."
+   "descricao": "Zona Oeste, na região da Cidade da Criança.",
+   "construcao": "comercio"
   },
   {
    "id": "sao-jose-operario",
@@ -115,7 +120,8 @@
    "preco": 120,
    "aluguel": 18,
    "melhoria": 60,
-   "descricao": "Zona Oeste, perto do Distrito Industrial."
+   "descricao": "Zona Oeste, perto do Distrito Industrial.",
+   "construcao": "escola"
   },
   {
    "id": "vila-ideal",
@@ -125,7 +131,8 @@
    "preco": 150,
    "aluguel": 24,
    "melhoria": 80,
-   "descricao": "Vizinha do Centro, perto da Vila Curti e do Jardim Paulista."
+   "descricao": "Vizinha do Centro, perto da Vila Curti e do Jardim Paulista.",
+   "construcao": "hospital"
   },
   {
    "id": "boa-vista",
@@ -135,7 +142,8 @@
    "preco": 180,
    "aluguel": 29,
    "melhoria": 90,
-   "descricao": "Região central, ao lado do Centro."
+   "descricao": "Região central, ao lado do Centro.",
+   "construcao": "predios"
   },
   {
    "id": "centro",
@@ -145,7 +153,8 @@
    "preco": 220,
    "aluguel": 35,
    "melhoria": 110,
-   "descricao": "O coração da cidade, com o comércio e o Mercado Municipal."
+   "descricao": "O coração da cidade, com o comércio e o Mercado Municipal.",
+   "construcao": "predios"
   },
   {
    "id": "jardim-yolanda",
@@ -155,7 +164,8 @@
    "preco": 240,
    "aluguel": 41,
    "melhoria": 120,
-   "descricao": "Zona Leste, do outro lado do Parque da Represa Municipal."
+   "descricao": "Zona Leste, do outro lado do Parque da Represa Municipal.",
+   "construcao": "casas"
   },
   {
    "id": "sao-deocleciano",
@@ -165,7 +175,8 @@
    "preco": 170,
    "aluguel": 29,
    "melhoria": 80,
-   "descricao": "Zona Leste, na região da Represa."
+   "descricao": "Zona Leste, na região da Represa.",
+   "construcao": "hospital"
   },
   {
    "id": "santa-regina",
@@ -175,7 +186,8 @@
    "preco": 200,
    "aluguel": 34,
    "melhoria": 100,
-   "descricao": "Residencial planejado na Zona Leste, às margens da Washington Luís."
+   "descricao": "Residencial planejado na Zona Leste, às margens da Washington Luís.",
+   "construcao": "comercio"
   },
   {
    "id": "jardim-tarraf",
@@ -185,7 +197,8 @@
    "preco": 230,
    "aluguel": 44,
    "melhoria": 120,
-   "descricao": "Zona Sul, perto do Rio Preto Shopping."
+   "descricao": "Zona Sul, perto do Rio Preto Shopping.",
+   "construcao": "predios"
   },
   {
    "id": "parque-estoril",
@@ -195,7 +208,8 @@
    "preco": 180,
    "aluguel": 34,
    "melhoria": 90,
-   "descricao": "Bairro tradicional e procurado da Zona Sul."
+   "descricao": "Bairro tradicional e procurado da Zona Sul.",
+   "construcao": "comercio"
   },
   {
    "id": "jardim-vivendas",
@@ -205,7 +219,8 @@
    "preco": 250,
    "aluguel": 48,
    "melhoria": 120,
-   "descricao": "Zona Sul, com prédios e condomínios."
+   "descricao": "Zona Sul, com prédios e condomínios.",
+   "construcao": "casas"
   },
   {
    "id": "quinta-do-golfe",
@@ -215,7 +230,8 @@
    "preco": 500,
    "aluguel": 105,
    "melhoria": 250,
-   "descricao": "Condomínios de alto padrão no sul, na região do HB."
+   "descricao": "Condomínios de alto padrão no sul, na região do HB.",
+   "construcao": "casas"
   },
   {
    "id": "nova-redentora",
@@ -225,7 +241,8 @@
    "preco": 320,
    "aluguel": 67,
    "melhoria": 160,
-   "descricao": "Zona Sul. Um dos bairros mais sofisticados da cidade."
+   "descricao": "Zona Sul. Um dos bairros mais sofisticados da cidade.",
+   "construcao": "predios"
   },
   {
    "id": "eco-village",
@@ -235,7 +252,8 @@
    "preco": 450,
    "aluguel": 94,
    "melhoria": 220,
-   "descricao": "Residencial na Zona Sul, ao longo da Avenida JK."
+   "descricao": "Residencial na Zona Sul, ao longo da Avenida JK.",
+   "construcao": "escola"
   }
  ],
  "especiais": [
@@ -254,11 +272,11 @@
    "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
   },
   {
-   "id": "noticia-2",
-   "tipo": "noticia",
-   "nome": "Notícia da cidade",
-   "curto": "Notícia",
-   "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
+   "id": "imprevisto",
+   "tipo": "carta",
+   "nome": "Imprevisto",
+   "curto": "Imprevisto",
+   "descricao": "Tire uma carta: pode ser sorte ou azar, andar pelo tabuleiro ou guardar para depois."
   },
   {
    "id": "noticia-3",
@@ -272,14 +290,14 @@
    "tipo": "imposto",
    "nome": "IPTU",
    "curto": "IPTU",
-   "descricao": "Pague o imposto de cada bairro e de cada melhoria que você tem."
+   "descricao": "Escolha como pagar: por imóvel, 10% do patrimônio ou recorrer na prefeitura. O dinheiro vai para a Represa."
   },
   {
    "id": "represa",
    "tipo": "descanso",
    "nome": "Represa Municipal",
    "curto": "Represa",
-   "descricao": "Um passeio na Represa: nada acontece."
+   "descricao": "Quem para aqui leva o dinheiro acumulado do IPTU e das multas."
   }
  ],
  "tabuleiro": [
@@ -299,7 +317,7 @@
   "jardim-yolanda",
   "sao-deocleciano",
   "santa-regina",
-  "noticia-2",
+  "imprevisto",
   "jardim-tarraf",
   "parque-estoril",
   "jardim-vivendas",
@@ -797,6 +815,224 @@
     "valorizacao": 10,
     "dinheiro": 0,
     "dinheiro_por_bairro": 0
+   }
+  }
+ ],
+ "cartas": [
+  {
+   "id": "c01",
+   "titulo": "Aniversário",
+   "texto": "É seu aniversário! Cada jogador te dá um presente.",
+   "acao": {
+    "tipo": "cada_jogador",
+    "valor": 30,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c02",
+   "titulo": "Churrasco na laje",
+   "texto": "Você chamou a turma para um churrasco e pagou a conta de todo mundo.",
+   "acao": {
+    "tipo": "cada_jogador",
+    "valor": -25,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c03",
+   "titulo": "Carona de amigo",
+   "texto": "Um amigo te dá carona até a Saída.",
+   "acao": {
+    "tipo": "ir_para",
+    "valor": 0,
+    "casa": "inicio",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c04",
+   "titulo": "Domingo de sol",
+   "texto": "Vá direto para a Represa Municipal.",
+   "acao": {
+    "tipo": "ir_para",
+    "valor": 0,
+    "casa": "represa",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c05",
+   "titulo": "Esqueceu a carteira",
+   "texto": "Volte 3 casas para buscar a carteira.",
+   "acao": {
+    "tipo": "andar",
+    "valor": -3,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c06",
+   "titulo": "Atalho pela marginal",
+   "texto": "O trânsito andou: avance 4 casas.",
+   "acao": {
+    "tipo": "andar",
+    "valor": 4,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c07",
+   "titulo": "Primo corretor",
+   "texto": "Guarde esta carta: o próximo aluguel que você tiver de pagar sai de graça.",
+   "acao": {
+    "tipo": "guardar",
+    "valor": 0,
+    "casa": "",
+    "carta": "vale_aluguel",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c08",
+   "titulo": "Imóvel tombado",
+   "texto": "Guarde esta carta: você fica livre do próximo IPTU.",
+   "acao": {
+    "tipo": "guardar",
+    "valor": 0,
+    "casa": "",
+    "carta": "isencao_iptu",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c09",
+   "titulo": "Quadra na loteria",
+   "texto": "Você acertou a quadra! Receba o prêmio.",
+   "acao": {
+    "tipo": "dinheiro",
+    "valor": 120,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c10",
+   "titulo": "Vistoria da prefeitura",
+   "texto": "Reforma obrigatória: pague 25 por melhoria e 10 por bairro.",
+   "acao": {
+    "tipo": "reforma",
+    "valor": 25,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 10
+   }
+  },
+  {
+   "id": "c11",
+   "titulo": "Calçada quebrada",
+   "texto": "Multa da prefeitura. O dinheiro vai para a Represa.",
+   "acao": {
+    "tipo": "multa",
+    "valor": 60,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c12",
+   "titulo": "Bolão do escritório",
+   "texto": "O bolão do escritório deu certo. Sua parte chegou.",
+   "acao": {
+    "tipo": "dinheiro",
+    "valor": 60,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c13",
+   "titulo": "Celular na piscina",
+   "texto": "O celular caiu na piscina do clube. Compre outro.",
+   "acao": {
+    "tipo": "dinheiro",
+    "valor": -70,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c14",
+   "titulo": "Herança da tia-avó",
+   "texto": "A tia-avó de Mirassol deixou uma herança para você.",
+   "acao": {
+    "tipo": "dinheiro",
+    "valor": 150,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c15",
+   "titulo": "Corrida de aplicativo",
+   "texto": "Chamou um carro e desceu no Centro.",
+   "acao": {
+    "tipo": "ir_para",
+    "valor": 0,
+    "casa": "centro",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c16",
+   "titulo": "Mutirão de amigos",
+   "texto": "Os amigos ajudam na obra: uma melhoria de graça no seu melhor bairro. Sem bairro, receba 50.",
+   "acao": {
+    "tipo": "obra_gratis",
+    "valor": 50,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c17",
+   "titulo": "Estacionou na vaga errada",
+   "texto": "Multa de trânsito. O dinheiro vai para a Represa.",
+   "acao": {
+    "tipo": "multa",
+    "valor": 40,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c18",
+   "titulo": "Caminhada na represa",
+   "texto": "Volte 2 casas e aproveite a paisagem.",
+   "acao": {
+    "tipo": "andar",
+    "valor": -2,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
    }
   }
  ]

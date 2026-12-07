@@ -36,7 +36,7 @@ Regras:
   Sul alto padrão): só ponha num grupo bairros que ficam de fato naquela região, vizinhos entre si.
   Mantenha os ids e as cores dos grupos, porque o mapa do jogo pinta as regiões com elas.
 - O tabuleiro tem exatamente 24 casas: 18 bairros em 6 grupos de 3, e as 6 casas especiais
-  (Saída primeiro, 3 de notícia, IPTU e Represa Municipal). O percurso segue regiões vizinhas
+  (Saída primeiro, 2 de notícia, 1 de Imprevisto, IPTU e Represa Municipal). O percurso segue regiões vizinhas
   (Norte, Oeste, Centro, Represa, Leste, Sul, Sul alto padrão) e os preços sobem ao longo dele.
   Preços entre 60 e 320, aluguel = preço / 10, melhoria = preço / 2.
 - A descrição de cada bairro tem uma frase curta e verdadeira sobre ele (localização na cidade,
@@ -46,6 +46,9 @@ Regras:
   lugares públicos de Rio Preto. Metade boas e metade ruins. Entre 30 e 60 notícias.
 - Notícia de bairro muda só a valorização (-30 a 30); notícia de jogador muda só dinheiro.
   Use {{bairro}} no texto só quando o alvo for bairro_sorteado e {{grupo}} só com grupo_sorteado.
+- Cada bairro tem uma construcao (casas, comercio, predios, escola ou hospital) que combine com ele:
+  bairros residenciais com casas, centros comerciais com comercio ou predios. Use todos os tipos.
+- Mantenha as cartas de Imprevisto atuais (ids, ações e valores); pode reescrever títulos e textos.
 - Mantenha as regras numéricas atuais, a menos que o pedido extra diga outra coisa.
 - Escreva em português do Brasil, em frases curtas.
 """

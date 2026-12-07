@@ -80,7 +80,7 @@ export_app() {
     rm -rf -- "$source"
     staging=$(mktemp -d "$work/checkouts/$app/.staging.XXXXXX")
     git -C "$project_root" archive "$revision" "apps/$app" | tar -x -C "$staging" --strip-components=2
-    rm -f -- "$staging/test_server.py" "$staging/gerar_cidade.py" "$staging/gerar_imagens.py" "$staging/simular.py"
+    rm -f -- "$staging/test_server.py" "$staging/gerar_cidade.py" "$staging/gerar_imagens.py" "$staging/gerar_construcoes.py" "$staging/simular.py"
     chmod -R a+rX "$staging"
     mv -T "$staging" "$source"
   fi

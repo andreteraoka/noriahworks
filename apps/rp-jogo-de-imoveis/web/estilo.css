@@ -422,7 +422,7 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 .status-jogador .cifra strong{font-size:1rem}
 .status-jogador .cifra small{font-size:.62rem}
 .status-jogador.minha .cifra{background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink)}
-@media (max-width:420px){.status-jogador{grid-template-columns:auto 1fr auto}.status-jogador .cifra:last-child{display:none}}
+@media (max-width:420px){.status-jogador{grid-template-columns:auto 1fr auto}.status-jogador .cifra.patrimonio{display:none}}
 .tab-celular{padding:8px}
 .nesta-rodada{text-align:left}
 .nesta-rodada h2{font-size:1.2rem;margin-bottom:8px}
@@ -446,3 +446,51 @@ body:has(.barra-dados) .toast:not(.mostrar){transform:translate(-50%,calc(100% +
   .resultado-texto{font-size:.68rem}
 }
 .obras details summary{cursor:pointer;font-weight:700;margin-top:6px}
+
+/* construções: o desenho cresce a cada melhoria, com bolinhas na cor do dono */
+.casa.construida{justify-content:flex-start}
+.casa .obra-casa{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);height:54%;width:auto;max-width:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));z-index:0}
+.casa.nivel-2 .obra-casa{height:62%}
+.casa.nivel-3 .obra-casa{height:70%}
+.casa.construida .nome-casa,.casa.construida .preco-casa{position:relative;z-index:1}
+.casa.construida .nome-casa{margin-top:24%}
+.casa.construida .preco-casa{background:color-mix(in srgb,var(--surface) 80%,transparent);border-radius:99px;padding:0 4px}
+.casa .niveis{position:absolute;right:3px;bottom:3px;display:flex;gap:2px;z-index:1}
+.casa .niveis i{width:clamp(4px,9cqi,10px);height:clamp(4px,9cqi,10px);border-radius:50%;background:rgba(0,0,0,.18);border:1px solid #fff}
+.casa .niveis i.feito{background:var(--dono)}
+.casa:has(.fichas) .obra-casa{opacity:.55}
+.casa .pote{font-weight:900;font-size:clamp(6px,13cqi,13px);color:var(--ok);background:color-mix(in srgb,var(--surface) 85%,transparent);border-radius:99px;padding:0 4px;margin-top:1px}
+.casa.carta{background:color-mix(in srgb,#8e44ad 14%,var(--surface))}
+
+/* carta de Imprevisto e avisos bons */
+.cartao-noticia.carta{border-left-color:#8e44ad;background:color-mix(in srgb,#8e44ad 8%,var(--surface))}
+.cartao-noticia.carta .etiqueta{color:#8e44ad}
+.resultado.bom{border-color:var(--ok)}
+.resultado.bom .resultado-titulo,.resultado.bom .resultado-valor{color:var(--ok)}
+
+/* IPTU: três opções */
+.opcoes-iptu{display:grid;gap:8px;margin:6px 0 10px}
+.sua-vez .btn.opcao-iptu{width:100%;border-radius:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:10px 14px;text-align:left;line-height:1.2}
+.opcao-iptu strong{font-size:1.02rem}
+.opcao-iptu .valor{font-weight:900;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.opcao-iptu small{grid-column:1/-1;color:var(--muted);font-weight:600}
+.sua-vez.iptu .nota{color:inherit;opacity:.85;margin:0}
+
+/* evolução do bairro (detalhe da casa) e obra oferecida */
+.evolucao{margin:10px 0}
+.evolucao ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.evolucao li{background:var(--bg);border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;opacity:.55}
+.evolucao li.feita{opacity:.85}
+.evolucao li.atual{opacity:1;box-shadow:inset 0 0 0 3px var(--dono,var(--brand));background:color-mix(in srgb,var(--dono,var(--brand)) 12%,var(--surface))}
+.evolucao .obra-img{width:100%;max-width:96px;height:auto;aspect-ratio:1;object-fit:contain}
+.evolucao strong{font-size:.8rem}
+.evolucao small{font-size:.72rem;color:var(--muted);font-weight:700}
+.obra-proxima{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.obra-proxima img{width:84px;height:84px;object-fit:contain}
+.obra-proxima .obra-antes{width:56px;height:56px;opacity:.7}
+.obra-proxima small{flex-basis:100%;text-align:center;font-weight:800}
+.meus-bairros li.com-obra{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.meus-bairros li.com-obra .obra-mini{grid-row:1/3;width:48px;height:48px;object-fit:contain}
+.meus-bairros .obra-nome{color:var(--muted);font-weight:700}
+.guardadas{grid-column:1/-1;margin:2px 0 0;font-size:.8rem;font-weight:800;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.guardadas span{background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);border-radius:99px;padding:1px 8px}

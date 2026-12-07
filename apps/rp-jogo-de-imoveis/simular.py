@@ -38,7 +38,7 @@ def nova_sala(S, jogadores, rodadas):
     sala = {"seq": 0, "versao": 1, "fase": "espera", "partida": 1, "config": {"rodadas": rodadas}, "jogadores": [],
             "ordem": [], "vez": 0, "rodada": 0, "etapa": "rolar", "pendente": None, "imoveis": {},
             "valor": {b: 100 for b in S.BAIRROS}, "propostas": [], "baralho": [], "lance": None, "lance_n": 0,
-            "noticia": None, "noticia_n": 0, "feed": []}
+            "noticia": None, "noticia_n": 0, "feed": [], "pote": 0, "cartas": []}
     for i in range(jogadores):
         S.adicionar_jogador(sala, f"Robô {i + 1}", f"robo{i:012d}", status="liberado")
     S.iniciar_partida(sala)
@@ -49,7 +49,7 @@ def partida(S, jogadores, rodadas, custo, recebido):
     sala = nova_sala(S, jogadores, rodadas)
     inicial = S.REGRAS["dinheiro_inicial"]
     reserva_compra, reserva_obra = inicial * 0.1, inicial * 0.3
-    fonte = {k: collections.Counter() for k in ("salário", "aluguel", "notícias", "IPTU")}
+    fonte = {k: collections.Counter() for k in ("salário", "aluguel", "notícias", "IPTU")}  # IPTU inclui a Represa
     alugueis, lideres, turnos, obras, vendas = [], [], 0, 0, 0
     while sala["fase"] == "jogando":
         j = S.da_vez(sala)
@@ -74,6 +74,12 @@ def partida(S, jogadores, rodadas, custo, recebido):
         if sala["lance"]["para"] < origem:
             delta[j["id"]] -= S.REGRAS["salario"]
             fonte["salário"][j["id"]] += S.REGRAS["salario"]
+        if sala["etapa"] == "iptu":  # paga a opção mais barata (o robô não recorre)
+            opcoes = sala["pendente"]["opcoes"]
+            S.decidir_iptu(sala, j, min(("imovel", "percentual"), key=lambda o: opcoes[o]))
+            delta = {x["id"]: x["dinheiro"] - antes[x["id"]] for x in S.em_jogo(sala)}
+            if sala["lance"]["para"] < origem:
+                delta[j["id"]] -= S.REGRAS["salario"]
         casa = S.TABULEIRO[j["posicao"]]
         if sala["etapa"] in ("comprar", "melhorar"):
             preco = sala["pendente"]["valor"]
@@ -88,7 +94,7 @@ def partida(S, jogadores, rodadas, custo, recebido):
             for k, v in delta.items():
                 fonte["aluguel"][k] += v
         elif casa not in S.BAIRROS:
-            tipo = "notícias" if S.ESPECIAIS[casa]["tipo"] == "noticia" else "IPTU"
+            tipo = "notícias" if S.ESPECIAIS[casa]["tipo"] in ("noticia", "carta") else "IPTU"
             for k, v in delta.items():
                 fonte[tipo][k] += v
         vendas += sum(f["id"] > visto and "ao banco" in f["texto"] for f in sala["feed"])
