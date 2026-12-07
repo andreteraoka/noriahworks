@@ -24,10 +24,12 @@ def aparelho(n):
 
 
 class TestBanco(unittest.TestCase):
-    def test_trezentas_perguntas_em_dez_temas(self):
-        self.assertEqual(len(server.BANCO), 300)
-        self.assertEqual({t["nome"] for t in server.TEMAS}, TEMAS_PEDIDOS)
-        for tema in server.TEMAS:
+    def test_trezentas_perguntas_em_dez_temas_padrao(self):
+        temas_padrao = [t for t in server.TEMAS if t["padrao"]]
+        self.assertEqual(len(server.BANCO), 324)
+        self.assertEqual({t["nome"] for t in temas_padrao}, TEMAS_PEDIDOS)
+        self.assertEqual([t["id"] for t in server.TEMAS if not t["padrao"]], ["encontros-cristaos"])
+        for tema in temas_padrao:
             self.assertEqual(tema["total"], 30, tema["id"])
             # Partida só com perguntas infantis de um tema ainda tem o mínimo.
             self.assertGreaterEqual(tema["infantil"], 10, tema["id"])
@@ -46,7 +48,7 @@ class TestBanco(unittest.TestCase):
             textos.add(p["pergunta"])
 
     def test_escolha_sem_repeticao(self):
-        temas = [t["id"] for t in server.TEMAS]
+        temas = server.TEMAS_PADRAO
         vistas = [set(), set()]
         usadas = []
         vistas_total = set()
@@ -67,7 +69,7 @@ class TestBanco(unittest.TestCase):
         self.assertFalse(set(ids) & vista_por_alguem)
 
     def test_escolha_mistura_temas(self):
-        temas = [t["id"] for t in server.TEMAS]
+        temas = server.TEMAS_PADRAO
         ids = server.escolher_perguntas(temas, "todas", [], [])
         por_tema = {}
         for pid in ids:
@@ -142,16 +144,53 @@ class Base(unittest.TestCase):
 class TestSala(Base):
     def test_rotas_basicas(self):
         status, versao = self.chamar("/api/versao")
-        self.assertEqual((status, versao["perguntas"]), (200, 300))
+        self.assertEqual((status, versao["perguntas"]), (200, 324))
         status, temas = self.chamar("/api/temas", prefixo="/roda-de-perguntas")
-        self.assertEqual((status, len(temas["temas"])), (200, 10))
+        self.assertEqual((status, len(temas["temas"])), (200, 11))
         for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/icone.svg"):
             with urllib.request.urlopen(self.url + "/roda-de-perguntas" + caminho) as resposta:
                 self.assertEqual(resposta.status, 200)
         # Os arquivos de perguntas (com as respostas) não são servidos.
-        for caminho in ("/perguntas/01-portugues.json", "/../perguntas/01-portugues.json", "/server.py"):
+        for caminho in ("/perguntas/01-portugues.json", "/../perguntas/01-portugues.json", "/perguntas/legado/v1.json", "/server.py"):
             status, _ = self.chamar(caminho)
             self.assertEqual(status, 404, caminho)
+
+    def test_encontros_cristaos_exige_selecao_e_comenta_alternativas_na_ordem(self):
+        self.criar()
+        _, estado = self.estado(token=self.token)
+        self.assertEqual(estado["config"]["temas"], list(server.TEMAS_PADRAO))
+        self.assertEqual(self.org("configurar", temas=["encontros-cristaos"])[0], 200)
+        status, estado = self.org("iniciar")
+        self.assertEqual((status, estado["total"]), (200, 15))
+        pergunta = estado["pergunta"]
+        self.assertEqual(pergunta["tema"], "encontros-cristaos")
+        self.assertNotIn("motivos", pergunta)
+        self.assertNotIn("fonte", pergunta)
+        banco = server.BANCO[pergunta["id"]]
+        _, estado = self.responder(0, self.certa())
+        revelada = estado["pergunta"]
+        self.assertEqual(revelada["fonte"], banco["fonte"])
+        self.assertEqual(
+            {revelada["alternativas"][m["alternativa"]]: m["texto"] for m in revelada["motivos"]},
+            dict(zip(banco["erradas"], banco["motivos"])),
+        )
+
+    def test_retomada_preserva_pergunta_do_banco_anterior(self):
+        self.criar()
+        self.assertEqual(self.org("iniciar")[0], 200)
+        sala = server.salas[self.codigo]
+        antiga = server.BANCO_LEGADO["pt01"]
+        ordem = list(reversed(range(len(server.alternativas(antiga)))))
+        sala["perguntas"][0] = {"id": "pt01", "ordem": ordem}
+        server.gravar()
+        server.salas.clear()
+        server.carregar()
+        _, estado = self.estado(token=self.token)
+        self.assertEqual(estado["fase"], "pergunta")
+        self.assertEqual(estado["pergunta"]["texto"], antiga["pergunta"])
+        self.assertEqual(estado["pergunta"]["alternativas"], server.alternativas(antiga)[::-1])
+        _, revelada = self.responder(0, self.certa())
+        self.assertEqual(revelada["pergunta"]["explicacao"], antiga["explicacao"])
 
     def test_partida_completa(self):
         self.criar(joga=True)

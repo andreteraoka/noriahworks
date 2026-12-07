@@ -364,7 +364,13 @@ function listaAlternativas(estado, opcoes = {}) {
 function explicacao(p) {
   return h("div", { class: "explicacao" },
     h("strong", {}, `Resposta: ${LETRAS[p.certa]}) ${p.alternativas[p.certa]}`),
-    h("p", {}, p.explicacao));
+    h("p", {}, p.explicacao),
+    p.motivos ? h("dl", { class: "explicacao-alternativas" }, p.motivos.map(({ alternativa, texto }) => [
+      h("dt", {}, `${LETRAS[alternativa]}) ${p.alternativas[alternativa]}`),
+      h("dd", {}, texto),
+    ])) : null,
+    p.fonte ? h("p", { class: "nota" }, h("a", { href: p.fonte.url, target: "_blank", rel: "noopener noreferrer" },
+      p.fonte.referencia)) : null);
 }
 
 function painelPlacar(estado, titulo = "Placar", limite = 0) {
@@ -409,12 +415,13 @@ function painelFeed(estado) {
 
 function resumoRegras(estado) {
   const c = estado.config;
-  const todos = c.temas.length === estado.temas.length;
+  const padrao = estado.temas.filter((t) => t.padrao !== false).map((t) => t.id);
+  const todos = c.temas.length === padrao.length && padrao.every((id) => c.temas.includes(id));
   return h("section", { class: "painel" },
     h("h2", {}, "Regras da partida"),
     h("p", {}, `15 perguntas · ${c.tempo ? `${c.tempo} s para responder` : "sem limite de tempo"} · ${c.faixa_nome}`),
     h("p", { class: "nota" }, "Acerto vale 100 pontos", c.tempo ? ", mais um bônus de até 50 para quem responde rápido." : "."),
-    h("ul", { class: "temas-lista" }, todos ? h("li", {}, "Todos os temas") : c.temas_nomes.map((n) => h("li", {}, n))));
+    h("ul", { class: "temas-lista" }, todos ? h("li", {}, "Todos os temas padrão") : c.temas_nomes.map((n) => h("li", {}, n))));
 }
 
 // ------------------------------------------------------------ telas
@@ -796,9 +803,10 @@ function painelRegras(estado) {
             }
             acao("configurar", { temas: novos });
           } }),
-          h("span", {}, t.nome, " ", h("small", {}, `(${infantil ? t.infantil : t.total})`))))),
+          h("span", {}, t.nome, " ", h("small", {}, `(${infantil ? t.infantil : t.total})`),
+            t.padrao === false ? h("small", {}, " · opcional") : null)))),
       h("p", { class: "acoes", style: "margin-top:8px" },
-        h("button", { class: "btn pequeno", type: "button", onclick: () => acao("configurar", { temas: estado.temas.map((t) => t.id) }) }, "Marcar todos"))),
+        h("button", { class: "btn pequeno", type: "button", onclick: () => acao("configurar", { temas: estado.temas.filter((t) => t.padrao !== false || ativos.has(t.id)).map((t) => t.id) }) }, "Marcar temas padrão"))),
     h("fieldset", {},
       h("legend", {}, "Para quem"),
       h("div", { class: "faixas" },
