@@ -37,7 +37,7 @@ base_compose=(docker compose --project-directory "$workdir" -p noriahworks -f "$
 live_compose=("${base_compose[@]}" -f "$override")
 "${live_compose[@]}" config --quiet
 
-public_routes=('/' '/style.css' '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/api/versao')
+public_routes=('/' '/style.css' '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/api/versao')
 check_live() {
   local route
   for route in "${public_routes[@]}"; do

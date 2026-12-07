@@ -1,6 +1,6 @@
 # Implantação dos aplicativos na VPS
 
-A configuração neste diretório prepara os três aplicativos em uma porta local da VPS, antes da troca das rotas públicas. O portal em produção é gerenciado separadamente pelo `compose.yaml` na raiz.
+A configuração neste diretório prepara os aplicativos em uma porta local da VPS, antes da troca das rotas públicas. O portal em produção é gerenciado separadamente pelo `compose.yaml` na raiz.
 
 ## Origem das versões
 
@@ -9,6 +9,7 @@ A configuração neste diretório prepara os três aplicativos em uma porta loca
 | Engenharia Livre | `andreteraoka/engenharia-livre` | `engenharia-livre-source.zip`, com `dist/` |
 | Radar de IFs | `andreteraoka/dados-bcb-radar-ifs` | `dist/` da branch `main` |
 | Brincadeira dos Números | este repositório | `apps/brincadeira-dos-numeros/`, exportada da última revisão que alterou a pasta |
+| Roda de Perguntas | este repositório | `apps/roda-de-perguntas/`, exportada da última revisão que alterou a pasta |
 | Santa Bruma — Decisões | `andreteraoka/santa-bruma` | `web_campaign.py` da revisão a migrar. A VPS publica `claude/eager-lovelace-ky5w7t` (0.10.1); o blueprint do Render ainda aponta para `claude/inspiring-faraday-hrc6m6`. |
 
 Use checkouts Git na VPS. Dê à VPS acesso de leitura a cada repositório privado com uma chave de deploy própria, a partir do GitHub. Mantenha as chaves e os checkouts fora dos diretórios de arquivos públicos. Confirme as revisões de origem antes de publicar. Para Santa Bruma, prefira um checkout separado para cada revisão implantada.
@@ -54,14 +55,14 @@ curl -fsSL https://raw.githubusercontent.com/andreteraoka/noriahworks/main/deplo
 
 Depois da publicação, `/engenharia-livre/versao.json`, `/radar-ifs/versao.json` e `/api/versao` (Santa Bruma) mostram o commit no ar. O registro fica em `/var/log/noriahworks-autodeploy.log`, e o último resultado em `/srv/noriahworks/state/ultimo-resultado`. Um pedido com falha não é repetido. Para tentar de novo, use uma linha nova em `deploy/PUBLICAR`. O mecanismo não usa chaves novas: aproveita as chaves de leitura em `/root/.ssh/noriahworks-deploy/` e mantém o projeto Compose `noriahworks-apps` com o mesmo volume de partidas. Como o checkout de controle segue a `main`, alterações em `deploy/` chegam à VPS na verificação seguinte.
 
-Quando `compose.live.override.yaml` difere da cópia aplicada (`/srv/noriahworks/state/override-aplicado.yaml`), o timer executa também `deploy/promote.sh` depois do `stage.sh`. O script valida o Caddyfile num contêiner descartável, grava em `/srv/noriahworks/state/override-anterior.json` o comando do Caddy em execução, recria só o Caddy público e testa as rotas HTTPS. Se algo falhar, volta ao comando anterior. O `stage.sh` recria o gateway interno quando `apps.caddy` ou `Caddyfile.stage` mudam, porque os arquivos montados no contêiner não acompanham o checkout. As salas da Brincadeira dos Números ficam no volume `brincadeira_salas` e duram 12 horas sem uso.
+Quando `compose.live.override.yaml` difere da cópia aplicada (`/srv/noriahworks/state/override-aplicado.yaml`), o timer executa também `deploy/promote.sh` depois do `stage.sh`. O script valida o Caddyfile num contêiner descartável, grava em `/srv/noriahworks/state/override-anterior.json` o comando do Caddy em execução, recria só o Caddy público e testa as rotas HTTPS. Se algo falhar, volta ao comando anterior. O `stage.sh` recria o gateway interno quando `apps.caddy` ou `Caddyfile.stage` mudam, porque os arquivos montados no contêiner não acompanham o checkout. As salas da Brincadeira dos Números e da Roda de Perguntas ficam nos volumes `brincadeira_salas` e `roda_salas` e duram 12 horas sem uso.
 
 ## Publicar no domínio após a validação
 
 Na VPS, execute `bash deploy/promote.sh` a partir do checkout deste repositório. O script cria uma partida de teste e verifica se ela pode ser retomada após reiniciar o contêiner do Santa Bruma. Em seguida, guarda uma cópia do Compose ativo e aplica `compose.live.override.yaml` ao serviço do Caddy público. Se um teste HTTPS falhar, tenta restaurar a configuração anterior a partir do Compose original.
 
-O Caddy público encaminha as rotas dos quatro projetos ao gateway interno do Compose `noriahworks-apps` e continua servindo a home pelo sincronizador do portal. Os certificados permanecem no volume existente. As rotas de compatibilidade `/web/*`, `/assets/*` e os endpoints de API declarados no Caddy ficam vinculados ao Santa Bruma até que o jogo suporte um prefixo nativo.
+O Caddy público encaminha as rotas dos cinco projetos ao gateway interno do Compose `noriahworks-apps` e continua servindo a home pelo sincronizador do portal. Os certificados permanecem no volume existente. As rotas de compatibilidade `/web/*`, `/assets/*` e os endpoints de API declarados no Caddy ficam vinculados ao Santa Bruma até que o jogo suporte um prefixo nativo.
 
 O teste de persistência cobre partidas novas no volume da VPS. A transferência de partidas do Render é uma operação separada e depende dos arquivos salvos na hospedagem de origem.
 
-Atualize os três aplicativos executando `bash deploy/stage.sh` novamente. O script busca as revisões do GitHub e mantém o volume de saves. Para reaplicar o Caddy público pelo terminal, use `bash deploy/promote.sh`. A configuração adicional precisa acompanhar eventuais reimplantações do projeto do portal pelo Docker Manager.
+Atualize os aplicativos executando `bash deploy/stage.sh` novamente. O script busca as revisões do GitHub e mantém o volume de saves. Para reaplicar o Caddy público pelo terminal, use `bash deploy/promote.sh`. A configuração adicional precisa acompanhar eventuais reimplantações do projeto do portal pelo Docker Manager.

@@ -52,9 +52,32 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: ["ALL"]
+  roda-perguntas:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      RODA_HOST: "0.0.0.0"
+      RODA_PORT: "8020"
+      RODA_REVISION: "${NORIAH_RODA_REVISION:-}"
+      RODA_DATA_DIR: "/var/lib/roda"
+    volumes:
+      - ${NORIAH_RODA_SOURCE:?Defina NORIAH_RODA_SOURCE}:/app:ro,Z
+      - roda_salas:/var/lib/roda
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8020/api/versao', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
 volumes:
   santa_bruma_saves:
   brincadeira_salas:
+  roda_salas:
 networks:
   default:
     name: noriahworks-apps

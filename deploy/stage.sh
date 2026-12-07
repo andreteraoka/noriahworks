@@ -64,26 +64,36 @@ NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/eager-lovelace-ky5w7t)
 export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 
-# Brincadeira dos Números: o código fica neste repositório, em apps/. Exporta a última
-# revisão que alterou a pasta, sem os testes, para um diretório por revisão.
-export NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE
-NORIAH_BRINCADEIRA_REVISION=$(git -C "$project_root" log -1 --format=%H -- apps/brincadeira-dos-numeros)
-if [ -z "$NORIAH_BRINCADEIRA_REVISION" ]; then
-  printf 'Execute a partir de um checkout Git com apps/brincadeira-dos-numeros.\n' >&2
-  exit 1
-fi
-NORIAH_BRINCADEIRA_SOURCE="$work/checkouts/brincadeira-dos-numeros/$NORIAH_BRINCADEIRA_REVISION"
-if [ ! -f "$NORIAH_BRINCADEIRA_SOURCE/server.py" ]; then
-  install -d -m 0755 "$work/checkouts/brincadeira-dos-numeros"
-  rm -rf -- "$NORIAH_BRINCADEIRA_SOURCE"
-  staging=$(mktemp -d "$work/checkouts/brincadeira-dos-numeros/.staging.XXXXXX")
-  git -C "$project_root" archive "$NORIAH_BRINCADEIRA_REVISION" apps/brincadeira-dos-numeros \
-    | tar -x -C "$staging" --strip-components=2
-  rm -f -- "$staging/test_server.py"
-  chmod -R a+rX "$staging"
-  mv -T "$staging" "$NORIAH_BRINCADEIRA_SOURCE"
-fi
+# Aplicativos mantidos neste repositório, em apps/ (Brincadeira dos Números e Roda de
+# Perguntas). Exporta a última revisão que alterou cada pasta, sem os testes, para um
+# diretório por revisão. Imprime "revisão diretório".
+export_app() {
+  local app=$1 revision source staging
+  revision=$(git -C "$project_root" log -1 --format=%H -- "apps/$app")
+  if [ -z "$revision" ]; then
+    printf 'Execute a partir de um checkout Git com apps/%s.\n' "$app" >&2
+    exit 1
+  fi
+  source="$work/checkouts/$app/$revision"
+  if [ ! -f "$source/server.py" ]; then
+    install -d -m 0755 "$work/checkouts/$app"
+    rm -rf -- "$source"
+    staging=$(mktemp -d "$work/checkouts/$app/.staging.XXXXXX")
+    git -C "$project_root" archive "$revision" "apps/$app" | tar -x -C "$staging" --strip-components=2
+    rm -f -- "$staging/test_server.py"
+    chmod -R a+rX "$staging"
+    mv -T "$staging" "$source"
+  fi
+  printf '%s %s\n' "$revision" "$source"
+}
+
+export NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE NORIAH_RODA_REVISION NORIAH_RODA_SOURCE
+read -r NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE < <(export_app brincadeira-dos-numeros)
+[ -n "$NORIAH_BRINCADEIRA_SOURCE" ] || exit 1
 printf 'Brincadeira dos Números %s\n' "$NORIAH_BRINCADEIRA_REVISION"
+read -r NORIAH_RODA_REVISION NORIAH_RODA_SOURCE < <(export_app roda-de-perguntas)
+[ -n "$NORIAH_RODA_SOURCE" ] || exit 1
+printf 'Roda de Perguntas %s\n' "$NORIAH_RODA_REVISION"
 
 python3 "$project_root/deploy/prepare_static.py" \
   --engenharia "$engineering" --radar "$radar" --releases "$NORIAH_RELEASES"
@@ -109,7 +119,7 @@ if ! "${compose[@]}" exec -T gateway cat /etc/caddy/apps.caddy | cmp -s - "$proj
   "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 60 gateway
 fi
 
-for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao'; do
+for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao'; do
   curl --fail --silent --show-error --retry 3 --retry-connrefused --max-time 15 \
     --output /dev/null "http://127.0.0.1:18080$route"
   printf 'OK %s\n' "$route"
@@ -118,7 +128,7 @@ done
 # Limpeza depois dos testes: remove checkouts e releases de revisões anteriores.
 # Mantém as revisões recém-publicadas e qualquer caminho montado por um contêiner em
 # execução. Não toca em volumes do Docker (as partidas do Santa Bruma e as salas da
-# Brincadeira dos Números ficam intactas).
+# Brincadeira dos Números e da Roda de Perguntas ficam intactas).
 # Uma falha aqui só gera aviso: a publicação já foi validada.
 mounted=
 
@@ -157,9 +167,10 @@ cleanup() {
     git -C "$mirror" reflog expire --expire=now --all
     git -C "$mirror" gc --quiet --prune=now
   done
-  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/; do
+  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/ "$work/checkouts/roda-de-perguntas"/*/; do
     dir=${dir%/}
-    [ -d "$dir" ] && [ "$dir" != "$NORIAH_BRINCADEIRA_SOURCE" ] || continue
+    [ -d "$dir" ] || continue
+    case "$dir" in "$NORIAH_BRINCADEIRA_SOURCE" | "$NORIAH_RODA_SOURCE") continue ;; esac
     if in_use "$dir"; then
       printf 'Mantido (em uso): %s\n' "$dir"
       continue

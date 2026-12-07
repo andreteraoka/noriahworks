@@ -20,6 +20,14 @@ handle_path /brincadeira-dos-numeros/* {
   }
 }
 
+# Roda de Perguntas: mesmo arranjo da Brincadeira dos Números.
+redir /roda-de-perguntas /roda-de-perguntas/ 308
+handle_path /roda-de-perguntas/* {
+  reverse_proxy roda-perguntas:8020 {
+    header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+  }
+}
+
 @santa_start path /santa-bruma /santa-bruma/ /decisoes
 redir @santa_start /santa-bruma/decisoes 308
 handle /santa-bruma/decisoes {
