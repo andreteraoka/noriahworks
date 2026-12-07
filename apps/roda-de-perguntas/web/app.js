@@ -133,16 +133,26 @@ async function enviar(caminho, corpo = {}) {
   return dados;
 }
 
-async function acao(nome, extra = {}) {
-  if (app.enviando) return;
-  app.enviando = true;
-  try {
-    aplicar(await enviar(`salas/${app.codigo}/organizador`, { acao: nome, ...extra }));
-  } catch (erro) {
-    avisar(erro.message, "erro");
-  } finally {
-    app.enviando = false;
+// As ações do organizador vão em fila: um toque durante o envio anterior não se perde.
+// Toque duplo em "Próxima pergunta" ou "Revelar" não repete a ação.
+let filaAcoes = Promise.resolve();
+const acoesNaFila = new Set();
+const ACOES_UNICAS = new Set(["iniciar", "revelar", "proxima", "encerrar", "nova_partida"]);
+function acao(nome, extra = {}) {
+  if (ACOES_UNICAS.has(nome)) {
+    if (acoesNaFila.has(nome)) return filaAcoes;
+    acoesNaFila.add(nome);
   }
+  filaAcoes = filaAcoes.then(async () => {
+    try {
+      aplicar(await enviar(`salas/${app.codigo}/organizador`, { acao: nome, ...extra }));
+    } catch (erro) {
+      avisar(erro.message, "erro");
+    } finally {
+      acoesNaFila.delete(nome);
+    }
+  });
+  return filaAcoes;
 }
 
 async function responder(indice) {
