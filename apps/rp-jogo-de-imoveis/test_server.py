@@ -288,11 +288,15 @@ class TestHTTP(Base):
         status, dados = self.chamar("/api/cidade")
         self.assertEqual(status, 200)
         self.assertNotIn("eventos", dados)  # o baralho não vai para os aparelhos
-        for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/mapa.svg", "/sons/tema.mp3",
+        self.assertEqual([lugar["id"] for lugar in dados["lugares"]],
+                         ["catedral", "represa", "cristo", "ponte", "estacao", "rodoviaria", "teixeirao"])
+        self.assertTrue(all(lugar["nome"] and lugar["local"] and lugar["texto"] and lugar["fontes"] for lugar in dados["lugares"]))
+        for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/sons/tema.mp3",
+                        *(f"/lugares/{lugar['id']}.webp" for lugar in dados["lugares"]),
                         *(f"/personagens/{p}{sufixo}.webp" for p in server.PERSONAGENS for sufixo in ("", "-rosto"))):
             with urllib.request.urlopen(self.url + "/rp-jogo-de-imoveis" + caminho) as resposta:
                 self.assertEqual(resposta.status, 200)
-        for caminho in ("/cidade/rio-preto.json", "/server.py", "/../server.py", "/dados/salas.json"):
+        for caminho in ("/cidade/rio-preto.json", "/cidade/lugares.json", "/server.py", "/../server.py", "/dados/salas.json"):
             with self.assertRaises(urllib.error.HTTPError):
                 urllib.request.urlopen(self.url + caminho)
 
@@ -370,7 +374,7 @@ class TestHTTP(Base):
         self.assertEqual(len(cores), 3)
         for personagem, cor in cores.items():
             self.assertEqual(cor, server.PERSONAGENS[personagem]["cor"])
-        status, _ = entrar(1, "Bia", "morgage")
+        status, _ = entrar(1, "Bia", "mortgage")
         self.assertEqual(status, 409)  # durante a partida, não troca
         status, dados = self.chamar("/api/cidade")
         self.assertEqual([p["id"] for p in dados["personagens"]], list(server.PERSONAGENS))

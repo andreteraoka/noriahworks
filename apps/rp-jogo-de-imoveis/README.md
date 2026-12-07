@@ -6,7 +6,7 @@ Jogo de compra e venda de bairros de São José do Rio Preto para a família. O 
 
 ## Como funciona
 
-- **Personagens.** Seis personagens fixos, cada um com a sua cor: Vovô Salim, Madame Arlete, Manoel Portuga, Enzo Z, Morgage Bank e Lavador Cítrico. Cada pessoa escolhe um ao entrar (um por pessoa; quem não escolhe recebe um livre) e pode trocar até a partida começar. O rosto do personagem é a ficha no tabuleiro.
+- **Personagens.** Seis personagens fixos, cada um com a sua cor: Vovô Salim, Madame Arlete, Manoel Portuga, Enzo Z, Mortgage Bank e Lavador Cítrico. Cada pessoa escolhe um ao entrar (um por pessoa; quem não escolhe recebe um livre) e pode trocar até a partida começar. O rosto do personagem é a ficha no tabuleiro.
 - **Sala.** O organizador abre a sala e escolhe se também joga. A entrada segue o modelo da Roda de Perguntas: QR Code, só o nome, um aparelho por pessoa, e o organizador libera quem entra. De 2 a 6 jogadores.
 - **Tabuleiro.** 24 casas no contorno de uma grade 7 × 7: 18 bairros em 6 grupos de 3, um por região da cidade (Zona Norte, Zona Oeste, Centro, Zona Leste, Zona Sul e Sul alto padrão), a Saída, 3 casas de Notícia, o IPTU e a Represa Municipal (descanso). Toque numa casa para ver dono, valor, aluguel e melhorias.
 - **Vez.** Quem está na vez joga dois dados no celular e anda. Bairro à venda: compra ou passa. Bairro de outra pessoa: paga o aluguel na hora. Bairro próprio: pode fazer uma melhoria (até 3), que multiplica o aluguel por 3, 6 e 10. Quem tem o grupo inteiro cobra aluguel em dobro nos bairros sem melhoria. Passar pela Saída rende o salário.
@@ -18,8 +18,8 @@ Jogo de compra e venda de bairros de São José do Rio Preto para a família. O 
 
 ## Visual, sons e música
 
-- `web/mapa.svg` é um mapa estilizado de Rio Preto, sem escala, com as seis regiões pintadas nas cores dos grupos, o Rio Preto, a Represa Municipal, a BR-153 e a Washington Luís. Aparece na capa e no centro do tabuleiro. Se os ids ou as cores dos grupos mudarem, ajuste o SVG.
-- `web/personagens/<id>.webp` (figura, 480 px) e `<id>-rosto.webp` (ficha, 240 px) foram gerados por IA de imagem a partir de descrições originais, todos no mesmo estilo de boneco colecionável. Os ids ficam em `PERSONAGENS` no `server.py`.
+- **Álbum de Rio Preto.** Sete cartões-postais em estilo de maquete de brinquedo mostram lugares famosos da cidade: Catedral de São José, Represa Municipal, Cristo Redentor, Ponte Estaiada, Estação Ferroviária, Terminal Rodoviário e Teixeirão. Cada um tem nome, onde fica, um pouco da história e as fontes. Na capa, o álbum troca de foto a cada 8 s; no centro do tabuleiro, a cada 20 s, atrás da vez, dos dados e das notícias. Tocar na legenda abre o álbum completo. Os textos ficam em `cidade/lugares.json` e as imagens em `web/lugares/<id>.webp`; o servidor só mostra os lugares que têm imagem.
+- `web/personagens/<id>.webp` (figura, 480 px) e `<id>-rosto.webp` (ficha, 240 px) foram gerados por IA de imagem a partir de descrições originais (a figura do Vovô Salim foi refeita com a API de imagens da OpenAI), todos no mesmo estilo de boneco colecionável. Os ids ficam em `PERSONAGENS` no `server.py`.
 - Os efeitos sonoros (dados, compra, aluguel, melhoria, notícia boa ou ruim, vez, proposta, negócio, rodada e vitória) são sintetizados no navegador com Web Audio, sem arquivos. A TV toca o que acontece na mesa; o celular toca só o que é da própria pessoa.
 - `web/sons/tema.mp3` é a música ambiente (instrumental de 30 s em loop, gerada por IA de música). Liga sozinha na tela do organizador e fica desligada nos celulares; os botões 🎵 e 🔊 do topo ligam e desligam música e efeitos, e a escolha fica no aparelho. Os navegadores só liberam o som depois do primeiro toque na tela. A música abaixa enquanto a voz lê as notícias.
 
@@ -45,6 +45,18 @@ Cada notícia tem um alvo e um efeito:
 | `todos_jogadores` | vazio | `dinheiro` |
 
 O servidor lê o arquivo ao iniciar. Se um bairro for incluído ou removido, as partidas em andamento voltam para a sala de espera na próxima reinicialização.
+
+### Imagens do álbum com a API da OpenAI
+
+`gerar_imagens.py` pede cada cartão-postal à API de imagens da OpenAI (`/v1/images/edits`), mandando as figuras dos personagens como referência de estilo, e grava `web/lugares/<id>.webp`. O prompt de cada lugar fica no campo `cena` de `cidade/lugares.json`. Assim como o `gerar_cidade.py`, o script roda no computador de quem cuida do conteúdo, precisa do Pillow e não vai para a VPS. A chave fica só na variável de ambiente.
+
+```sh
+export OPENAI_API_KEY=...
+python3 gerar_imagens.py                        # gera os lugares que ainda não têm imagem
+python3 gerar_imagens.py catedral --qualidade high
+```
+
+Para incluir um lugar novo, acrescente-o a `cidade/lugares.json` e rode o script.
 
 ### Revisar ou ampliar com a API da OpenAI
 

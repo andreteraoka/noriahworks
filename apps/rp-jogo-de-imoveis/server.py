@@ -47,7 +47,7 @@ PERSONAGENS = {
     "arlete": {"nome": "Madame Arlete", "cor": "#8e44ad"},
     "manoel": {"nome": "Manoel Portuga", "cor": "#e63946"},
     "enzo": {"nome": "Enzo Z", "cor": "#ff7ab6"},
-    "morgage": {"nome": "Morgage Bank", "cor": "#2a7de1"},
+    "mortgage": {"nome": "Mortgage Bank", "cor": "#2a7de1"},
     "citrico": {"nome": "Lavador Cítrico", "cor": "#2a9d5c"},
 }
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -58,6 +58,12 @@ MOEDA = CIDADE["moeda"]
 GRUPOS = {g["id"]: g for g in CIDADE["grupos"]}
 BAIRROS = {b["id"]: b for b in CIDADE["bairros"]}
 ESPECIAIS = {e["id"]: e for e in CIDADE["especiais"]}
+# Álbum de cartões-postais: lugares famosos de Rio Preto, com imagem em web/lugares/<id>.webp.
+LUGARES = [
+    {campo: lugar[campo] for campo in ("id", "nome", "local", "texto", "fontes")}
+    for lugar in json.loads((modulo_cidade.PASTA / "lugares.json").read_text("utf-8"))
+    if (WEB / "lugares" / f"{lugar['id']}.webp").is_file()
+]
 TABULEIRO = CIDADE["tabuleiro"]
 EVENTOS = {e["id"]: e for e in CIDADE["eventos"]}
 DO_GRUPO = {gid: [b for b in BAIRROS if BAIRROS[b]["grupo"] == gid] for gid in GRUPOS}
@@ -938,6 +944,7 @@ def cidade_publica():
         "grupos": CIDADE["grupos"], "bairros": CIDADE["bairros"], "especiais": CIDADE["especiais"],
         "tabuleiro": TABULEIRO, "noticias": len(EVENTOS),
         "personagens": [{"id": p, **dados} for p, dados in PERSONAGENS.items()],
+        "lugares": LUGARES,
     }
 
 

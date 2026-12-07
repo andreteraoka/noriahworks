@@ -1,0 +1,65 @@
+[
+ {
+  "id": "catedral",
+  "nome": "Catedral de São José",
+  "local": "Centro, na Rua Siqueira Campos",
+  "texto": "A igreja antiga, abençoada em 1914, deu lugar a uma catedral moderna: a obra começou nos anos 1970 e as primeiras missas foram em 1979. Em 2025 a diocese de Rio Preto virou arquidiocese.",
+  "personagens": ["arlete"],
+  "cena": "A large modern 1970s concrete Catholic cathedral with clean geometric lines, a tall triangular front and a simple cross on top, on a leafy downtown square of a sunny Brazilian interior city, with benches, palm trees and pigeons. A tiny glamorous lady figurine walks on the square holding her fan.",
+  "fontes": ["https://ihggsjrp.blogspot.com/p/catedral.html", "https://www.migalhas.com.br/drpintassilgo/23503/sao-jose-do-rio-preto/historico-da-cidade", "https://en.wikipedia.org/wiki/Archdiocese_of_S%C3%A3o_Jos%C3%A9_do_Rio_Preto"]
+ },
+ {
+  "id": "represa",
+  "nome": "Represa Municipal",
+  "local": "Parque da Represa, no Jardim Estrela",
+  "texto": "Inaugurada em 1955 para abastecer a cidade de água, virou parque e um dos cartões-postais de Rio Preto, com pista de caminhada em volta dos lagos. Em 2007 foi votada uma das sete maravilhas da cidade.",
+  "personagens": ["enzo"],
+  "cena": "A calm blue urban lake park at golden hour, with a long walking and cycling path along the shore, palm trees, grass, ducks on the water and joggers, city buildings in the background. A tiny teenager figurine takes a selfie by the water.",
+  "fontes": ["https://repositorio.unesp.br/server/api/core/bitstreams/a1f3efaf-0565-4e18-99f0-1040e8dd2992/content", "https://www.quintoandar.com.br/guias/?p=469894", "https://www.buser.com.br/destinos/pontos-turisticos/sp/sao-jose-do-rio-preto"]
+ },
+ {
+  "id": "cristo",
+  "nome": "Cristo Redentor",
+  "local": "No alto da Vila Maceno",
+  "texto": "Réplica de 15,3 metros do Cristo do Rio de Janeiro, inaugurada na véspera do Natal de 1957 num dos pontos mais altos da cidade. A obra levou quatro meses.",
+  "personagens": ["salim"],
+  "cena": "A white statue of Christ with open arms, about five stories tall, standing on a pedestal on top of a small green hill in a residential neighborhood of low colorful houses, under a clear blue sky. A tiny grandfather figurine looks up at the statue, smiling.",
+  "fontes": ["https://www.diariodaregiao.com.br/m/a-historica-vila-maceno.1791646190689", "https://rmriopreto.com.br/cristo-redentor/", "https://biblioteca.ibge.gov.br/index.php/biblioteca-catalogo?view=detalhes&id=444603"]
+ },
+ {
+  "id": "ponte",
+  "nome": "Ponte Estaiada",
+  "local": "Sobre a Represa, na Av. Sabino Cardoso Filho",
+  "texto": "Liga os dois lados da Represa Municipal até a Av. Nadima Damha, passando sobre o lago. Já foi largada de etapa da Volta Ciclística Internacional do Estado de São Paulo.",
+  "personagens": ["mortgage"],
+  "cena": "A modern white cable-stayed bridge with one tall pylon and fan-shaped cables crossing a blue lake, with cars and cyclists on the deck, palm trees on the banks and a sunset sky. A tiny banker figurine with a briefcase stands on the sidewalk admiring the view.",
+  "fontes": ["https://www.diariodaregiao.com.br/artigo/mudanca-de-trafego-na-ponte-estaiada-entra-em-vigor-em-rio-preto-1.2070954", "https://grupoportaldenoticias.com.br/sao-jose-do-rio-preto-veja-como-fica-o-transito-por-conta-da-volta-ciclistica-internacional/"]
+ },
+ {
+  "id": "estacao",
+  "nome": "Estação Ferroviária",
+  "local": "Linha da antiga Estrada de Ferro Araraquarense",
+  "texto": "Os trilhos da Araraquarense chegaram em 1912 e mudaram a história da cidade: com o trem, Rio Preto virou a capital da região, ponto de partida do café e do comércio para o noroeste paulista.",
+  "personagens": ["manoel"],
+  "cena": "An early 20th-century Brazilian railway station with a long platform, cream walls, red tile roof and arched windows, an old steam locomotive with passenger cars stopped at the platform, coffee sacks on a cart. A tiny baker figurine carries bread along the platform.",
+  "fontes": ["https://en.wikipedia.org/wiki/S%C3%A3o_Jos%C3%A9_do_Rio_Preto", "https://visitesaopaulo.com/sao-jose-do-rio-preto-conheca-a-historia-da-cidade/", "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1910/decreto-1865-26.04.1910.html"]
+ },
+ {
+  "id": "rodoviaria",
+  "nome": "Terminal Rodoviário",
+  "local": "Rua Pedro Amaral, perto do Centro",
+  "texto": "Em funcionamento desde 1973, recebe ônibus de todo o país. Rio Preto fica no cruzamento da BR-153 com a Rodovia Washington Luís, por isso é caminho para muita gente.",
+  "personagens": [],
+  "cena": "A busy 1970s Brazilian intercity bus terminal with a wide concrete canopy roof, colorful coaches parked at the numbered bays, travelers with suitcases, a snack kiosk and a newsstand, warm afternoon light.",
+  "fontes": ["https://www.buson.com.br/rodoviaria-sao-jose-do-rio-preto-sp"]
+ },
+ {
+  "id": "teixeirao",
+  "nome": "Teixeirão, estádio do América",
+  "local": "Estádio Benedito Teixeira, casa do América Futebol Clube",
+  "texto": "Inaugurado em 10 de fevereiro de 1996, com mais de 17 mil pagantes num jogo contra o São Paulo. Foi palco do título brasileiro do Santos em 2004 e, em 2026, viu a volta do América aos jogos profissionais.",
+  "personagens": ["citrico"],
+  "cena": "A big concrete football stadium seen from above with red and white stands, a bright green pitch with white lines, floodlight towers and fans waving red and white flags. A tiny orange-headed mascot figurine cheers on the edge of the pitch wearing a red and white scarf.",
+  "fontes": ["https://en.wikipedia.org/wiki/Teixeir%C3%A3o", "https://trivela.com.br/brasil/teixeira-abandonado-america-rio-preto/", "https://en.wikipedia.org/wiki/Am%C3%A9rica_Futebol_Clube_(SP)"]
+ }
+]

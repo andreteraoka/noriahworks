@@ -80,6 +80,7 @@ const app = {
   codigo: (parametros.get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4),
   token: null,
   cidade: null,
+  postal: null,
   estado: null,
   versao: 0,
   tela: null,
@@ -602,7 +603,8 @@ function centroTabuleiro(estado) {
     const decidindo = estado.etapa === "comprar" ? " · decidindo a compra" : estado.etapa === "melhorar" ? " · decidindo a melhoria" : "";
     titulo = h("p", { class: "vez-de" }, avatar(vez.personagem, "grande"), h("span", {}, `Vez de ${vez.nome}`, decidindo ? h("small", {}, decidindo.slice(3)) : null));
   }
-  return h("div", { class: "centro-tab" + (estado.fase !== "jogando" ? " mapa-livre" : "") },
+  return h("div", { class: "centro-tab" + (estado.fase !== "jogando" ? " livre" : "") },
+    estado.exemplo ? null : postalDoTabuleiro(),
     estado.fase === "jogando" ? h("p", { class: "rodada" }, `Rodada ${estado.rodada} de ${estado.config.rodadas}`) : null,
     titulo,
     dados(estado),
@@ -660,6 +662,102 @@ function fecharModal() {
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") fecharModal();
 });
+
+// ------------------------------------------------------------ álbum de cartões-postais
+
+function fotoDoLugar(lugar, classe = "foto") {
+  return h("img", { class: classe, src: `lugares/${lugar.id}.webp`, width: 1280, height: 853, decoding: "async",
+    alt: `${lugar.nome}, em Rio Preto, como uma maquete de brinquedo` });
+}
+
+function fonteCurta(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
+}
+
+// Fotos que se revezam com fusão. O elemento sobrevive às renderizações: quem o usa só o reanexa.
+function criarCarrossel(classe, intervalo, legenda) {
+  const lugares = app.cidade.lugares || [];
+  const fotos = h("div", { class: "fotos" });
+  const texto = h("div", { class: "legenda" });
+  const el = h("div", { class: "carrossel " + classe }, fotos, texto);
+  let relogio = null;
+  el.atual = 0;
+  el.mostrar = (i) => {
+    if (!lugares.length) return;
+    el.atual = (i + lugares.length) % lugares.length;
+    const lugar = lugares[el.atual];
+    const nova = fotoDoLugar(lugar);
+    nova.addEventListener("load", () => {
+      nova.classList.add("visivel");
+      setTimeout(() => { for (const velha of fotos.querySelectorAll(".foto")) if (velha !== nova) velha.remove(); }, 1300);
+    }, { once: true });
+    fotos.append(nova);
+    texto.replaceChildren(...legenda(lugar, el));
+    new Image().src = `lugares/${lugares[(el.atual + 1) % lugares.length].id}.webp`;
+    el.ligar(true);
+  };
+  el.ligar = (reiniciar) => {
+    if (relogio && !reiniciar) return el;
+    clearTimeout(relogio);
+    relogio = setTimeout(() => {
+      relogio = null;
+      if (el.isConnected && !document.getElementById("modal")) el.mostrar(el.atual + 1);
+      else if (el.isConnected) el.ligar();
+    }, intervalo);
+    return el;
+  };
+  el.mostrar(Math.floor(Date.now() / intervalo));
+  return el;
+}
+
+function postalDoTabuleiro() {
+  if (!app.cidade.lugares?.length) return null;
+  app.postal ||= criarCarrossel("postal", 20000, (lugar, el) => [
+    h("button", { class: "legenda-botao", type: "button", title: "Abrir o álbum de Rio Preto", onclick: () => abrirAlbum(el.atual) },
+      h("strong", {}, `📍 ${lugar.nome}`), h("small", {}, lugar.local)),
+    h("p", { class: "texto-lugar" }, lugar.texto),
+  ]);
+  return app.postal.ligar();
+}
+
+function albumDaCapa() {
+  return criarCarrossel("album-capa", 8000, (lugar, el) => [
+    h("p", { class: "etiqueta" }, `Álbum de Rio Preto · ${el.atual + 1} de ${app.cidade.lugares.length}`),
+    h("h2", {}, lugar.nome),
+    h("p", { class: "local" }, `📍 ${lugar.local}`),
+    h("p", { class: "texto-lugar" }, lugar.texto),
+    h("div", { class: "album-controles" },
+      h("button", { class: "btn icone", type: "button", "aria-label": "Lugar anterior", onclick: () => el.mostrar(el.atual - 1) }, "‹"),
+      h("div", { class: "pontos" }, app.cidade.lugares.map((l, i) =>
+        h("button", { type: "button", class: i === el.atual ? "atual" : "", "aria-label": l.nome, onclick: () => el.mostrar(i) }))),
+      h("button", { class: "btn icone", type: "button", "aria-label": "Próximo lugar", onclick: () => el.mostrar(el.atual + 1) }, "›"),
+      h("button", { class: "btn", type: "button", onclick: () => abrirAlbum(el.atual) }, "Abrir o álbum")),
+  ]);
+}
+
+function abrirAlbum(i) {
+  const lugares = app.cidade.lugares;
+  const n = (i + lugares.length) % lugares.length;
+  const lugar = lugares[n];
+  const caixa = h("div", { class: "modal-caixa album-caixa", "aria-label": `Álbum de Rio Preto: ${lugar.nome}`, tabindex: "-1",
+    onkeydown: (ev) => {
+      if (ev.key === "ArrowLeft") abrirAlbum(n - 1);
+      if (ev.key === "ArrowRight") abrirAlbum(n + 1);
+    } },
+    h("figure", {}, fotoDoLugar(lugar, "foto-album")),
+    h("p", { class: "etiqueta" }, `Álbum de Rio Preto · ${n + 1} de ${lugares.length}`),
+    h("h2", {}, lugar.nome),
+    h("p", { class: "local" }, `📍 ${lugar.local}`),
+    h("p", {}, lugar.texto),
+    h("p", { class: "nota fontes" }, "Fontes: ", lugar.fontes.map((url, k) =>
+      [k ? " · " : "", h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, fonteCurta(url))])),
+    h("div", { class: "album-controles" },
+      h("button", { class: "btn icone", type: "button", "aria-label": "Lugar anterior", onclick: () => abrirAlbum(n - 1) }, "‹"),
+      h("button", { class: "btn", type: "button", onclick: fecharModal }, "Fechar"),
+      h("button", { class: "btn icone", type: "button", "aria-label": "Próximo lugar", onclick: () => abrirAlbum(n + 1) }, "›")));
+  abrirModal(caixa);
+  caixa.focus();
+}
 
 function svgQr(texto) {
   if (typeof qrcode !== "function") return h("p", { class: "nota" }, "QR Code indisponível.");
@@ -813,14 +911,14 @@ function telaInicio() {
     h("label", {}, "Código da sala", h("input", { name: "codigo", required: true, maxlength: 4, autocomplete: "off", autocapitalize: "characters", class: "codigo-input" })),
     h("button", { class: "btn primario", type: "submit" }, "Entrar"));
 
-  const exemplo = { fase: "espera", jogadores: [], imoveis: {}, valor: Object.fromEntries(app.cidade.bairros.map((b) => [b.id, { pct: 100, preco: b.preco }])), config: {} };
+  const exemplo = { exemplo: true, fase: "espera", jogadores: [], imoveis: {}, valor: Object.fromEntries(app.cidade.bairros.map((b) => [b.id, { pct: 100, preco: b.preco }])), config: {} };
   trocarTela("inicio",
     h("section", { class: "abertura vitrine" },
       h("div", {},
         h("h1", {}, "Compre os bairros de Rio Preto, cobre aluguel e negocie com a família."),
         h("p", { class: "lead" }, `${app.cidade.bairros.length} bairros em ${app.cidade.grupos.length} regiões da cidade, dados, notícias que mexem com o valor dos imóveis e partida com hora para acabar. Sem cadastro.`),
         h("ul", { class: "regioes" }, app.cidade.grupos.map((g) => h("li", { vars: { "--grupo": g.cor } }, g.nome)))),
-      h("img", { class: "mapa-capa", src: "mapa.svg", alt: "Mapa estilizado de Rio Preto com as regiões do jogo", width: 500, height: 500 })),
+      albumDaCapa()),
     ultima && guardado.ler("rpi:org:" + ultima)
       ? h("p", { class: "retomar" }, h("a", { class: "btn", href: "?sala=" + ultima }, `Voltar para a sala ${ultima}`))
       : null,

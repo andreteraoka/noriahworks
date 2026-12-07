@@ -290,11 +290,28 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 .ficha.pulou{animation:pula .6s cubic-bezier(.3,1.6,.6,1) var(--atraso,0s) both}
 @keyframes pula{0%{transform:translateY(-120%) scale(.6);opacity:0}60%{transform:translateY(8%) scale(1.1);opacity:1}100%{transform:none}}
 
-/* centro do tabuleiro com o mapa de Rio Preto ao fundo */
+/* centro do tabuleiro com o álbum de Rio Preto ao fundo */
 .centro-tab{position:relative;isolation:isolate}
-.centro-tab::before{content:"";position:absolute;inset:4%;background:url(mapa.svg) center/contain no-repeat;opacity:.3;z-index:-1;transition:opacity .4s ease}
-.centro-tab.mapa-livre::before{opacity:.95;inset:2%}
-.centro-tab.mapa-livre .vez-de{background:color-mix(in srgb,var(--surface) 85%,transparent);padding:4px 14px;border-radius:99px;font-size:clamp(.8rem,2vw,1.4rem);margin-top:auto}
+.carrossel .fotos{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ouro) 14%,var(--bg))}
+.carrossel .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.carrossel .foto.visivel{opacity:1}
+.postal{position:absolute;inset:0;z-index:-1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:clamp(6px,1.2vw,14px)}
+.postal .fotos{position:absolute;inset:0;z-index:-1}
+.postal .fotos::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 62%,transparent);transition:opacity .6s ease}
+.centro-tab.livre .postal .fotos::after{opacity:0}
+.postal .legenda{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94%}
+.legenda-botao{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);padding:4px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(10,20,50,.18);line-height:1.15}
+.legenda-botao:focus-visible{outline:3px solid var(--ink)}
+.legenda-botao strong{font-size:clamp(.7rem,1.6vw,1.15rem)}
+.legenda-botao small{font-size:clamp(.6rem,1.2vw,.85rem);color:var(--muted);font-weight:700}
+.postal .texto-lugar{display:none}
+.centro-tab:has(.cartao-noticia) .postal .legenda{display:none}
+.centro-tab:not(.livre) .postal .legenda{opacity:.9;transform:scale(.9);transform-origin:bottom}
+.centro-tab.livre{justify-content:flex-start}
+.centro-tab.livre .vez-de{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);padding:4px 14px;border-radius:99px;font-size:clamp(.8rem,2vw,1.4rem)}
+.centro-tab .rodada{background:color-mix(in srgb,var(--surface) 82%,transparent);padding:2px 12px;border-radius:99px}
+.centro-tab:not(.livre) .vez-de{background:color-mix(in srgb,var(--surface) 82%,transparent);padding:4px 14px 4px 6px;border-radius:99px}
+@media (min-width:1100px){.centro-tab.livre .postal .texto-lugar{display:block;margin:0;max-width:44em;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);padding:6px 14px;border-radius:12px;font-size:clamp(.75rem,1.1vw,1rem);text-align:center}}
 .centro-tab .vez-de{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
 .centro-tab .vez-de small{display:block;font-size:.5em;color:var(--muted);font-weight:700}
 .centro-tab .vez-de .avatar{animation:surge .4s ease}
@@ -305,7 +322,23 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 /* capa */
 .vitrine{display:grid;gap:12px 28px;align-items:center}
 @media (min-width:820px){.vitrine{grid-template-columns:1.3fr 1fr}}
-.mapa-capa{width:min(100%,380px);height:auto;margin:0 auto;filter:drop-shadow(0 14px 26px rgba(10,20,50,.18));animation:surge .6s ease}
+.album-capa{background:var(--surface);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(10,20,50,.16);animation:surge .6s ease}
+.album-capa .fotos{aspect-ratio:3/2}
+.album-capa .legenda{padding:12px 18px 16px}
+.album-capa h2{margin:2px 0;font-size:1.35rem}
+.album-capa .local{margin:0 0 6px;font-weight:700;color:var(--muted);font-size:.9rem}
+.album-capa .texto-lugar{margin:0;font-size:.95rem;min-height:4.3em}
+.album-controles{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.album-controles .pontos{display:flex;gap:6px}
+.album-controles .pontos button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.album-controles .pontos button.atual{background:var(--ink);transform:scale(1.25)}
+.album-caixa{max-width:min(860px,100%);padding:0 0 20px;text-align:left}
+.album-caixa figure{margin:0 0 12px}
+.foto-album{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:22px 22px 0 0;animation:surge .35s ease}
+.album-caixa>:not(figure){margin-left:22px;margin-right:22px}
+.album-caixa h2{margin-top:2px;margin-bottom:2px}
+.album-caixa .local{margin-top:0;font-weight:700;color:var(--muted)}
+.album-caixa .fontes a{color:inherit}
 .regioes{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .regioes li{font-size:.85rem;font-weight:800;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--grupo) 18%,var(--surface));color:color-mix(in srgb,var(--grupo) 75%,var(--ink));border:1px solid color-mix(in srgb,var(--grupo) 40%,transparent)}
 
