@@ -13,6 +13,7 @@ Jogo de cartelas para família e amigos, cada pessoa no próprio celular. Public
 - **O que vale.** Linha horizontal, linha vertical, cartela cheia e azarão (a última cartela a ficar cheia; a rodada continua até todos completarem). O organizador escolhe antes de começar. Cada prêmio sai uma vez, na primeira bola em que alguém completa; empates são anunciados juntos.
 - **Sorteio.** Manual (botão ou barra de espaço) ou automático a cada 5 a 20 segundos, com narração opcional em voz. A marcação é automática em todas as cartelas.
 - **Avisos.** Quando 1 ou mais pessoas ganham, o organizador vê um aviso com o número de ganhadores e as cartelas para conferir. O sorteio automático pausa até ele continuar. O feed "Na roda" mostra frases como "na trave", "quase" e "Fulano tá na boa".
+- **Encerrar.** O botão "Encerrar", no topo da tela do organizador (visível também no telão), oferece encerrar a rodada em andamento (a sala continua aberta para outra rodada) ou encerrar a sala: todos os aparelhos saem na hora e o código deixa de funcionar.
 - **Telão.** A tela do organizador serve para TV ou projetor: o modo telão esconde os controles secundários e entra em tela cheia. "Levar o painel para outra tela" copia um link de organizador para abrir em outro aparelho (não envie aos jogadores).
 
 ## Execução

@@ -10,6 +10,7 @@ Jogo de perguntas e respostas para a família, cada pessoa no próprio celular e
 - **Pontos.** Acerto vale 100 pontos, mais até 50 de bônus pela rapidez (proporcional ao tempo que sobrou). Empate em pontos divide a posição.
 - **Revelação.** Todos veem a alternativa certa e a explicação. O organizador vê quantos marcaram cada alternativa e quem marcou o quê.
 - **Final.** Depois da 15ª pergunta aparece o pódio e a classificação. "Jogar outra partida" sorteia novas perguntas para as mesmas pessoas.
+- **Encerrar.** O botão "Encerrar", no topo da tela do organizador (visível também no telão), oferece encerrar a partida em andamento (mostra o pódio com os pontos até ali e a sala continua aberta) ou encerrar a sala: todos os aparelhos saem na hora e o código deixa de funcionar.
 - **Quem chega atrasado** pode pedir para entrar durante a partida e começa com zero ponto.
 
 ## Perguntas

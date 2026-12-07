@@ -406,13 +406,20 @@ function telaInicio() {
         h("li", {}, "Quando alguém completa, o organizador recebe o aviso, com a cartela para conferir."))));
 }
 
-function telaSalaInexistente(mensagem) {
+function telaSalaInexistente(mensagem, titulo) {
   app.geracao++;
   guardado.apagar("bdn:org:" + app.codigo);
+  app.token = null;
+  app.telao = false;
+  document.body.classList.remove("telao", "offline");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  fecharEncerrar();
+  document.getElementById("toast")?.classList.remove("mostrar");
   $topo.replaceChildren();
+  const encerrada = titulo || (mensagem && mensagem.includes("encerrada") ? "Sala encerrada" : "Sala não encontrada");
   trocarTela("inexistente",
     h("section", { class: "painel centro" },
-      h("h1", {}, "Sala não encontrada"),
+      h("h1", {}, encerrada),
       h("p", {}, mensagem || "Confira o código com quem está organizando."),
       h("a", { class: "btn primario", href: "./" }, "Voltar ao início")));
 }
@@ -514,7 +521,52 @@ function botoesTopoOrganizador() {
     } }, app.voz ? "Voz ligada" : "Voz desligada"),
     h("button", { class: "btn pequeno" + (app.telao ? " ativo" : ""), "aria-pressed": String(app.telao), onclick: alternarTelao },
       app.telao ? "Sair do telão" : "Modo telão"),
+    h("button", { class: "btn pequeno perigo", onclick: abrirEncerrar }, "Encerrar"),
   ];
+}
+
+// Janela "Encerrar": termina a rodada em andamento ou fecha a sala de vez.
+function abrirEncerrar() {
+  fecharEncerrar();
+  const estado = app.estado;
+  const emAndamento = Boolean(estado) && ['jogando'].includes(estado.fase);
+  const caixa = h("div", { class: "modal", id: "encerrar", role: "dialog", "aria-modal": "true", "aria-labelledby": "encerrar-titulo",
+    onclick: (ev) => { if (ev.target.id === "encerrar") fecharEncerrar(); } },
+    h("div", { class: "modal-caixa encerrar-caixa" },
+      h("h2", { id: "encerrar-titulo" }, "Encerrar"),
+      emAndamento
+        ? h("div", { class: "opcao-encerrar" },
+          h("button", { class: "btn primario grande", onclick: () => { fecharEncerrar(); acao("encerrar"); } }, "Encerrar a rodada agora"),
+          h("p", { class: "nota" }, "O sorteio para e a rodada termina. A sala continua aberta para uma nova rodada."))
+        : null,
+      h("div", { class: "opcao-encerrar" },
+        h("button", { class: "btn grande perigo-forte", onclick: encerrarSala }, "Encerrar a sala"),
+        h("p", { class: "nota" }, `Todos saem da sala ${app.codigo} e o código deixa de funcionar. Não dá para desfazer.`)),
+      h("button", { class: "btn discreto", onclick: fecharEncerrar }, "Cancelar")));
+  document.body.append(caixa);
+  caixa.querySelector("button").focus();
+}
+
+function fecharEncerrar() {
+  document.getElementById("encerrar")?.remove();
+}
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") fecharEncerrar();
+});
+
+async function encerrarSala(ev) {
+  const botao = ev.currentTarget;
+  botao.disabled = true;
+  try {
+    await enviar(`salas/${app.codigo}/organizador`, { acao: "fechar_sala" });
+  } catch (erro) {
+    botao.disabled = false;
+    return avisar(erro.message, "erro");
+  }
+  fecharEncerrar();
+  guardado.apagar("bdn:ultima-sala");
+  telaSalaInexistente("Você encerrou a sala. Os aparelhos dos participantes também saíram.", "Sala encerrada");
 }
 
 function alternarTelao() {
@@ -667,7 +719,7 @@ function telaOrganizador(estado) {
           guardado.gravar("bdn:auto", String(app.auto));
           app.ultimoSorteio = Date.now();
         } }, [0, 5, 8, 12, 20].map((s) => h("option", { value: s, selected: s === app.auto ? true : null }, s ? `a cada ${s} s` : "desligado")))),
-      h("button", { class: "btn pequeno discreto", onclick: () => confirm("Encerrar a rodada agora?") && acao("encerrar") }, "Encerrar rodada"))
+      h("button", { class: "btn pequeno", onclick: abrirEncerrar }, "Encerrar rodada"))
     : h("div", { class: "controles so-org" },
       h("button", { class: "btn primario enorme", onclick: () => acao("nova_rodada") }, "Nova rodada"),
       h("p", { class: "nota" }, "Cartelas novas para quem já está na sala. Novas pessoas podem entrar antes de começar."));

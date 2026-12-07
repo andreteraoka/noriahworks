@@ -61,6 +61,8 @@ condicao = threading.Condition()
 salas: dict[str, dict] = {}
 criacoes_por_ip: dict[str, list[float]] = {}
 estado_global = {"sujo": False, "esperando": 0}
+encerradas: dict[str, float] = {}  # código -> quando o organizador fechou a sala
+SALA_ENCERRADA = "Esta sala foi encerrada pelo organizador."
 
 
 class ErroJogo(Exception):
@@ -360,7 +362,7 @@ def verificar_prazo(sala, agora=None):
 def gerar_codigo():
     while True:
         codigo = "".join(sorte.choice(ALFABETO_CODIGO) for _ in range(4))
-        if codigo not in salas:
+        if codigo not in salas and codigo not in encerradas:
             return codigo
 
 
@@ -575,6 +577,22 @@ def acao_organizador(sala, dados):
         raise ErroJogo("Ação desconhecida.")
 
 
+def fechar_sala(sala):
+    """O organizador encerra a sala: todos os aparelhos saem e o código deixa de valer."""
+    salas.pop(sala["codigo"], None)
+    encerradas[sala["codigo"]] = time.time()
+    estado_global["sujo"] = True
+    condicao.notify_all()
+
+
+def buscar_sala(codigo):
+    sala = salas.get(codigo)
+    if not sala:
+        mensagem = SALA_ENCERRADA if codigo in encerradas else "Sala não encontrada. Confira o código."
+        raise ErroJogo(mensagem, HTTPStatus.NOT_FOUND)
+    return sala
+
+
 def visao(sala, dispositivo, token):
     organizador = bool(token) and secrets.compare_digest(str(token), sala["token_org"])
     eu = jogador_do_aparelho(sala, dispositivo) if dispositivo else None
@@ -716,6 +734,8 @@ def manutencao():
                     estado_global["sujo"] = True
                 for ip in [i for i, ts in criacoes_por_ip.items() if all(agora - t > 3600 for t in ts)]:
                     del criacoes_por_ip[ip]
+                for codigo in [c for c, t in encerradas.items() if agora - t > VALIDADE_SALA]:
+                    del encerradas[codigo]
             if estado_global["sujo"] and agora - ultima_gravacao >= 2:
                 ultima_gravacao = agora
                 try:
@@ -834,9 +854,7 @@ class Manipulador(BaseHTTPRequestHandler):
                 return self.erro("Rota não encontrada.", HTTPStatus.NOT_FOUND)
             codigo, acao = rota.group(1).upper(), rota.group(2)
             with condicao:
-                sala = salas.get(codigo)
-                if not sala:
-                    raise ErroJogo("Sala não encontrada. Confira o código.", HTTPStatus.NOT_FOUND)
+                sala = buscar_sala(codigo)
                 verificar_prazo(sala)
                 if acao == "entrar":
                     entrar(sala, dados)
@@ -860,6 +878,9 @@ class Manipulador(BaseHTTPRequestHandler):
                     token = str(dados.get("token") or "")
                     if not secrets.compare_digest(token, sala["token_org"]):
                         raise ErroJogo("Somente o organizador pode fazer isso.", HTTPStatus.FORBIDDEN)
+                    if dados.get("acao") == "fechar_sala":
+                        fechar_sala(sala)
+                        return self.responder_json({"encerrada": True, "codigo": codigo})
                     acao_organizador(sala, dados)
                 alterar(sala)
                 return self.responder_json(visao(sala, dados.get("dispositivo"), dados.get("token")))
@@ -875,9 +896,7 @@ class Manipulador(BaseHTTPRequestHandler):
         except ValueError:
             conhecida = 0
         with condicao:
-            sala = salas.get(codigo)
-            if not sala:
-                raise ErroJogo("Sala não encontrada. Confira o código.", HTTPStatus.NOT_FOUND)
+            sala = buscar_sala(codigo)
             if verificar_prazo(sala):
                 alterar(sala)
             if conhecida == sala["versao"] and estado_global["esperando"] < MAX_ESPERANDO:
@@ -889,7 +908,7 @@ class Manipulador(BaseHTTPRequestHandler):
                 finally:
                     estado_global["esperando"] -= 1
                 if salas.get(codigo) is not sala:
-                    raise ErroJogo("A sala foi encerrada.", HTTPStatus.NOT_FOUND)
+                    raise ErroJogo(SALA_ENCERRADA if codigo in encerradas else "A sala foi encerrada.", HTTPStatus.NOT_FOUND)
             resposta = visao(sala, dispositivo, token)
         self.responder_json(resposta)
 

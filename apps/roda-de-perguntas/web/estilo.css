@@ -201,3 +201,14 @@ body.telao .alt{min-height:84px;font-size:clamp(1.2rem,2.2vw,1.8rem)}
 body.telao .alt .letra{width:54px;height:54px;font-size:1.6rem}
 body.telao .feed li:nth-child(n+6){display:none}
 body.telao .qr{width:min(100%,360px)}
+
+/* janela Encerrar */
+.modal{position:fixed;inset:0;background:rgba(10,14,22,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal-caixa{background:var(--surface);border-radius:22px;padding:24px;width:100%;max-height:92vh;overflow:auto;text-align:center;animation:surge .3s ease}
+.btn.perigo{border-color:color-mix(in srgb,var(--hot) 55%,var(--line));color:var(--hot)}
+.btn.perigo:hover:not(:disabled){border-color:var(--hot)}
+.btn.perigo-forte{background:var(--hot);border-color:var(--hot);color:#fff}
+.encerrar-caixa{max-width:460px;display:grid;gap:14px}
+.encerrar-caixa h2{margin:0}
+.opcao-encerrar{display:grid;gap:6px}
+.opcao-encerrar .nota{margin:0}

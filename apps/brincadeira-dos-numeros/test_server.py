@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -33,6 +34,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         server.salas.clear()
         server.criacoes_por_ip.clear()
+        server.encerradas.clear()
 
     def chamar(self, caminho, corpo=None, cabecalhos=None, prefixo=""):
         dados = None if corpo is None else json.dumps(corpo).encode()
@@ -175,6 +177,36 @@ class TestSala(Base):
         azarao = sala["vencedores"]["azarao"]
         self.assertEqual(azarao["ordem"], ultimo)
         self.assertEqual(set(azarao["jogadores"]), {j["id"] for j in jogadores if j["completou"] == ultimo})
+
+    def test_encerrar_sala(self):
+        self.criar()
+        self.entrar(1)
+        codigo = self.codigo
+        # Só o organizador encerra.
+        status, _ = self.chamar(f"/api/salas/{codigo}/organizador", {"acao": "fechar_sala", "token": "errado"})
+        self.assertEqual(status, 403)
+        resultado = {}
+
+        def esperar():
+            _, estado = self.chamar(f"/api/salas/{codigo}/estado?d={aparelho(1)}")
+            resultado["primeiro"] = self.chamar(f"/api/salas/{codigo}/estado?v={estado['versao']}&d={aparelho(1)}")
+
+        fio = threading.Thread(target=esperar)
+        fio.start()
+        time.sleep(0.4)
+        status, corpo = self.org("fechar_sala")
+        self.assertEqual((status, corpo["encerrada"]), (200, True))
+        fio.join(5)
+        # Quem estava esperando recebe o aviso na hora.
+        self.assertEqual(resultado["primeiro"][0], 404)
+        self.assertIn("encerrada pelo organizador", resultado["primeiro"][1]["erro"])
+        self.assertNotIn(codigo, server.salas)
+        status, corpo = self.entrar(2)
+        self.assertEqual(status, 404)
+        self.assertIn("encerrada pelo organizador", corpo["erro"])
+        self.assertEqual(self.org("iniciar")[0], 404)
+        # O código não volta a ser sorteado enquanto o aviso vale.
+        self.assertIn(codigo, server.encerradas)
 
     def test_long_polling(self):
         self.criar()

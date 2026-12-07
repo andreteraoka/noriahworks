@@ -193,3 +193,12 @@ body.telao .feed li:nth-child(n+7){display:none}
 body.telao .org-grade.jogo{grid-template-columns:minmax(320px,1fr) 2.2fr}
 body.telao .bola.gigante{width:min(30vw,340px);height:min(30vw,340px);font-size:min(30vw,340px)}
 body.telao .qr{width:min(100%,380px)}
+
+/* janela Encerrar */
+.btn.perigo{border-color:color-mix(in srgb,var(--hot) 55%,var(--line));color:var(--hot)}
+.btn.perigo:hover:not(:disabled){border-color:var(--hot)}
+.btn.perigo-forte{background:var(--hot);border-color:var(--hot);color:#fff}
+.encerrar-caixa{max-width:460px;display:grid;gap:14px}
+.encerrar-caixa h2{margin:0}
+.opcao-encerrar{display:grid;gap:6px}
+.opcao-encerrar .nota{margin:0}

@@ -502,13 +502,20 @@ function telaInicio() {
         h("li", {}, "No fim das 15 perguntas aparece o pódio. As próximas partidas evitam repetir perguntas que alguém da sala já viu."))));
 }
 
-function telaSalaInexistente(mensagem) {
+function telaSalaInexistente(mensagem, titulo) {
   app.geracao++;
   guardado.apagar("rdp:org:" + app.codigo);
+  app.token = null;
+  app.telao = false;
+  document.body.classList.remove("telao", "offline");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  fecharEncerrar();
+  document.getElementById("toast")?.classList.remove("mostrar");
   $topo.replaceChildren();
+  const encerrada = titulo || (mensagem && mensagem.includes("encerrada") ? "Sala encerrada" : "Sala não encontrada");
   trocarTela("inexistente",
     h("section", { class: "painel centro" },
-      h("h1", {}, "Sala não encontrada"),
+      h("h1", {}, encerrada),
       h("p", {}, mensagem || "Confira o código com quem está organizando."),
       h("a", { class: "btn primario", href: "./" }, "Voltar ao início")));
 }
@@ -649,7 +656,52 @@ function botoesTopoOrganizador() {
     } }, app.voz ? "Voz ligada" : "Voz desligada"),
     h("button", { class: "btn pequeno" + (app.telao ? " ativo" : ""), "aria-pressed": String(app.telao), onclick: alternarTelao },
       app.telao ? "Sair do telão" : "Modo telão"),
+    h("button", { class: "btn pequeno perigo", onclick: abrirEncerrar }, "Encerrar"),
   ];
+}
+
+// Janela "Encerrar": termina a partida em andamento ou fecha a sala de vez.
+function abrirEncerrar() {
+  fecharEncerrar();
+  const estado = app.estado;
+  const emAndamento = Boolean(estado) && ['pergunta', 'revelacao'].includes(estado.fase);
+  const caixa = h("div", { class: "modal", id: "encerrar", role: "dialog", "aria-modal": "true", "aria-labelledby": "encerrar-titulo",
+    onclick: (ev) => { if (ev.target.id === "encerrar") fecharEncerrar(); } },
+    h("div", { class: "modal-caixa encerrar-caixa" },
+      h("h2", { id: "encerrar-titulo" }, "Encerrar"),
+      emAndamento
+        ? h("div", { class: "opcao-encerrar" },
+          h("button", { class: "btn primario grande", onclick: () => { fecharEncerrar(); acao("encerrar"); } }, "Encerrar a partida agora"),
+          h("p", { class: "nota" }, "A partida termina agora e o pódio aparece com os pontos até aqui. A sala continua aberta para outra partida."))
+        : null,
+      h("div", { class: "opcao-encerrar" },
+        h("button", { class: "btn grande perigo-forte", onclick: encerrarSala }, "Encerrar a sala"),
+        h("p", { class: "nota" }, `Todos saem da sala ${app.codigo} e o código deixa de funcionar. Não dá para desfazer.`)),
+      h("button", { class: "btn discreto", onclick: fecharEncerrar }, "Cancelar")));
+  document.body.append(caixa);
+  caixa.querySelector("button").focus();
+}
+
+function fecharEncerrar() {
+  document.getElementById("encerrar")?.remove();
+}
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") fecharEncerrar();
+});
+
+async function encerrarSala(ev) {
+  const botao = ev.currentTarget;
+  botao.disabled = true;
+  try {
+    await enviar(`salas/${app.codigo}/organizador`, { acao: "fechar_sala" });
+  } catch (erro) {
+    botao.disabled = false;
+    return avisar(erro.message, "erro");
+  }
+  fecharEncerrar();
+  guardado.apagar("rdp:ultima-sala");
+  telaSalaInexistente("Você encerrou a sala. Os aparelhos dos participantes também saíram.", "Sala encerrada");
 }
 
 function alternarTelao() {
@@ -799,9 +851,9 @@ function telaOrganizador(estado) {
     rodape = [
       h("ul", { class: "chips", "aria-label": "Quem já respondeu" }, naRoda.map((j) => h("li", { class: j.respondeu ? "ja" : "" }, j.nome))),
       h("p", { class: "nota" }, `${p.respondidas} de ${naRoda.length} responderam.`, p.tempo ? " A resposta aparece quando o tempo acaba ou todos respondem." : ""),
-      h("div", { class: "acoes so-org" },
+      h("div", { class: "acoes" },
         h("button", { class: "btn primario", onclick: () => acao("revelar") }, "Revelar resposta"),
-        h("button", { class: "btn pequeno discreto", onclick: () => confirm("Encerrar a partida agora e mostrar o resultado?") && acao("encerrar") }, "Encerrar partida")),
+        h("button", { class: "btn pequeno", onclick: abrirEncerrar }, "Encerrar partida")),
     ];
   } else {
     const respostas = estado.org.respostas || {};
@@ -814,7 +866,7 @@ function telaOrganizador(estado) {
       h("div", { class: "acoes centro", style: "margin-top:14px" },
         h("button", { class: "btn primario enorme", title: "Atalho: barra de espaço", onclick: () => acao("proxima") },
           ultima ? "Ver o resultado final" : "Próxima pergunta"),
-        ultima ? null : h("button", { class: "btn pequeno discreto so-org", onclick: () => confirm("Encerrar a partida agora e mostrar o resultado?") && acao("encerrar") }, "Encerrar partida")),
+        ultima ? null : h("button", { class: "btn pequeno so-org", onclick: abrirEncerrar }, "Encerrar partida")),
     ];
   }
 
