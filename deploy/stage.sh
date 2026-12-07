@@ -123,7 +123,7 @@ if ! "${compose[@]}" exec -T gateway cat /etc/caddy/apps.caddy | cmp -s - "$proj
   "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 60 gateway
 fi
 
-for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao' '/rp-jogo-de-imoveis/' '/rp-jogo-de-imoveis/app.js' '/rp-jogo-de-imoveis/api/versao'; do
+for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao' '/rp-jogo-de-imoveis/' '/rp-jogo-de-imoveis/app.js' '/rp-jogo-de-imoveis/api/versao' '/rp-jogo-de-imoveis/personagens/salim-rosto.webp'; do
   curl --fail --silent --show-error --retry 3 --retry-connrefused --max-time 15 \
     --output /dev/null "http://127.0.0.1:18080$route"
   printf 'OK %s\n' "$route"

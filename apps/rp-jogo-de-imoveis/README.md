@@ -6,14 +6,22 @@ Jogo de compra e venda de bairros de São José do Rio Preto para a família. O 
 
 ## Como funciona
 
+- **Personagens.** Seis personagens fixos, cada um com a sua cor: Vovô Salim, Madame Arlete, Manoel Portuga, Enzo Z, Morgage Bank e Lavador Cítrico. Cada pessoa escolhe um ao entrar (um por pessoa; quem não escolhe recebe um livre) e pode trocar até a partida começar. O rosto do personagem é a ficha no tabuleiro.
 - **Sala.** O organizador abre a sala e escolhe se também joga. A entrada segue o modelo da Roda de Perguntas: QR Code, só o nome, um aparelho por pessoa, e o organizador libera quem entra. De 2 a 6 jogadores.
-- **Tabuleiro.** 24 casas no contorno de uma grade 7 × 7: 18 bairros em 6 grupos de 3, a Saída, 3 casas de Notícia, o IPTU e a Represa Municipal (descanso). Toque numa casa para ver dono, valor, aluguel e melhorias.
+- **Tabuleiro.** 24 casas no contorno de uma grade 7 × 7: 18 bairros em 6 grupos de 3, um por região da cidade (Zona Norte, Zona Oeste, Centro, Zona Leste, Zona Sul e Sul alto padrão), a Saída, 3 casas de Notícia, o IPTU e a Represa Municipal (descanso). Toque numa casa para ver dono, valor, aluguel e melhorias.
 - **Vez.** Quem está na vez joga dois dados no celular e anda. Bairro à venda: compra ou passa. Bairro de outra pessoa: paga o aluguel na hora. Bairro próprio: pode fazer uma melhoria (até 3), que multiplica o aluguel por 3, 6 e 10. Quem tem o grupo inteiro cobra aluguel em dobro nos bairros sem melhoria. Passar pela Saída rende o salário.
 - **Notícias.** Cair numa casa de Notícia sorteia uma notícia que valoriza ou desvaloriza bairros, ou dá ou tira dinheiro de quem caiu. No começo de cada rodada sai também uma notícia de bairro. O valor de cada bairro fica entre 50% e 200% do preço de tabela e muda o preço de compra, o aluguel e o patrimônio.
 - **Negociação.** A qualquer momento da partida, um jogador propõe uma troca: bairros dele, e dinheiro se quiser, por bairros de outro, com ou sem dinheiro. O outro aceita ou recusa no celular. As melhorias vão junto com o bairro.
 - **Sem eliminação.** Quem não consegue pagar vende ao banco, pela metade do valor, os bairros mais baratos até cobrir a conta. Se ainda faltar, paga o que tem e continua com zero.
 - **Fim.** A partida tem de 6 a 20 rodadas, à escolha do organizador (padrão: 12). Vence quem tiver o maior patrimônio: dinheiro, valor atual dos bairros e melhorias.
 - **Organizador.** Libera e tira jogadores (os bairros de quem sai voltam ao banco), destrava a vez de quem sumiu (joga os dados por ele, sem comprar) e usa o botão "Encerrar" para terminar a partida ou fechar a sala. O modo telão e a voz (lê as notícias e a vez) servem para a TV.
+
+## Visual, sons e música
+
+- `web/mapa.svg` é um mapa estilizado de Rio Preto, sem escala, com as seis regiões pintadas nas cores dos grupos, o Rio Preto, a Represa Municipal, a BR-153 e a Washington Luís. Aparece na capa e no centro do tabuleiro. Se os ids ou as cores dos grupos mudarem, ajuste o SVG.
+- `web/personagens/<id>.webp` (figura, 480 px) e `<id>-rosto.webp` (ficha, 240 px) foram gerados por IA de imagem a partir de descrições originais, todos no mesmo estilo de boneco colecionável. Os ids ficam em `PERSONAGENS` no `server.py`.
+- Os efeitos sonoros (dados, compra, aluguel, melhoria, notícia boa ou ruim, vez, proposta, negócio, rodada e vitória) são sintetizados no navegador com Web Audio, sem arquivos. A TV toca o que acontece na mesa; o celular toca só o que é da própria pessoa.
+- `web/sons/tema.mp3` é a música ambiente (instrumental de 30 s em loop, gerada por IA de música). Liga sozinha na tela do organizador e fica desligada nos celulares; os botões 🎵 e 🔊 do topo ligam e desligam música e efeitos, e a escolha fica no aparelho. Os navegadores só liberam o som depois do primeiro toque na tela. A música abaixa enquanto a voz lê as notícias.
 
 ## A cidade: `cidade/rio-preto.json`
 
@@ -24,7 +32,7 @@ python3 cidade.py                     # valida cidade/rio-preto.json
 python3 cidade.py outro-arquivo.json  # valida outro arquivo
 ```
 
-Os bairros Eco Village, Santa Regina, Vila Ideal e Jardim Tarraf são obrigatórios (os testes conferem). Os preços e a divisão em grupos são uma primeira proposta para o jogo, não uma avaliação do mercado. As notícias são fictícias e não citam pessoas, empresas ou marcas.
+Os bairros Eco Village, Santa Regina, Vila Ideal e Jardim Tarraf são obrigatórios (os testes conferem). Cada grupo reúne bairros vizinhos de uma região, conforme guias de bairros e listas de imóveis da cidade; o percurso do tabuleiro passa por regiões vizinhas (Norte → Oeste → Centro → Represa → Leste → Sul). Os preços são uma proposta para o jogo, não uma avaliação do mercado. As notícias são fictícias e não citam pessoas, empresas ou marcas.
 
 Cada notícia tem um alvo e um efeito:
 
@@ -45,7 +53,7 @@ O servidor lê o arquivo ao iniciar. Se um bairro for incluído ou removido, as 
 ```sh
 export OPENAI_API_KEY=...   # a chave fica só no ambiente, nunca no repositório
 python3 gerar_cidade.py
-python3 gerar_cidade.py --pedido "Troque Vila Toninho por Jardim Bordon e crie 20 notícias novas."
+python3 gerar_cidade.py --pedido "Troque Jardim Nazaré por outro bairro da Zona Norte e crie 20 notícias novas."
 python3 gerar_cidade.py --modelo gpt-4.1 --saida cidade/teste.json
 ```
 

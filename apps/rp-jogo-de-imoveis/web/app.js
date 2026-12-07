@@ -87,7 +87,7 @@ const app = {
   voz: guardado.ler("rpi:voz") === "1",
   telao: false,
   qr: null,
-  vistos: { lance: 0, noticia: 0 },
+  vistos: { lance: 0, noticia: 0, feed: 0 },
 };
 if (app.codigo) {
   // Link do painel para outra tela (TV, notebook): ?sala=XXXX#org=<token>.
@@ -149,6 +149,7 @@ async function carregarCidade() {
           app.cidade.bairros.find((b) => b.id === id) || { ...app.cidade.especiais.find((e) => e.id === id), especial: true });
         app.cidade.bairro = Object.fromEntries(app.cidade.bairros.map((b) => [b.id, b]));
         app.cidade.grupo = Object.fromEntries(app.cidade.grupos.map((g) => [g.id, g]));
+        app.cidade.personagem = Object.fromEntries(app.cidade.personagens.map((p) => [p.id, p]));
         return;
       }
     } catch { /* tenta de novo */ }
@@ -196,22 +197,68 @@ function aplicar(estado) {
   efeitos(anterior, estado);
   if (estado.lance) app.vistos.lance = estado.lance.n;
   if (estado.noticia) app.vistos.noticia = estado.noticia.n;
+  app.vistos.feed = Math.max(app.vistos.feed, ...estado.feed.map((f) => f.id));
+  musica.atualizar();
 }
 
 const jogadorPorId = (estado, id) => estado.jogadores.find((j) => j.id === id);
 const minhaVez = (estado) => Boolean(estado.eu && estado.vez === estado.eu.id && estado.fase === "jogando");
 
+// Som de cada tipo de registro do jogo, na tela principal (TV).
+function somDoRegistro(item) {
+  const texto = item.texto;
+  switch (item.tipo) {
+    case "dados": return "dados";
+    case "compra": return texto.includes("melhoria") ? "melhoria" : texto.startsWith("⭐") ? "grupo" : "compra";
+    case "aluguel": return "pagar";
+    case "bom": return texto.startsWith("📰") ? "noticiaBoa" : "moeda";
+    case "ruim": return texto.startsWith("📰") ? "noticiaRuim" : "pagar";
+    case "negocio": return texto.startsWith("✅") ? "negocio" : null;
+    case "vitoria": return "vitoria";
+    case "rodada": return "rodada";
+    case "vez": return "vez";
+    default: return null;
+  }
+}
+
 function efeitos(antes, agora) {
   if (!antes) return;
+  const eu = agora.eu;
+  const sons = [];
+  if (app.token) {
+    // Tela do organizador: toca o que aconteceu na mesa, um som de cada tipo, em sequência.
+    for (const item of agora.feed.filter((f) => f.id > app.vistos.feed)) {
+      const nome = somDoRegistro(item);
+      if (nome && !sons.includes(nome)) sons.push(nome);
+    }
+    if (sons.includes("vitoria")) sons.splice(0, sons.length, "vitoria");
+    else sons.splice(4);
+  } else if (eu && eu.na_partida) {
+    // Celular: só o que é da própria pessoa, para não fazer coro com a TV.
+    const lance = agora.lance;
+    if (lance && lance.n !== app.vistos.lance && lance.jogador === eu.id) sons.push("dados");
+    const antesEu = jogadorPorId(antes, eu.id);
+    const agoraEu = jogadorPorId(agora, eu.id);
+    if (antesEu && agoraEu && antesEu.dinheiro != null && agoraEu.dinheiro !== antesEu.dinheiro) {
+      sons.push(agoraEu.dinheiro > antesEu.dinheiro ? "moeda" : "pagar");
+    }
+  }
   if (minhaVez(agora) && !minhaVez(antes)) {
     avisar("Sua vez! Jogue os dados.", "vitoria");
     vibrar([120, 60, 120]);
+    if (!sons.includes("vez")) sons.push("vez");
   }
   const novas = agora.propostas.filter((p) => agora.eu && p.para === agora.eu.id && !antes.propostas.some((q) => q.id === p.id));
   if (novas.length) {
     avisar("Você recebeu uma proposta de troca!", "vitoria");
     vibrar(200);
+    sons.push("proposta");
   }
+  if (agora.fase === "final" && antes.fase !== "final") {
+    if (!sons.includes("vitoria")) sons.push("vitoria");
+    confete();
+  }
+  sons.forEach((nome, i) => setTimeout(() => tocar(nome), i * 650));
   if (app.token && app.voz) {
     const noticia = agora.noticia;
     if (noticia && noticia.n !== app.vistos.noticia) falar(`${noticia.titulo}. ${noticia.texto}`);
@@ -236,6 +283,8 @@ function falar(texto) {
   speechSynthesis.cancel();
   const fala = new SpeechSynthesisUtterance(texto);
   fala.lang = "pt-BR";
+  musica.abaixar(true);
+  fala.onend = fala.onerror = () => musica.abaixar(false);
   speechSynthesis.speak(fala);
 }
 
@@ -250,6 +299,212 @@ async function manterTelaAcesa() {
 document.addEventListener("visibilitychange", () => {
   if (app.estado) manterTelaAcesa();
 });
+
+// ------------------------------------------------------------ sons e música
+
+// Efeitos sintetizados na hora (Web Audio): nada para baixar e nenhum arquivo de terceiros.
+const som = {
+  ctx: null,
+  ligado: guardado.ler("rpi:sons") !== "0",
+};
+
+function contextoDeAudio() {
+  if (!som.ctx) {
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return null;
+    som.ctx = new Contexto();
+  }
+  if (som.ctx.state === "suspended") som.ctx.resume().catch(() => {});
+  return som.ctx;
+}
+
+function tom(ctx, freq, inicio, duracao, { tipo = "sine", volume = 0.18, ate = null } = {}) {
+  const t = ctx.currentTime + inicio;
+  const osc = ctx.createOscillator();
+  const ganho = ctx.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(freq, t);
+  if (ate) osc.frequency.exponentialRampToValueAtTime(ate, t + duracao);
+  ganho.gain.setValueAtTime(0.0001, t);
+  ganho.gain.exponentialRampToValueAtTime(volume, t + 0.012);
+  ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
+  osc.connect(ganho).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duracao + 0.05);
+}
+
+function ruido(ctx, inicio, duracao, { volume = 0.25, freq = 2500, q = 1.2 } = {}) {
+  const t = ctx.currentTime + inicio;
+  const quadros = Math.max(1, Math.floor(ctx.sampleRate * duracao));
+  const buffer = ctx.createBuffer(1, quadros, ctx.sampleRate);
+  const dados = buffer.getChannelData(0);
+  for (let i = 0; i < quadros; i++) dados[i] = (Math.random() * 2 - 1) * (1 - i / quadros);
+  const fonte = ctx.createBufferSource();
+  const filtro = ctx.createBiquadFilter();
+  const ganho = ctx.createGain();
+  fonte.buffer = buffer;
+  filtro.type = "bandpass";
+  filtro.frequency.value = freq;
+  filtro.Q.value = q;
+  ganho.gain.value = volume;
+  fonte.connect(filtro).connect(ganho).connect(ctx.destination);
+  fonte.start(t);
+}
+
+const NOTA = { C4: 262, E4: 330, G4: 392, A4: 440, C5: 523, D5: 587, E5: 659, G5: 784, A5: 880, C6: 1047, E6: 1319, Eb4: 311, B4: 494, Gb4: 370 };
+const SONS = {
+  // Dados chacoalhando no copo e batendo na mesa.
+  dados: (ctx) => {
+    for (let i = 0; i < 7; i++) ruido(ctx, i * 0.055, 0.045, { volume: 0.35, freq: 1800 + Math.random() * 2200, q: 3 });
+    ruido(ctx, 0.46, 0.07, { volume: 0.5, freq: 900, q: 2 });
+    ruido(ctx, 0.56, 0.05, { volume: 0.35, freq: 1100, q: 2 });
+  },
+  moeda: (ctx) => {
+    tom(ctx, NOTA.B4 * 2, 0, 0.09, { tipo: "square", volume: 0.07 });
+    tom(ctx, NOTA.E6, 0.08, 0.35, { tipo: "square", volume: 0.07 });
+  },
+  compra: (ctx) => {
+    ruido(ctx, 0, 0.05, { volume: 0.3, freq: 4000, q: 1 });
+    tom(ctx, NOTA.G5 * 2, 0.04, 0.5, { tipo: "triangle", volume: 0.2 });
+    tom(ctx, NOTA.C6 * 2, 0.12, 0.6, { tipo: "triangle", volume: 0.12 });
+  },
+  melhoria: (ctx) => {
+    for (const t of [0, 0.16, 0.32]) {
+      ruido(ctx, t, 0.06, { volume: 0.5, freq: 700, q: 4 });
+      tom(ctx, 180, t, 0.07, { tipo: "square", volume: 0.06 });
+    }
+    tom(ctx, NOTA.A5, 0.48, 0.4, { tipo: "triangle", volume: 0.16 });
+  },
+  grupo: (ctx) => [NOTA.C5, NOTA.E5, NOTA.G5, NOTA.C6, NOTA.E6].forEach((f, i) => tom(ctx, f, i * 0.07, 0.4, { tipo: "triangle", volume: 0.12 })),
+  pagar: (ctx) => {
+    tom(ctx, NOTA.E5, 0, 0.13, { tipo: "triangle", volume: 0.16 });
+    tom(ctx, NOTA.C5, 0.12, 0.13, { tipo: "triangle", volume: 0.16 });
+    tom(ctx, NOTA.Gb4, 0.24, 0.35, { tipo: "triangle", volume: 0.16, ate: 330 });
+  },
+  noticiaBoa: (ctx) => [NOTA.C5, NOTA.E5, NOTA.G5, NOTA.C6].forEach((f, i) => tom(ctx, f, i * 0.11, 0.32, { tipo: "triangle", volume: 0.16 })),
+  noticiaRuim: (ctx) => [NOTA.G4, NOTA.Eb4, NOTA.C4].forEach((f, i) => tom(ctx, f, i * 0.16, 0.42, { tipo: "sawtooth", volume: 0.06 })),
+  vez: (ctx) => {
+    tom(ctx, NOTA.G5, 0, 0.18, { volume: 0.16 });
+    tom(ctx, NOTA.D5 * 2, 0.13, 0.5, { volume: 0.14 });
+  },
+  proposta: (ctx) => [NOTA.E5, NOTA.A5, NOTA.E5, NOTA.A5].forEach((f, i) => tom(ctx, f, i * 0.09, 0.14, { tipo: "square", volume: 0.05 })),
+  negocio: (ctx) => [NOTA.C5, NOTA.E5, NOTA.G5].forEach((f, i) => tom(ctx, f, i * 0.1, 0.35, { tipo: "triangle", volume: 0.16 })),
+  rodada: (ctx) => {
+    tom(ctx, NOTA.C6, 0, 1.1, { volume: 0.1 });
+    tom(ctx, NOTA.G5 * 2, 0, 0.8, { volume: 0.04 });
+  },
+  vitoria: (ctx) => {
+    const fanfarra = [[NOTA.C5, 0, 0.14], [NOTA.C5, 0.15, 0.14], [NOTA.C5, 0.3, 0.14], [NOTA.E5, 0.45, 0.3], [NOTA.D5, 0.75, 0.14], [NOTA.E5, 0.9, 0.14], [NOTA.G5, 1.05, 0.9]];
+    for (const [f, t, d] of fanfarra) tom(ctx, f, t, d, { tipo: "square", volume: 0.07 });
+    for (const f of [NOTA.C4, NOTA.E4, NOTA.G4]) tom(ctx, f, 1.05, 1.1, { tipo: "triangle", volume: 0.1 });
+  },
+};
+
+function tocar(nome) {
+  if (!som.ligado || document.visibilityState !== "visible") return;
+  const ctx = contextoDeAudio();
+  if (!ctx || !SONS[nome]) return;
+  try { SONS[nome](ctx); } catch { /* áudio indisponível */ }
+}
+
+// Música ambiente: liga por padrão na tela do organizador (TV) e fica desligada nos celulares.
+const musica = {
+  audio: null,
+  ligada() {
+    const salvo = guardado.ler("rpi:musica");
+    return salvo == null ? Boolean(app.token) : salvo === "1";
+  },
+  tocando() { return Boolean(this.audio && !this.audio.paused); },
+  atualizar() {
+    const deve = this.ligada() && Boolean(app.estado) && document.visibilityState === "visible";
+    if (deve) {
+      if (!this.audio) {
+        this.audio = new Audio("sons/tema.mp3");
+        this.audio.loop = true;
+        this.audio.volume = 0.22;
+      }
+      if (this.audio.paused) this.audio.play().catch(() => { /* espera um toque na tela */ });
+    } else if (this.audio && !this.audio.paused) {
+      this.audio.pause();
+    }
+  },
+  abaixar(sim) { if (this.audio) this.audio.volume = sim ? 0.06 : 0.22; },
+};
+// Navegadores só liberam áudio depois de um toque: o primeiro toque destrava sons e música.
+document.addEventListener("pointerdown", () => {
+  if (som.ligado) contextoDeAudio();
+  musica.atualizar();
+}, { passive: true });
+document.addEventListener("visibilitychange", () => musica.atualizar());
+
+function botoesSom() {
+  const musicaLigada = musica.ligada();
+  return [
+    h("button", { class: "btn pequeno icone" + (musicaLigada ? " ativo" : " desligado"), "aria-pressed": String(musicaLigada),
+      title: musicaLigada ? "Desligar a música" : "Ligar a música", "aria-label": "Música ambiente", onclick: () => {
+        guardado.gravar("rpi:musica", musicaLigada ? "0" : "1");
+        musica.atualizar();
+        desenhar();
+      } }, "🎵"),
+    h("button", { class: "btn pequeno icone" + (som.ligado ? " ativo" : ""), "aria-pressed": String(som.ligado),
+      title: som.ligado ? "Desligar os efeitos sonoros" : "Ligar os efeitos sonoros", "aria-label": "Efeitos sonoros", onclick: () => {
+        som.ligado = !som.ligado;
+        guardado.gravar("rpi:sons", som.ligado ? "1" : "0");
+        if (som.ligado) tocar("moeda");
+        desenhar();
+      } }, som.ligado ? "🔊" : "🔇"),
+  ];
+}
+
+// ------------------------------------------------------------ personagens
+
+function avatar(id, classe = "") {
+  const p = id && app.cidade.personagem[id];
+  if (!p) return h("span", { class: `avatar vazio ${classe}`, "aria-hidden": "true" });
+  return h("img", { class: `avatar ${classe}`, src: `personagens/${p.id}-rosto.webp`, alt: "", width: 120, height: 120,
+    decoding: "async", draggable: "false", vars: { "--cor": p.cor } });
+}
+
+// Seis personagens, um por pessoa. Quem já foi escolhido aparece apagado.
+function seletorPersonagem(escolhido, ocupados, aoEscolher) {
+  const grade = h("div", { class: "personagens", role: "radiogroup", "aria-label": "Escolha seu personagem" });
+  for (const p of app.cidade.personagens) {
+    const tomado = ocupados.has(p.id) && p.id !== escolhido;
+    grade.append(h("button", {
+      type: "button", class: "personagem" + (p.id === escolhido ? " escolhido" : ""), role: "radio",
+      "aria-checked": String(p.id === escolhido), "aria-label": p.nome + (tomado ? " (já escolhido)" : ""),
+      disabled: tomado, vars: { "--cor": p.cor },
+      onclick: (ev) => {
+        for (const outro of grade.children) {
+          outro.classList.toggle("escolhido", outro === ev.currentTarget);
+          outro.setAttribute("aria-checked", String(outro === ev.currentTarget));
+        }
+        tocar("moeda");
+        aoEscolher(p.id);
+      },
+    },
+    h("img", { src: `personagens/${p.id}.webp`, alt: "", width: 240, height: 240, loading: "lazy", decoding: "async" }),
+    h("span", { class: "nome-personagem" }, p.nome),
+    tomado ? h("span", { class: "tomado" }, "já escolhido") : null));
+  }
+  return grade;
+}
+
+const ocupadosNa = (estado, excetoId) => new Set(estado.jogadores.filter((j) => j.id !== excetoId && j.status !== "recusado").map((j) => j.personagem).filter(Boolean));
+
+function confete() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cores = app.cidade.personagens.map((p) => p.cor).concat(["#ffd23f", "#ffffff"]);
+  const caixa = h("div", { class: "confete", "aria-hidden": "true" });
+  for (let i = 0; i < 110; i++) {
+    caixa.append(h("i", { vars: {
+      "--x": `${Math.random() * 100}vw`, "--cor": cores[i % cores.length], "--atraso": `${Math.random() * 0.9}s`,
+      "--dur": `${2.4 + Math.random() * 1.8}s`, "--giro": `${(Math.random() * 4 - 2) * 360}deg`, "--deriva": `${Math.random() * 30 - 15}vw`,
+    } }));
+  }
+  document.body.append(caixa);
+  setTimeout(() => caixa.remove(), 5200);
+}
 
 // ------------------------------------------------------------ tabuleiro
 
@@ -268,6 +523,12 @@ function tabuleiro(estado) {
   const noticiaNova = noticia && noticia.n !== app.vistos.noticia;
   const fichas = {};
   for (const j of estado.jogadores) if (j.posicao != null) (fichas[j.posicao] ||= []).push(j);
+  // Rastro do último lance: as casas percorridas acendem uma depois da outra.
+  const rastro = {};
+  if (lance && lance.n !== app.vistos.lance) {
+    const passos = (lance.para - lance.de + cidade.casas.length) % cidade.casas.length;
+    for (let k = 1; k <= passos; k++) rastro[(lance.de + k) % cidade.casas.length] = k;
+  }
   const casas = cidade.casas.map((casa, i) => {
     const [linha, coluna] = lugar(i);
     const classes = ["casa"];
@@ -295,12 +556,21 @@ function tabuleiro(estado) {
       if (noticiaNova && noticia.bairros.includes(casa.id) && noticia.bairros.length < cidade.bairros.length) classes.push("noticiada");
     }
     if (lance && lance.para === i) classes.push("chegou");
+    if (rastro[i]) {
+      classes.push("passo");
+      vars["--atraso"] = `${0.45 + rastro[i] * 0.09}s`;
+    }
     const quem = fichas[i] || [];
     return h("button", { class: classes.join(" "), type: "button", style: `grid-row:${linha};grid-column:${coluna}`, vars,
       "aria-label": `${casa.nome}${quem.length ? ", aqui: " + listaNomes(quem.map((j) => j.nome)) : ""}`,
       onclick: () => abrirDetalhe(i) },
       conteudo,
-      quem.length ? h("span", { class: "fichas" }, quem.map((j) => h("span", { class: "ficha", vars: { "--cor": j.cor }, title: j.nome }))) : null);
+      quem.length ? h("span", { class: "fichas" + (quem.length > 2 ? " muitas" : "") }, quem.map((j) => {
+        const ficha = avatar(j.personagem, "ficha" + (lance && lance.jogador === j.id && rastro[i] ? " pulou" : ""));
+        if (rastro[i]) ficha.style.setProperty("--atraso", `${0.5 + rastro[i] * 0.09}s`);
+        ficha.title = j.nome;
+        return ficha;
+      })) : null);
   });
   return h("div", { class: "tabuleiro", role: "group", "aria-label": `Tabuleiro de ${cidade.cidade}` }, casas, centroTabuleiro(estado));
 }
@@ -330,9 +600,9 @@ function centroTabuleiro(estado) {
   else if (estado.fase === "espera") titulo = h("p", { class: "vez-de" }, app.cidade.jogo);
   else if (vez) {
     const decidindo = estado.etapa === "comprar" ? " · decidindo a compra" : estado.etapa === "melhorar" ? " · decidindo a melhoria" : "";
-    titulo = h("p", { class: "vez-de" }, h("span", { class: "ficha", vars: { "--cor": vez.cor } }), `Vez de ${vez.nome}${decidindo}`);
+    titulo = h("p", { class: "vez-de" }, avatar(vez.personagem, "grande"), h("span", {}, `Vez de ${vez.nome}`, decidindo ? h("small", {}, decidindo.slice(3)) : null));
   }
-  return h("div", { class: "centro-tab" },
+  return h("div", { class: "centro-tab" + (estado.fase !== "jogando" ? " mapa-livre" : "") },
     estado.fase === "jogando" ? h("p", { class: "rodada" }, `Rodada ${estado.rodada} de ${estado.config.rodadas}`) : null,
     titulo,
     dados(estado),
@@ -431,7 +701,7 @@ function painelRanking(estado, titulo = "Patrimônio") {
       ? h("ol", { class: "lista" }, estado.ranking.map((r) =>
         h("li", { class: (r.id === meuId ? "eu " : "") + (r.posicao === 1 ? "p1" : "") },
           h("span", { class: "pos" }, `${r.posicao}º`),
-          h("span", { class: "nome" }, h("span", { class: "ficha", vars: { "--cor": r.cor } }), r.nome, estado.vez === r.id ? " 🎲" : ""),
+          h("span", { class: "nome" }, avatar(r.personagem, "mini"), r.nome, estado.vez === r.id ? " 🎲" : ""),
           h("span", { class: "pts" }, grana(r.patrimonio), h("small", {}, `${grana(r.dinheiro)} · ${r.bairros} ${r.bairros === 1 ? "bairro" : "bairros"}`)))))
       : h("p", { class: "nota" }, "A partida ainda não começou."),
     estado.fase === "jogando" ? h("p", { class: "nota", style: "margin:8px 0 0" }, "Patrimônio = dinheiro + valor dos bairros + melhorias.") : null);
@@ -443,6 +713,10 @@ function podio(estado) {
     const quem = top.filter((r) => r.posicao === pos);
     if (!quem.length) return h("div", { class: `degrau p${pos}` });
     return h("div", { class: `degrau p${pos}` },
+      h("div", { class: "bonecos" }, quem.map((r) => {
+        const p = app.cidade.personagem[r.personagem];
+        return p ? h("img", { src: `personagens/${p.id}.webp`, alt: p.nome, width: 240, height: 240, vars: { "--cor": p.cor } }) : null;
+      })),
       h("p", { class: "quem" }, listaNomes(quem.map((r) => r.nome))),
       h("p", { class: "pts" }, grana(quem[0].patrimonio)),
       h("div", { class: "bloco" }, `${pos}º`));
@@ -510,7 +784,8 @@ function telaInicio() {
     try {
       const nome = String(dadosForm.get("nome") || "").trim();
       guardado.gravar("rpi:nome", nome);
-      const sala = await enviar("salas", { nome, joga: dadosForm.get("joga") === "on" });
+      const personagem = guardado.ler("rpi:personagem") || undefined;
+      const sala = await enviar("salas", { nome, joga: dadosForm.get("joga") === "on", personagem });
       guardado.gravar("rpi:org:" + sala.codigo, sala.token);
       guardado.gravar("rpi:ultima-sala", sala.codigo);
       location.href = "?sala=" + sala.codigo;
@@ -523,6 +798,8 @@ function telaInicio() {
     h("p", { class: "nota" }, "Você abre a sala e mostra o tabuleiro na TV. Cada pessoa joga no próprio celular."),
     h("label", {}, "Seu nome", h("input", { name: "nome", required: true, maxlength: 20, autocomplete: "nickname", value: nomeGuardado })),
     h("label", { class: "check" }, h("input", { type: "checkbox", name: "joga", checked: true }), "Eu também quero jogar"),
+    h("p", { class: "rotulo" }, "Seu personagem (se for jogar)"),
+    seletorPersonagem(guardado.ler("rpi:personagem"), new Set(), (id) => guardado.gravar("rpi:personagem", id)),
     h("button", { class: "btn primario", type: "submit" }, "Abrir sala"));
 
   const formEntrar = h("form", { class: "painel", onsubmit: (ev) => {
@@ -538,9 +815,12 @@ function telaInicio() {
 
   const exemplo = { fase: "espera", jogadores: [], imoveis: {}, valor: Object.fromEntries(app.cidade.bairros.map((b) => [b.id, { pct: 100, preco: b.preco }])), config: {} };
   trocarTela("inicio",
-    h("section", { class: "abertura" },
-      h("h1", {}, "Compre os bairros de Rio Preto, cobre aluguel e negocie com a família."),
-      h("p", { class: "lead" }, `${app.cidade.bairros.length} bairros, dados, notícias que mexem com o valor dos imóveis e partida com hora para acabar. Sem cadastro.`)),
+    h("section", { class: "abertura vitrine" },
+      h("div", {},
+        h("h1", {}, "Compre os bairros de Rio Preto, cobre aluguel e negocie com a família."),
+        h("p", { class: "lead" }, `${app.cidade.bairros.length} bairros em ${app.cidade.grupos.length} regiões da cidade, dados, notícias que mexem com o valor dos imóveis e partida com hora para acabar. Sem cadastro.`),
+        h("ul", { class: "regioes" }, app.cidade.grupos.map((g) => h("li", { vars: { "--grupo": g.cor } }, g.nome)))),
+      h("img", { class: "mapa-capa", src: "mapa.svg", alt: "Mapa estilizado de Rio Preto com as regiões do jogo", width: 500, height: 500 })),
     ultima && guardado.ler("rpi:org:" + ultima)
       ? h("p", { class: "retomar" }, h("a", { class: "btn", href: "?sala=" + ultima }, `Voltar para a sala ${ultima}`))
       : null,
@@ -569,6 +849,9 @@ function telaSalaInexistente(mensagem, titulo) {
 function telaEntrar(estado) {
   $topo.replaceChildren();
   const aberta = estado.fase !== "final";
+  const ocupados = ocupadosNa(estado);
+  const preferido = guardado.ler("rpi:personagem");
+  app.escolha = preferido && !ocupados.has(preferido) ? preferido : app.cidade.personagens.map((p) => p.id).find((id) => !ocupados.has(id)) || null;
   const form = h("form", { class: "painel", onsubmit: async (ev) => {
     ev.preventDefault();
     const botao = ev.target.querySelector("button");
@@ -577,7 +860,7 @@ function telaEntrar(estado) {
       const nome = String(new FormData(ev.target).get("nome") || "").trim();
       guardado.gravar("rpi:nome", nome);
       app.tela = null;
-      aplicar(await enviar(`salas/${app.codigo}/entrar`, { nome }));
+      aplicar(await enviar(`salas/${app.codigo}/entrar`, { nome, personagem: app.escolha || undefined }));
     } catch (erro) {
       app.tela = "entrar";
       avisar(erro.message, "erro");
@@ -585,6 +868,8 @@ function telaEntrar(estado) {
     }
   } },
     h("label", {}, "Seu nome ou apelido", h("input", { name: "nome", required: true, maxlength: 20, autocomplete: "nickname", value: guardado.ler("rpi:nome") || "" })),
+    h("p", { class: "rotulo" }, "Escolha seu personagem"),
+    seletorPersonagem(app.escolha, ocupados, (id) => { app.escolha = id; guardado.gravar("rpi:personagem", id); }),
     h("button", { class: "btn primario", type: "submit", disabled: !aberta }, "Pedir para entrar"),
     aberta
       ? (estado.fase === "espera" ? null : h("p", { class: "nota" }, "A partida já começou. Se o organizador liberar, você entra com o dinheiro inicial."))
@@ -607,6 +892,7 @@ function painelAcao(estado) {
   }
   if (estado.etapa === "rolar") {
     return h("section", { class: "sua-vez" },
+      avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, "Sua vez!"),
       h("button", { class: "btn grande", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"));
   }
@@ -726,7 +1012,7 @@ function painelMeu(estado) {
       h("div", { class: "cifra" }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
       h("div", { class: "cifra" }, h("small", {}, "Patrimônio"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
       h("div", { class: "cifra" }, h("small", {}, "Você está em"), h("strong", { style: "font-size:1.05rem;display:flex;align-items:center;gap:6px" },
-        h("span", { class: "ficha", vars: { "--cor": meu.cor } }), casa.nome))),
+        avatar(meu.personagem, "mini"), casa.nome))),
     h("h2", { style: "margin-top:14px" }, `Meus bairros (${meus.length})`),
     meus.length
       ? h("ul", { class: "lista meus-bairros" }, meus.map((b) => {
@@ -742,14 +1028,26 @@ function painelMeu(estado) {
 
 function telaJogador(estado) {
   const eu = estado.eu;
-  $topo.replaceChildren(h("span", { class: "sala-tag" }, `Sala ${estado.codigo} · ${eu.nome}`));
+  $topo.replaceChildren(h("span", { class: "sala-tag" }, avatar(eu.personagem, "mini"), `Sala ${estado.codigo} · ${eu.nome}`), ...botoesSom());
+  const trocarPersonagem = () => h("section", { class: "painel" },
+    h("h2", {}, "Seu personagem"),
+    seletorPersonagem(eu.personagem, ocupadosNa(estado, eu.id), async (id) => {
+      try {
+        guardado.gravar("rpi:personagem", id);
+        aplicar(await enviar(`salas/${app.codigo}/entrar`, { nome: eu.nome, personagem: id }));
+      } catch (erro) {
+        avisar(erro.message, "erro");
+        desenhar();
+      }
+    }));
   if (eu.status === "pendente") {
     return trocarTela("pendente",
       h("section", { class: "painel centro" },
         h("div", { class: "girando", "aria-hidden": "true" }),
         h("h1", {}, "Pedido enviado!"),
         h("p", {}, `Aguarde ${estado.organizador_nome} liberar sua entrada.`),
-        h("button", { class: "btn", onclick: sair }, "Cancelar pedido")));
+        h("button", { class: "btn", onclick: sair }, "Cancelar pedido")),
+      estado.fase === "jogando" ? null : trocarPersonagem());
   }
   if (eu.status === "recusado") {
     return trocarTela("recusado",
@@ -767,12 +1065,14 @@ function telaJogador(estado) {
     return trocarTela("jogador-espera",
       h("section", { class: "painel centro" },
         h("p", { class: "etiqueta" }, `Partida ${estado.partida}`),
+        avatar(eu.personagem, "enorme"),
         h("h1", {}, "Você está no jogo!"),
         h("p", {}, `Aguarde ${estado.organizador_nome} começar. ${estado.config.rodadas} rodadas.`)),
+      trocarPersonagem(),
       h("div", { class: "duas-colunas" },
         h("section", { class: "painel" },
           h("h2", {}, `Jogadores (${estado.em_jogo})`),
-          h("ul", { class: "chips" }, estado.jogadores.map((j) => h("li", {}, j.nome)))),
+          h("ul", { class: "chips com-rosto" }, estado.jogadores.map((j) => h("li", {}, avatar(j.personagem, "mini"), j.nome)))),
         comoJogar()),
       botaoSair);
   }
@@ -819,6 +1119,7 @@ async function sair() {
 
 function botoesTopoOrganizador() {
   return [
+    ...botoesSom(),
     h("button", { class: "btn pequeno" + (app.voz ? " ativo" : ""), "aria-pressed": String(app.voz), onclick: () => {
       app.voz = !app.voz;
       guardado.gravar("rpi:voz", app.voz ? "1" : "0");
@@ -925,6 +1226,7 @@ function painelParticipantes(estado, soPendentes = false) {
     lista.length
       ? h("ul", { class: "lista-jogadores" }, lista.map((j) =>
         h("li", { class: "st-" + j.status },
+          avatar(j.personagem, "mini"),
           h("span", { class: "nome" }, j.nome, j.organizador ? h("small", {}, " (organizador)") : null),
           h("span", { class: "selo" }, rotulo[j.status]),
           h("span", { class: "acoes" },
@@ -936,7 +1238,8 @@ function painelParticipantes(estado, soPendentes = false) {
 }
 
 function painelRegras(estado) {
-  const souJogador = estado.jogadores.some((j) => j.organizador);
+  const meu = estado.jogadores.find((j) => j.organizador);
+  const souJogador = Boolean(meu);
   const faltam = estado.min_jogadores - estado.em_jogo;
   return h("section", { class: "painel regras so-org" },
     h("h2", {}, "Regras da partida"),
@@ -945,8 +1248,12 @@ function painelRegras(estado) {
         estado.opcoes_rodadas.map((n) => h("option", { value: n, selected: n === estado.config.rodadas ? true : null },
           `${n} rodadas (cerca de ${Math.round(n * Math.max(estado.em_jogo, 2) * 0.4)} min)`)))),
     h("label", { class: "check" },
-      h("input", { type: "checkbox", checked: souJogador, onchange: (ev) => acao("organizador_joga", { joga: ev.target.checked }) }),
+      h("input", { type: "checkbox", checked: souJogador, onchange: (ev) => acao("organizador_joga", { joga: ev.target.checked, personagem: guardado.ler("rpi:personagem") || undefined }) }),
       "Eu (organizador) também jogo"),
+    souJogador ? [h("p", { class: "rotulo" }, "Seu personagem"), seletorPersonagem(meu.personagem, ocupadosNa(estado, meu.id), (id) => {
+      guardado.gravar("rpi:personagem", id);
+      acao("personagem", { id: meu.id, personagem: id });
+    })] : null,
     h("p", { class: "nota" }, `Cada um começa com ${grana(app.cidade.regras.dinheiro_inicial)}. A ordem de jogada é sorteada.`),
     h("button", { class: "btn primario grande", disabled: faltam > 0, onclick: () => acao("iniciar") },
       faltam > 0 ? `Faltam ${faltam} ${faltam === 1 ? "jogador" : "jogadores"}` : (estado.fase === "final" ? "Jogar outra partida" : "Começar a partida")));

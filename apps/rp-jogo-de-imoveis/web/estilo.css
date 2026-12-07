@@ -247,3 +247,85 @@ body.telao .qr{width:min(100%,360px)}
 body.telao .tabuleiro{max-width:min(100%,88vh)}
 body.telao .feed li:nth-child(n+8){display:none}
 .detalhe-caixa .oferta{border-top:0;padding:0;margin:10px 0;max-width:none}
+
+/* ---------- acabamento: faixa com as cores das regiões, fundo e tabuleiro */
+body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%),radial-gradient(900px 500px at 110% 10%,color-mix(in srgb,#f4a300 9%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+.topo{position:relative;border-bottom:0}
+.topo::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,#2a9d8f 0 16.6%,#d98a1f 0 33.3%,#e4572e 0 50%,#7b5cd6 0 66.6%,#2d6cdf 0 83.3%,#1f7a4a 0)}
+.marca{display:inline-flex;align-items:center;gap:8px}
+.marca::before{content:"";width:28px;height:28px;background:url(icone.svg) center/contain no-repeat}
+.tabuleiro{background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 30%,var(--line)),var(--line));padding:5px;gap:4px;border-radius:20px;box-shadow:0 18px 40px -22px rgba(10,20,50,.55)}
+.casa{border-radius:9px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.casa .faixa{background:linear-gradient(180deg,color-mix(in srgb,var(--grupo) 80%,#fff),var(--grupo))}
+.casa.passo{animation:rastro .5s ease var(--atraso,0s) both}
+@keyframes rastro{0%{filter:none}40%{filter:brightness(1.25) saturate(1.3);box-shadow:inset 0 0 0 3px var(--brand)}100%{filter:none}}
+.rotulo{font-weight:700;font-size:.95rem;margin:4px 0 -4px}
+
+/* ---------- personagens */
+.avatar{display:inline-block;border-radius:50%;object-fit:cover;background:var(--cor,var(--line));border:3px solid var(--cor,var(--line));box-shadow:0 1px 3px rgba(0,0,0,.25);flex:none;width:44px;height:44px}
+.avatar.vazio{background:var(--line);border-color:var(--line)}
+.avatar.mini{width:28px;height:28px;border-width:2px;vertical-align:middle}
+.avatar.grande{width:clamp(44px,7vw,84px);height:clamp(44px,7vw,84px);border-width:4px}
+.avatar.enorme{width:132px;height:132px;border-width:5px;display:block;margin:0 auto 12px;animation:surge .5s ease}
+.sala-tag{display:inline-flex;align-items:center;gap:8px}
+.chips.com-rosto li{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;color:var(--ink)}
+.lista-jogadores .avatar.mini{width:34px;height:34px}
+.ranking-imoveis .nome{display:flex;align-items:center;gap:8px}
+.ranking-imoveis .nome .avatar{width:34px;height:34px}
+.personagens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,96px),1fr));gap:8px}
+.personagem{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:16px;border:3px solid transparent;background:color-mix(in srgb,var(--cor) 16%,var(--surface));cursor:pointer;font:inherit;color:var(--ink);transition:transform .15s ease,box-shadow .15s ease}
+.personagem img{width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:var(--cor)}
+.personagem .nome-personagem{font-weight:800;font-size:.82rem;line-height:1.15;text-align:center}
+.personagem:hover:not(:disabled){transform:translateY(-2px)}
+.personagem.escolhido{border-color:var(--cor);box-shadow:0 8px 20px -10px var(--cor);transform:translateY(-2px)}
+.personagem.escolhido::after{content:"✓";position:absolute;top:2px;right:4px;width:26px;height:26px;border-radius:50%;background:var(--cor);color:#fff;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.personagem:disabled{cursor:not-allowed;opacity:.45;filter:grayscale(.8)}
+.personagem .tomado{font-size:.7rem;font-weight:700;color:var(--muted)}
+
+/* fichas do tabuleiro: o rosto de cada personagem */
+.casa .fichas{bottom:3%;gap:0}
+.casa .fichas .ficha{width:clamp(15px,38cqi,40px);height:clamp(15px,38cqi,40px);border-width:2px;border-color:#fff;margin:0 -3px;background:var(--cor)}
+.casa .fichas.muitas .ficha{width:clamp(12px,28cqi,30px);height:clamp(12px,28cqi,30px)}
+.casa:has(.fichas) .preco-casa,.casa:has(.fichas) .niveis{opacity:.35}
+.ficha.pulou{animation:pula .6s cubic-bezier(.3,1.6,.6,1) var(--atraso,0s) both}
+@keyframes pula{0%{transform:translateY(-120%) scale(.6);opacity:0}60%{transform:translateY(8%) scale(1.1);opacity:1}100%{transform:none}}
+
+/* centro do tabuleiro com o mapa de Rio Preto ao fundo */
+.centro-tab{position:relative;isolation:isolate}
+.centro-tab::before{content:"";position:absolute;inset:4%;background:url(mapa.svg) center/contain no-repeat;opacity:.3;z-index:-1;transition:opacity .4s ease}
+.centro-tab.mapa-livre::before{opacity:.95;inset:2%}
+.centro-tab.mapa-livre .vez-de{background:color-mix(in srgb,var(--surface) 85%,transparent);padding:4px 14px;border-radius:99px;font-size:clamp(.8rem,2vw,1.4rem);margin-top:auto}
+.centro-tab .vez-de{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
+.centro-tab .vez-de small{display:block;font-size:.5em;color:var(--muted);font-weight:700}
+.centro-tab .vez-de .avatar{animation:surge .4s ease}
+
+/* jogador na vez */
+.sua-vez .avatar.grande{width:72px;height:72px;margin-bottom:6px;border-color:var(--surface)}
+
+/* capa */
+.vitrine{display:grid;gap:12px 28px;align-items:center}
+@media (min-width:820px){.vitrine{grid-template-columns:1.3fr 1fr}}
+.mapa-capa{width:min(100%,380px);height:auto;margin:0 auto;filter:drop-shadow(0 14px 26px rgba(10,20,50,.18));animation:surge .6s ease}
+.regioes{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.regioes li{font-size:.85rem;font-weight:800;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--grupo) 18%,var(--surface));color:color-mix(in srgb,var(--grupo) 75%,var(--ink));border:1px solid color-mix(in srgb,var(--grupo) 40%,transparent)}
+
+/* pódio com os bonecos */
+.degrau .bonecos{display:flex;justify-content:center;gap:4px;margin-bottom:4px}
+.degrau .bonecos img{width:min(100%,150px);height:auto;border-radius:18px;background:var(--cor);box-shadow:0 12px 24px -14px var(--cor);animation:surge .6s ease both}
+.degrau.p2 .bonecos img,.degrau.p3 .bonecos img{width:min(100%,110px)}
+.degrau.p1 .bonecos img{animation:surge .6s ease both,flutua 2.6s ease-in-out .6s infinite}
+@keyframes flutua{50%{transform:translateY(-6px)}}
+
+/* botões de som e música */
+.btn.icone{min-width:42px;padding:6px 10px;font-size:1.05rem}
+.btn.icone.desligado{opacity:.6;position:relative}
+.btn.icone.desligado::after{content:"";position:absolute;width:26px;height:2.5px;background:var(--hot);transform:rotate(-40deg);border-radius:2px}
+
+/* confete no fim da partida */
+.confete{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confete i{position:absolute;top:-4vh;left:var(--x);width:9px;height:15px;background:var(--cor);border-radius:2px;animation:queda var(--dur) linear var(--atraso) both}
+@keyframes queda{to{transform:translate(var(--deriva),108vh) rotate(var(--giro))}}
+.casa:has(.fichas){justify-content:flex-start}
+.casa.especial:has(.fichas){padding-top:12%}
+.casa.especial:has(.fichas) .icone-casa{font-size:clamp(8px,18cqi,18px)}
+.casa:not(.especial):has(.fichas) .nome-casa{margin-top:26%}

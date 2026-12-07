@@ -41,7 +41,15 @@ MAX_ESPERANDO = 400
 RODADAS = (6, 8, 12, 15, 20)
 RODADAS_PADRAO = 12
 MAX_PROPOSTAS = 12
-CORES = ("#e63946", "#2a7de1", "#f4a300", "#2a9d5c", "#8e44ad", "#ff7ab6")
+# Personagens dos jogadores: cada um tem a sua cor e a sua figura em web/personagens/<id>.webp.
+PERSONAGENS = {
+    "salim": {"nome": "Vovô Salim", "cor": "#f4a300"},
+    "arlete": {"nome": "Madame Arlete", "cor": "#8e44ad"},
+    "manoel": {"nome": "Manoel Portuga", "cor": "#e63946"},
+    "enzo": {"nome": "Enzo Z", "cor": "#ff7ab6"},
+    "morgage": {"nome": "Morgage Bank", "cor": "#2a7de1"},
+    "citrico": {"nome": "Lavador Cítrico", "cor": "#2a9d5c"},
+}
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 CIDADE = modulo_cidade.carregar(ARQUIVO_CIDADE)
@@ -176,6 +184,7 @@ def ranking(sala):
             "id": j["id"],
             "nome": j["nome"],
             "cor": j["cor"],
+            "personagem": j.get("personagem"),
             "posicao": 1 + sum(v > valores[j["id"]] for v in valores.values()),
             "patrimonio": valores[j["id"]],
             "dinheiro": j["dinheiro"],
@@ -297,13 +306,44 @@ def da_vez(sala):
     return por_id(sala, sala["ordem"][sala["vez"] % len(sala["ordem"])])
 
 
-def preparar_jogador(jogador, cor):
-    jogador.update(dinheiro=REGRAS["dinheiro_inicial"], posicao=0, cor=cor)
+def preparar_jogador(jogador):
+    jogador.update(dinheiro=REGRAS["dinheiro_inicial"], posicao=0, cor=PERSONAGENS[jogador["personagem"]]["cor"])
 
 
-def cor_livre(sala):
-    usadas = {j.get("cor") for j in em_jogo(sala) if j["id"] in sala["ordem"]}
-    return next((c for c in CORES if c not in usadas), CORES[0])
+def personagens_ocupados(sala, exceto=None):
+    return {j.get("personagem") for j in sala["jogadores"] if j is not exceto and j["status"] != "recusado"}
+
+
+def personagem_livre(sala, pedido=None, exceto=None):
+    """O personagem pedido, se estiver livre; senão o primeiro livre (ou None, se todos tiverem dono)."""
+    ocupados = personagens_ocupados(sala, exceto)
+    if pedido in PERSONAGENS and pedido not in ocupados:
+        return pedido
+    return next((p for p in PERSONAGENS if p not in ocupados), None)
+
+
+def escolher_personagem(sala, jogador, pedido):
+    if pedido not in PERSONAGENS:
+        raise ErroJogo("Personagem inválido.")
+    if sala["fase"] == "jogando" and jogador["id"] in sala["ordem"]:
+        raise ErroJogo("Troque de personagem entre uma partida e outra.", HTTPStatus.CONFLICT)
+    if pedido != jogador.get("personagem") and pedido in personagens_ocupados(sala, jogador):
+        raise ErroJogo(f"{PERSONAGENS[pedido]['nome']} já tem dono. Escolha outro.", HTTPStatus.CONFLICT)
+    jogador["personagem"] = pedido
+
+
+def garantir_personagens(sala):
+    """Quem joga precisa de um personagem só seu (salas antigas ou pedidos que ficaram sem)."""
+    usados = set()
+    for jogador in em_jogo(sala):
+        atual = jogador.get("personagem")
+        if atual not in PERSONAGENS or atual in usados:
+            atual = next(p for p in PERSONAGENS if p not in usados)
+            for outro in sala["jogadores"]:  # quem ainda espera libera o personagem
+                if outro is not jogador and outro.get("personagem") == atual and outro not in em_jogo(sala):
+                    outro["personagem"] = None
+            jogador["personagem"] = atual
+        usados.add(atual)
 
 
 def iniciar_partida(sala):
@@ -311,8 +351,9 @@ def iniciar_partida(sala):
     if len(jogadores) < MIN_JOGADORES:
         raise ErroJogo(f"São precisos pelo menos {MIN_JOGADORES} jogadores.", HTTPStatus.CONFLICT)
     sorte.shuffle(jogadores)
-    for cor, jogador in zip(CORES, jogadores):
-        preparar_jogador(jogador, cor)
+    garantir_personagens(sala)
+    for jogador in jogadores:
+        preparar_jogador(jogador)
     sala.update(
         fase="jogando", ordem=[j["id"] for j in jogadores], vez=0, rodada=1, etapa="rolar", pendente=None,
         imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[], lance=None, noticia=None,
@@ -656,13 +697,14 @@ def criar_sala(dados, ip):
     }
     registrar(sala, f"{nome} abriu a sala {codigo}.")
     if dados.get("joga"):
-        adicionar_jogador(sala, nome, dispositivo, status="liberado", organizador=True)
+        adicionar_jogador(sala, nome, dispositivo, status="liberado", organizador=True,
+                          personagem=dados.get("personagem"))
     salas[codigo] = sala
     estado_global["sujo"] = True
     return sala
 
 
-def adicionar_jogador(sala, nome, dispositivo, status="pendente", organizador=False):
+def adicionar_jogador(sala, nome, dispositivo, status="pendente", organizador=False, personagem=None):
     chave = chave_nome(nome)
     if any(chave_nome(j["nome"]) == chave for j in sala["jogadores"] if j["status"] != "recusado"):
         raise ErroJogo("Já tem alguém com esse nome na sala. Use um apelido.", HTTPStatus.CONFLICT)
@@ -672,8 +714,10 @@ def adicionar_jogador(sala, nome, dispositivo, status="pendente", organizador=Fa
         raise ErroJogo(f"Limite de {MAX_JOGADORES} jogadores atingido.", HTTPStatus.CONFLICT)
     jogador = {
         "id": novo_id(sala), "nome": nome, "dispositivo": dispositivo, "status": status,
-        "organizador": organizador, "dinheiro": 0, "posicao": 0, "cor": CORES[0],
+        "organizador": organizador, "dinheiro": 0, "posicao": 0,
+        "personagem": personagem_livre(sala, personagem),
     }
+    jogador["cor"] = PERSONAGENS[jogador["personagem"]]["cor"] if jogador["personagem"] else "#888888"
     sala["jogadores"].append(jogador)
     return jogador
 
@@ -688,12 +732,15 @@ def entrar(sala, dados):
     if existente:
         if existente["status"] == "recusado":
             raise ErroJogo("O organizador não liberou este aparelho.", HTTPStatus.FORBIDDEN)
+        if dados.get("personagem"):
+            escolher_personagem(sala, existente, dados.get("personagem"))
         return existente
     if dispositivo == sala["org_dispositivo"]:
         raise ErroJogo("Este aparelho é o do organizador. Marque \"Eu também jogo\" no painel.", HTTPStatus.CONFLICT)
     if sala["fase"] == "final":
         raise ErroJogo("A partida terminou. Peça ao organizador para abrir a próxima.", HTTPStatus.CONFLICT)
-    jogador = adicionar_jogador(sala, normalizar_nome(dados.get("nome")), dispositivo)
+    jogador = adicionar_jogador(sala, normalizar_nome(dados.get("nome")), dispositivo,
+                                personagem=dados.get("personagem"))
     registrar(sala, f"{jogador['nome']} pediu para entrar.")
     return jogador
 
@@ -716,7 +763,8 @@ def liberar(sala, jogador):
         raise ErroJogo(f"Limite de {MAX_JOGADORES} jogadores atingido.", HTTPStatus.CONFLICT)
     jogador["status"] = "liberado"
     if sala["fase"] == "jogando":
-        preparar_jogador(jogador, cor_livre(sala))
+        garantir_personagens(sala)
+        preparar_jogador(jogador)
         sala["ordem"].append(jogador["id"])
         registrar(sala, f"{jogador['nome']} entrou no meio da partida com {dinheiro(jogador['dinheiro'])}.")
     else:
@@ -755,9 +803,12 @@ def acao_organizador(sala, dados):
             raise ErroJogo("Mude isso entre uma partida e outra.", HTTPStatus.CONFLICT)
         meu = jogador_do_aparelho(sala, sala["org_dispositivo"])
         if dados.get("joga") and not meu:
-            adicionar_jogador(sala, sala["org_nome"], sala["org_dispositivo"], "liberado", organizador=True)
+            adicionar_jogador(sala, sala["org_nome"], sala["org_dispositivo"], "liberado", organizador=True,
+                              personagem=dados.get("personagem"))
         elif not dados.get("joga") and meu:
             sala["jogadores"].remove(meu)
+    elif acao == "personagem":
+        escolher_personagem(sala, achar_jogador(sala, dados), dados.get("personagem"))
     elif acao == "configurar":
         if fase == "jogando":
             raise ErroJogo("Mude as regras entre uma partida e outra.", HTTPStatus.CONFLICT)
@@ -853,6 +904,7 @@ def visao(sala, dispositivo, token):
         "jogadores": [
             {
                 "id": j["id"], "nome": j["nome"], "status": j["status"], "organizador": j.get("organizador", False),
+                "personagem": j.get("personagem"),
                 "cor": j["cor"] if jogando and j["id"] in ordem else None,
                 "dinheiro": j["dinheiro"] if jogando and j["id"] in ordem else None,
                 "posicao": j["posicao"] if jogando and j["id"] in ordem else None,
@@ -873,6 +925,7 @@ def visao(sala, dispositivo, token):
     if eu:
         resposta["eu"] = {
             "id": eu["id"], "nome": eu["nome"], "status": eu["status"], "organizador": eu.get("organizador", False),
+            "personagem": eu.get("personagem"),
             "na_partida": eu["id"] in ordem,
         }
     return resposta
@@ -884,6 +937,7 @@ def cidade_publica():
         "cidade": CIDADE["cidade"], "jogo": CIDADE["jogo"], "moeda": MOEDA, "regras": REGRAS,
         "grupos": CIDADE["grupos"], "bairros": CIDADE["bairros"], "especiais": CIDADE["especiais"],
         "tabuleiro": TABULEIRO, "noticias": len(EVENTOS),
+        "personagens": [{"id": p, **dados} for p, dados in PERSONAGENS.items()],
     }
 
 
@@ -950,6 +1004,8 @@ TIPOS = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".ico": "image/x-icon",
+    ".webp": "image/webp",
+    ".mp3": "audio/mpeg",
 }
 ROTA_SALA = re.compile(r"/api/salas/([A-Za-z0-9]{4})/(estado|entrar|sair|jogar|organizador)")
 

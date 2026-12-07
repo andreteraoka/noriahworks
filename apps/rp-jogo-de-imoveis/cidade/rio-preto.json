@@ -20,40 +20,40 @@
  },
  "grupos": [
   {
-   "id": "popular",
-   "nome": "Popular",
+   "id": "norte",
+   "nome": "Zona Norte",
    "cor": "#2a9d8f",
-   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+   "descricao": "Bairros grandes e populares do norte da cidade: os mais baratos do tabuleiro."
   },
   {
-   "id": "tradicional",
-   "nome": "Tradicional",
+   "id": "oeste",
+   "nome": "Zona Oeste",
    "cor": "#d98a1f",
-   "descricao": "Vilas antigas, com preço e aluguel moderados."
-  },
-  {
-   "id": "emergente",
-   "nome": "Emergente",
-   "cor": "#7b5cd6",
-   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
+   "descricao": "Lado oeste, perto do Distrito Industrial e da Cidade da Criança."
   },
   {
    "id": "central",
-   "nome": "Central",
+   "nome": "Centro",
    "cor": "#e4572e",
-   "descricao": "Perto de tudo: aluguel firme e muita procura."
+   "descricao": "O Centro e os bairros vizinhos: comércio, serviços e muita procura."
   },
   {
-   "id": "nobre",
-   "nome": "Nobre",
+   "id": "leste",
+   "nome": "Zona Leste",
+   "cor": "#7b5cd6",
+   "descricao": "Lado leste, na região da Represa Municipal e ao longo da Washington Luís."
+  },
+  {
+   "id": "sul",
+   "nome": "Zona Sul",
    "cor": "#2d6cdf",
-   "descricao": "Bairros caros, com aluguel alto."
+   "descricao": "Bairros residenciais consolidados do sul, perto dos shoppings."
   },
   {
-   "id": "alto-padrao",
-   "nome": "Alto padrão",
+   "id": "sul-nobre",
+   "nome": "Sul alto padrão",
    "cor": "#1f7a4a",
-   "descricao": "Os imóveis mais caros do jogo."
+   "descricao": "Os bairros mais caros do jogo, no extremo sul da cidade."
   }
  ],
  "bairros": [
@@ -61,181 +61,181 @@
    "id": "solo-sagrado",
    "nome": "Solo Sagrado",
    "curto": "Solo Sagrado",
-   "grupo": "popular",
+   "grupo": "norte",
    "preco": 60,
    "aluguel": 6,
    "melhoria": 30,
-   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+   "descricao": "Zona Norte, na região do Pinheirinho. Um dos maiores bairros da cidade."
   },
   {
-   "id": "vila-toninho",
-   "nome": "Vila Toninho",
-   "curto": "V. Toninho",
-   "grupo": "popular",
+   "id": "jardim-nazare",
+   "nome": "Jardim Nazaré",
+   "curto": "Nazaré",
+   "grupo": "norte",
    "preco": 60,
    "aluguel": 6,
    "melhoria": 30,
-   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+   "descricao": "Zona Norte, na região do Bosque."
   },
   {
-   "id": "santo-antonio",
-   "nome": "Jardim Santo Antônio",
-   "curto": "Sto. Antônio",
-   "grupo": "popular",
+   "id": "nova-esperanca",
+   "nome": "Parque Nova Esperança",
+   "curto": "N. Esperança",
+   "grupo": "norte",
    "preco": 80,
    "aluguel": 8,
    "melhoria": 40,
-   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
-  },
-  {
-   "id": "vila-ideal",
-   "nome": "Vila Ideal",
-   "curto": "Vila Ideal",
-   "grupo": "tradicional",
-   "preco": 100,
-   "aluguel": 10,
-   "melhoria": 50,
-   "descricao": "Vilas antigas, com preço e aluguel moderados."
-  },
-  {
-   "id": "vila-ercilia",
-   "nome": "Vila Ercília",
-   "curto": "V. Ercília",
-   "grupo": "tradicional",
-   "preco": 100,
-   "aluguel": 10,
-   "melhoria": 50,
-   "descricao": "Vilas antigas, com preço e aluguel moderados."
-  },
-  {
-   "id": "vila-maceno",
-   "nome": "Vila Maceno",
-   "curto": "V. Maceno",
-   "grupo": "tradicional",
-   "preco": 120,
-   "aluguel": 12,
-   "melhoria": 60,
-   "descricao": "Vilas antigas, com preço e aluguel moderados."
-  },
-  {
-   "id": "santa-regina",
-   "nome": "Santa Regina",
-   "curto": "Sta. Regina",
-   "grupo": "emergente",
-   "preco": 140,
-   "aluguel": 14,
-   "melhoria": 70,
-   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
+   "descricao": "Zona Norte, na região do Céu, perto do Parque da Cidadania."
   },
   {
    "id": "eldorado",
    "nome": "Eldorado",
    "curto": "Eldorado",
-   "grupo": "emergente",
+   "grupo": "oeste",
+   "preco": 100,
+   "aluguel": 10,
+   "melhoria": 50,
+   "descricao": "Bairro dos anos 1950, entre as zonas Norte e Oeste."
+  },
+  {
+   "id": "vila-italia",
+   "nome": "Vila Itália",
+   "curto": "Vila Itália",
+   "grupo": "oeste",
+   "preco": 100,
+   "aluguel": 10,
+   "melhoria": 50,
+   "descricao": "Zona Oeste, na região da Cidade da Criança."
+  },
+  {
+   "id": "sao-jose-operario",
+   "nome": "São José Operário",
+   "curto": "Operário",
+   "grupo": "oeste",
+   "preco": 120,
+   "aluguel": 12,
+   "melhoria": 60,
+   "descricao": "Zona Oeste, perto do Distrito Industrial."
+  },
+  {
+   "id": "vila-ideal",
+   "nome": "Vila Ideal",
+   "curto": "Vila Ideal",
+   "grupo": "central",
    "preco": 140,
    "aluguel": 14,
    "melhoria": 70,
-   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
-  },
-  {
-   "id": "cidade-nova",
-   "nome": "Cidade Nova",
-   "curto": "Cid. Nova",
-   "grupo": "emergente",
-   "preco": 160,
-   "aluguel": 16,
-   "melhoria": 80,
-   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
-  },
-  {
-   "id": "centro",
-   "nome": "Centro",
-   "curto": "Centro",
-   "grupo": "central",
-   "preco": 180,
-   "aluguel": 18,
-   "melhoria": 90,
-   "descricao": "Perto de tudo: aluguel firme e muita procura."
+   "descricao": "Vizinha do Centro, perto da Vila Curti e do Jardim Paulista."
   },
   {
    "id": "boa-vista",
    "nome": "Boa Vista",
    "curto": "Boa Vista",
    "grupo": "central",
+   "preco": 140,
+   "aluguel": 14,
+   "melhoria": 70,
+   "descricao": "Região central, ao lado do Centro."
+  },
+  {
+   "id": "centro",
+   "nome": "Centro",
+   "curto": "Centro",
+   "grupo": "central",
+   "preco": 160,
+   "aluguel": 16,
+   "melhoria": 80,
+   "descricao": "O coração da cidade, com o comércio e o Mercado Municipal."
+  },
+  {
+   "id": "jardim-yolanda",
+   "nome": "Jardim Yolanda",
+   "curto": "Yolanda",
+   "grupo": "leste",
    "preco": 180,
    "aluguel": 18,
    "melhoria": 90,
-   "descricao": "Perto de tudo: aluguel firme e muita procura."
+   "descricao": "Zona Leste, do outro lado do Parque da Represa Municipal."
   },
   {
-   "id": "higienopolis",
-   "nome": "Higienópolis",
-   "curto": "Higienóp.",
-   "grupo": "central",
+   "id": "sao-deocleciano",
+   "nome": "São Deocleciano",
+   "curto": "Deocleciano",
+   "grupo": "leste",
+   "preco": 180,
+   "aluguel": 18,
+   "melhoria": 90,
+   "descricao": "Zona Leste, na região da Represa."
+  },
+  {
+   "id": "santa-regina",
+   "nome": "Santa Regina",
+   "curto": "Sta. Regina",
+   "grupo": "leste",
    "preco": 200,
    "aluguel": 20,
    "melhoria": 100,
-   "descricao": "Perto de tudo: aluguel firme e muita procura."
+   "descricao": "Residencial planejado na Zona Leste, às margens da Washington Luís."
   },
   {
    "id": "jardim-tarraf",
    "nome": "Jardim Tarraf",
    "curto": "Tarraf",
-   "grupo": "nobre",
+   "grupo": "sul",
    "preco": 220,
    "aluguel": 22,
    "melhoria": 110,
-   "descricao": "Bairros caros, com aluguel alto."
-  },
-  {
-   "id": "jardim-panorama",
-   "nome": "Jardim Panorama",
-   "curto": "Panorama",
-   "grupo": "nobre",
-   "preco": 220,
-   "aluguel": 22,
-   "melhoria": 110,
-   "descricao": "Bairros caros, com aluguel alto."
-  },
-  {
-   "id": "redentora",
-   "nome": "Redentora",
-   "curto": "Redentora",
-   "grupo": "nobre",
-   "preco": 240,
-   "aluguel": 24,
-   "melhoria": 120,
-   "descricao": "Bairros caros, com aluguel alto."
+   "descricao": "Zona Sul, perto do Rio Preto Shopping."
   },
   {
    "id": "parque-estoril",
    "nome": "Parque Estoril",
    "curto": "Estoril",
-   "grupo": "alto-padrao",
-   "preco": 260,
-   "aluguel": 26,
-   "melhoria": 130,
-   "descricao": "Os imóveis mais caros do jogo."
+   "grupo": "sul",
+   "preco": 220,
+   "aluguel": 22,
+   "melhoria": 110,
+   "descricao": "Bairro tradicional e procurado da Zona Sul."
   },
   {
    "id": "jardim-vivendas",
    "nome": "Jardim Vivendas",
    "curto": "Vivendas",
-   "grupo": "alto-padrao",
+   "grupo": "sul",
+   "preco": 240,
+   "aluguel": 24,
+   "melhoria": 120,
+   "descricao": "Zona Sul, com prédios e condomínios."
+  },
+  {
+   "id": "quinta-do-golfe",
+   "nome": "Quinta do Golfe",
+   "curto": "Q. do Golfe",
+   "grupo": "sul-nobre",
+   "preco": 260,
+   "aluguel": 26,
+   "melhoria": 130,
+   "descricao": "Condomínios de alto padrão no sul, na região do HB."
+  },
+  {
+   "id": "nova-redentora",
+   "nome": "Nova Redentora",
+   "curto": "N. Redentora",
+   "grupo": "sul-nobre",
    "preco": 280,
    "aluguel": 28,
    "melhoria": 140,
-   "descricao": "Os imóveis mais caros do jogo."
+   "descricao": "Zona Sul. Um dos bairros mais sofisticados da cidade."
   },
   {
    "id": "eco-village",
    "nome": "Eco Village",
    "curto": "Eco Village",
-   "grupo": "alto-padrao",
+   "grupo": "sul-nobre",
    "preco": 300,
    "aluguel": 30,
    "melhoria": 150,
-   "descricao": "Os imóveis mais caros do jogo."
+   "descricao": "Residencial na Zona Sul, ao longo da Avenida JK."
   }
  ],
  "especiais": [
@@ -285,27 +285,27 @@
  "tabuleiro": [
   "inicio",
   "solo-sagrado",
-  "vila-toninho",
-  "santo-antonio",
+  "jardim-nazare",
+  "nova-esperanca",
   "noticia-1",
-  "vila-ideal",
-  "vila-ercilia",
-  "vila-maceno",
-  "iptu",
-  "santa-regina",
   "eldorado",
-  "cidade-nova",
-  "represa",
-  "centro",
+  "vila-italia",
+  "sao-jose-operario",
+  "iptu",
+  "vila-ideal",
   "boa-vista",
-  "higienopolis",
+  "centro",
+  "represa",
+  "jardim-yolanda",
+  "sao-deocleciano",
+  "santa-regina",
   "noticia-2",
   "jardim-tarraf",
-  "jardim-panorama",
-  "redentora",
-  "noticia-3",
   "parque-estoril",
   "jardim-vivendas",
+  "noticia-3",
+  "quinta-do-golfe",
+  "nova-redentora",
   "eco-village"
  ],
  "eventos": [
@@ -413,7 +413,7 @@
    "texto": "Calorão de 40 °C: casas com piscina e área verde ficam disputadas.",
    "alvo": {
     "tipo": "grupo",
-    "id": "alto-padrao"
+    "id": "sul-nobre"
    },
    "efeito": {
     "valorizacao": 10,
@@ -437,11 +437,11 @@
   },
   {
    "id": "e10",
-   "titulo": "Quermesse",
-   "texto": "Quermesse nas vilas tradicionais atrai gente de toda a cidade.",
+   "titulo": "Festa junina",
+   "texto": "Festa junina na Zona Norte atrai gente de toda a cidade.",
    "alvo": {
     "tipo": "grupo",
-    "id": "tradicional"
+    "id": "norte"
    },
    "efeito": {
     "valorizacao": 10,
@@ -740,6 +740,62 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": -30,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e32",
+   "titulo": "Represa iluminada",
+   "texto": "A orla da Represa ganha iluminação e ciclovia nova. A Zona Leste valoriza.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "leste"
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e33",
+   "titulo": "Polo industrial",
+   "texto": "Fábricas novas no Distrito Industrial trazem empregos para a Zona Oeste.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "oeste"
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e34",
+   "titulo": "Shopping lotado",
+   "texto": "Shoppings lotados no fim de ano deixam o trânsito da Zona Sul parado.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "sul"
+   },
+   "efeito": {
+    "valorizacao": -5,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e35",
+   "titulo": "Mercadão em festa",
+   "texto": "O Mercado Municipal ganha reforma e vira ponto de encontro.",
+   "alvo": {
+    "tipo": "bairro",
+    "id": "centro"
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
     "dinheiro_por_bairro": 0
    }
   }

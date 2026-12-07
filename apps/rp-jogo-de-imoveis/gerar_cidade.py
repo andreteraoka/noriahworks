@@ -4,7 +4,7 @@ Uso (fora do servidor do jogo, por quem cuida do conteúdo):
 
     export OPENAI_API_KEY=...            # a chave nunca vai para o Git
     python3 gerar_cidade.py                          # revisa descrições e cria mais notícias
-    python3 gerar_cidade.py --pedido "Inclua o bairro Jardim Bordon no grupo Nobre."
+    python3 gerar_cidade.py --pedido "Troque Jardim Nazaré por outro bairro da Zona Norte."
     python3 gerar_cidade.py --modelo gpt-4.1 --saida cidade/teste.json
 
 O script envia o arquivo atual (cidade/rio-preto.json) e o esquema (cidade/esquema.json)
@@ -32,9 +32,13 @@ ambientado em São José do Rio Preto (SP). Devolva o arquivo completo da cidade
 Regras:
 - Use só bairros que existem em São José do Rio Preto, com o nome que os moradores usam.
   Mantenha os bairros {", ".join(OBRIGATORIOS)} (mesmos ids).
+- Cada grupo é uma região da cidade (Zona Norte, Zona Oeste, Centro, Zona Leste, Zona Sul e
+  Sul alto padrão): só ponha num grupo bairros que ficam de fato naquela região, vizinhos entre si.
+  Mantenha os ids e as cores dos grupos, porque o mapa do jogo pinta as regiões com elas.
 - O tabuleiro tem exatamente 24 casas: 18 bairros em 6 grupos de 3, e as 6 casas especiais
-  (Saída primeiro, 3 de notícia, IPTU e Represa Municipal). Grupos vão do mais barato ao mais caro
-  ao longo do tabuleiro. Preços entre 60 e 320, aluguel = preço / 10, melhoria = preço / 2.
+  (Saída primeiro, 3 de notícia, IPTU e Represa Municipal). O percurso segue regiões vizinhas
+  (Norte, Oeste, Centro, Represa, Leste, Sul, Sul alto padrão) e os preços sobem ao longo dele.
+  Preços entre 60 e 320, aluguel = preço / 10, melhoria = preço / 2.
 - A descrição de cada bairro tem uma frase curta e verdadeira sobre ele (localização na cidade,
   característica marcante). Se não tiver certeza de um fato, descreva só o papel no jogo.
 - Notícias são fictícias e leves, adequadas a crianças: nada de crimes graves, tragédias, política

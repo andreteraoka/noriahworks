@@ -112,13 +112,13 @@ class TestRegras(unittest.TestCase):
         server.jogar_dados(self.sala, jogador)
 
     def test_compra_aluguel_e_grupo(self):
-        self.lance(self.ana, 1, 1)  # Vila Toninho (casa 2)
+        self.lance(self.ana, 1, 1)  # Jardim Nazaré (casa 2)
         self.assertEqual(self.sala["etapa"], "comprar")
         with self.assertRaises(server.ErroJogo):
             server.jogar_dados(self.sala, self.ana)  # precisa decidir antes
         server.decidir(self.sala, self.ana, True)
         self.assertEqual(self.ana["dinheiro"], 1500 - 60)
-        self.assertEqual(self.sala["imoveis"]["vila-toninho"], {"dono": 1, "nivel": 0})
+        self.assertEqual(self.sala["imoveis"]["jardim-nazare"], {"dono": 1, "nivel": 0})
         # Bia cai no bairro da Ana e paga o aluguel.
         self.lance(self.bia, 1, 1)
         self.assertEqual(self.bia["dinheiro"], 1500 - 6)
@@ -126,18 +126,18 @@ class TestRegras(unittest.TestCase):
         # Grupo completo: aluguel em dobro (valores de tabela; a notícia da rodada 2 já saiu).
         self.sala["valor"] = {b: 100 for b in server.BAIRROS}
         self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
-        self.sala["imoveis"]["santo-antonio"] = {"dono": 1, "nivel": 0}
-        self.assertEqual(server.aluguel(self.sala, "vila-toninho"), 12)
+        self.sala["imoveis"]["nova-esperanca"] = {"dono": 1, "nivel": 0}
+        self.assertEqual(server.aluguel(self.sala, "jardim-nazare"), 12)
         # Melhoria: aluguel × 3 (sem o dobro do grupo).
-        self.sala["imoveis"]["vila-toninho"]["nivel"] = 1
-        self.assertEqual(server.aluguel(self.sala, "vila-toninho"), 18)
+        self.sala["imoveis"]["jardim-nazare"]["nivel"] = 1
+        self.assertEqual(server.aluguel(self.sala, "jardim-nazare"), 18)
 
     def test_melhoria_no_proprio_bairro(self):
-        self.sala["imoveis"]["vila-ideal"] = {"dono": 1, "nivel": 0}
-        self.lance(self.ana, 2, 3)  # casa 5
+        self.sala["imoveis"]["eldorado"] = {"dono": 1, "nivel": 0}
+        self.lance(self.ana, 2, 3)  # casa 5: Eldorado
         self.assertEqual(self.sala["etapa"], "melhorar")
         server.decidir(self.sala, self.ana, True)
-        self.assertEqual(self.sala["imoveis"]["vila-ideal"]["nivel"], 1)
+        self.assertEqual(self.sala["imoveis"]["eldorado"]["nivel"], 1)
         self.assertEqual(self.ana["dinheiro"], 1500 - 50)
         self.assertEqual(server.da_vez(self.sala), self.bia)
 
@@ -223,7 +223,7 @@ class TestRegras(unittest.TestCase):
         primeiro = server.ranking(self.sala)[0]
         self.assertEqual(primeiro["nome"], "Bia")
         valor = server.valor_bairro(self.sala, "centro")
-        self.assertEqual(primeiro["patrimonio"], self.bia["dinheiro"] + valor + 90)
+        self.assertEqual(primeiro["patrimonio"], self.bia["dinheiro"] + valor + server.BAIRROS["centro"]["melhoria"])
         self.assertIsNotNone(self.sala["noticia"])  # notícia da rodada 2
 
     def test_saida_no_meio_devolve_bairros(self):
@@ -288,7 +288,8 @@ class TestHTTP(Base):
         status, dados = self.chamar("/api/cidade")
         self.assertEqual(status, 200)
         self.assertNotIn("eventos", dados)  # o baralho não vai para os aparelhos
-        for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js"):
+        for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/mapa.svg", "/sons/tema.mp3",
+                        *(f"/personagens/{p}{sufixo}.webp" for p in server.PERSONAGENS for sufixo in ("", "-rosto"))):
             with urllib.request.urlopen(self.url + "/rp-jogo-de-imoveis" + caminho) as resposta:
                 self.assertEqual(resposta.status, 200)
         for caminho in ("/cidade/rio-preto.json", "/server.py", "/../server.py", "/dados/salas.json"):
@@ -311,20 +312,20 @@ class TestHTTP(Base):
         status, erro = self.jogar(1 - primeiro, "rolar")
         self.assertEqual(status, 409)  # não é a vez
         status, estado = self.jogar(primeiro, "rolar")
-        self.assertEqual((estado["etapa"], estado["pendente"]["bairro"]), ("comprar", "vila-toninho"))
+        self.assertEqual((estado["etapa"], estado["pendente"]["bairro"]), ("comprar", "jardim-nazare"))
         status, estado = self.jogar(primeiro, "comprar")
-        self.assertEqual(estado["imoveis"]["vila-toninho"]["aluguel"], 6)
+        self.assertEqual(estado["imoveis"]["jardim-nazare"]["aluguel"], 6)
         segundo = 1 - primeiro
         status, estado = self.jogar(segundo, "rolar")  # paga aluguel
         dinheiro = {quem[j["id"]]: j["dinheiro"] for j in estado["jogadores"]}
         self.assertEqual(dinheiro[segundo], 1494)
         # Negociação pela API.
         id_segundo = next(i for i, n in quem.items() if n == segundo)
-        status, estado = self.jogar(primeiro, "propor", para=id_segundo, dou_bairros=["vila-toninho"], quero_dinheiro=100)
+        status, estado = self.jogar(primeiro, "propor", para=id_segundo, dou_bairros=["jardim-nazare"], quero_dinheiro=100)
         self.assertEqual(status, 200)
         pid = estado["propostas"][0]["id"]
         status, estado = self.jogar(segundo, "proposta", proposta=pid, resposta="aceitar")
-        self.assertEqual(estado["imoveis"]["vila-toninho"]["dono"], id_segundo)
+        self.assertEqual(estado["imoveis"]["jardim-nazare"]["dono"], id_segundo)
         # Organizador destrava a vez e encerra.
         status, estado = self.org("jogar_por")
         self.assertEqual(status, 200)
@@ -350,6 +351,29 @@ class TestHTTP(Base):
         status, estado = self.org("recusar", id=alvo["id"])
         self.assertEqual(estado["em_jogo"], 5)
         self.assertEqual(status, 200)
+
+    def test_personagens(self):
+        self.criar()  # Ana joga e fica com o primeiro personagem livre
+        entrar = lambda n, nome, p: self.chamar(f"/api/salas/{self.codigo}/entrar",
+                                                {"nome": nome, "dispositivo": aparelho(n), "personagem": p})
+        status, estado = entrar(1, "Bia", "citrico")
+        self.assertEqual((status, estado["eu"]["personagem"]), (200, "citrico"))
+        status, estado = entrar(2, "Caio", "citrico")  # já tem dono: recebe outro livre
+        self.assertNotIn(estado["eu"]["personagem"], ("citrico", "salim"))
+        status, estado = entrar(1, "Bia", "enzo")  # troca antes da partida
+        self.assertEqual(estado["eu"]["personagem"], "enzo")
+        status, _ = entrar(2, "Caio", "salim")
+        self.assertEqual(status, 409)
+        self.org("liberar_todos")
+        status, estado = self.org("iniciar")
+        cores = {j["personagem"]: j["cor"] for j in estado["jogadores"]}
+        self.assertEqual(len(cores), 3)
+        for personagem, cor in cores.items():
+            self.assertEqual(cor, server.PERSONAGENS[personagem]["cor"])
+        status, _ = entrar(1, "Bia", "morgage")
+        self.assertEqual(status, 409)  # durante a partida, não troca
+        status, dados = self.chamar("/api/cidade")
+        self.assertEqual([p["id"] for p in dados["personagens"]], list(server.PERSONAGENS))
 
     def test_encerrar_sala(self):
         self.criar()
