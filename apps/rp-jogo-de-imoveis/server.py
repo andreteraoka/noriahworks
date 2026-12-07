@@ -394,7 +394,9 @@ def jogar_dados(sala, jogador):
     origem = jogador["posicao"]
     destino = mover(sala, jogador, d1 + d2)
     sala["lance_n"] += 1
-    sala["lance"] = {"n": sala["lance_n"], "jogador": jogador["id"], "dados": [d1, d2], "de": origem, "para": destino}
+    # "resultado" conta o que aconteceu na chegada (aluguel, IPTU), para a tela mostrar depois da caminhada.
+    sala["lance"] = {"n": sala["lance_n"], "jogador": jogador["id"], "dados": [d1, d2], "de": origem, "para": destino,
+                     "salario": origem + d1 + d2 >= CASAS, "resultado": None}
     casa = TABULEIRO[destino]
     nome_casa = BAIRROS[casa]["nome"] if casa in BAIRROS else ESPECIAIS[casa]["nome"]
     registrar(sala, f"🎲 {jogador['nome']} tirou {d1} + {d2} e foi para {nome_casa}.", "dados")
@@ -419,6 +421,7 @@ def resolver_casa(sala, jogador, casa):
             dono = por_id(sala, imovel["dono"])
             valor = aluguel(sala, casa)
             pago = pagar(sala, jogador, valor, dono)
+            sala["lance"]["resultado"] = {"tipo": "aluguel", "valor": pago, "dono": dono["id"], "bairro": casa}
             registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de aluguel a {dono['nome']} em {BAIRROS[casa]['nome']}.", "aluguel")
     else:
         tipo = ESPECIAIS[casa]["tipo"]
@@ -430,6 +433,7 @@ def resolver_casa(sala, jogador, casa):
                 sala["imoveis"][b]["nivel"] for b in meus) * REGRAS["imposto_por_melhoria"]
             if valor:
                 pago = pagar(sala, jogador, valor)
+                sala["lance"]["resultado"] = {"tipo": "iptu", "valor": pago}
                 registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de IPTU.", "ruim")
             else:
                 registrar(sala, f"{jogador['nome']} não tem imóveis: nada de IPTU.")

@@ -131,8 +131,11 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(self.ana["dinheiro"], INICIAL - B["jardim-nazare"]["preco"])
         self.assertEqual(self.sala["imoveis"]["jardim-nazare"], {"dono": 1, "nivel": 0})
         # Bia cai no bairro da Ana e paga o aluguel.
+        self.assertIsNone(self.sala["lance"]["resultado"])
         self.lance(self.bia, 1, 1)
         aluguel = B["jardim-nazare"]["aluguel"]
+        # O lance conta o aluguel, para a tela mostrar quem pagou a quem depois da caminhada.
+        self.assertEqual(self.sala["lance"]["resultado"], {"tipo": "aluguel", "valor": aluguel, "dono": 1, "bairro": "jardim-nazare"})
         self.assertEqual(self.bia["dinheiro"], INICIAL - aluguel)
         self.assertEqual(self.ana["dinheiro"], INICIAL - B["jardim-nazare"]["preco"] + aluguel)
         # Grupo completo: aluguel em dobro (valores de tabela; a notícia da rodada 2 já saiu).
@@ -184,6 +187,10 @@ class TestRegras(unittest.TestCase):
         self.lance(self.ana, 2, 2)  # vai para a casa 2
         self.assertEqual(self.ana["posicao"], 2)
         self.assertEqual(self.ana["dinheiro"], INICIAL + server.REGRAS["salario"])
+        self.assertTrue(self.sala["lance"]["salario"])
+        server.decidir(self.sala, self.ana, False)
+        self.lance(self.bia, 1, 2)
+        self.assertFalse(self.sala["lance"]["salario"])
 
     def test_noticia_muda_valor_e_aluguel(self):
         self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 0}
@@ -211,6 +218,7 @@ class TestRegras(unittest.TestCase):
         self.ana["posicao"] = 4
         self.lance(self.ana, 2, 2)  # IPTU: 20 por bairro + 10 por melhoria
         self.assertEqual(self.ana["dinheiro"], INICIAL - 20 - 40)
+        self.assertEqual(self.sala["lance"]["resultado"], {"tipo": "iptu", "valor": 40})
 
     def test_divida_vende_bairros_e_ninguem_sai(self):
         self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 3}
