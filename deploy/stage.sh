@@ -96,6 +96,14 @@ if ! "${compose[@]}" up -d --wait --wait-timeout 100; then
   exit 1
 fi
 
+# O gateway monta apps.caddy e Caddyfile.stage como arquivos. O git troca o arquivo no
+# checkout e o contêiner continua lendo a versão antiga: recria o gateway se diferirem.
+if ! "${compose[@]}" exec -T gateway cat /etc/caddy/apps.caddy | cmp -s - "$project_root/deploy/apps.caddy" \
+  || ! "${compose[@]}" exec -T gateway cat /etc/caddy/Caddyfile | cmp -s - "$project_root/deploy/Caddyfile.stage"; then
+  printf 'Recriando o gateway com a configuração nova\n'
+  "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 60 gateway
+fi
+
 for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao'; do
   curl --fail --silent --show-error --retry 3 --retry-connrefused --max-time 15 \
     --output /dev/null "http://127.0.0.1:18080$route"

@@ -16,6 +16,14 @@ services:
         noriahworks.tech {
           root * /git/release/site
           encode gzip zstd
+          header {
+            Strict-Transport-Security "max-age=31536000"
+            ?X-Content-Type-Options "nosniff"
+            ?X-Frame-Options "SAMEORIGIN"
+            ?Referrer-Policy "strict-origin-when-cross-origin"
+            ?Permissions-Policy "camera=(), microphone=(), geolocation=()"
+            -Server
+          }
           file_server
         }
         www.noriahworks.tech {

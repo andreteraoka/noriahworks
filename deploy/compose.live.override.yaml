@@ -8,6 +8,14 @@ services:
         cat > /etc/caddy/Caddyfile <<'EOF'
         noriahworks.tech {
           encode gzip zstd
+          header {
+            Strict-Transport-Security "max-age=31536000"
+            ?X-Content-Type-Options "nosniff"
+            ?X-Frame-Options "SAMEORIGIN"
+            ?Referrer-Policy "strict-origin-when-cross-origin"
+            ?Permissions-Policy "camera=(), microphone=(), geolocation=()"
+            -Server
+          }
           @apps path /engenharia-livre /engenharia-livre/* /radar-ifs /radar-ifs/* /brincadeira-dos-numeros /brincadeira-dos-numeros/* /santa-bruma /santa-bruma/* /decisoes /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new /api/conta /api/conta/* /api/salas /api/salas/* /api/ranking
           handle @apps {
             reverse_proxy gateway:80

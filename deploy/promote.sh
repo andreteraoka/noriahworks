@@ -17,9 +17,15 @@ if [ ! -d "$workdir" ] || [ ! -f "$base" ]; then
   printf 'O Compose ativo do portal não foi localizado.\n' >&2
   exit 1
 fi
-# Arquivo adicional aplicado a partir de outro checkout deste repositório: trata como ativo.
+state=/srv/noriahworks/state
+# Cópia do arquivo adicional que está no ar (detecta mudanças) e configuração de volta.
+applied="$state/override-aplicado.yaml"
+rollback="$state/override-anterior.json"
+# Arquivo adicional aplicado a partir de outro checkout deste repositório, ou a
+# configuração de volta gravada por este script: trata como ativo.
 active_override=${config_files#"$base",}
-if [ "$active_override" != "$config_files" ] && [ "${active_override##*/deploy/}" = compose.live.override.yaml ]; then
+if [ "$active_override" != "$config_files" ] \
+  && { [ "${active_override##*/deploy/}" = compose.live.override.yaml ] || [ "$active_override" = "$rollback" ]; }; then
   config_files="$base,$override"
 fi
 if [ "$config_files" != "$base" ] && [ "$config_files" != "$base,$override" ]; then
@@ -41,8 +47,19 @@ check_live() {
   done
 }
 
-# Cópia do arquivo adicional que está no ar, usada para detectar mudanças e voltar atrás.
-applied=/srv/noriahworks/state/override-aplicado.yaml
+# Valida o Caddyfile gerado pelo comando do serviço num contêiner descartável,
+# trocando "exec caddy run" por "exec caddy validate".
+validate_caddy() {
+  local command
+  command=$("${live_compose[@]}" config --format json | python3 -c '
+import json, sys
+command = json.load(sys.stdin)["services"]["portal"]["command"][0]
+if "exec caddy run" not in command:
+    sys.exit("Comando do portal sem exec caddy run")
+print(command.replace("exec caddy run", "exec caddy validate"))
+')
+  docker run --rm --network none --entrypoint /bin/sh caddy:2-alpine -ec "$command" >/dev/null
+}
 
 if [ "$config_files" = "$base,$override" ]; then
   if [ -f "$applied" ] && cmp -s "$applied" "$override"; then
@@ -50,19 +67,29 @@ if [ "$config_files" = "$base,$override" ]; then
     exit
   fi
   # O arquivo adicional mudou (por exemplo, uma rota nova): recria só o Caddy público.
+  printf 'Validando %s\n' "$override"
+  if ! validate_caddy; then
+    printf 'Caddyfile inválido; nada foi alterado.\n' >&2
+    exit 1
+  fi
+  # Configuração de volta: o mesmo arquivo adicional com o comando do Caddy em execução.
+  install -d -m 0700 "$state"
+  docker inspect --format '{{json .Config.Cmd}}' "$container" | python3 -c '
+import json, sys
+command = json.load(sys.stdin)
+print(json.dumps({
+    "services": {"portal": {"networks": ["default", "noriah_apps"], "command": command}},
+    "networks": {"noriah_apps": {"name": "noriahworks-apps", "external": True}},
+}, indent=2))
+' >"$rollback"
   printf 'Reaplicando %s\n' "$override"
   if "${live_compose[@]}" up -d --no-deps --wait --wait-timeout 90 portal && check_live; then
-    install -D -m 0644 "$override" "$applied"
+    install -m 0644 "$override" "$applied"
     printf 'OK configuração pública atualizada\n'
     exit
   fi
-  printf 'Falha na validação pública.\n' >&2
-  if [ -f "$applied" ]; then
-    cp -- "$override" "$override.falhou"
-    cp -- "$applied" "$override"
-    printf 'Restaurando a configuração anterior (versão nova em %s.falhou).\n' "$override" >&2
-    "${live_compose[@]}" up -d --no-deps --wait --wait-timeout 90 portal
-  fi
+  printf 'Falha na validação pública. Voltando à configuração anterior.\n' >&2
+  "${base_compose[@]}" -f "$rollback" up -d --no-deps --wait --wait-timeout 90 portal
   exit 1
 fi
 
@@ -75,7 +102,8 @@ cp -- "$base" "$backup"
 printf 'Configuração anterior guardada em %s\n' "$backup"
 
 if "${live_compose[@]}" up -d --no-deps --wait --wait-timeout 90 portal && check_live; then
-  install -D -m 0644 "$override" "$applied"
+  install -d -m 0700 "$state"
+  install -m 0644 "$override" "$applied"
   printf 'OK migração ativa na Hostinger\n'
 else
   printf 'Falha na validação pública. Restaurando o serviço anterior.\n' >&2

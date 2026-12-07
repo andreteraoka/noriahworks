@@ -13,7 +13,7 @@ A [Noriahworks](https://noriahworks.tech/) desenvolve software, jogos independen
 
 ### Hospedagem
 
-A VPS da Hostinger serve o portal e os quatro aplicativos por HTTPS. O Caddy público recebe o tráfego de `noriahworks.tech` e encaminha as rotas dos projetos para o gateway interno do Docker Compose `noriahworks-apps`. O Engenharia Livre e o Radar são estáticos. O Santa Bruma e a Brincadeira dos Números executam serviços Python na rede interna e guardam partidas e salas em volumes persistentes (`santa_bruma_saves` e `brincadeira_salas`).
+A VPS da Hostinger serve o portal e os quatro aplicativos por HTTPS. O Caddy público envia HSTS e cabeçalhos básicos de segurança e esconde o cabeçalho `Server`. O Caddy público recebe o tráfego de `noriahworks.tech` e encaminha as rotas dos projetos para o gateway interno do Docker Compose `noriahworks-apps`. O Engenharia Livre e o Radar são estáticos. O Santa Bruma e a Brincadeira dos Números executam serviços Python na rede interna e guardam partidas e salas em volumes persistentes (`santa_bruma_saves` e `brincadeira_salas`).
 
 ## Estrutura deste repositório
 
