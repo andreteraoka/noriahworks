@@ -27,6 +27,11 @@ main() {
     exit 0
   fi
   if [ "$(git -C "$control" rev-parse HEAD)" != "$(git -C "$control" rev-parse FETCH_HEAD)" ]; then
+    # Guarda o arquivo adicional que está no ar antes de atualizar o checkout, para o
+    # promote.sh detectar mudanças de rota e conseguir voltar atrás.
+    if [ ! -f "$state/override-aplicado.yaml" ] && [ -f "$control/deploy/compose.live.override.yaml" ]; then
+      install -m 0644 "$control/deploy/compose.live.override.yaml" "$state/override-aplicado.yaml"
+    fi
     git -C "$control" reset --quiet --hard FETCH_HEAD
     printf '%s checkout de controle em %s\n' "$(date -Is)" "$(git -C "$control" rev-parse --short HEAD)" >>"$log"
   fi
@@ -40,7 +45,10 @@ main() {
   # Registra o pedido antes de executar para não repetir uma falha a cada 2 minutos.
   printf '%s\n' "$request" >"$state/ultimo-pedido"
   printf '\n%s publicando: %s\n' "$(date -Is)" "$request" >>"$log"
-  if bash "$control/deploy/stage.sh" >>"$log" 2>&1; then
+  # Depois do stage.sh, aplica as rotas públicas somente se compose.live.override.yaml mudou.
+  if bash "$control/deploy/stage.sh" >>"$log" 2>&1 \
+    && { cmp -s "$state/override-aplicado.yaml" "$control/deploy/compose.live.override.yaml" \
+      || bash "$control/deploy/promote.sh" >>"$log" 2>&1; }; then
     printf '%s OK %s\n' "$(date -Is)" "$request" | tee "$state/ultimo-resultado" >>"$log"
   else
     printf '%s FALHA %s\n' "$(date -Is)" "$request" | tee "$state/ultimo-resultado" >>"$log"

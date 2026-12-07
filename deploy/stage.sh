@@ -64,6 +64,27 @@ NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/eager-lovelace-ky5w7t)
 export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 
+# Brincadeira dos Números: o código fica neste repositório, em apps/. Exporta a última
+# revisão que alterou a pasta, sem os testes, para um diretório por revisão.
+export NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE
+NORIAH_BRINCADEIRA_REVISION=$(git -C "$project_root" log -1 --format=%H -- apps/brincadeira-dos-numeros)
+if [ -z "$NORIAH_BRINCADEIRA_REVISION" ]; then
+  printf 'Execute a partir de um checkout Git com apps/brincadeira-dos-numeros.\n' >&2
+  exit 1
+fi
+NORIAH_BRINCADEIRA_SOURCE="$work/checkouts/brincadeira-dos-numeros/$NORIAH_BRINCADEIRA_REVISION"
+if [ ! -f "$NORIAH_BRINCADEIRA_SOURCE/server.py" ]; then
+  install -d -m 0755 "$work/checkouts/brincadeira-dos-numeros"
+  rm -rf -- "$NORIAH_BRINCADEIRA_SOURCE"
+  staging=$(mktemp -d "$work/checkouts/brincadeira-dos-numeros/.staging.XXXXXX")
+  git -C "$project_root" archive "$NORIAH_BRINCADEIRA_REVISION" apps/brincadeira-dos-numeros \
+    | tar -x -C "$staging" --strip-components=2
+  rm -f -- "$staging/test_server.py"
+  chmod -R a+rX "$staging"
+  mv -T "$staging" "$NORIAH_BRINCADEIRA_SOURCE"
+fi
+printf 'Brincadeira dos Números %s\n' "$NORIAH_BRINCADEIRA_REVISION"
+
 python3 "$project_root/deploy/prepare_static.py" \
   --engenharia "$engineering" --radar "$radar" --releases "$NORIAH_RELEASES"
 printf 'Santa Bruma %s\n' "$NORIAH_SANTA_REVISION"
@@ -75,7 +96,7 @@ if ! "${compose[@]}" up -d --wait --wait-timeout 100; then
   exit 1
 fi
 
-for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao'; do
+for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao'; do
   curl --fail --silent --show-error --retry 3 --retry-connrefused --max-time 15 \
     --output /dev/null "http://127.0.0.1:18080$route"
   printf 'OK %s\n' "$route"
@@ -83,7 +104,8 @@ done
 
 # Limpeza depois dos testes: remove checkouts e releases de revisões anteriores.
 # Mantém as revisões recém-publicadas e qualquer caminho montado por um contêiner em
-# execução. Não toca em volumes do Docker (as partidas do Santa Bruma ficam intactas).
+# execução. Não toca em volumes do Docker (as partidas do Santa Bruma e as salas da
+# Brincadeira dos Números ficam intactas).
 # Uma falha aqui só gera aviso: a publicação já foi validada.
 mounted=
 
@@ -121,6 +143,16 @@ cleanup() {
     git -C "$mirror" worktree prune
     git -C "$mirror" reflog expire --expire=now --all
     git -C "$mirror" gc --quiet --prune=now
+  done
+  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/; do
+    dir=${dir%/}
+    [ -d "$dir" ] && [ "$dir" != "$NORIAH_BRINCADEIRA_SOURCE" ] || continue
+    if in_use "$dir"; then
+      printf 'Mantido (em uso): %s\n' "$dir"
+      continue
+    fi
+    rm -rf -- "$dir"
+    printf 'Removido: %s\n' "$dir"
   done
   current=$(realpath -- "$NORIAH_RELEASES/current")
   for release in "$NORIAH_RELEASES/versions"/*/; do
