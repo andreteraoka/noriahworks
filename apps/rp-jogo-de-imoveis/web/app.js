@@ -120,7 +120,7 @@ async function enviar(caminho, corpo = {}) {
 // em "Jogar os dados" ou "Comprar" não repete a ação.
 let filaAcoes = Promise.resolve();
 const acoesNaFila = new Set();
-const ACOES_UNICAS = new Set(["iniciar", "encerrar", "nova_partida", "jogar_por", "rolar", "comprar", "passar"]);
+const ACOES_UNICAS = new Set(["iniciar", "encerrar", "nova_partida", "jogar_por", "rolar", "comprar", "passar", "melhorar"]);
 function fila(rota, nome, extra = {}) {
   if (ACOES_UNICAS.has(nome)) {
     if (acoesNaFila.has(nome)) return filaAcoes;
@@ -842,7 +842,7 @@ function comoJogar() {
     h("ol", {},
       h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto.`),
       h("li", {}, "Caiu num bairro à venda? Compre ou passe. Caiu no bairro de alguém? Pague o aluguel."),
-      h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Quem tem o grupo inteiro cobra aluguel em dobro.`),
+      h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Com ${app.cidade.bairros_para_melhorar} bairros da mesma região, dá para fazer uma melhoria por vez antes de jogar os dados. Quem tem a região inteira cobra aluguel em dobro.`),
       h("li", {}, "Notícias da cidade valorizam ou desvalorizam bairros, ou mexem no seu bolso. Toda rodada sai uma notícia nova."),
       h("li", {}, "Negocie quando quiser: ofereça bairros e dinheiro em troca de bairros dos outros."),
       h("li", {}, `Passou pela Saída, recebe ${grana(r.salario)}. Ficou sem dinheiro? Seus bairros mais baratos vão para o banco, mas ninguém sai do jogo.`),
@@ -992,7 +992,8 @@ function painelAcao(estado) {
     return h("section", { class: "sua-vez" },
       avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, "Sua vez!"),
-      h("button", { class: "btn grande", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"));
+      h("button", { class: "btn grande", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"),
+      obrasAntesDosDados(estado));
   }
   const p = estado.pendente;
   const bairro = app.cidade.bairro[p.bairro];
@@ -1016,6 +1017,24 @@ function painelAcao(estado) {
     h("div", { class: "acoes centro" },
       h("button", { class: "btn", onclick: () => jogar("comprar") }, comprar ? `Comprar por ${grana(p.valor)}` : `Melhorar por ${grana(p.valor)}`),
       h("button", { class: "btn secundario", onclick: () => jogar("passar") }, comprar ? "Não comprar" : "Agora não")));
+}
+
+// Com 2 bairros do mesmo grupo, dá para fazer uma melhoria por vez antes de jogar os dados.
+function obrasAntesDosDados(estado) {
+  const lista = estado.eu.melhoraveis || [];
+  if (!lista.length) return null;
+  const mult = app.cidade.regras.multiplicador_aluguel;
+  return h("div", { class: "obras" },
+    h("p", {}, "Antes de jogar, você pode fazer uma melhoria:"),
+    h("ul", {}, lista.map((bid) => {
+      const bairro = app.cidade.bairro[bid];
+      const imovel = estado.imoveis[bid];
+      const base = Math.round(bairro.aluguel * estado.valor[bid].pct / 100);
+      return h("li", { vars: { "--grupo": app.cidade.grupo[bairro.grupo].cor } },
+        h("button", { class: "btn obra", onclick: () => { vibrar(30); jogar("melhorar", { bairro: bid }); } },
+          h("strong", {}, `🔨 ${bairro.nome}`),
+          h("small", {}, `${grana(bairro.melhoria)} · aluguel ${grana(imovel.aluguel)} → ${grana(base * mult[imovel.nivel + 1])}`)));
+    })));
 }
 
 function descreverLado(bairros, valor) {

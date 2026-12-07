@@ -41,6 +41,9 @@ MAX_ESPERANDO = 400
 RODADAS = (6, 8, 12, 15, 20)
 RODADAS_PADRAO = 12
 MAX_PROPOSTAS = 12
+# Quem tem pelo menos 2 bairros do mesmo grupo pode, na vez dele e antes de jogar os dados,
+# fazer uma melhoria num deles (uma por vez), sem precisar cair no bairro.
+BAIRROS_PARA_MELHORAR = 2
 # Personagens dos jogadores: cada um tem a sua cor e a sua figura em web/personagens/<id>.webp.
 PERSONAGENS = {
     "salim": {"nome": "Vovô Salim", "cor": "#f4a300"},
@@ -362,7 +365,7 @@ def iniciar_partida(sala):
         preparar_jogador(jogador)
     sala.update(
         fase="jogando", ordem=[j["id"] for j in jogadores], vez=0, rodada=1, etapa="rolar", pendente=None,
-        imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[], lance=None, noticia=None,
+        imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[], lance=None, noticia=None, melhorou_na_vez=False,
     )
     sala["baralho"] = list(EVENTOS)
     sorte.shuffle(sala["baralho"])
@@ -457,8 +460,38 @@ def decidir(sala, jogador, aceitar):
     encerrar_vez(sala)
 
 
+def melhoraveis(sala, jogador):
+    """Bairros que o jogador da vez pode melhorar antes de jogar os dados (ids, na ordem do tabuleiro)."""
+    if sala["fase"] != "jogando" or da_vez(sala) is not jogador or sala["etapa"] != "rolar" or sala.get("melhorou_na_vez"):
+        return []
+    meus = bairros_de(sala, jogador)
+    return [
+        bid for bid in meus
+        if sum(b in meus for b in DO_GRUPO[BAIRROS[bid]["grupo"]]) >= min(BAIRROS_PARA_MELHORAR, len(DO_GRUPO[BAIRROS[bid]["grupo"]]))
+        and sala["imoveis"][bid]["nivel"] < REGRAS["max_melhorias"]
+        and jogador["dinheiro"] >= BAIRROS[bid]["melhoria"]
+    ]
+
+
+def melhorar_na_vez(sala, jogador, bid):
+    if sala["fase"] != "jogando" or da_vez(sala) is not jogador:
+        raise ErroJogo("Só dá para melhorar na sua vez.", HTTPStatus.CONFLICT)
+    if sala["etapa"] != "rolar":
+        raise ErroJogo("Faça a melhoria antes de jogar os dados.", HTTPStatus.CONFLICT)
+    if sala.get("melhorou_na_vez"):
+        raise ErroJogo("Uma melhoria por vez. Jogue os dados.", HTTPStatus.CONFLICT)
+    if bid not in melhoraveis(sala, jogador):
+        raise ErroJogo(f"Para melhorar sem cair no bairro, tenha {BAIRROS_PARA_MELHORAR} bairros do mesmo grupo, "
+                       f"dinheiro para a obra e menos de {REGRAS['max_melhorias']} melhorias nele.", HTTPStatus.CONFLICT)
+    jogador["dinheiro"] -= BAIRROS[bid]["melhoria"]
+    sala["imoveis"][bid]["nivel"] += 1
+    sala["melhorou_na_vez"] = True
+    registrar(sala, f"🔨 {jogador['nome']} fez a melhoria {sala['imoveis'][bid]['nivel']} em {BAIRROS[bid]['nome']}. "
+                    f"Aluguel agora: {dinheiro(aluguel(sala, bid))}.", "compra")
+
+
 def encerrar_vez(sala):
-    sala["etapa"], sala["pendente"] = "rolar", None
+    sala["etapa"], sala["pendente"], sala["melhorou_na_vez"] = "rolar", None, False
     if not sala["ordem"]:
         return
     sala["vez"] += 1
@@ -858,6 +891,8 @@ def acao_jogador(sala, jogador, dados):
         jogar_dados(sala, jogador)
     elif acao in ("comprar", "passar"):
         decidir(sala, jogador, acao == "comprar")
+    elif acao == "melhorar":
+        melhorar_na_vez(sala, jogador, str(dados.get("bairro", "")))
     elif acao == "propor":
         propor(sala, jogador, dados)
     elif acao == "proposta":
@@ -933,6 +968,7 @@ def visao(sala, dispositivo, token):
             "id": eu["id"], "nome": eu["nome"], "status": eu["status"], "organizador": eu.get("organizador", False),
             "personagem": eu.get("personagem"),
             "na_partida": eu["id"] in ordem,
+            "melhoraveis": melhoraveis(sala, eu),
         }
     return resposta
 
@@ -945,6 +981,7 @@ def cidade_publica():
         "tabuleiro": TABULEIRO, "noticias": len(EVENTOS),
         "personagens": [{"id": p, **dados} for p, dados in PERSONAGENS.items()],
         "lugares": LUGARES,
+        "bairros_para_melhorar": BAIRROS_PARA_MELHORAR,
     }
 
 

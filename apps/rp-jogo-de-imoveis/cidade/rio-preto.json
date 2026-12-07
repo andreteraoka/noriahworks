@@ -4,8 +4,8 @@
  "jogo": "RP Jogo de Imóveis",
  "moeda": "R$",
  "regras": {
-  "dinheiro_inicial": 1500,
-  "salario": 200,
+  "dinheiro_inicial": 1000,
+  "salario": 150,
   "imposto_por_bairro": 20,
   "imposto_por_melhoria": 10,
   "max_melhorias": 3,
@@ -62,9 +62,9 @@
    "nome": "Solo Sagrado",
    "curto": "Solo Sagrado",
    "grupo": "norte",
-   "preco": 60,
-   "aluguel": 6,
-   "melhoria": 30,
+   "preco": 110,
+   "aluguel": 22,
+   "melhoria": 60,
    "descricao": "Zona Norte, na região do Pinheirinho. Um dos maiores bairros da cidade."
   },
   {
@@ -72,9 +72,9 @@
    "nome": "Jardim Nazaré",
    "curto": "Nazaré",
    "grupo": "norte",
-   "preco": 60,
-   "aluguel": 6,
-   "melhoria": 30,
+   "preco": 140,
+   "aluguel": 28,
+   "melhoria": 70,
    "descricao": "Zona Norte, na região do Bosque."
   },
   {
@@ -82,9 +82,9 @@
    "nome": "Parque Nova Esperança",
    "curto": "N. Esperança",
    "grupo": "norte",
-   "preco": 80,
-   "aluguel": 8,
-   "melhoria": 40,
+   "preco": 100,
+   "aluguel": 20,
+   "melhoria": 50,
    "descricao": "Zona Norte, na região do Céu, perto do Parque da Cidadania."
   },
   {
@@ -92,9 +92,9 @@
    "nome": "Eldorado",
    "curto": "Eldorado",
    "grupo": "oeste",
-   "preco": 100,
-   "aluguel": 10,
-   "melhoria": 50,
+   "preco": 130,
+   "aluguel": 20,
+   "melhoria": 60,
    "descricao": "Bairro dos anos 1950, entre as zonas Norte e Oeste."
   },
   {
@@ -102,9 +102,9 @@
    "nome": "Vila Itália",
    "curto": "Vila Itália",
    "grupo": "oeste",
-   "preco": 100,
-   "aluguel": 10,
-   "melhoria": 50,
+   "preco": 160,
+   "aluguel": 24,
+   "melhoria": 80,
    "descricao": "Zona Oeste, na região da Cidade da Criança."
   },
   {
@@ -113,7 +113,7 @@
    "curto": "Operário",
    "grupo": "oeste",
    "preco": 120,
-   "aluguel": 12,
+   "aluguel": 18,
    "melhoria": 60,
    "descricao": "Zona Oeste, perto do Distrito Industrial."
   },
@@ -122,9 +122,9 @@
    "nome": "Vila Ideal",
    "curto": "Vila Ideal",
    "grupo": "central",
-   "preco": 140,
-   "aluguel": 14,
-   "melhoria": 70,
+   "preco": 150,
+   "aluguel": 24,
+   "melhoria": 80,
    "descricao": "Vizinha do Centro, perto da Vila Curti e do Jardim Paulista."
   },
   {
@@ -132,9 +132,9 @@
    "nome": "Boa Vista",
    "curto": "Boa Vista",
    "grupo": "central",
-   "preco": 140,
-   "aluguel": 14,
-   "melhoria": 70,
+   "preco": 180,
+   "aluguel": 29,
+   "melhoria": 90,
    "descricao": "Região central, ao lado do Centro."
   },
   {
@@ -142,9 +142,9 @@
    "nome": "Centro",
    "curto": "Centro",
    "grupo": "central",
-   "preco": 160,
-   "aluguel": 16,
-   "melhoria": 80,
+   "preco": 220,
+   "aluguel": 35,
+   "melhoria": 110,
    "descricao": "O coração da cidade, com o comércio e o Mercado Municipal."
   },
   {
@@ -152,9 +152,9 @@
    "nome": "Jardim Yolanda",
    "curto": "Yolanda",
    "grupo": "leste",
-   "preco": 180,
-   "aluguel": 18,
-   "melhoria": 90,
+   "preco": 240,
+   "aluguel": 41,
+   "melhoria": 120,
    "descricao": "Zona Leste, do outro lado do Parque da Represa Municipal."
   },
   {
@@ -162,9 +162,9 @@
    "nome": "São Deocleciano",
    "curto": "Deocleciano",
    "grupo": "leste",
-   "preco": 180,
-   "aluguel": 18,
-   "melhoria": 90,
+   "preco": 170,
+   "aluguel": 29,
+   "melhoria": 80,
    "descricao": "Zona Leste, na região da Represa."
   },
   {
@@ -173,7 +173,7 @@
    "curto": "Sta. Regina",
    "grupo": "leste",
    "preco": 200,
-   "aluguel": 20,
+   "aluguel": 34,
    "melhoria": 100,
    "descricao": "Residencial planejado na Zona Leste, às margens da Washington Luís."
   },
@@ -182,9 +182,9 @@
    "nome": "Jardim Tarraf",
    "curto": "Tarraf",
    "grupo": "sul",
-   "preco": 220,
-   "aluguel": 22,
-   "melhoria": 110,
+   "preco": 230,
+   "aluguel": 44,
+   "melhoria": 120,
    "descricao": "Zona Sul, perto do Rio Preto Shopping."
   },
   {
@@ -192,9 +192,9 @@
    "nome": "Parque Estoril",
    "curto": "Estoril",
    "grupo": "sul",
-   "preco": 220,
-   "aluguel": 22,
-   "melhoria": 110,
+   "preco": 180,
+   "aluguel": 34,
+   "melhoria": 90,
    "descricao": "Bairro tradicional e procurado da Zona Sul."
   },
   {
@@ -202,8 +202,8 @@
    "nome": "Jardim Vivendas",
    "curto": "Vivendas",
    "grupo": "sul",
-   "preco": 240,
-   "aluguel": 24,
+   "preco": 250,
+   "aluguel": 48,
    "melhoria": 120,
    "descricao": "Zona Sul, com prédios e condomínios."
   },
@@ -212,9 +212,9 @@
    "nome": "Quinta do Golfe",
    "curto": "Q. do Golfe",
    "grupo": "sul-nobre",
-   "preco": 260,
-   "aluguel": 26,
-   "melhoria": 130,
+   "preco": 500,
+   "aluguel": 105,
+   "melhoria": 250,
    "descricao": "Condomínios de alto padrão no sul, na região do HB."
   },
   {
@@ -222,9 +222,9 @@
    "nome": "Nova Redentora",
    "curto": "N. Redentora",
    "grupo": "sul-nobre",
-   "preco": 280,
-   "aluguel": 28,
-   "melhoria": 140,
+   "preco": 320,
+   "aluguel": 67,
+   "melhoria": 160,
    "descricao": "Zona Sul. Um dos bairros mais sofisticados da cidade."
   },
   {
@@ -232,9 +232,9 @@
    "nome": "Eco Village",
    "curto": "Eco Village",
    "grupo": "sul-nobre",
-   "preco": 300,
-   "aluguel": 30,
-   "melhoria": 150,
+   "preco": 450,
+   "aluguel": 94,
+   "melhoria": 220,
    "descricao": "Residencial na Zona Sul, ao longo da Avenida JK."
   }
  ],

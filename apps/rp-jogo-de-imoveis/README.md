@@ -9,7 +9,7 @@ Jogo de compra e venda de bairros de São José do Rio Preto para a família. O 
 - **Personagens.** Seis personagens fixos, cada um com a sua cor: Vovô Salim, Madame Arlete, Manoel Portuga, Enzo Z, Mortgage Bank e Lavador Cítrico. Cada pessoa escolhe um ao entrar (um por pessoa; quem não escolhe recebe um livre) e pode trocar até a partida começar. O rosto do personagem é a ficha no tabuleiro.
 - **Sala.** O organizador abre a sala e escolhe se também joga. A entrada segue o modelo da Roda de Perguntas: QR Code, só o nome, um aparelho por pessoa, e o organizador libera quem entra. De 2 a 6 jogadores.
 - **Tabuleiro.** 24 casas no contorno de uma grade 7 × 7: 18 bairros em 6 grupos de 3, um por região da cidade (Zona Norte, Zona Oeste, Centro, Zona Leste, Zona Sul e Sul alto padrão), a Saída, 3 casas de Notícia, o IPTU e a Represa Municipal (descanso). Toque numa casa para ver dono, valor, aluguel e melhorias.
-- **Vez.** Quem está na vez joga dois dados no celular e anda. Bairro à venda: compra ou passa. Bairro de outra pessoa: paga o aluguel na hora. Bairro próprio: pode fazer uma melhoria (até 3), que multiplica o aluguel por 3, 6 e 10. Quem tem o grupo inteiro cobra aluguel em dobro nos bairros sem melhoria. Passar pela Saída rende o salário.
+- **Vez.** Quem está na vez joga dois dados no celular e anda. Bairro à venda: compra ou passa. Bairro de outra pessoa: paga o aluguel na hora. Bairro próprio: pode fazer uma melhoria (até 3), que multiplica o aluguel por 3, 6 e 10. Quem tem 2 bairros do mesmo grupo pode também, na sua vez e antes de jogar os dados, fazer uma melhoria num deles (uma por vez, `BAIRROS_PARA_MELHORAR` no `server.py`). Quem tem o grupo inteiro cobra aluguel em dobro nos bairros sem melhoria. Passar pela Saída rende o salário.
 - **Notícias.** Cair numa casa de Notícia sorteia uma notícia que valoriza ou desvaloriza bairros, ou dá ou tira dinheiro de quem caiu. No começo de cada rodada sai também uma notícia de bairro. O valor de cada bairro fica entre 50% e 200% do preço de tabela e muda o preço de compra, o aluguel e o patrimônio.
 - **Negociação.** A qualquer momento da partida, um jogador propõe uma troca: bairros dele, e dinheiro se quiser, por bairros de outro, com ou sem dinheiro. O outro aceita ou recusa no celular. As melhorias vão junto com o bairro.
 - **Sem eliminação.** Quem não consegue pagar vende ao banco, pela metade do valor, os bairros mais baratos até cobrir a conta. Se ainda faltar, paga o que tem e continua com zero.
@@ -45,6 +45,21 @@ Cada notícia tem um alvo e um efeito:
 | `todos_jogadores` | vazio | `dinheiro` |
 
 O servidor lê o arquivo ao iniciar. Se um bairro for incluído ou removido, as partidas em andamento voltam para a sala de espera na próxima reinicialização.
+
+### Preços e equilíbrio
+
+Os preços seguem o valor do m² de casas à venda em cada bairro ([A Corrida dos Bairros](https://acorridadosbairros.com.br/sp/sao-jose-do-rio-preto/), dezembro de 2026): cada região tem um preço-base pela média dos seus bairros, e dentro do grupo a ordem segue o m² de cada um. Zona Norte e Zona Oeste ficam perto (cerca de R$ 1.800 a R$ 2.600/m²), Zona Leste e Zona Sul um degrau acima, e o Sul alto padrão bem acima (Quinta do Golfe e Eco Village passam de R$ 9.000/m²). Nova Esperança e São José Operário não têm amostra no levantamento; os preços deles são estimativas de bairro popular.
+
+O aluguel vai de 15% a 21% do preço, conforme a região, para compensar a posição no tabuleiro (a Zona Oeste fica onde o primeiro lance mais cai), e a melhoria custa metade do preço. Com R$ 1.000 no começo e R$ 150 de salário, comprar tudo não cabe no bolso.
+
+`simular.py` joga milhares de partidas com robôs usando as regras do `server.py` e mostra o tamanho dos aluguéis, o dinheiro parado, o que separa os jogadores, as trocas de líder e o retorno de cada região. Rode-o depois de mexer em preços, aluguéis ou regras:
+
+```sh
+python3 simular.py
+python3 simular.py --cidade cidade/rio-preto.sugerido.json --cenarios 4x12 6x12
+```
+
+Com 4 jogadores e 12 rodadas, o aluguel típico é de R$ 34 (1 em 10 passa de R$ 100), o aluguel decide mais da metade da diferença entre os jogadores, a liderança troca umas 4 vezes e cada região rende de R$ 20 a R$ 24 por R$ 100 gastos. Antes eram R$ 18 de aluguel típico, 63% do patrimônio em dinheiro parado e 14% de diferença do 1º ao último.
 
 ### Imagens do álbum com a API da OpenAI
 

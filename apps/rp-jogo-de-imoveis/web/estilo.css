@@ -210,6 +210,11 @@ body.telao .qr{width:min(100%,360px)}
 .sua-vez .btn{background:var(--surface);color:var(--ink);border-color:var(--surface)}
 .sua-vez .btn.secundario{background:transparent;color:var(--brand-ink);border-color:color-mix(in srgb,var(--brand-ink) 60%,transparent)}
 .sua-vez p{margin:0 0 12px}
+.obras{margin-top:14px;text-align:left}
+.obras p{margin:0 0 6px;font-weight:700;font-size:.9rem}
+.obras ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sua-vez .btn.obra{width:100%;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 14px;border-left:8px solid var(--grupo);text-align:left;line-height:1.2}
+.btn.obra small{font-weight:600;color:var(--muted)}
 .vez-outro{text-align:center;font-weight:700;color:var(--muted);margin-bottom:12px}
 .oferta{background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;margin:0 auto 12px;max-width:420px;border-top:8px solid var(--grupo);text-align:left}
 .oferta h3{margin:0 0 4px;font-size:1.25rem}

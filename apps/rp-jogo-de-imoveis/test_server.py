@@ -14,6 +14,8 @@ os.environ["RPI_DATA_DIR"] = _dados.name
 import cidade  # noqa: E402
 import server  # noqa: E402
 
+INICIAL = server.REGRAS["dinheiro_inicial"]
+B = server.BAIRROS
 PEDIDOS = {"eco-village", "santa-regina", "vila-ideal", "jardim-tarraf"}
 
 
@@ -73,6 +75,15 @@ class TestCidade(unittest.TestCase):
         dados = json.loads((cidade.PASTA / "rio-preto.json").read_text("utf-8"))
         self.assertEqual(sorted(esquema["properties"]), sorted(dados))
 
+    def test_simulador_de_equilibrio(self):
+        import collections
+        import simular
+        custo, recebido = collections.Counter(), collections.Counter()
+        for _ in range(5):
+            resultado = simular.partida(server, 4, 6, custo, recebido)
+            self.assertGreater(resultado["turnos"], 20)
+        self.assertTrue(set(custo) <= set(server.GRUPOS) and custo)
+
     def test_pedido_para_a_openai(self):
         import gerar_cidade
         atual = cidade.carregar()
@@ -117,20 +128,21 @@ class TestRegras(unittest.TestCase):
         with self.assertRaises(server.ErroJogo):
             server.jogar_dados(self.sala, self.ana)  # precisa decidir antes
         server.decidir(self.sala, self.ana, True)
-        self.assertEqual(self.ana["dinheiro"], 1500 - 60)
+        self.assertEqual(self.ana["dinheiro"], INICIAL - B["jardim-nazare"]["preco"])
         self.assertEqual(self.sala["imoveis"]["jardim-nazare"], {"dono": 1, "nivel": 0})
         # Bia cai no bairro da Ana e paga o aluguel.
         self.lance(self.bia, 1, 1)
-        self.assertEqual(self.bia["dinheiro"], 1500 - 6)
-        self.assertEqual(self.ana["dinheiro"], 1500 - 60 + 6)
+        aluguel = B["jardim-nazare"]["aluguel"]
+        self.assertEqual(self.bia["dinheiro"], INICIAL - aluguel)
+        self.assertEqual(self.ana["dinheiro"], INICIAL - B["jardim-nazare"]["preco"] + aluguel)
         # Grupo completo: aluguel em dobro (valores de tabela; a notícia da rodada 2 já saiu).
         self.sala["valor"] = {b: 100 for b in server.BAIRROS}
         self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
         self.sala["imoveis"]["nova-esperanca"] = {"dono": 1, "nivel": 0}
-        self.assertEqual(server.aluguel(self.sala, "jardim-nazare"), 12)
+        self.assertEqual(server.aluguel(self.sala, "jardim-nazare"), 2 * aluguel)
         # Melhoria: aluguel × 3 (sem o dobro do grupo).
         self.sala["imoveis"]["jardim-nazare"]["nivel"] = 1
-        self.assertEqual(server.aluguel(self.sala, "jardim-nazare"), 18)
+        self.assertEqual(server.aluguel(self.sala, "jardim-nazare"), 3 * aluguel)
 
     def test_melhoria_no_proprio_bairro(self):
         self.sala["imoveis"]["eldorado"] = {"dono": 1, "nivel": 0}
@@ -138,21 +150,47 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(self.sala["etapa"], "melhorar")
         server.decidir(self.sala, self.ana, True)
         self.assertEqual(self.sala["imoveis"]["eldorado"]["nivel"], 1)
-        self.assertEqual(self.ana["dinheiro"], 1500 - 50)
+        self.assertEqual(self.ana["dinheiro"], INICIAL - B["eldorado"]["melhoria"])
         self.assertEqual(server.da_vez(self.sala), self.bia)
+
+    def test_melhoria_antes_dos_dados(self):
+        self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), [])  # só 1 bairro da Zona Norte
+        with self.assertRaises(server.ErroJogo):
+            server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")
+        self.sala["imoveis"]["jardim-nazare"] = {"dono": 1, "nivel": 3}  # já no máximo
+        self.sala["imoveis"]["vila-italia"] = {"dono": 1, "nivel": 0}  # só 1 da Zona Oeste
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado"])
+        self.assertEqual(server.melhoraveis(self.sala, self.bia), [])  # não é a vez dela
+        server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")
+        self.assertEqual(self.sala["imoveis"]["solo-sagrado"]["nivel"], 1)
+        self.assertEqual(self.ana["dinheiro"], INICIAL - B["solo-sagrado"]["melhoria"])
+        self.assertEqual(server.da_vez(self.sala), self.ana)  # a vez continua: falta jogar os dados
+        with self.assertRaises(server.ErroJogo):
+            server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")  # uma por vez
+        self.lance(self.ana, 6, 6)  # Represa
+        self.lance(self.bia, 6, 6)
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado"])  # nova vez, nova melhoria
+        self.ana["dinheiro"] = B["solo-sagrado"]["melhoria"] - 1
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), [])  # sem dinheiro para a obra
+        self.ana["dinheiro"] = INICIAL
+        self.lance(self.ana, 2, 3)  # Eldorado, à venda
+        with self.assertRaises(server.ErroJogo):
+            server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")  # depois dos dados, não
+        server.decidir(self.sala, self.ana, False)
 
     def test_salario_ao_passar_pela_saida(self):
         self.ana["posicao"] = 22
         self.lance(self.ana, 2, 2)  # vai para a casa 2
         self.assertEqual(self.ana["posicao"], 2)
-        self.assertEqual(self.ana["dinheiro"], 1500 + server.REGRAS["salario"])
+        self.assertEqual(self.ana["dinheiro"], INICIAL + server.REGRAS["salario"])
 
     def test_noticia_muda_valor_e_aluguel(self):
         self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 0}
         antes = server.aluguel(self.sala, "eco-village")
         server.aplicar_evento(self.sala, server.EVENTOS["e12"])  # trilha ecológica: +10% no Eco Village
         self.assertEqual(self.sala["valor"]["eco-village"], 110)
-        self.assertEqual(server.valor_bairro(self.sala, "eco-village"), 330)
+        self.assertEqual(server.valor_bairro(self.sala, "eco-village"), round(B["eco-village"]["preco"] * 1.1))
         self.assertGreater(server.aluguel(self.sala, "eco-village"), antes)
         server.aplicar_evento(self.sala, server.EVENTOS["e21"])  # obras no Tarraf
         self.assertEqual(self.sala["valor"]["jardim-tarraf"], 90)
@@ -166,23 +204,23 @@ class TestRegras(unittest.TestCase):
         self.sala["baralho"] = ["e29"]  # manutenção: paga 20 por bairro
         self.sala["imoveis"]["centro"] = {"dono": 1, "nivel": 2}
         self.lance(self.ana, 2, 2)  # casa 4: notícia
-        self.assertEqual(self.ana["dinheiro"], 1480)
+        self.assertEqual(self.ana["dinheiro"], INICIAL - 20)
         self.assertEqual(self.sala["noticia"]["titulo"], "Manutenção")
         self.lance(self.bia, 4, 4)  # casa 8: IPTU sem imóveis
-        self.assertEqual(self.bia["dinheiro"], 1500)
+        self.assertEqual(self.bia["dinheiro"], INICIAL)
         self.ana["posicao"] = 4
         self.lance(self.ana, 2, 2)  # IPTU: 20 por bairro + 10 por melhoria
-        self.assertEqual(self.ana["dinheiro"], 1480 - 40)
+        self.assertEqual(self.ana["dinheiro"], INICIAL - 20 - 40)
 
     def test_divida_vende_bairros_e_ninguem_sai(self):
         self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 3}
         self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
         self.ana["dinheiro"] = 50
         self.ana["posicao"] = 20
-        self.lance(self.ana, 1, 2)  # Eco Village com 3 melhorias: aluguel 300
-        self.assertNotIn("solo-sagrado", self.sala["imoveis"])  # vendido ao banco por 30
+        self.lance(self.ana, 1, 2)  # Eco Village com 3 melhorias: aluguel bem maior que o que ela tem
+        self.assertNotIn("solo-sagrado", self.sala["imoveis"])  # vendido ao banco pela metade
         self.assertEqual(self.ana["dinheiro"], 0)
-        self.assertEqual(self.bia["dinheiro"], 1500 + 80)  # recebe o que a Ana tinha
+        self.assertEqual(self.bia["dinheiro"], INICIAL + 50 + B["solo-sagrado"]["preco"] // 2)  # recebe o que a Ana tinha
         self.assertIn(1, self.sala["ordem"])
 
     def test_negociacao(self):
@@ -198,7 +236,7 @@ class TestRegras(unittest.TestCase):
         server.responder_proposta(self.sala, self.bia, {"proposta": proposta["id"], "resposta": "aceitar"})
         self.assertEqual(self.sala["imoveis"]["vila-ideal"]["dono"], 2)
         self.assertEqual(self.sala["imoveis"]["jardim-tarraf"], {"dono": 1, "nivel": 1})
-        self.assertEqual((self.ana["dinheiro"], self.bia["dinheiro"]), (1300, 1700))
+        self.assertEqual((self.ana["dinheiro"], self.bia["dinheiro"]), (INICIAL - 200, INICIAL + 200))
         self.assertEqual(self.sala["propostas"], [])
         # Recusa e proposta que deixa de valer.
         server.propor(self.sala, self.bia, {"para": 1, "quero_bairros": ["jardim-tarraf"], "dou_dinheiro": 100})
@@ -318,11 +356,11 @@ class TestHTTP(Base):
         status, estado = self.jogar(primeiro, "rolar")
         self.assertEqual((estado["etapa"], estado["pendente"]["bairro"]), ("comprar", "jardim-nazare"))
         status, estado = self.jogar(primeiro, "comprar")
-        self.assertEqual(estado["imoveis"]["jardim-nazare"]["aluguel"], 6)
+        self.assertEqual(estado["imoveis"]["jardim-nazare"]["aluguel"], B["jardim-nazare"]["aluguel"])
         segundo = 1 - primeiro
         status, estado = self.jogar(segundo, "rolar")  # paga aluguel
         dinheiro = {quem[j["id"]]: j["dinheiro"] for j in estado["jogadores"]}
-        self.assertEqual(dinheiro[segundo], 1494)
+        self.assertEqual(dinheiro[segundo], INICIAL - B["jardim-nazare"]["aluguel"])
         # Negociação pela API.
         id_segundo = next(i for i, n in quem.items() if n == segundo)
         status, estado = self.jogar(primeiro, "propor", para=id_segundo, dou_bairros=["jardim-nazare"], quero_dinheiro=100)
@@ -330,6 +368,16 @@ class TestHTTP(Base):
         pid = estado["propostas"][0]["id"]
         status, estado = self.jogar(segundo, "proposta", proposta=pid, resposta="aceitar")
         self.assertEqual(estado["imoveis"]["jardim-nazare"]["dono"], id_segundo)
+        # Melhoria antes dos dados: precisa de 2 bairros do mesmo grupo.
+        id_primeiro = next(i for i, n in quem.items() if n == primeiro)
+        status, erro = self.jogar(primeiro, "melhorar", bairro="solo-sagrado")
+        self.assertEqual(status, 409)
+        server.salas[self.codigo]["imoveis"].update({
+            "solo-sagrado": {"dono": id_primeiro, "nivel": 0}, "nova-esperanca": {"dono": id_primeiro, "nivel": 0}})
+        status, estado = self.chamar(f"/api/salas/{self.codigo}/estado?v=0&d={aparelho(primeiro)}")
+        self.assertEqual(estado["eu"]["melhoraveis"], ["solo-sagrado", "nova-esperanca"])
+        status, estado = self.jogar(primeiro, "melhorar", bairro="nova-esperanca")
+        self.assertEqual((status, estado["imoveis"]["nova-esperanca"]["nivel"], estado["eu"]["melhoraveis"]), (200, 1, []))
         # Organizador destrava a vez e encerra.
         status, estado = self.org("jogar_por")
         self.assertEqual(status, 200)
