@@ -64,8 +64,8 @@ NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/eager-lovelace-ky5w7t)
 export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 
-# Aplicativos mantidos neste repositório, em apps/ (Brincadeira dos Números e Roda de
-# Perguntas). Exporta a última revisão que alterou cada pasta, sem os testes, para um
+# Aplicativos mantidos neste repositório, em apps/ (Brincadeira dos Números, Roda de
+# Perguntas e RP Jogo de Imóveis). Exporta a última revisão que alterou cada pasta, sem os testes, para um
 # diretório por revisão. Imprime "revisão diretório".
 export_app() {
   local app=$1 revision source staging
@@ -80,7 +80,7 @@ export_app() {
     rm -rf -- "$source"
     staging=$(mktemp -d "$work/checkouts/$app/.staging.XXXXXX")
     git -C "$project_root" archive "$revision" "apps/$app" | tar -x -C "$staging" --strip-components=2
-    rm -f -- "$staging/test_server.py"
+    rm -f -- "$staging/test_server.py" "$staging/gerar_cidade.py"
     chmod -R a+rX "$staging"
     mv -T "$staging" "$source"
   fi
@@ -88,12 +88,16 @@ export_app() {
 }
 
 export NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE NORIAH_RODA_REVISION NORIAH_RODA_SOURCE
+export NORIAH_RPI_REVISION NORIAH_RPI_SOURCE
 read -r NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE < <(export_app brincadeira-dos-numeros)
 [ -n "$NORIAH_BRINCADEIRA_SOURCE" ] || exit 1
 printf 'Brincadeira dos Números %s\n' "$NORIAH_BRINCADEIRA_REVISION"
 read -r NORIAH_RODA_REVISION NORIAH_RODA_SOURCE < <(export_app roda-de-perguntas)
 [ -n "$NORIAH_RODA_SOURCE" ] || exit 1
 printf 'Roda de Perguntas %s\n' "$NORIAH_RODA_REVISION"
+read -r NORIAH_RPI_REVISION NORIAH_RPI_SOURCE < <(export_app rp-jogo-de-imoveis)
+[ -n "$NORIAH_RPI_SOURCE" ] || exit 1
+printf 'RP Jogo de Imóveis %s\n' "$NORIAH_RPI_REVISION"
 
 python3 "$project_root/deploy/prepare_static.py" \
   --engenharia "$engineering" --radar "$radar" --releases "$NORIAH_RELEASES"
@@ -119,7 +123,7 @@ if ! "${compose[@]}" exec -T gateway cat /etc/caddy/apps.caddy | cmp -s - "$proj
   "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 60 gateway
 fi
 
-for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao'; do
+for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao' '/rp-jogo-de-imoveis/' '/rp-jogo-de-imoveis/app.js' '/rp-jogo-de-imoveis/api/versao'; do
   curl --fail --silent --show-error --retry 3 --retry-connrefused --max-time 15 \
     --output /dev/null "http://127.0.0.1:18080$route"
   printf 'OK %s\n' "$route"
@@ -167,10 +171,10 @@ cleanup() {
     git -C "$mirror" reflog expire --expire=now --all
     git -C "$mirror" gc --quiet --prune=now
   done
-  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/ "$work/checkouts/roda-de-perguntas"/*/; do
+  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/ "$work/checkouts/roda-de-perguntas"/*/ "$work/checkouts/rp-jogo-de-imoveis"/*/; do
     dir=${dir%/}
     [ -d "$dir" ] || continue
-    case "$dir" in "$NORIAH_BRINCADEIRA_SOURCE" | "$NORIAH_RODA_SOURCE") continue ;; esac
+    case "$dir" in "$NORIAH_BRINCADEIRA_SOURCE" | "$NORIAH_RODA_SOURCE" | "$NORIAH_RPI_SOURCE") continue ;; esac
     if in_use "$dir"; then
       printf 'Mantido (em uso): %s\n' "$dir"
       continue

@@ -16,7 +16,7 @@ services:
             ?Permissions-Policy "camera=(), microphone=(), geolocation=()"
             -Server
           }
-          @apps path /engenharia-livre /engenharia-livre/* /radar-ifs /radar-ifs/* /brincadeira-dos-numeros /brincadeira-dos-numeros/* /roda-de-perguntas /roda-de-perguntas/* /santa-bruma /santa-bruma/* /decisoes /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new /api/conta /api/conta/* /api/salas /api/salas/* /api/ranking
+          @apps path /engenharia-livre /engenharia-livre/* /radar-ifs /radar-ifs/* /brincadeira-dos-numeros /brincadeira-dos-numeros/* /roda-de-perguntas /roda-de-perguntas/* /rp-jogo-de-imoveis /rp-jogo-de-imoveis/* /santa-bruma /santa-bruma/* /decisoes /web/* /assets/* /api/versao /api/decisoes /api/decisoes/new /api/conta /api/conta/* /api/salas /api/salas/* /api/ranking
           handle @apps {
             reverse_proxy gateway:80
           }

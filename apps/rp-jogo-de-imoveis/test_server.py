@@ -1,0 +1,390 @@
+"""Testes do RP Jogo de Imóveis. Execute com: python3 -m unittest -v test_server"""
+import copy
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+
+_dados = tempfile.TemporaryDirectory()
+os.environ["RPI_DATA_DIR"] = _dados.name
+
+import cidade  # noqa: E402
+import server  # noqa: E402
+
+PEDIDOS = {"eco-village", "santa-regina", "vila-ideal", "jardim-tarraf"}
+
+
+def aparelho(n):
+    return f"aparelho-teste-{n:04d}-xx"
+
+
+def casa(bid):
+    return server.TABULEIRO.index(bid)
+
+
+class TestCidade(unittest.TestCase):
+    def test_arquivo_valido_com_os_bairros_pedidos(self):
+        dados = json.loads((cidade.PASTA / "rio-preto.json").read_text("utf-8"))
+        self.assertEqual(cidade.validar(dados), [])
+        self.assertTrue(PEDIDOS <= set(server.BAIRROS))
+        self.assertEqual(len(server.TABULEIRO), 24)
+        self.assertEqual(server.TABULEIRO[0], "inicio")
+        nomes = {b["nome"] for b in dados["bairros"]}
+        for nome in ("Eco Village", "Santa Regina", "Vila Ideal", "Jardim Tarraf"):
+            self.assertIn(nome, nomes)
+
+    def test_noticias_boas_e_ruins(self):
+        valores = [e["efeito"]["valorizacao"] for e in server.EVENTOS.values()]
+        self.assertTrue(any(v > 0 for v in valores) and any(v < 0 for v in valores))
+        dinheiros = [e["efeito"]["dinheiro"] + e["efeito"]["dinheiro_por_bairro"] for e in server.EVENTOS.values()]
+        self.assertTrue(any(v > 0 for v in dinheiros) and any(v < 0 for v in dinheiros))
+
+    def test_validador_pega_erros(self):
+        dados = json.loads((cidade.PASTA / "rio-preto.json").read_text("utf-8"))
+        ruim = copy.deepcopy(dados)
+        ruim["bairros"][0]["grupo"] = "nao-existe"
+        ruim["tabuleiro"][5] = "inicio"
+        ruim["eventos"][0]["alvo"] = {"tipo": "bairro", "id": "bairro-inventado"}
+        ruim["eventos"][1]["efeito"]["valorizacao"] = 90
+        erros = cidade.validar(ruim)
+        self.assertTrue(any("grupo" in e for e in erros))
+        self.assertTrue(any("tabuleiro" in e for e in erros))
+        self.assertTrue(any("bairro-inventado" in e for e in erros))
+        self.assertTrue(any("efeito" in e for e in erros))
+
+    def test_esquema_para_saida_estruturada(self):
+        # Saída estruturada estrita: todo objeto lista todos os campos e não aceita extras.
+        esquema = json.loads((cidade.PASTA / "esquema.json").read_text("utf-8"))
+
+        def conferir(no):
+            if isinstance(no, dict):
+                if no.get("type") == "object":
+                    self.assertFalse(no["additionalProperties"])
+                    self.assertEqual(sorted(no["required"]), sorted(no["properties"]))
+                for valor in no.values():
+                    conferir(valor)
+            elif isinstance(no, list):
+                for valor in no:
+                    conferir(valor)
+        conferir(esquema)
+        dados = json.loads((cidade.PASTA / "rio-preto.json").read_text("utf-8"))
+        self.assertEqual(sorted(esquema["properties"]), sorted(dados))
+
+    def test_pedido_para_a_openai(self):
+        import gerar_cidade
+        atual = cidade.carregar()
+        corpo = gerar_cidade.montar_pedido(atual, "modelo-teste", "Inclua mais notícias.")
+        formato = corpo["text"]["format"]
+        self.assertEqual((formato["type"], formato["strict"]), ("json_schema", True))
+        self.assertNotIn("$schema", formato["schema"])
+        self.assertIn("Inclua mais notícias.", corpo["input"][1]["content"])
+        resposta = {"output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(atual)}]}]}
+        self.assertEqual(gerar_cidade.extrair_json(resposta), atual)
+        with self.assertRaises(ValueError):
+            gerar_cidade.extrair_json({"output": [{"content": [{"type": "refusal", "refusal": "não"}]}]})
+
+
+class TestRegras(unittest.TestCase):
+    """Regras sem HTTP, com dados fixos."""
+
+    def setUp(self):
+        server.salas.clear()
+        self.sala = server.criar_sala({"nome": "Ana", "dispositivo": aparelho(1), "joga": True}, "regras")
+        self.bia = server.adicionar_jogador(self.sala, "Bia", aparelho(2), "liberado")
+        self.ana = self.sala["jogadores"][0]
+        self.ana["id"], self.bia["id"] = 1, 2  # ids fixos para os testes
+        server.iniciar_partida(self.sala)
+        self.sala["ordem"] = [1, 2]  # Ana começa
+        self.sala["vez"] = 0
+        self.dados = []
+        self._rolar = server.rolar
+        server.rolar = lambda: self.dados.pop(0)
+        self.sala["baralho"] = []
+
+    def tearDown(self):
+        server.rolar = self._rolar
+
+    def lance(self, jogador, d1, d2):
+        self.dados.append((d1, d2))
+        server.jogar_dados(self.sala, jogador)
+
+    def test_compra_aluguel_e_grupo(self):
+        self.lance(self.ana, 1, 1)  # Vila Toninho (casa 2)
+        self.assertEqual(self.sala["etapa"], "comprar")
+        with self.assertRaises(server.ErroJogo):
+            server.jogar_dados(self.sala, self.ana)  # precisa decidir antes
+        server.decidir(self.sala, self.ana, True)
+        self.assertEqual(self.ana["dinheiro"], 1500 - 60)
+        self.assertEqual(self.sala["imoveis"]["vila-toninho"], {"dono": 1, "nivel": 0})
+        # Bia cai no bairro da Ana e paga o aluguel.
+        self.lance(self.bia, 1, 1)
+        self.assertEqual(self.bia["dinheiro"], 1500 - 6)
+        self.assertEqual(self.ana["dinheiro"], 1500 - 60 + 6)
+        # Grupo completo: aluguel em dobro (valores de tabela; a notícia da rodada 2 já saiu).
+        self.sala["valor"] = {b: 100 for b in server.BAIRROS}
+        self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
+        self.sala["imoveis"]["santo-antonio"] = {"dono": 1, "nivel": 0}
+        self.assertEqual(server.aluguel(self.sala, "vila-toninho"), 12)
+        # Melhoria: aluguel × 3 (sem o dobro do grupo).
+        self.sala["imoveis"]["vila-toninho"]["nivel"] = 1
+        self.assertEqual(server.aluguel(self.sala, "vila-toninho"), 18)
+
+    def test_melhoria_no_proprio_bairro(self):
+        self.sala["imoveis"]["vila-ideal"] = {"dono": 1, "nivel": 0}
+        self.lance(self.ana, 2, 3)  # casa 5
+        self.assertEqual(self.sala["etapa"], "melhorar")
+        server.decidir(self.sala, self.ana, True)
+        self.assertEqual(self.sala["imoveis"]["vila-ideal"]["nivel"], 1)
+        self.assertEqual(self.ana["dinheiro"], 1500 - 50)
+        self.assertEqual(server.da_vez(self.sala), self.bia)
+
+    def test_salario_ao_passar_pela_saida(self):
+        self.ana["posicao"] = 22
+        self.lance(self.ana, 2, 2)  # vai para a casa 2
+        self.assertEqual(self.ana["posicao"], 2)
+        self.assertEqual(self.ana["dinheiro"], 1500 + server.REGRAS["salario"])
+
+    def test_noticia_muda_valor_e_aluguel(self):
+        self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 0}
+        antes = server.aluguel(self.sala, "eco-village")
+        server.aplicar_evento(self.sala, server.EVENTOS["e12"])  # trilha ecológica: +10% no Eco Village
+        self.assertEqual(self.sala["valor"]["eco-village"], 110)
+        self.assertEqual(server.valor_bairro(self.sala, "eco-village"), 330)
+        self.assertGreater(server.aluguel(self.sala, "eco-village"), antes)
+        server.aplicar_evento(self.sala, server.EVENTOS["e21"])  # obras no Tarraf
+        self.assertEqual(self.sala["valor"]["jardim-tarraf"], 90)
+        self.assertIn("Jardim Tarraf", self.sala["noticia"]["detalhe"])
+        self.assertFalse(self.sala["noticia"]["bom"])
+        for _ in range(20):  # a valorização fica entre o mínimo e o máximo
+            server.mudar_valor(self.sala, "centro", -30)
+        self.assertEqual(self.sala["valor"]["centro"], server.REGRAS["valorizacao_minima"])
+
+    def test_casa_de_noticia_e_iptu(self):
+        self.sala["baralho"] = ["e29"]  # manutenção: paga 20 por bairro
+        self.sala["imoveis"]["centro"] = {"dono": 1, "nivel": 2}
+        self.lance(self.ana, 2, 2)  # casa 4: notícia
+        self.assertEqual(self.ana["dinheiro"], 1480)
+        self.assertEqual(self.sala["noticia"]["titulo"], "Manutenção")
+        self.lance(self.bia, 4, 4)  # casa 8: IPTU sem imóveis
+        self.assertEqual(self.bia["dinheiro"], 1500)
+        self.ana["posicao"] = 4
+        self.lance(self.ana, 2, 2)  # IPTU: 20 por bairro + 10 por melhoria
+        self.assertEqual(self.ana["dinheiro"], 1480 - 40)
+
+    def test_divida_vende_bairros_e_ninguem_sai(self):
+        self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 3}
+        self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
+        self.ana["dinheiro"] = 50
+        self.ana["posicao"] = 20
+        self.lance(self.ana, 1, 2)  # Eco Village com 3 melhorias: aluguel 300
+        self.assertNotIn("solo-sagrado", self.sala["imoveis"])  # vendido ao banco por 30
+        self.assertEqual(self.ana["dinheiro"], 0)
+        self.assertEqual(self.bia["dinheiro"], 1500 + 80)  # recebe o que a Ana tinha
+        self.assertIn(1, self.sala["ordem"])
+
+    def test_negociacao(self):
+        self.sala["imoveis"]["vila-ideal"] = {"dono": 1, "nivel": 0}
+        self.sala["imoveis"]["jardim-tarraf"] = {"dono": 2, "nivel": 1}
+        with self.assertRaises(server.ErroJogo):
+            server.propor(self.sala, self.ana, {"para": 2, "dou_bairros": ["jardim-tarraf"]})  # não é dela
+        server.propor(self.sala, self.ana, {"para": 2, "dou_bairros": ["vila-ideal"], "dou_dinheiro": 200,
+                                            "quero_bairros": ["jardim-tarraf"]})
+        proposta = self.sala["propostas"][0]
+        with self.assertRaises(server.ErroJogo):
+            server.responder_proposta(self.sala, self.ana, {"proposta": proposta["id"], "resposta": "aceitar"})
+        server.responder_proposta(self.sala, self.bia, {"proposta": proposta["id"], "resposta": "aceitar"})
+        self.assertEqual(self.sala["imoveis"]["vila-ideal"]["dono"], 2)
+        self.assertEqual(self.sala["imoveis"]["jardim-tarraf"], {"dono": 1, "nivel": 1})
+        self.assertEqual((self.ana["dinheiro"], self.bia["dinheiro"]), (1300, 1700))
+        self.assertEqual(self.sala["propostas"], [])
+        # Recusa e proposta que deixa de valer.
+        server.propor(self.sala, self.bia, {"para": 1, "quero_bairros": ["jardim-tarraf"], "dou_dinheiro": 100})
+        server.responder_proposta(self.sala, self.ana, {"proposta": self.sala["propostas"][0]["id"], "resposta": "recusar"})
+        server.propor(self.sala, self.bia, {"para": 1, "quero_bairros": ["jardim-tarraf"], "dou_dinheiro": 100})
+        pid = self.sala["propostas"][0]["id"]
+        self.bia["dinheiro"] = 10
+        with self.assertRaises(server.ErroJogo):
+            server.responder_proposta(self.sala, self.ana, {"proposta": pid, "resposta": "aceitar"})
+        self.assertEqual(self.sala["propostas"], [])
+
+    def test_fim_por_rodadas_e_ranking(self):
+        self.sala["config"]["rodadas"] = 2
+        self.sala["imoveis"]["centro"] = {"dono": 2, "nivel": 1}
+        for _ in range(2):
+            self.lance(self.ana, 6, 6)  # casa 12: Represa
+            self.assertEqual(self.sala["fase"], "jogando")
+            self.ana["posicao"] = 0
+            self.lance(self.bia, 6, 6)
+            self.bia["posicao"] = 0
+        self.assertEqual(self.sala["fase"], "final")
+        primeiro = server.ranking(self.sala)[0]
+        self.assertEqual(primeiro["nome"], "Bia")
+        valor = server.valor_bairro(self.sala, "centro")
+        self.assertEqual(primeiro["patrimonio"], self.bia["dinheiro"] + valor + 90)
+        self.assertIsNotNone(self.sala["noticia"])  # notícia da rodada 2
+
+    def test_saida_no_meio_devolve_bairros(self):
+        self.sala["imoveis"]["centro"] = {"dono": 1, "nivel": 0}
+        server.tirar(self.sala, self.ana)
+        self.assertNotIn("centro", self.sala["imoveis"])
+        self.assertEqual(server.da_vez(self.sala), self.bia)
+        self.assertEqual(self.sala["ordem"], [2])
+
+
+class Base(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.http = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Manipulador)
+        cls.url = f"http://127.0.0.1:{cls.http.server_address[1]}"
+        threading.Thread(target=cls.http.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.http.shutdown()
+        cls.http.server_close()
+
+    def setUp(self):
+        server.salas.clear()
+        server.criacoes_por_ip.clear()
+        server.encerradas.clear()
+        self._rolar = server.rolar
+
+    def tearDown(self):
+        server.rolar = self._rolar
+
+    def chamar(self, caminho, corpo=None, cabecalhos=None, prefixo=""):
+        dados = None if corpo is None else json.dumps(corpo).encode()
+        pedido = urllib.request.Request(self.url + prefixo + caminho, data=dados, headers={
+            "Content-Type": "application/json", **(cabecalhos or {})})
+        try:
+            with urllib.request.urlopen(pedido, timeout=30) as resposta:
+                return resposta.status, json.loads(resposta.read())
+        except urllib.error.HTTPError as erro:
+            return erro.code, json.loads(erro.read())
+
+    def criar(self, joga=True):
+        status, dados = self.chamar("/api/salas", {"nome": "Ana", "dispositivo": aparelho(0), "joga": joga})
+        self.assertEqual(status, 201)
+        self.codigo, self.token = dados["codigo"], dados["token"]
+
+    def org(self, acao, **extra):
+        return self.chamar(f"/api/salas/{self.codigo}/organizador",
+                           {"acao": acao, "token": self.token, "dispositivo": aparelho(0), **extra})
+
+    def entrar(self, n, nome):
+        return self.chamar(f"/api/salas/{self.codigo}/entrar", {"nome": nome, "dispositivo": aparelho(n)})
+
+    def jogar(self, n, acao, **extra):
+        return self.chamar(f"/api/salas/{self.codigo}/jogar", {"acao": acao, "dispositivo": aparelho(n), **extra})
+
+
+class TestHTTP(Base):
+    def test_rotas_basicas(self):
+        status, versao = self.chamar("/api/versao", prefixo="/rp-jogo-de-imoveis")
+        self.assertEqual((status, versao["app"], versao["bairros"]), (200, "rp-jogo-de-imoveis", 18))
+        status, dados = self.chamar("/api/cidade")
+        self.assertEqual(status, 200)
+        self.assertNotIn("eventos", dados)  # o baralho não vai para os aparelhos
+        for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js"):
+            with urllib.request.urlopen(self.url + "/rp-jogo-de-imoveis" + caminho) as resposta:
+                self.assertEqual(resposta.status, 200)
+        for caminho in ("/cidade/rio-preto.json", "/server.py", "/../server.py", "/dados/salas.json"):
+            with self.assertRaises(urllib.error.HTTPError):
+                urllib.request.urlopen(self.url + caminho)
+
+    def test_partida_pela_api(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        status, _ = self.org("iniciar")
+        self.assertEqual(status, 409)  # Bia ainda não foi liberada
+        status, estado = self.org("liberar_todos")
+        self.assertEqual(estado["em_jogo"], 2)
+        self.org("configurar", rodadas=6)
+        status, estado = self.org("iniciar")
+        self.assertEqual((status, estado["fase"], estado["rodada"]), (200, "jogando", 1))
+        server.rolar = lambda: (1, 1)
+        quem = {j["id"]: (0 if j["organizador"] else 1) for j in estado["jogadores"]}
+        primeiro = quem[estado["vez"]]
+        status, erro = self.jogar(1 - primeiro, "rolar")
+        self.assertEqual(status, 409)  # não é a vez
+        status, estado = self.jogar(primeiro, "rolar")
+        self.assertEqual((estado["etapa"], estado["pendente"]["bairro"]), ("comprar", "vila-toninho"))
+        status, estado = self.jogar(primeiro, "comprar")
+        self.assertEqual(estado["imoveis"]["vila-toninho"]["aluguel"], 6)
+        segundo = 1 - primeiro
+        status, estado = self.jogar(segundo, "rolar")  # paga aluguel
+        dinheiro = {quem[j["id"]]: j["dinheiro"] for j in estado["jogadores"]}
+        self.assertEqual(dinheiro[segundo], 1494)
+        # Negociação pela API.
+        id_segundo = next(i for i, n in quem.items() if n == segundo)
+        status, estado = self.jogar(primeiro, "propor", para=id_segundo, dou_bairros=["vila-toninho"], quero_dinheiro=100)
+        self.assertEqual(status, 200)
+        pid = estado["propostas"][0]["id"]
+        status, estado = self.jogar(segundo, "proposta", proposta=pid, resposta="aceitar")
+        self.assertEqual(estado["imoveis"]["vila-toninho"]["dono"], id_segundo)
+        # Organizador destrava a vez e encerra.
+        status, estado = self.org("jogar_por")
+        self.assertEqual(status, 200)
+        status, estado = self.org("encerrar")
+        self.assertEqual(estado["fase"], "final")
+        self.assertEqual(len(estado["ranking"]), 2)
+        status, estado = self.org("nova_partida")
+        self.assertEqual((estado["fase"], estado["imoveis"]), ("espera", {}))
+
+    def test_organizador_controla(self):
+        self.criar(joga=False)
+        status, _ = self.chamar(f"/api/salas/{self.codigo}/organizador", {"acao": "iniciar", "token": "x" * 32})
+        self.assertEqual(status, 403)
+        for n, nome in enumerate(["Bia", "Caio", "Duda", "Edu", "Fábio", "Gil", "Hugo"], 1):
+            self.entrar(n, nome)
+        status, estado = self.org("liberar_todos")
+        self.assertEqual(estado["em_jogo"], server.MAX_JOGADORES)
+        status, _ = self.entrar(9, "bia")
+        self.assertEqual(status, 409)  # nome repetido
+        status, estado = self.org("iniciar")
+        self.assertEqual(len({j["cor"] for j in estado["jogadores"] if j["status"] == "liberado"}), 6)
+        alvo = next(j for j in estado["jogadores"] if j["nome"] == "Caio")
+        status, estado = self.org("recusar", id=alvo["id"])
+        self.assertEqual(estado["em_jogo"], 5)
+        self.assertEqual(status, 200)
+
+    def test_encerrar_sala(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        status, dados = self.org("fechar_sala")
+        self.assertEqual((status, dados["encerrada"]), (200, True))
+        status, dados = self.chamar(f"/api/salas/{self.codigo}/estado?v=0&d={aparelho(1)}")
+        self.assertEqual(status, 404)
+        self.assertIn("encerrada", dados["erro"])
+
+    def test_long_polling(self):
+        self.criar()
+        _, estado = self.chamar(f"/api/salas/{self.codigo}/estado?v=0&d={aparelho(1)}")
+        resultado = {}
+
+        def esperar():
+            resultado["dados"] = self.chamar(f"/api/salas/{self.codigo}/estado?v={estado['versao']}&d={aparelho(1)}")
+        tarefa = threading.Thread(target=esperar)
+        tarefa.start()
+        self.entrar(1, "Bia")
+        tarefa.join(10)
+        self.assertGreater(resultado["dados"][1]["versao"], estado["versao"])
+
+    def test_persistencia(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        self.org("liberar_todos")
+        self.org("iniciar")
+        with server.condicao:
+            server.gravar()
+            server.salas.clear()
+            server.carregar()
+        status, estado = self.chamar(f"/api/salas/{self.codigo}/estado?v=0&d={aparelho(1)}")
+        self.assertEqual((status, estado["fase"]), (200, "jogando"))
+
+
+if __name__ == "__main__":
+    unittest.main()

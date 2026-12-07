@@ -28,6 +28,14 @@ handle_path /roda-de-perguntas/* {
   }
 }
 
+# RP Jogo de Imóveis: mesmo arranjo.
+redir /rp-jogo-de-imoveis /rp-jogo-de-imoveis/ 308
+handle_path /rp-jogo-de-imoveis/* {
+  reverse_proxy rp-imoveis:8030 {
+    header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+  }
+}
+
 @santa_start path /santa-bruma /santa-bruma/ /decisoes
 redir @santa_start /santa-bruma/decisoes 308
 handle /santa-bruma/decisoes {

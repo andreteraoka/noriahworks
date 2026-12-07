@@ -1,0 +1,1129 @@
+"""RP Jogo de Imóveis: jogo de compra e venda de bairros de São José do Rio Preto.
+
+Servidor HTTP sem dependências externas (Python 3.12). Guarda as salas em memória e
+grava uma cópia em JSON no diretório de dados para retomar após reinícios. Os
+aparelhos acompanham a sala por long polling em ``api/salas/<código>/estado``.
+
+Bairros, tabuleiro, regras e notícias vêm de ``cidade/rio-preto.json`` (formato em
+``cidade/esquema.json``, validado por ``cidade.py``).
+"""
+import json
+import os
+import re
+import secrets
+import threading
+import time
+import unicodedata
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import cidade as modulo_cidade
+
+VERSAO = "1.0.0"
+HOST = os.environ.get("RPI_HOST", "127.0.0.1")
+PORTA = int(os.environ.get("RPI_PORT", "8030"))
+REVISAO = os.environ.get("RPI_REVISION", "")
+DADOS = Path(os.environ.get("RPI_DATA_DIR", Path(__file__).with_name("dados")))
+WEB = Path(__file__).with_name("web").resolve()
+ARQUIVO_CIDADE = Path(os.environ.get("RPI_CIDADE", modulo_cidade.PASTA / "rio-preto.json"))
+PREFIXO = "/rp-jogo-de-imoveis"
+
+MIN_JOGADORES = 2
+MAX_JOGADORES = 6  # contando o organizador, se ele jogar
+MAX_PEDIDOS = 16
+MAX_SALAS = 60
+SALAS_POR_IP_HORA = 20
+VALIDADE_SALA = 12 * 3600
+ESPERA_MAXIMA = 25  # segundos de long polling
+MAX_ESPERANDO = 400
+RODADAS = (6, 8, 12, 15, 20)
+RODADAS_PADRAO = 12
+MAX_PROPOSTAS = 12
+CORES = ("#e63946", "#2a7de1", "#f4a300", "#2a9d5c", "#8e44ad", "#ff7ab6")
+ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+CIDADE = modulo_cidade.carregar(ARQUIVO_CIDADE)
+REGRAS = CIDADE["regras"]
+MOEDA = CIDADE["moeda"]
+GRUPOS = {g["id"]: g for g in CIDADE["grupos"]}
+BAIRROS = {b["id"]: b for b in CIDADE["bairros"]}
+ESPECIAIS = {e["id"]: e for e in CIDADE["especiais"]}
+TABULEIRO = CIDADE["tabuleiro"]
+EVENTOS = {e["id"]: e for e in CIDADE["eventos"]}
+DO_GRUPO = {gid: [b for b in BAIRROS if BAIRROS[b]["grupo"] == gid] for gid in GRUPOS}
+CASAS = len(TABULEIRO)
+
+sorte = secrets.SystemRandom()
+condicao = threading.Condition()
+salas: dict[str, dict] = {}
+criacoes_por_ip: dict[str, list[float]] = {}
+estado_global = {"sujo": False, "esperando": 0}
+encerradas: dict[str, float] = {}  # código -> quando o organizador fechou a sala
+SALA_ENCERRADA = "Esta sala foi encerrada pelo organizador."
+
+
+class ErroJogo(Exception):
+    def __init__(self, mensagem, status=HTTPStatus.BAD_REQUEST):
+        super().__init__(mensagem)
+        self.status = status
+
+
+def rolar():
+    """Dois dados de seis faces. Separado para os testes poderem fixar o resultado."""
+    return sorte.randint(1, 6), sorte.randint(1, 6)
+
+
+def dinheiro(valor):
+    sinal = "-" if valor < 0 else ""
+    return f"{sinal}{MOEDA} {abs(valor):,}".replace(",", ".")
+
+
+# ---------------------------------------------------------------- utilidades
+
+def normalizar_nome(nome):
+    nome = unicodedata.normalize("NFC", str(nome or ""))
+    nome = "".join(ch for ch in nome if unicodedata.category(ch)[0] != "C")
+    nome = re.sub(r"\s+", " ", nome).strip()
+    if not 1 <= len(nome) <= 20:
+        raise ErroJogo("Use um nome de 1 a 20 caracteres.")
+    return nome
+
+
+def chave_nome(nome):
+    base = unicodedata.normalize("NFD", nome.casefold())
+    return "".join(ch for ch in base if not unicodedata.combining(ch))
+
+
+def validar_dispositivo(valor):
+    valor = str(valor or "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", valor):
+        raise ErroJogo("Aparelho não identificado. Recarregue a página.")
+    return valor
+
+
+def nomes(lista):
+    lista = [j["nome"] for j in lista]
+    if len(lista) == 1:
+        return lista[0]
+    return ", ".join(lista[:-1]) + " e " + lista[-1]
+
+
+def em_jogo(sala):
+    return [j for j in sala["jogadores"] if j["status"] == "liberado"]
+
+
+def novo_id(sala):
+    sala["seq"] += 1
+    return sala["seq"]
+
+
+def registrar(sala, texto, tipo="info"):
+    sala["feed"].append({"id": novo_id(sala), "texto": texto, "tipo": tipo, "t": int(time.time())})
+    del sala["feed"][:-50]
+
+
+def alterar(sala):
+    sala["versao"] += 1
+    sala["atualizada"] = time.time()
+    estado_global["sujo"] = True
+    condicao.notify_all()
+
+
+def por_id(sala, jid):
+    return next((j for j in sala["jogadores"] if j["id"] == jid), None)
+
+
+# ---------------------------------------------------------------- valores
+
+def valor_bairro(sala, bid):
+    """Preço atual do bairro: preço de tabela × valorização (em %)."""
+    return max(1, round(BAIRROS[bid]["preco"] * sala["valor"][bid] / 100))
+
+
+def dono_do_grupo(sala, gid):
+    donos = {sala["imoveis"].get(b, {}).get("dono") for b in DO_GRUPO[gid]}
+    return donos.pop() if len(donos) == 1 else None
+
+
+def aluguel(sala, bid):
+    imovel = sala["imoveis"][bid]
+    bairro = BAIRROS[bid]
+    valor = bairro["aluguel"] * sala["valor"][bid] / 100 * REGRAS["multiplicador_aluguel"][imovel["nivel"]]
+    if imovel["nivel"] == 0 and dono_do_grupo(sala, bairro["grupo"]) == imovel["dono"]:
+        valor *= 2
+    return max(1, round(valor))
+
+
+def bairros_de(sala, jogador):
+    return [b for b in TABULEIRO if b in BAIRROS and sala["imoveis"].get(b, {}).get("dono") == jogador["id"]]
+
+
+def patrimonio(sala, jogador):
+    total = jogador["dinheiro"]
+    for bid in bairros_de(sala, jogador):
+        total += valor_bairro(sala, bid) + sala["imoveis"][bid]["nivel"] * BAIRROS[bid]["melhoria"]
+    return total
+
+
+def ranking(sala):
+    lista = []
+    jogadores = em_jogo(sala)
+    valores = {j["id"]: patrimonio(sala, j) for j in jogadores}
+    for j in sorted(jogadores, key=lambda j: (-valores[j["id"]], -j["dinheiro"], j["id"])):
+        lista.append({
+            "id": j["id"],
+            "nome": j["nome"],
+            "cor": j["cor"],
+            "posicao": 1 + sum(v > valores[j["id"]] for v in valores.values()),
+            "patrimonio": valores[j["id"]],
+            "dinheiro": j["dinheiro"],
+            "bairros": len(bairros_de(sala, j)),
+            "organizador": j.get("organizador", False),
+        })
+    return lista
+
+
+# ---------------------------------------------------------------- dinheiro e dívidas
+
+def receber(jogador, valor):
+    jogador["dinheiro"] += valor
+
+
+def pagar(sala, jogador, valor, credor=None):
+    """Tira ``valor`` do jogador. Sem dinheiro, ele vende bairros ao banco pela metade.
+
+    Se nem assim alcançar, paga o que tem e recomeça do zero (ninguém sai do jogo).
+    Devolve quanto foi pago de fato; o credor, se houver, recebe esse valor.
+    """
+    jogador["dinheiro"] -= valor
+    if jogador["dinheiro"] < 0:
+        vender_para_quitar(sala, jogador)
+    pago = valor
+    if jogador["dinheiro"] < 0:
+        pago = valor + jogador["dinheiro"]
+        registrar(sala, f"{jogador['nome']} ficou sem nada e recomeça do zero. Ainda dá para virar!", "ruim")
+        jogador["dinheiro"] = 0
+    if credor is not None:
+        receber(credor, pago)
+    return pago
+
+
+def vender_para_quitar(sala, jogador):
+    while jogador["dinheiro"] < 0:
+        meus = bairros_de(sala, jogador)
+        if not meus:
+            return
+        bid = min(meus, key=lambda b: (valor_bairro(sala, b), b))
+        nivel = sala["imoveis"][bid]["nivel"]
+        venda = (valor_bairro(sala, bid) + nivel * BAIRROS[bid]["melhoria"]) // 2
+        del sala["imoveis"][bid]
+        jogador["dinheiro"] += venda
+        cancelar_propostas_com(sala, bid)
+        registrar(sala, f"{jogador['nome']} vendeu {BAIRROS[bid]['nome']} ao banco por {dinheiro(venda)} para pagar as contas.", "ruim")
+
+
+# ---------------------------------------------------------------- notícias
+
+def mudar_valor(sala, bid, pontos):
+    sala["valor"][bid] = max(REGRAS["valorizacao_minima"], min(REGRAS["valorizacao_maxima"], sala["valor"][bid] + pontos))
+
+
+def sortear_evento(sala, so_bairros=False):
+    """Tira a próxima notícia do baralho da sala, que é reembaralhado quando acaba."""
+    for _ in range(2):
+        for n, eid in enumerate(sala["baralho"]):
+            if eid in EVENTOS and (not so_bairros or EVENTOS[eid]["efeito"]["valorizacao"]):
+                return EVENTOS[sala["baralho"].pop(n)]
+        sala["baralho"] = list(EVENTOS)
+        sorte.shuffle(sala["baralho"])
+    raise RuntimeError("Sem notícias no arquivo da cidade.")
+
+
+def aplicar_evento(sala, evento, jogador=None):
+    alvo, efeito = evento["alvo"], evento["efeito"]
+    tipo, texto, afetados, detalhe = alvo["tipo"], evento["texto"], [], ""
+    if tipo == "bairro":
+        afetados = [alvo["id"]]
+    elif tipo == "grupo":
+        afetados = DO_GRUPO[alvo["id"]]
+    elif tipo == "bairro_sorteado":
+        afetados = [sorte.choice(list(BAIRROS))]
+        texto = texto.replace("{bairro}", BAIRROS[afetados[0]]["nome"])
+    elif tipo == "grupo_sorteado":
+        gid = sorte.choice(list(GRUPOS))
+        afetados = DO_GRUPO[gid]
+        texto = texto.replace("{grupo}", GRUPOS[gid]["nome"])
+    elif tipo == "todos_bairros":
+        afetados = list(BAIRROS)
+    pontos = efeito["valorizacao"]
+    if afetados:
+        for bid in afetados:
+            mudar_valor(sala, bid, pontos)
+        onde = BAIRROS[afetados[0]]["nome"] if len(afetados) == 1 else (
+            "todos os bairros" if len(afetados) == len(BAIRROS) else ", ".join(BAIRROS[b]["nome"] for b in afetados))
+        detalhe = f"{'+' if pontos > 0 else ''}{pontos}% no valor de {onde}"
+        bom = pontos > 0
+    else:
+        quem = em_jogo(sala) if tipo == "todos_jogadores" else [jogador] if jogador else []
+        partes = []
+        for j in quem:
+            valor = efeito["dinheiro"] + efeito["dinheiro_por_bairro"] * len(bairros_de(sala, j))
+            if valor > 0:
+                receber(j, valor)
+            elif valor < 0:
+                valor = -pagar(sala, j, -valor)
+            partes.append((j, valor))
+        bom = efeito["dinheiro"] + efeito["dinheiro_por_bairro"] > 0
+        if tipo == "todos_jogadores":
+            detalhe = f"Todos {'recebem' if bom else 'pagam'} {dinheiro(abs(efeito['dinheiro']))}"
+        elif partes:
+            j, valor = partes[0]
+            detalhe = f"{j['nome']} {'recebe' if valor >= 0 else 'paga'} {dinheiro(abs(valor))}"
+    sala["noticia_n"] += 1
+    sala["noticia"] = {
+        "n": sala["noticia_n"], "titulo": evento["titulo"], "texto": texto, "detalhe": detalhe,
+        "bom": bom, "bairros": afetados, "rodada": sala["rodada"],
+    }
+    registrar(sala, f"📰 {evento['titulo']}: {texto} ({detalhe}).", "bom" if bom else "ruim")
+
+
+# ---------------------------------------------------------------- partida
+
+def da_vez(sala):
+    if sala["fase"] != "jogando" or not sala["ordem"]:
+        return None
+    return por_id(sala, sala["ordem"][sala["vez"] % len(sala["ordem"])])
+
+
+def preparar_jogador(jogador, cor):
+    jogador.update(dinheiro=REGRAS["dinheiro_inicial"], posicao=0, cor=cor)
+
+
+def cor_livre(sala):
+    usadas = {j.get("cor") for j in em_jogo(sala) if j["id"] in sala["ordem"]}
+    return next((c for c in CORES if c not in usadas), CORES[0])
+
+
+def iniciar_partida(sala):
+    jogadores = em_jogo(sala)
+    if len(jogadores) < MIN_JOGADORES:
+        raise ErroJogo(f"São precisos pelo menos {MIN_JOGADORES} jogadores.", HTTPStatus.CONFLICT)
+    sorte.shuffle(jogadores)
+    for cor, jogador in zip(CORES, jogadores):
+        preparar_jogador(jogador, cor)
+    sala.update(
+        fase="jogando", ordem=[j["id"] for j in jogadores], vez=0, rodada=1, etapa="rolar", pendente=None,
+        imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[], lance=None, noticia=None,
+    )
+    sala["baralho"] = list(EVENTOS)
+    sorte.shuffle(sala["baralho"])
+    registrar(sala, f"Partida {sala['partida']} começou! {sala['config']['rodadas']} rodadas. Ordem: {nomes(jogadores)}.")
+    registrar(sala, f"Vez de {jogadores[0]['nome']}.", "vez")
+
+
+def mover(sala, jogador, passos):
+    origem = jogador["posicao"]
+    destino = (origem + passos) % CASAS
+    if origem + passos >= CASAS:
+        receber(jogador, REGRAS["salario"])
+        registrar(sala, f"{jogador['nome']} passou pela Saída e recebeu {dinheiro(REGRAS['salario'])}.", "bom")
+    jogador["posicao"] = destino
+    return destino
+
+
+def jogar_dados(sala, jogador):
+    if sala["fase"] != "jogando":
+        raise ErroJogo("A partida não está em andamento.", HTTPStatus.CONFLICT)
+    if da_vez(sala) is not jogador:
+        raise ErroJogo("Não é a sua vez.", HTTPStatus.CONFLICT)
+    if sala["etapa"] != "rolar":
+        raise ErroJogo("Você já jogou os dados. Decida a compra.", HTTPStatus.CONFLICT)
+    d1, d2 = rolar()
+    origem = jogador["posicao"]
+    destino = mover(sala, jogador, d1 + d2)
+    sala["lance_n"] += 1
+    sala["lance"] = {"n": sala["lance_n"], "jogador": jogador["id"], "dados": [d1, d2], "de": origem, "para": destino}
+    casa = TABULEIRO[destino]
+    nome_casa = BAIRROS[casa]["nome"] if casa in BAIRROS else ESPECIAIS[casa]["nome"]
+    registrar(sala, f"🎲 {jogador['nome']} tirou {d1} + {d2} e foi para {nome_casa}.", "dados")
+    resolver_casa(sala, jogador, casa)
+
+
+def resolver_casa(sala, jogador, casa):
+    if casa in BAIRROS:
+        imovel = sala["imoveis"].get(casa)
+        if not imovel:
+            preco = valor_bairro(sala, casa)
+            if jogador["dinheiro"] >= preco:
+                sala["etapa"], sala["pendente"] = "comprar", {"bairro": casa, "valor": preco}
+                return
+            registrar(sala, f"{jogador['nome']} não tem {dinheiro(preco)} para comprar {BAIRROS[casa]['nome']}.")
+        elif imovel["dono"] == jogador["id"]:
+            custo = BAIRROS[casa]["melhoria"]
+            if imovel["nivel"] < REGRAS["max_melhorias"] and jogador["dinheiro"] >= custo:
+                sala["etapa"], sala["pendente"] = "melhorar", {"bairro": casa, "valor": custo}
+                return
+        else:
+            dono = por_id(sala, imovel["dono"])
+            valor = aluguel(sala, casa)
+            pago = pagar(sala, jogador, valor, dono)
+            registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de aluguel a {dono['nome']} em {BAIRROS[casa]['nome']}.", "aluguel")
+    else:
+        tipo = ESPECIAIS[casa]["tipo"]
+        if tipo == "noticia":
+            aplicar_evento(sala, sortear_evento(sala), jogador)
+        elif tipo == "imposto":
+            meus = bairros_de(sala, jogador)
+            valor = len(meus) * REGRAS["imposto_por_bairro"] + sum(
+                sala["imoveis"][b]["nivel"] for b in meus) * REGRAS["imposto_por_melhoria"]
+            if valor:
+                pago = pagar(sala, jogador, valor)
+                registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de IPTU.", "ruim")
+            else:
+                registrar(sala, f"{jogador['nome']} não tem imóveis: nada de IPTU.")
+        elif tipo == "descanso":
+            registrar(sala, f"{jogador['nome']} foi passear na {ESPECIAIS[casa]['nome']}.")
+    encerrar_vez(sala)
+
+
+def decidir(sala, jogador, aceitar):
+    if da_vez(sala) is not jogador or sala["etapa"] not in ("comprar", "melhorar"):
+        raise ErroJogo("Não há decisão para você agora.", HTTPStatus.CONFLICT)
+    bid, valor = sala["pendente"]["bairro"], sala["pendente"]["valor"]
+    nome = BAIRROS[bid]["nome"]
+    if aceitar:
+        if jogador["dinheiro"] < valor:
+            raise ErroJogo("Dinheiro insuficiente.", HTTPStatus.CONFLICT)
+        jogador["dinheiro"] -= valor
+        if sala["etapa"] == "comprar":
+            sala["imoveis"][bid] = {"dono": jogador["id"], "nivel": 0}
+            registrar(sala, f"🏠 {jogador['nome']} comprou {nome} por {dinheiro(valor)}.", "compra")
+            if dono_do_grupo(sala, BAIRROS[bid]["grupo"]) == jogador["id"]:
+                registrar(sala, f"⭐ {jogador['nome']} tem todo o grupo {GRUPOS[BAIRROS[bid]['grupo']]['nome']}: aluguel em dobro!", "compra")
+        else:
+            sala["imoveis"][bid]["nivel"] += 1
+            registrar(sala, f"🔨 {jogador['nome']} fez a melhoria {sala['imoveis'][bid]['nivel']} em {nome}. Aluguel agora: {dinheiro(aluguel(sala, bid))}.", "compra")
+    elif sala["etapa"] == "comprar":
+        registrar(sala, f"{jogador['nome']} não comprou {nome}.")
+    encerrar_vez(sala)
+
+
+def encerrar_vez(sala):
+    sala["etapa"], sala["pendente"] = "rolar", None
+    if not sala["ordem"]:
+        return
+    sala["vez"] += 1
+    if sala["vez"] >= len(sala["ordem"]):
+        sala["vez"] = 0
+        sala["rodada"] += 1
+        if sala["rodada"] > sala["config"]["rodadas"]:
+            finalizar(sala)
+            return
+        registrar(sala, f"Rodada {sala['rodada']} de {sala['config']['rodadas']}.", "rodada")
+        aplicar_evento(sala, sortear_evento(sala, so_bairros=True))
+    proximo = da_vez(sala)
+    if proximo:
+        registrar(sala, f"Vez de {proximo['nome']}.", "vez")
+
+
+def jogar_por(sala):
+    """O organizador destrava a vez de quem sumiu: joga os dados e não compra nada."""
+    jogador = da_vez(sala)
+    if not jogador:
+        raise ErroJogo("Não há vez em andamento.", HTTPStatus.CONFLICT)
+    registrar(sala, f"O organizador jogou por {jogador['nome']}.")
+    if sala["etapa"] == "rolar":
+        jogar_dados(sala, jogador)
+    if da_vez(sala) is jogador and sala["etapa"] in ("comprar", "melhorar"):
+        decidir(sala, jogador, False)
+
+
+def finalizar(sala):
+    sala.update(fase="final", etapa="rolar", pendente=None, propostas=[])
+    lista = ranking(sala)
+    if lista:
+        primeiros = [r for r in lista if r["posicao"] == 1]
+        valor = dinheiro(primeiros[0]["patrimonio"])
+        if len(primeiros) == 1:
+            registrar(sala, f"🏆 {primeiros[0]['nome']} venceu com patrimônio de {valor}!", "vitoria")
+        else:
+            registrar(sala, f"🏆 Empate! {nomes(primeiros)} com {valor}.", "vitoria")
+
+
+def retirar_do_jogo(sala, jogador):
+    """Quem sai no meio da partida devolve os bairros ao banco."""
+    if jogador["id"] not in sala["ordem"]:
+        return
+    for bid in bairros_de(sala, jogador):
+        del sala["imoveis"][bid]
+    sala["propostas"] = [p for p in sala["propostas"] if jogador["id"] not in (p["de"], p["para"])]
+    era_vez = da_vez(sala) is jogador
+    indice = sala["ordem"].index(jogador["id"])
+    sala["ordem"].remove(jogador["id"])
+    if indice < sala["vez"]:
+        sala["vez"] -= 1
+    if not sala["ordem"]:
+        finalizar(sala)
+        return
+    if era_vez:
+        sala["etapa"], sala["pendente"] = "rolar", None
+        sala["vez"] -= 1  # encerrar_vez avança para o próximo da fila
+        encerrar_vez(sala)
+    elif sala["vez"] >= len(sala["ordem"]):
+        sala["vez"] = 0
+
+
+# ---------------------------------------------------------------- negociação
+
+def lista_bairros(valor):
+    if not isinstance(valor, list) or len(valor) > len(BAIRROS):
+        raise ErroJogo("Lista de bairros inválida.")
+    itens = []
+    for bid in valor:
+        if bid not in BAIRROS:
+            raise ErroJogo("Bairro desconhecido.")
+        if bid not in itens:
+            itens.append(bid)
+    return itens
+
+
+def valor_inteiro(valor):
+    try:
+        numero = int(valor or 0)
+    except (TypeError, ValueError):
+        raise ErroJogo("Valor inválido.") from None
+    if not 0 <= numero <= 1_000_000:
+        raise ErroJogo("Valor inválido.")
+    return numero
+
+
+def conferir_troca(sala, de, para, proposta):
+    for bid in proposta["dou_bairros"]:
+        if sala["imoveis"].get(bid, {}).get("dono") != de["id"]:
+            raise ErroJogo(f"{BAIRROS[bid]['nome']} não é mais de {de['nome']}.", HTTPStatus.CONFLICT)
+    for bid in proposta["quero_bairros"]:
+        if sala["imoveis"].get(bid, {}).get("dono") != para["id"]:
+            raise ErroJogo(f"{BAIRROS[bid]['nome']} não é mais de {para['nome']}.", HTTPStatus.CONFLICT)
+    if de["dinheiro"] < proposta["dou_dinheiro"]:
+        raise ErroJogo(f"{de['nome']} não tem mais esse dinheiro.", HTTPStatus.CONFLICT)
+    if para["dinheiro"] < proposta["quero_dinheiro"]:
+        raise ErroJogo(f"{para['nome']} não tem esse dinheiro.", HTTPStatus.CONFLICT)
+
+
+def descrever(lista_ids, valor):
+    partes = [BAIRROS[b]["nome"] for b in lista_ids]
+    if valor:
+        partes.append(dinheiro(valor))
+    if not partes:
+        return "nada"
+    return partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " e " + partes[-1]
+
+
+def propor(sala, jogador, dados):
+    if sala["fase"] != "jogando" or jogador["id"] not in sala["ordem"]:
+        raise ErroJogo("Só dá para negociar durante a partida.", HTTPStatus.CONFLICT)
+    try:
+        para = por_id(sala, int(dados.get("para")))
+    except (TypeError, ValueError):
+        para = None
+    if not para or para is jogador or para["id"] not in sala["ordem"]:
+        raise ErroJogo("Escolha outro jogador para negociar.")
+    proposta = {
+        "dou_bairros": lista_bairros(dados.get("dou_bairros", [])),
+        "dou_dinheiro": valor_inteiro(dados.get("dou_dinheiro")),
+        "quero_bairros": lista_bairros(dados.get("quero_bairros", [])),
+        "quero_dinheiro": valor_inteiro(dados.get("quero_dinheiro")),
+    }
+    if not (proposta["dou_bairros"] or proposta["quero_bairros"]):
+        raise ErroJogo("Inclua pelo menos um bairro na troca.")
+    if proposta["dou_dinheiro"] and proposta["quero_dinheiro"]:
+        raise ErroJogo("Ponha dinheiro só de um lado da troca.")
+    conferir_troca(sala, jogador, para, proposta)
+    # Uma proposta por pessoa para cada jogador: a nova substitui a anterior.
+    sala["propostas"] = [p for p in sala["propostas"] if not (p["de"] == jogador["id"] and p["para"] == para["id"])]
+    if len(sala["propostas"]) >= MAX_PROPOSTAS:
+        raise ErroJogo("Muitas propostas abertas. Espere as respostas.", HTTPStatus.CONFLICT)
+    proposta.update(id=novo_id(sala), de=jogador["id"], para=para["id"])
+    sala["propostas"].append(proposta)
+    registrar(sala, f"🤝 {jogador['nome']} oferece {descrever(proposta['dou_bairros'], proposta['dou_dinheiro'])} "
+                    f"a {para['nome']} em troca de {descrever(proposta['quero_bairros'], proposta['quero_dinheiro'])}.", "negocio")
+
+
+def achar_proposta(sala, dados):
+    try:
+        pid = int(dados.get("proposta"))
+    except (TypeError, ValueError):
+        pid = None
+    proposta = next((p for p in sala["propostas"] if p["id"] == pid), None)
+    if not proposta:
+        raise ErroJogo("Essa proposta não está mais aberta.", HTTPStatus.CONFLICT)
+    return proposta
+
+
+def responder_proposta(sala, jogador, dados):
+    proposta = achar_proposta(sala, dados)
+    de, para = por_id(sala, proposta["de"]), por_id(sala, proposta["para"])
+    resposta = dados.get("resposta")
+    if resposta == "cancelar":
+        if jogador is not de:
+            raise ErroJogo("Só quem fez a proposta pode cancelar.", HTTPStatus.FORBIDDEN)
+        sala["propostas"].remove(proposta)
+        registrar(sala, f"{de['nome']} desistiu da proposta a {para['nome']}.")
+        return
+    if jogador is not para:
+        raise ErroJogo("Essa proposta é para outra pessoa.", HTTPStatus.FORBIDDEN)
+    if resposta == "recusar":
+        sala["propostas"].remove(proposta)
+        registrar(sala, f"{para['nome']} recusou a proposta de {de['nome']}.", "negocio")
+        return
+    if resposta != "aceitar":
+        raise ErroJogo("Resposta inválida.")
+    try:
+        conferir_troca(sala, de, para, proposta)
+    except ErroJogo:
+        sala["propostas"].remove(proposta)
+        raise
+    sala["propostas"].remove(proposta)
+    for bid in proposta["dou_bairros"]:
+        sala["imoveis"][bid]["dono"] = para["id"]
+    for bid in proposta["quero_bairros"]:
+        sala["imoveis"][bid]["dono"] = de["id"]
+    de["dinheiro"] += proposta["quero_dinheiro"] - proposta["dou_dinheiro"]
+    para["dinheiro"] += proposta["dou_dinheiro"] - proposta["quero_dinheiro"]
+    for bid in proposta["dou_bairros"] + proposta["quero_bairros"]:
+        cancelar_propostas_com(sala, bid)
+    registrar(sala, f"✅ Negócio fechado entre {de['nome']} e {para['nome']}!", "negocio")
+    for gid in {BAIRROS[b]["grupo"] for b in proposta["dou_bairros"] + proposta["quero_bairros"]}:
+        dono = dono_do_grupo(sala, gid)
+        if dono is not None:
+            registrar(sala, f"⭐ {por_id(sala, dono)['nome']} agora tem todo o grupo {GRUPOS[gid]['nome']}: aluguel em dobro!", "compra")
+
+
+def cancelar_propostas_com(sala, bid):
+    sala["propostas"] = [p for p in sala["propostas"] if bid not in p["dou_bairros"] + p["quero_bairros"]]
+
+
+# ---------------------------------------------------------------- salas
+
+def gerar_codigo():
+    while True:
+        codigo = "".join(sorte.choice(ALFABETO_CODIGO) for _ in range(4))
+        if codigo not in salas and codigo not in encerradas:
+            return codigo
+
+
+def criar_sala(dados, ip):
+    agora = time.time()
+    recentes = [t for t in criacoes_por_ip.get(ip, []) if agora - t < 3600]
+    if len(recentes) >= SALAS_POR_IP_HORA:
+        raise ErroJogo("Muitas salas criadas por esta rede. Tente mais tarde.", HTTPStatus.TOO_MANY_REQUESTS)
+    if len(salas) >= MAX_SALAS:
+        raise ErroJogo("Muitas partidas acontecendo agora. Tente em alguns minutos.", HTTPStatus.SERVICE_UNAVAILABLE)
+    nome = normalizar_nome(dados.get("nome"))
+    dispositivo = validar_dispositivo(dados.get("dispositivo"))
+    recentes.append(agora)
+    criacoes_por_ip[ip] = recentes
+    codigo = gerar_codigo()
+    sala = {
+        "codigo": codigo,
+        "criada": agora,
+        "atualizada": agora,
+        "versao": 1,
+        "seq": 0,
+        "token_org": secrets.token_urlsafe(24),
+        "org_nome": nome,
+        "org_dispositivo": dispositivo,
+        "fase": "espera",
+        "partida": 1,
+        "config": {"rodadas": RODADAS_PADRAO},
+        "jogadores": [],
+        "ordem": [],
+        "vez": 0,
+        "rodada": 0,
+        "etapa": "rolar",
+        "pendente": None,
+        "imoveis": {},
+        "valor": {b: 100 for b in BAIRROS},
+        "propostas": [],
+        "baralho": [],
+        "lance": None,
+        "lance_n": 0,
+        "noticia": None,
+        "noticia_n": 0,
+        "feed": [],
+    }
+    registrar(sala, f"{nome} abriu a sala {codigo}.")
+    if dados.get("joga"):
+        adicionar_jogador(sala, nome, dispositivo, status="liberado", organizador=True)
+    salas[codigo] = sala
+    estado_global["sujo"] = True
+    return sala
+
+
+def adicionar_jogador(sala, nome, dispositivo, status="pendente", organizador=False):
+    chave = chave_nome(nome)
+    if any(chave_nome(j["nome"]) == chave for j in sala["jogadores"] if j["status"] != "recusado"):
+        raise ErroJogo("Já tem alguém com esse nome na sala. Use um apelido.", HTTPStatus.CONFLICT)
+    if len([j for j in sala["jogadores"] if j["status"] != "recusado"]) >= MAX_PEDIDOS:
+        raise ErroJogo("A sala está cheia.", HTTPStatus.CONFLICT)
+    if status == "liberado" and len(em_jogo(sala)) >= MAX_JOGADORES:
+        raise ErroJogo(f"Limite de {MAX_JOGADORES} jogadores atingido.", HTTPStatus.CONFLICT)
+    jogador = {
+        "id": novo_id(sala), "nome": nome, "dispositivo": dispositivo, "status": status,
+        "organizador": organizador, "dinheiro": 0, "posicao": 0, "cor": CORES[0],
+    }
+    sala["jogadores"].append(jogador)
+    return jogador
+
+
+def jogador_do_aparelho(sala, dispositivo):
+    return next((j for j in sala["jogadores"] if j["dispositivo"] == dispositivo), None)
+
+
+def entrar(sala, dados):
+    dispositivo = validar_dispositivo(dados.get("dispositivo"))
+    existente = jogador_do_aparelho(sala, dispositivo)
+    if existente:
+        if existente["status"] == "recusado":
+            raise ErroJogo("O organizador não liberou este aparelho.", HTTPStatus.FORBIDDEN)
+        return existente
+    if dispositivo == sala["org_dispositivo"]:
+        raise ErroJogo("Este aparelho é o do organizador. Marque \"Eu também jogo\" no painel.", HTTPStatus.CONFLICT)
+    if sala["fase"] == "final":
+        raise ErroJogo("A partida terminou. Peça ao organizador para abrir a próxima.", HTTPStatus.CONFLICT)
+    jogador = adicionar_jogador(sala, normalizar_nome(dados.get("nome")), dispositivo)
+    registrar(sala, f"{jogador['nome']} pediu para entrar.")
+    return jogador
+
+
+def achar_jogador(sala, dados):
+    try:
+        alvo = int(dados.get("id"))
+    except (TypeError, ValueError):
+        raise ErroJogo("Participante inválido.") from None
+    jogador = por_id(sala, alvo)
+    if not jogador:
+        raise ErroJogo("Participante não encontrado.", HTTPStatus.NOT_FOUND)
+    return jogador
+
+
+def liberar(sala, jogador):
+    if jogador["status"] == "liberado":
+        return
+    if len(em_jogo(sala)) >= MAX_JOGADORES:
+        raise ErroJogo(f"Limite de {MAX_JOGADORES} jogadores atingido.", HTTPStatus.CONFLICT)
+    jogador["status"] = "liberado"
+    if sala["fase"] == "jogando":
+        preparar_jogador(jogador, cor_livre(sala))
+        sala["ordem"].append(jogador["id"])
+        registrar(sala, f"{jogador['nome']} entrou no meio da partida com {dinheiro(jogador['dinheiro'])}.")
+    else:
+        registrar(sala, f"{jogador['nome']} entrou no jogo.")
+
+
+def tirar(sala, jogador):
+    if jogador["status"] == "liberado":
+        registrar(sala, f"{jogador['nome']} saiu do jogo.")
+        if sala["fase"] == "jogando":
+            retirar_do_jogo(sala, jogador)
+
+
+def acao_organizador(sala, dados):
+    acao = dados.get("acao")
+    fase = sala["fase"]
+    if acao == "liberar":
+        liberar(sala, achar_jogador(sala, dados))
+    elif acao == "liberar_todos":
+        for jogador in sala["jogadores"]:
+            if jogador["status"] == "pendente" and len(em_jogo(sala)) < MAX_JOGADORES:
+                liberar(sala, jogador)
+    elif acao == "recusar":
+        jogador = achar_jogador(sala, dados)
+        if jogador.get("organizador"):
+            raise ErroJogo("Use a opção \"Eu também jogo\".")
+        tirar(sala, jogador)
+        jogador["status"] = "recusado"
+    elif acao == "remover":
+        jogador = achar_jogador(sala, dados)
+        if jogador["status"] == "liberado":
+            raise ErroJogo("Tire a pessoa do jogo antes.", HTTPStatus.CONFLICT)
+        sala["jogadores"].remove(jogador)
+    elif acao == "organizador_joga":
+        if fase == "jogando":
+            raise ErroJogo("Mude isso entre uma partida e outra.", HTTPStatus.CONFLICT)
+        meu = jogador_do_aparelho(sala, sala["org_dispositivo"])
+        if dados.get("joga") and not meu:
+            adicionar_jogador(sala, sala["org_nome"], sala["org_dispositivo"], "liberado", organizador=True)
+        elif not dados.get("joga") and meu:
+            sala["jogadores"].remove(meu)
+    elif acao == "configurar":
+        if fase == "jogando":
+            raise ErroJogo("Mude as regras entre uma partida e outra.", HTTPStatus.CONFLICT)
+        try:
+            rodadas = int(dados.get("rodadas"))
+        except (TypeError, ValueError):
+            rodadas = 0
+        if rodadas not in RODADAS:
+            raise ErroJogo("Número de rodadas inválido.")
+        sala["config"]["rodadas"] = rodadas
+    elif acao == "iniciar":
+        if fase == "jogando":
+            raise ErroJogo("A partida já começou.", HTTPStatus.CONFLICT)
+        if fase == "final":
+            sala["partida"] += 1
+        iniciar_partida(sala)
+    elif acao == "jogar_por":
+        jogar_por(sala)
+    elif acao == "encerrar":
+        if fase == "jogando":
+            registrar(sala, "O organizador encerrou a partida.")
+            finalizar(sala)
+    elif acao == "nova_partida":
+        if fase == "jogando":
+            raise ErroJogo("Encerre a partida atual primeiro.", HTTPStatus.CONFLICT)
+        if fase == "final":
+            sala["partida"] += 1
+        sala.update(fase="espera", ordem=[], imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[],
+                    lance=None, noticia=None, rodada=0)
+        sala["jogadores"] = [j for j in sala["jogadores"] if j["status"] != "recusado"]
+        registrar(sala, f"Partida {sala['partida']} aberta.")
+    else:
+        raise ErroJogo("Ação desconhecida.")
+
+
+def acao_jogador(sala, jogador, dados):
+    if jogador["status"] != "liberado":
+        raise ErroJogo("Aguarde o organizador liberar você.", HTTPStatus.CONFLICT)
+    acao = dados.get("acao")
+    if acao == "rolar":
+        jogar_dados(sala, jogador)
+    elif acao in ("comprar", "passar"):
+        decidir(sala, jogador, acao == "comprar")
+    elif acao == "propor":
+        propor(sala, jogador, dados)
+    elif acao == "proposta":
+        responder_proposta(sala, jogador, dados)
+    else:
+        raise ErroJogo("Ação desconhecida.")
+
+
+def fechar_sala(sala):
+    """O organizador encerra a sala: todos os aparelhos saem e o código deixa de valer."""
+    salas.pop(sala["codigo"], None)
+    encerradas[sala["codigo"]] = time.time()
+    estado_global["sujo"] = True
+    condicao.notify_all()
+
+
+def buscar_sala(codigo):
+    sala = salas.get(codigo)
+    if not sala:
+        mensagem = SALA_ENCERRADA if codigo in encerradas else "Sala não encontrada. Confira o código."
+        raise ErroJogo(mensagem, HTTPStatus.NOT_FOUND)
+    return sala
+
+
+def visao(sala, dispositivo, token):
+    organizador = bool(token) and secrets.compare_digest(str(token), sala["token_org"])
+    eu = jogador_do_aparelho(sala, dispositivo) if dispositivo else None
+    fase = sala["fase"]
+    vez = da_vez(sala)
+    jogando = fase in ("jogando", "final")
+    visiveis = sala["jogadores"] if organizador else em_jogo(sala)
+    ordem = sala["ordem"]
+    resposta = {
+        "codigo": sala["codigo"],
+        "versao": sala["versao"],
+        "fase": fase,
+        "partida": sala["partida"],
+        "organizador_nome": sala["org_nome"],
+        "config": sala["config"],
+        "opcoes_rodadas": RODADAS,
+        "max_jogadores": MAX_JOGADORES,
+        "min_jogadores": MIN_JOGADORES,
+        "em_jogo": len(em_jogo(sala)),
+        "rodada": sala["rodada"],
+        "vez": vez["id"] if vez else None,
+        "etapa": sala["etapa"] if vez else None,
+        "pendente": sala["pendente"],
+        "lance": sala["lance"],
+        "noticia": sala["noticia"],
+        "jogadores": [
+            {
+                "id": j["id"], "nome": j["nome"], "status": j["status"], "organizador": j.get("organizador", False),
+                "cor": j["cor"] if jogando and j["id"] in ordem else None,
+                "dinheiro": j["dinheiro"] if jogando and j["id"] in ordem else None,
+                "posicao": j["posicao"] if jogando and j["id"] in ordem else None,
+                "ordem": ordem.index(j["id"]) if j["id"] in ordem else None,
+            }
+            for j in visiveis
+        ],
+        "imoveis": {
+            b: {**i, "aluguel": aluguel(sala, b)} for b, i in sala["imoveis"].items()
+        } if jogando else {},
+        "valor": {b: {"pct": sala["valor"][b], "preco": valor_bairro(sala, b)} for b in BAIRROS},
+        "propostas": sala["propostas"] if fase == "jogando" else [],
+        "ranking": ranking(sala) if jogando else [],
+        "feed": sala["feed"][-20:],
+        "eu": None,
+        "org": {} if organizador else None,
+    }
+    if eu:
+        resposta["eu"] = {
+            "id": eu["id"], "nome": eu["nome"], "status": eu["status"], "organizador": eu.get("organizador", False),
+            "na_partida": eu["id"] in ordem,
+        }
+    return resposta
+
+
+def cidade_publica():
+    """Dados fixos do tabuleiro para os aparelhos (sem o baralho de notícias)."""
+    return {
+        "cidade": CIDADE["cidade"], "jogo": CIDADE["jogo"], "moeda": MOEDA, "regras": REGRAS,
+        "grupos": CIDADE["grupos"], "bairros": CIDADE["bairros"], "especiais": CIDADE["especiais"],
+        "tabuleiro": TABULEIRO, "noticias": len(EVENTOS),
+    }
+
+
+# ---------------------------------------------------------------- persistência
+
+def carregar():
+    arquivo = DADOS / "salas.json"
+    if not arquivo.exists():
+        return
+    try:
+        conteudo = json.loads(arquivo.read_text("utf-8"))
+    except (OSError, ValueError) as erro:
+        print(f"Não foi possível ler {arquivo}: {erro}", flush=True)
+        return
+    limite = time.time() - VALIDADE_SALA
+    for codigo, sala in conteudo.get("salas", {}).items():
+        if sala.get("atualizada", 0) <= limite:
+            continue
+        # A cidade mudou numa atualização (bairro removido ou novo): recomeça a partida.
+        if set(sala.get("valor", {})) != set(BAIRROS) or any(b not in BAIRROS for b in sala.get("imoveis", {})):
+            sala.update(fase="espera", ordem=[], imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[],
+                        lance=None, noticia=None, rodada=0, etapa="rolar", pendente=None)
+        salas[codigo] = sala
+    print(f"{len(salas)} sala(s) retomada(s).", flush=True)
+
+
+def gravar():
+    DADOS.mkdir(parents=True, exist_ok=True)
+    temporario = DADOS / "salas.json.tmp"
+    temporario.write_text(json.dumps({"salas": salas}, ensure_ascii=False), "utf-8")
+    os.replace(temporario, DADOS / "salas.json")
+
+
+def manutencao():
+    ultima_limpeza = ultima_gravacao = 0.0
+    while True:
+        time.sleep(0.5)
+        with condicao:
+            agora = time.time()
+            if agora - ultima_limpeza > 60:
+                ultima_limpeza = agora
+                for codigo in [c for c, s in salas.items() if agora - s["atualizada"] > VALIDADE_SALA]:
+                    del salas[codigo]
+                    estado_global["sujo"] = True
+                for ip in [i for i, ts in criacoes_por_ip.items() if all(agora - t > 3600 for t in ts)]:
+                    del criacoes_por_ip[ip]
+                for codigo in [c for c, t in encerradas.items() if agora - t > VALIDADE_SALA]:
+                    del encerradas[codigo]
+            if estado_global["sujo"] and agora - ultima_gravacao >= 2:
+                ultima_gravacao = agora
+                try:
+                    gravar()
+                    estado_global["sujo"] = False
+                except OSError as erro:
+                    print(f"Falha ao gravar as salas: {erro}", flush=True)
+
+
+# ---------------------------------------------------------------- HTTP
+
+TIPOS = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+}
+ROTA_SALA = re.compile(r"/api/salas/([A-Za-z0-9]{4})/(estado|entrar|sair|jogar|organizador)")
+
+
+class Manipulador(BaseHTTPRequestHandler):
+    server_version = "RPJogoDeImoveis"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, formato, *args):
+        if os.environ.get("RPI_LOG"):
+            super().log_message(formato, *args)
+
+    def caminho(self):
+        caminho = urlsplit(self.path).path
+        if caminho == PREFIXO or caminho.startswith(PREFIXO + "/"):
+            caminho = caminho[len(PREFIXO):] or "/"
+        return caminho
+
+    def cabecalhos_comuns(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+            "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        )
+
+    def responder_json(self, corpo, status=HTTPStatus.OK):
+        dados = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(dados)))
+        self.send_header("Cache-Control", "no-store")
+        self.cabecalhos_comuns()
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(dados)
+
+    def erro(self, mensagem, status):
+        self.responder_json({"erro": mensagem}, status)
+
+    def ler_json(self):
+        try:
+            tamanho = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            tamanho = -1
+        if not 0 <= tamanho <= 16384:
+            raise ErroJogo("Pedido inválido.", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        try:
+            dados = json.loads(self.rfile.read(tamanho) or b"{}")
+        except ValueError:
+            raise ErroJogo("Pedido inválido.") from None
+        if not isinstance(dados, dict):
+            raise ErroJogo("Pedido inválido.")
+        return dados
+
+    def ip(self):
+        encaminhado = self.headers.get("X-Forwarded-For", "")
+        return encaminhado.split(",")[0].strip() or self.client_address[0]
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        caminho = self.caminho()
+        try:
+            if caminho == "/api/versao":
+                return self.responder_json({
+                    "app": "rp-jogo-de-imoveis", "versao": VERSAO, "revisao": REVISAO,
+                    "bairros": len(BAIRROS), "noticias": len(EVENTOS),
+                })
+            if caminho == "/api/cidade":
+                return self.responder_json(cidade_publica())
+            rota = ROTA_SALA.fullmatch(caminho)
+            if rota and rota.group(2) == "estado":
+                return self.estado(rota.group(1).upper())
+            if caminho.startswith("/api/"):
+                return self.erro("Rota não encontrada.", HTTPStatus.NOT_FOUND)
+            return self.arquivo(caminho)
+        except ErroJogo as erro:
+            self.erro(str(erro), erro.status)
+
+    def do_POST(self):
+        caminho = self.caminho()
+        try:
+            dados = self.ler_json()
+            if caminho == "/api/salas":
+                with condicao:
+                    sala = criar_sala(dados, self.ip())
+                    condicao.notify_all()
+                    return self.responder_json(
+                        {"codigo": sala["codigo"], "token": sala["token_org"]}, HTTPStatus.CREATED
+                    )
+            rota = ROTA_SALA.fullmatch(caminho)
+            if not rota or rota.group(2) == "estado":
+                return self.erro("Rota não encontrada.", HTTPStatus.NOT_FOUND)
+            codigo, acao = rota.group(1).upper(), rota.group(2)
+            with condicao:
+                sala = buscar_sala(codigo)
+                if acao == "entrar":
+                    entrar(sala, dados)
+                elif acao == "jogar":
+                    jogador = jogador_do_aparelho(sala, validar_dispositivo(dados.get("dispositivo")))
+                    if not jogador:
+                        raise ErroJogo("Entre na sala antes de jogar.", HTTPStatus.FORBIDDEN)
+                    acao_jogador(sala, jogador, dados)
+                elif acao == "sair":
+                    jogador = jogador_do_aparelho(sala, validar_dispositivo(dados.get("dispositivo")))
+                    if jogador and not jogador.get("organizador"):
+                        tirar(sala, jogador)
+                        sala["jogadores"].remove(jogador)
+                else:
+                    token = str(dados.get("token") or "")
+                    if not secrets.compare_digest(token, sala["token_org"]):
+                        raise ErroJogo("Somente o organizador pode fazer isso.", HTTPStatus.FORBIDDEN)
+                    if dados.get("acao") == "fechar_sala":
+                        fechar_sala(sala)
+                        return self.responder_json({"encerrada": True, "codigo": codigo})
+                    acao_organizador(sala, dados)
+                alterar(sala)
+                return self.responder_json(visao(sala, dados.get("dispositivo"), dados.get("token")))
+        except ErroJogo as erro:
+            self.erro(str(erro), erro.status)
+
+    def estado(self, codigo):
+        consulta = parse_qs(urlsplit(self.path).query)
+        dispositivo = (consulta.get("d") or [""])[0]
+        token = self.headers.get("X-Organizador", "")
+        try:
+            conhecida = int((consulta.get("v") or ["0"])[0])
+        except ValueError:
+            conhecida = 0
+        with condicao:
+            sala = buscar_sala(codigo)
+            if conhecida == sala["versao"] and estado_global["esperando"] < MAX_ESPERANDO:
+                estado_global["esperando"] += 1
+                try:
+                    condicao.wait_for(
+                        lambda: salas.get(codigo) is not sala or sala["versao"] != conhecida, ESPERA_MAXIMA
+                    )
+                finally:
+                    estado_global["esperando"] -= 1
+                if salas.get(codigo) is not sala:
+                    raise ErroJogo(SALA_ENCERRADA if codigo in encerradas else "A sala foi encerrada.", HTTPStatus.NOT_FOUND)
+            resposta = visao(sala, dispositivo, token)
+        self.responder_json(resposta)
+
+    def arquivo(self, caminho):
+        if caminho in ("", "/"):
+            caminho = "/index.html"
+        alvo = (WEB / caminho.lstrip("/")).resolve()
+        if not alvo.is_relative_to(WEB) or not alvo.is_file() or alvo.suffix not in TIPOS:
+            return self.erro("Página não encontrada.", HTTPStatus.NOT_FOUND)
+        conteudo = alvo.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", TIPOS[alvo.suffix])
+        self.send_header("Content-Length", str(len(conteudo)))
+        self.send_header("Cache-Control", "no-cache")
+        self.cabecalhos_comuns()
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(conteudo)
+
+
+def main():
+    carregar()
+    threading.Thread(target=manutencao, daemon=True).start()
+    servidor = ThreadingHTTPServer((HOST, PORTA), Manipulador)
+    servidor.daemon_threads = True
+    print(f"RP Jogo de Imóveis {VERSAO} com {len(BAIRROS)} bairros em http://{HOST}:{PORTA}/", flush=True)
+    servidor.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

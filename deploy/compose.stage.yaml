@@ -74,10 +74,33 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: ["ALL"]
+  rp-imoveis:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      RPI_HOST: "0.0.0.0"
+      RPI_PORT: "8030"
+      RPI_REVISION: "${NORIAH_RPI_REVISION:-}"
+      RPI_DATA_DIR: "/var/lib/rp-imoveis"
+    volumes:
+      - ${NORIAH_RPI_SOURCE:?Defina NORIAH_RPI_SOURCE}:/app:ro,Z
+      - rp_imoveis_salas:/var/lib/rp-imoveis
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8030/api/versao', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
 volumes:
   santa_bruma_saves:
   brincadeira_salas:
   roda_salas:
+  rp_imoveis_salas:
 networks:
   default:
     name: noriahworks-apps

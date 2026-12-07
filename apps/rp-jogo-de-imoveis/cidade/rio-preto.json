@@ -1,0 +1,747 @@
+{
+ "versao": 1,
+ "cidade": "São José do Rio Preto",
+ "jogo": "RP Jogo de Imóveis",
+ "moeda": "R$",
+ "regras": {
+  "dinheiro_inicial": 1500,
+  "salario": 200,
+  "imposto_por_bairro": 20,
+  "imposto_por_melhoria": 10,
+  "max_melhorias": 3,
+  "multiplicador_aluguel": [
+   1,
+   3,
+   6,
+   10
+  ],
+  "valorizacao_minima": 50,
+  "valorizacao_maxima": 200
+ },
+ "grupos": [
+  {
+   "id": "popular",
+   "nome": "Popular",
+   "cor": "#2a9d8f",
+   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+  },
+  {
+   "id": "tradicional",
+   "nome": "Tradicional",
+   "cor": "#d98a1f",
+   "descricao": "Vilas antigas, com preço e aluguel moderados."
+  },
+  {
+   "id": "emergente",
+   "nome": "Emergente",
+   "cor": "#7b5cd6",
+   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
+  },
+  {
+   "id": "central",
+   "nome": "Central",
+   "cor": "#e4572e",
+   "descricao": "Perto de tudo: aluguel firme e muita procura."
+  },
+  {
+   "id": "nobre",
+   "nome": "Nobre",
+   "cor": "#2d6cdf",
+   "descricao": "Bairros caros, com aluguel alto."
+  },
+  {
+   "id": "alto-padrao",
+   "nome": "Alto padrão",
+   "cor": "#1f7a4a",
+   "descricao": "Os imóveis mais caros do jogo."
+  }
+ ],
+ "bairros": [
+  {
+   "id": "solo-sagrado",
+   "nome": "Solo Sagrado",
+   "curto": "Solo Sagrado",
+   "grupo": "popular",
+   "preco": 60,
+   "aluguel": 6,
+   "melhoria": 30,
+   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+  },
+  {
+   "id": "vila-toninho",
+   "nome": "Vila Toninho",
+   "curto": "V. Toninho",
+   "grupo": "popular",
+   "preco": 60,
+   "aluguel": 6,
+   "melhoria": 30,
+   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+  },
+  {
+   "id": "santo-antonio",
+   "nome": "Jardim Santo Antônio",
+   "curto": "Sto. Antônio",
+   "grupo": "popular",
+   "preco": 80,
+   "aluguel": 8,
+   "melhoria": 40,
+   "descricao": "Os bairros mais baratos do tabuleiro: bons para começar."
+  },
+  {
+   "id": "vila-ideal",
+   "nome": "Vila Ideal",
+   "curto": "Vila Ideal",
+   "grupo": "tradicional",
+   "preco": 100,
+   "aluguel": 10,
+   "melhoria": 50,
+   "descricao": "Vilas antigas, com preço e aluguel moderados."
+  },
+  {
+   "id": "vila-ercilia",
+   "nome": "Vila Ercília",
+   "curto": "V. Ercília",
+   "grupo": "tradicional",
+   "preco": 100,
+   "aluguel": 10,
+   "melhoria": 50,
+   "descricao": "Vilas antigas, com preço e aluguel moderados."
+  },
+  {
+   "id": "vila-maceno",
+   "nome": "Vila Maceno",
+   "curto": "V. Maceno",
+   "grupo": "tradicional",
+   "preco": 120,
+   "aluguel": 12,
+   "melhoria": 60,
+   "descricao": "Vilas antigas, com preço e aluguel moderados."
+  },
+  {
+   "id": "santa-regina",
+   "nome": "Santa Regina",
+   "curto": "Sta. Regina",
+   "grupo": "emergente",
+   "preco": 140,
+   "aluguel": 14,
+   "melhoria": 70,
+   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
+  },
+  {
+   "id": "eldorado",
+   "nome": "Eldorado",
+   "curto": "Eldorado",
+   "grupo": "emergente",
+   "preco": 140,
+   "aluguel": 14,
+   "melhoria": 70,
+   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
+  },
+  {
+   "id": "cidade-nova",
+   "nome": "Cidade Nova",
+   "curto": "Cid. Nova",
+   "grupo": "emergente",
+   "preco": 160,
+   "aluguel": 16,
+   "melhoria": 80,
+   "descricao": "Bairros em crescimento: preço médio e boa chance de valorizar."
+  },
+  {
+   "id": "centro",
+   "nome": "Centro",
+   "curto": "Centro",
+   "grupo": "central",
+   "preco": 180,
+   "aluguel": 18,
+   "melhoria": 90,
+   "descricao": "Perto de tudo: aluguel firme e muita procura."
+  },
+  {
+   "id": "boa-vista",
+   "nome": "Boa Vista",
+   "curto": "Boa Vista",
+   "grupo": "central",
+   "preco": 180,
+   "aluguel": 18,
+   "melhoria": 90,
+   "descricao": "Perto de tudo: aluguel firme e muita procura."
+  },
+  {
+   "id": "higienopolis",
+   "nome": "Higienópolis",
+   "curto": "Higienóp.",
+   "grupo": "central",
+   "preco": 200,
+   "aluguel": 20,
+   "melhoria": 100,
+   "descricao": "Perto de tudo: aluguel firme e muita procura."
+  },
+  {
+   "id": "jardim-tarraf",
+   "nome": "Jardim Tarraf",
+   "curto": "Tarraf",
+   "grupo": "nobre",
+   "preco": 220,
+   "aluguel": 22,
+   "melhoria": 110,
+   "descricao": "Bairros caros, com aluguel alto."
+  },
+  {
+   "id": "jardim-panorama",
+   "nome": "Jardim Panorama",
+   "curto": "Panorama",
+   "grupo": "nobre",
+   "preco": 220,
+   "aluguel": 22,
+   "melhoria": 110,
+   "descricao": "Bairros caros, com aluguel alto."
+  },
+  {
+   "id": "redentora",
+   "nome": "Redentora",
+   "curto": "Redentora",
+   "grupo": "nobre",
+   "preco": 240,
+   "aluguel": 24,
+   "melhoria": 120,
+   "descricao": "Bairros caros, com aluguel alto."
+  },
+  {
+   "id": "parque-estoril",
+   "nome": "Parque Estoril",
+   "curto": "Estoril",
+   "grupo": "alto-padrao",
+   "preco": 260,
+   "aluguel": 26,
+   "melhoria": 130,
+   "descricao": "Os imóveis mais caros do jogo."
+  },
+  {
+   "id": "jardim-vivendas",
+   "nome": "Jardim Vivendas",
+   "curto": "Vivendas",
+   "grupo": "alto-padrao",
+   "preco": 280,
+   "aluguel": 28,
+   "melhoria": 140,
+   "descricao": "Os imóveis mais caros do jogo."
+  },
+  {
+   "id": "eco-village",
+   "nome": "Eco Village",
+   "curto": "Eco Village",
+   "grupo": "alto-padrao",
+   "preco": 300,
+   "aluguel": 30,
+   "melhoria": 150,
+   "descricao": "Os imóveis mais caros do jogo."
+  }
+ ],
+ "especiais": [
+  {
+   "id": "inicio",
+   "tipo": "inicio",
+   "nome": "Saída",
+   "curto": "Saída",
+   "descricao": "Quem passa por aqui recebe o salário."
+  },
+  {
+   "id": "noticia-1",
+   "tipo": "noticia",
+   "nome": "Notícia da cidade",
+   "curto": "Notícia",
+   "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
+  },
+  {
+   "id": "noticia-2",
+   "tipo": "noticia",
+   "nome": "Notícia da cidade",
+   "curto": "Notícia",
+   "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
+  },
+  {
+   "id": "noticia-3",
+   "tipo": "noticia",
+   "nome": "Notícia da cidade",
+   "curto": "Notícia",
+   "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
+  },
+  {
+   "id": "iptu",
+   "tipo": "imposto",
+   "nome": "IPTU",
+   "curto": "IPTU",
+   "descricao": "Pague o imposto de cada bairro e de cada melhoria que você tem."
+  },
+  {
+   "id": "represa",
+   "tipo": "descanso",
+   "nome": "Represa Municipal",
+   "curto": "Represa",
+   "descricao": "Um passeio na Represa: nada acontece."
+  }
+ ],
+ "tabuleiro": [
+  "inicio",
+  "solo-sagrado",
+  "vila-toninho",
+  "santo-antonio",
+  "noticia-1",
+  "vila-ideal",
+  "vila-ercilia",
+  "vila-maceno",
+  "iptu",
+  "santa-regina",
+  "eldorado",
+  "cidade-nova",
+  "represa",
+  "centro",
+  "boa-vista",
+  "higienopolis",
+  "noticia-2",
+  "jardim-tarraf",
+  "jardim-panorama",
+  "redentora",
+  "noticia-3",
+  "parque-estoril",
+  "jardim-vivendas",
+  "eco-village"
+ ],
+ "eventos": [
+  {
+   "id": "e01",
+   "titulo": "Nova avenida",
+   "texto": "Nova avenida liga {bairro} ao resto da cidade. Os imóveis valorizam.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 20,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e02",
+   "titulo": "Parque linear",
+   "texto": "Parque com pista de caminhada é inaugurado em {bairro}.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 15,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e03",
+   "titulo": "Fim dos alagamentos",
+   "texto": "Obra de drenagem acaba com os alagamentos em {bairro}.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 15,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e04",
+   "titulo": "Centro comercial",
+   "texto": "Um centro comercial novo abre as portas em {bairro}.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 15,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e05",
+   "titulo": "Escola nova",
+   "texto": "Escola técnica nova em {bairro} atrai famílias.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e06",
+   "titulo": "Feira de domingo",
+   "texto": "A feira livre de domingo em {bairro} vira passeio da cidade.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 5,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e07",
+   "titulo": "Mais ônibus",
+   "texto": "Novas linhas de ônibus atendem os bairros do grupo {grupo}.",
+   "alvo": {
+    "tipo": "grupo_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e08",
+   "titulo": "Calorão de 40 °C",
+   "texto": "Calorão de 40 °C: casas com piscina e área verde ficam disputadas.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "alto-padrao"
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e09",
+   "titulo": "Centro revitalizado",
+   "texto": "Calçadões reformados e comércio cheio no Centro e arredores.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "central"
+   },
+   "efeito": {
+    "valorizacao": 15,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e10",
+   "titulo": "Quermesse",
+   "texto": "Quermesse nas vilas tradicionais atrai gente de toda a cidade.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "tradicional"
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e11",
+   "titulo": "Supermercado novo",
+   "texto": "Um supermercado grande abre em Santa Regina.",
+   "alvo": {
+    "tipo": "bairro",
+    "id": "santa-regina"
+   },
+   "efeito": {
+    "valorizacao": 15,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e12",
+   "titulo": "Trilha ecológica",
+   "texto": "Trilha ecológica aberta ao público valoriza o Eco Village.",
+   "alvo": {
+    "tipo": "bairro",
+    "id": "eco-village"
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e13",
+   "titulo": "Cidade em alta",
+   "texto": "Rio Preto aparece entre as melhores cidades para morar. Todos os bairros valorizam.",
+   "alvo": {
+    "tipo": "todos_bairros",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 5,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e14",
+   "titulo": "Enchente no córrego",
+   "texto": "Chuva forte faz o córrego transbordar em {bairro}.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -15,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e15",
+   "titulo": "Obra parada",
+   "texto": "Obra parada há meses deixa {bairro} cheio de poeira e buraco.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e16",
+   "titulo": "Asfalto esburacado",
+   "texto": "Buracos por todo lado em {bairro}. Ninguém quer estacionar lá.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e17",
+   "titulo": "Onda de furtos",
+   "texto": "Onda de furtos assusta os moradores de {bairro}.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e18",
+   "titulo": "Som alto",
+   "texto": "Som alto toda noite incomoda os vizinhos em {bairro}.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -5,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e19",
+   "titulo": "Falta d'água",
+   "texto": "Falta d'água por uma semana nos bairros do grupo {grupo}.",
+   "alvo": {
+    "tipo": "grupo_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e20",
+   "titulo": "Trânsito parado",
+   "texto": "Trânsito parado no Centro: muita gente prefere morar longe.",
+   "alvo": {
+    "tipo": "grupo",
+    "id": "central"
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e21",
+   "titulo": "Obras no Tarraf",
+   "texto": "Obras na rua principal do Jardim Tarraf travam o trânsito por semanas.",
+   "alvo": {
+    "tipo": "bairro",
+    "id": "jardim-tarraf"
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e22",
+   "titulo": "Juros altos",
+   "texto": "Os juros sobem e o mercado de imóveis esfria em toda a cidade.",
+   "alvo": {
+    "tipo": "todos_bairros",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -5,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e23",
+   "titulo": "Restituição",
+   "texto": "A restituição do Imposto de Renda caiu na conta.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 150,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e24",
+   "titulo": "Desapego",
+   "texto": "Você vendeu os móveis usados pela internet.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 100,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e25",
+   "titulo": "Melhor jardim",
+   "texto": "Seu jardim ganhou o concurso do bairro.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 80,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e26",
+   "titulo": "Inquilinos em dia",
+   "texto": "Os inquilinos pagaram em dia e com bônus: receba 15 por bairro que você tem.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 15
+   }
+  },
+  {
+   "id": "e27",
+   "titulo": "Multa de trânsito",
+   "texto": "Multa por excesso de velocidade na avenida Alberto Andaló.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": -50,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e28",
+   "titulo": "Ar-condicionado",
+   "texto": "O ar-condicionado quebrou no calor de Rio Preto. Conserto urgente.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": -100,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e29",
+   "titulo": "Manutenção",
+   "texto": "Manutenção dos imóveis: pague 20 por bairro que você tem.",
+   "alvo": {
+    "tipo": "jogador",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": -20
+   }
+  },
+  {
+   "id": "e30",
+   "titulo": "Feriadão",
+   "texto": "Feriado prolongado com promoção no comércio: todos recebem 50.",
+   "alvo": {
+    "tipo": "todos_jogadores",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 50,
+    "dinheiro_por_bairro": 0
+   }
+  },
+  {
+   "id": "e31",
+   "titulo": "Bandeira vermelha",
+   "texto": "Conta de luz com bandeira vermelha: todos pagam 30.",
+   "alvo": {
+    "tipo": "todos_jogadores",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": -30,
+    "dinheiro_por_bairro": 0
+   }
+  }
+ ]
+}

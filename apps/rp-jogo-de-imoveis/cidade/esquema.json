@@ -1,0 +1,290 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Cidade do RP Jogo de Imóveis",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "versao": {
+   "type": "integer",
+   "description": "Versão do formato. Use 1."
+  },
+  "cidade": {
+   "type": "string",
+   "description": "Nome da cidade."
+  },
+  "jogo": {
+   "type": "string",
+   "description": "Nome do jogo."
+  },
+  "moeda": {
+   "type": "string",
+   "description": "Símbolo do dinheiro do jogo."
+  },
+  "regras": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "dinheiro_inicial": {
+     "type": "integer"
+    },
+    "salario": {
+     "type": "integer",
+     "description": "Recebido ao passar pela Saída."
+    },
+    "imposto_por_bairro": {
+     "type": "integer"
+    },
+    "imposto_por_melhoria": {
+     "type": "integer"
+    },
+    "max_melhorias": {
+     "type": "integer"
+    },
+    "multiplicador_aluguel": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "description": "Multiplicador do aluguel por nível de melhoria (0 a max_melhorias)."
+    },
+    "valorizacao_minima": {
+     "type": "integer",
+     "description": "Valor mínimo de um bairro, em % do preço."
+    },
+    "valorizacao_maxima": {
+     "type": "integer",
+     "description": "Valor máximo, em % do preço."
+    }
+   },
+   "required": [
+    "dinheiro_inicial",
+    "salario",
+    "imposto_por_bairro",
+    "imposto_por_melhoria",
+    "max_melhorias",
+    "multiplicador_aluguel",
+    "valorizacao_minima",
+    "valorizacao_maxima"
+   ]
+  },
+  "grupos": {
+   "type": "array",
+   "description": "Grupos de bairros. Quem tem o grupo inteiro cobra aluguel em dobro.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Identificador em minúsculas, sem acento, com hífens.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "nome": {
+      "type": "string"
+     },
+     "cor": {
+      "type": "string",
+      "description": "Cor em hexadecimal, como #2a9d8f.",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "descricao": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nome",
+     "cor",
+     "descricao"
+    ]
+   }
+  },
+  "bairros": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Identificador em minúsculas, sem acento, com hífens.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "nome": {
+      "type": "string",
+      "description": "Nome do bairro como os moradores usam."
+     },
+     "curto": {
+      "type": "string",
+      "description": "Nome curto para a casa do tabuleiro (até 12 letras)."
+     },
+     "grupo": {
+      "type": "string",
+      "description": "id do grupo."
+     },
+     "preco": {
+      "type": "integer"
+     },
+     "aluguel": {
+      "type": "integer",
+      "description": "Aluguel sem melhorias."
+     },
+     "melhoria": {
+      "type": "integer",
+      "description": "Custo de cada melhoria."
+     },
+     "descricao": {
+      "type": "string",
+      "description": "Uma frase sobre o bairro."
+     }
+    },
+    "required": [
+     "id",
+     "nome",
+     "curto",
+     "grupo",
+     "preco",
+     "aluguel",
+     "melhoria",
+     "descricao"
+    ]
+   }
+  },
+  "especiais": {
+   "type": "array",
+   "description": "Casas que não são bairros.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Identificador em minúsculas, sem acento, com hífens.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "tipo": {
+      "type": "string",
+      "enum": [
+       "inicio",
+       "noticia",
+       "imposto",
+       "descanso"
+      ]
+     },
+     "nome": {
+      "type": "string"
+     },
+     "curto": {
+      "type": "string"
+     },
+     "descricao": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "tipo",
+     "nome",
+     "curto",
+     "descricao"
+    ]
+   }
+  },
+  "tabuleiro": {
+   "type": "array",
+   "description": "Ordem das 24 casas (ids de bairros e especiais), começando pela Saída.",
+   "items": {
+    "type": "string"
+   }
+  },
+  "eventos": {
+   "type": "array",
+   "description": "Notícias sorteadas. Use {bairro} ou {grupo} no texto quando o alvo for sorteado.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Identificador em minúsculas, sem acento, com hífens.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "titulo": {
+      "type": "string"
+     },
+     "texto": {
+      "type": "string"
+     },
+     "alvo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "tipo": {
+        "type": "string",
+        "enum": [
+         "bairro",
+         "grupo",
+         "bairro_sorteado",
+         "grupo_sorteado",
+         "todos_bairros",
+         "jogador",
+         "todos_jogadores"
+        ]
+       },
+       "id": {
+        "type": "string",
+        "description": "id do bairro ou do grupo quando o tipo for bairro ou grupo; vazio nos outros casos."
+       }
+      },
+      "required": [
+       "tipo",
+       "id"
+      ]
+     },
+     "efeito": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "valorizacao": {
+        "type": "integer",
+        "description": "Mudança no valor do bairro, em pontos percentuais (-30 a 30)."
+       },
+       "dinheiro": {
+        "type": "integer",
+        "description": "Dinheiro recebido (positivo) ou pago (negativo)."
+       },
+       "dinheiro_por_bairro": {
+        "type": "integer",
+        "description": "Dinheiro por bairro que o jogador tem."
+       }
+      },
+      "required": [
+       "valorizacao",
+       "dinheiro",
+       "dinheiro_por_bairro"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "titulo",
+     "texto",
+     "alvo",
+     "efeito"
+    ]
+   }
+  }
+ },
+ "required": [
+  "versao",
+  "cidade",
+  "jogo",
+  "moeda",
+  "regras",
+  "grupos",
+  "bairros",
+  "especiais",
+  "tabuleiro",
+  "eventos"
+ ]
+}
