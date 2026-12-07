@@ -73,7 +73,7 @@ h3{font-size:1.35rem;margin-bottom:8px}
 /* Home: projetos */
 .section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin-bottom:24px}
 .section-head p{color:var(--muted);margin:0}
-.project-list{list-style:none;padding:0;margin:0 0 clamp(56px,9vw,96px);display:grid;gap:20px}
+.project-list{list-style:none;padding:0;margin:0 0 clamp(32px,6vw,56px);display:grid;gap:20px}
 .project{display:grid;grid-template-columns:1fr;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border-top:4px solid var(--accent)}
 .project-art{color:var(--accent);background:var(--brand-soft);background:color-mix(in srgb,var(--accent) 10%,var(--surface));display:grid;place-items:center;padding:20px}
 .project-art svg{width:96px;height:96px}
@@ -97,18 +97,42 @@ h3{font-size:1.35rem;margin-bottom:8px}
   .project-art{padding:28px}
 }
 
-/* Home: destaque da Brincadeira dos Números */
-.spotlight{display:grid;gap:24px;align-items:center;margin:0 0 clamp(48px,8vw,88px);padding:clamp(22px,4vw,40px);border-radius:calc(var(--radius) + 6px);background:color-mix(in srgb,var(--brincadeira) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--brincadeira) 30%,var(--line))}
-.spotlight h2{font-size:clamp(1.9rem,4.6vw,2.8rem)}
-.spotlight-text>p:not(.eyebrow){color:var(--muted)}
-.spotlight .facts li::before{background:var(--brincadeira)}
-.spotlight .btn.primary{background:var(--brincadeira)}
-@media (prefers-color-scheme:dark){.spotlight .btn.primary{color:var(--brand-ink)}}
-.spotlight-note{font-size:.88rem;margin:18px 0 0;padding-left:12px;border-left:3px solid var(--brincadeira)}
-.spotlight-art svg{width:100%;max-width:420px;margin-inline:auto}
-.badge{display:inline-block;background:var(--brincadeira);color:#fff;border-radius:999px;padding:2px 10px;margin-right:6px;letter-spacing:.08em}
-@media (prefers-color-scheme:dark){.badge{color:var(--brand-ink)}}
-@media (min-width:860px){.spotlight{grid-template-columns:1.2fr 1fr}}
+/* Home: jogos */
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.home main{padding-top:clamp(16px,4vw,48px)}
+.hero-compacta{padding-bottom:clamp(20px,3vw,32px)}
+.hero-compacta h1{font-size:clamp(2rem,5.4vw,3.2rem);margin-bottom:12px;max-width:none}
+.hero-compacta .lead{margin-bottom:0}
+@media (max-width:719px){.hero-compacta .eyebrow{display:none}.hero-compacta h1{font-size:1.9rem;margin-bottom:8px}.hero-compacta .lead{font-size:1rem}}
+.games{margin-bottom:clamp(56px,9vw,96px)}
+.game-list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.game-list>li{display:flex}
+.game{flex:1;display:grid;grid-template-columns:92px 1fr;color:var(--ink);text-decoration:none;background:var(--surface);border:2px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.game:hover{transform:translateY(-2px);border-color:var(--accent)}
+.game:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.game-art{background:var(--accent);color:#fff;display:grid;place-items:center;padding:12px}
+.game-art svg{width:68px;height:68px}
+@media (prefers-color-scheme:dark){.game-art{color:var(--brand-ink)}}
+.game-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px 16px;min-width:0}
+.game-kind{color:var(--accent);font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;line-height:1.3}
+.game-title{font-size:1.3rem;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.game-pitch{margin-bottom:2px;color:var(--muted);font-size:.95rem;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chips span{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--ink)}
+.game-cta{margin-top:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800}
+@media (prefers-color-scheme:dark){.game-cta{color:var(--brand-ink)}}
+.game:hover .game-cta{filter:brightness(1.08)}
+.games-note{color:var(--muted);font-size:.9rem;margin:18px 0 0;max-width:80ch}
+@media (min-width:900px){
+  .game-list{grid-template-columns:repeat(3,1fr);gap:20px}
+  .game{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .game-art{padding:22px}
+  .game-art svg{width:96px;height:96px}
+  .game-body{padding:20px 22px 22px;gap:8px}
+  .game-title{font-size:1.5rem}
+}
+.projects{margin-bottom:clamp(56px,9vw,96px)}
+.projects .hero-mail{margin-top:0}
 
 /* Home: atuação */
 .focus{border-top:1px solid var(--line);padding-top:clamp(40px,7vw,72px)}
