@@ -93,7 +93,7 @@ button.alt:disabled{cursor:default}
 .alt.escolhida{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 24%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--cor) 30%,transparent)}
 .alt.apagada{opacity:.45}
 .alt.certa{--cor:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--surface));box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 30%,transparent);font-weight:900}
-.alt.certa .letra::after{content:"✓";position:absolute;right:14px;font-size:1.4rem;color:var(--ok)}
+.alt.certa .alt-texto::after{content:" ✓";color:var(--ok);font-weight:900}
 .alt.errada{--cor:var(--hot);border-style:dashed;box-shadow:none;opacity:.85}
 .alt .barra{position:absolute;left:0;bottom:0;height:5px;background:var(--cor);border-radius:0 0 0 13px;opacity:.65}
 .aguarde{text-align:center;font-weight:700;color:var(--muted)}

@@ -1,0 +1,46 @@
+# Roda de Perguntas
+
+Jogo de perguntas e respostas para a família, cada pessoa no próprio celular e a pergunta na tela do organizador (TV ou projetor). Publicado em [`/roda-de-perguntas/`](https://noriahworks.tech/roda-de-perguntas/).
+
+## Como funciona
+
+- **Sala.** O organizador abre a sala com o nome e escolhe se também joga. Recebe um código de 4 caracteres e um QR Code. A entrada segue o modelo da Brincadeira dos Números: cada pessoa entra só com o nome, um aparelho por pessoa, e o organizador libera ou recusa. Até 16 participantes, contando o organizador.
+- **Regras.** Antes de cada partida o organizador escolhe os temas, a faixa de idade (todas as idades ou até 12 anos) e o tempo de resposta (15 a 60 s, ou sem limite).
+- **Partida.** 15 perguntas. A pergunta aparece no painel e nos celulares; cada um toca numa alternativa e não pode trocar. A resposta é revelada quando o tempo acaba, quando todos responderam ou quando o organizador manda. O servidor só envia a alternativa certa na revelação, por isso o organizador pode jogar sem vantagem.
+- **Pontos.** Acerto vale 100 pontos, mais até 50 de bônus pela rapidez (proporcional ao tempo que sobrou). Empate em pontos divide a posição.
+- **Revelação.** Todos veem a alternativa certa e a explicação. O organizador vê quantos marcaram cada alternativa e quem marcou o quê.
+- **Final.** Depois da 15ª pergunta aparece o pódio e a classificação. "Jogar outra partida" sorteia novas perguntas para as mesmas pessoas.
+- **Quem chega atrasado** pode pedir para entrar durante a partida e começa com zero ponto.
+
+## Perguntas
+
+São 300 perguntas em `perguntas/`, um arquivo JSON por tema, 30 por tema: Português, Literatura, Ciências, História, Geografia, Atualidades, Música Brasileira, Bíblia, Matemática e Conhecimentos Gerais. O nível é o de quem terminou o ensino médio, sem cara de vestibular. As marcadas com `"nivel": "infantil"` (131 no total, pelo menos 10 por tema) servem ao filtro "até 12 anos".
+
+```json
+{"id": "ge01", "nivel": "infantil", "pergunta": "Qual é a capital do Brasil?",
+ "certa": "Brasília", "erradas": ["Rio de Janeiro", "São Paulo", "Salvador"],
+ "explicacao": "Por que a certa é certa e, em poucas palavras, por que as outras não são."}
+```
+
+`certa` é sempre a resposta correta e `erradas` traz 2 ou 3 alternativas; o servidor embaralha a ordem em cada partida. Ao incluir perguntas, use um `id` novo e não reaproveite ids removidos. As perguntas de Atualidades citam o ano do fato para continuarem verdadeiras com o tempo.
+
+### Sem repetição
+
+Cada aparelho guarda no navegador a lista das perguntas que já viu e a envia ao entrar na sala (o organizador envia a sua ao começar a partida). Na escolha das 15 perguntas, o peso de cada uma é o número de pessoas da sala que já a viram, e as já usadas na sala pesam muito mais. O sorteio pega sempre as de menor peso e, entre as empatadas, alterna os temas. Com todos os temas, uma mesma família joga 20 partidas antes de ver uma pergunta repetida; quando o banco filtrado acaba, repete as menos vistas.
+
+## Execução
+
+```sh
+python3 server.py                     # http://127.0.0.1:8020/
+python3 -m unittest -v test_server    # testes
+```
+
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `RODA_HOST` / `RODA_PORT` | `127.0.0.1` / `8020` | Endereço do servidor |
+| `RODA_DATA_DIR` | `./dados` | Onde `salas.json` é gravado (volume `roda_salas` na VPS) |
+| `RODA_REVISION` | vazio | Commit exibido em `api/versao` |
+
+As salas ficam em memória e são gravadas em `salas.json` (no máximo a cada 2 s), para sobreviver a reinícios; o tempo da pergunta aberta é devolvido depois do reinício. Uma sala sem uso por 12 horas é apagada. Há limite de 60 salas ativas e de 20 salas por rede por hora. Os aparelhos acompanham a sala por long polling em `api/salas/<código>/estado`. Os arquivos de `perguntas/` não são servidos pela web.
+
+O QR Code usa `web/vendor/qrcode.js` ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, licença MIT).
