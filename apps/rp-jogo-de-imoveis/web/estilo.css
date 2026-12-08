@@ -604,3 +604,75 @@ body.telao .camera{max-width:min(100%,88vh)}
 .casa .niveis i{width:clamp(5px,11cqi,12px);height:clamp(5px,11cqi,12px)}
 .o-que-fazer .botao-dados{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6}
 @media (max-width:560px){.centro-tab .cartao-noticia.carta p{display:block}}
+
+/* ---------------------------------------------------- página inicial (para crianças, no celular) */
+.pagina-inicial{max-width:860px;margin:0 auto;display:grid;gap:18px}
+.pagina-inicial > .painel{margin:0}
+.hero{position:relative;overflow:hidden;text-align:center;padding:18px 16px 20px;border-radius:24px;
+  background:linear-gradient(160deg,#ffe9b8 0%,#ffd1a6 45%,#bfe3ff 100%);color:#1b2230;box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(1.55rem,6.4vw,2.6rem);margin:6px 0 8px}
+.hero-frase{font-size:1.05rem;margin:0 auto 12px;max-width:34em;font-weight:500}
+.hero-rua{display:flex;justify-content:center;gap:2px;margin:0 -8px;opacity:.9}
+.hero-rua img{width:min(18vw,80px);height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.hero-bonecos{display:flex;justify-content:center;align-items:flex-end;margin-top:-6px}
+.hero-bonecos img{width:min(30vw,150px);height:auto;margin:0 -10px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));
+  animation:pula 2.6s ease-in-out infinite}
+.hero-bonecos img:nth-child(2){width:min(34vw,170px);z-index:1;animation-delay:.3s}
+.hero-bonecos img:nth-child(3){animation-delay:.6s}
+@keyframes pula{0%,100%{transform:translateY(0)}12%{transform:translateY(-10px)}24%{transform:translateY(0)}}
+.hero-chips{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.hero-chips li{background:rgba(255,255,255,.75);border-radius:99px;padding:3px 11px;font-weight:700;font-size:.9rem}
+.entrar-rapido{background:#fff;border-radius:18px;padding:12px;margin:0 auto 10px;max-width:420px;display:grid;gap:6px;text-align:left}
+.entrar-rapido label{font-size:1rem}
+.entrar-rapido small{color:#5a6476;font-size:.82rem}
+.entrar-linha{display:grid;grid-template-columns:1fr auto;gap:8px}
+.entrar-linha .codigo-input{background:#f3f1ec;color:#1b2230;min-width:0}
+.hero .btn.grande{display:flex;justify-content:center;max-width:420px;margin:0 auto 8px;background:#fff;color:#1b2230;border-color:transparent}
+.hero .retomar{margin-bottom:0}
+
+.como .passos{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.como .passos li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:4px 10px;align-items:center;
+  padding:10px 12px;border-radius:16px;background:var(--bg)}
+.passo-num{grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font-weight:800}
+.passo-fig{display:flex;align-items:center;gap:4px;min-height:56px}
+.passo-fig img{width:56px;height:56px;object-fit:contain}
+.passo-emoji{font-size:2.2rem;line-height:1}
+.passo-seta{font-size:1.4rem}
+.etiqueta-preco{font-weight:800;background:var(--ok);color:#fff;border-radius:8px;padding:1px 7px;font-size:.9rem}
+.passo-frase{grid-column:2;font-size:1rem;line-height:1.35}
+.passo-extra{font-weight:600;margin-bottom:8px}
+.regras-completas summary{cursor:pointer;font-weight:700;color:var(--brand);padding:6px 0}
+.regras-completas ol{margin-top:8px}
+
+.tabuleiro-exemplo .nota{margin-bottom:10px}
+.tab-exemplo{container-type:inline-size}
+.tab-exemplo .tabuleiro{width:100%;max-width:none}
+.exemplo-centro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.exemplo-dados{display:flex;gap:6px;min-height:40px}
+.exemplo-narra{font-weight:800;font-size:clamp(.85rem,3.4cqi,1.3rem);line-height:1.25;margin:0;max-width:95%;
+  display:flex !important;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:3.2em}
+.exemplo-narra.boa{color:var(--ok);animation:pulsa-texto .6s ease}
+.exemplo-narra .avatar{width:2em;height:2em}
+.exemplo-dica{font-size:clamp(.7rem,2.6cqi,.95rem);color:var(--muted);margin:0}
+@keyframes pulsa-texto{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (max-width:560px){
+  .tab-exemplo .preco-casa{display:none}
+  .tab-exemplo .nome-casa{font-size:max(9px,clamp(8px,16cqi,17px))}
+}
+
+.especiais-lista{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.especial-cartao{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;padding:10px 12px;border-radius:16px;background:var(--bg)}
+.especial-icone{grid-row:1/3;font-size:2rem;line-height:1.1}
+.especial-cartao strong{font-size:1.05rem}
+.especial-cartao.destaque{grid-column:1/-1;color:#fff;padding:16px;
+  background:linear-gradient(rgba(10,50,30,.55),rgba(10,40,25,.82)),url("lugares/represa.webp") center/cover;}
+.especial-cartao.destaque .especial-icone{font-size:2.6rem}
+.especial-cartao.destaque strong{font-size:1.25rem}
+.caminho-dinheiro{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:10px}
+.caminho-dinheiro span{background:rgba(255,255,255,.92);color:#1b2230;border-radius:99px;padding:4px 12px;font-weight:800}
+.caminho-dinheiro i{font-style:normal;font-weight:800;font-size:1.3rem}
+
+.passos-org{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.album-inicio h2{margin-bottom:10px}
+.no-jogo{font-weight:700;background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-radius:12px;padding:8px 10px}
+@media (prefers-reduced-motion:reduce){.hero-bonecos img{animation:none}}

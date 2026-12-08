@@ -1171,6 +1171,13 @@ function cartaoNoticia(estado) {
 }
 
 function centroTabuleiro(estado) {
+  if (estado.exemplo) {
+    return h("div", { class: "centro-tab exemplo-centro" },
+      h("p", { class: "rodada" }, "Veja uma vez"),
+      h("div", { class: "dados exemplo-dados" }),
+      h("p", { class: "exemplo-narra" }, "🎲"),
+      h("p", { class: "exemplo-dica" }, "Toque numa casa para ver o que ela faz 👆"));
+  }
   const vez = estado.vez ? jogadorPorId(estado, estado.vez) : null;
   let titulo;
   if (estado.fase === "final") titulo = h("p", { class: "vez-de" }, "Fim de jogo!");
@@ -1191,7 +1198,8 @@ function centroTabuleiro(estado) {
 }
 
 function abrirDetalhe(i) {
-  const estado = app.estado;
+  // Na página inicial não há partida: vale o tabuleiro de exemplo.
+  const estado = app.estado || app.exemploEstado;
   const casa = app.cidade.casas[i];
   fecharModal();
   let corpo;
@@ -1199,7 +1207,7 @@ function abrirDetalhe(i) {
     corpo = [h("h2", {}, `${ICONES[casa.tipo] || ""} ${casa.nome}`), h("p", {}, casa.descricao)];
     if (casa.tipo === "inicio") corpo.push(h("p", { class: "nota" }, `Salário: ${grana(app.cidade.regras.salario)}`));
     if (casa.tipo === "imposto") corpo.push(h("p", { class: "nota" }, `Imposto da cidade. Quem cai aqui escolhe: pagar pelos bairros (${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por construção), pagar 10% de tudo que tem, ou arriscar: ou não paga nada, ou paga o dobro.`));
-    if (casa.tipo === "descanso") corpo.push(h("p", { class: "nota" }, `Acumulado agora: ${grana(estado.pote || 0)}`));
+    if (casa.tipo === "descanso") corpo.push(h("p", { class: "nota" }, `💰 Guardado agora: ${grana(estado.pote || 0)}`));
     if (casa.tipo === "carta") corpo.push(h("p", { class: "nota" }, "As cartas podem dar ou tirar dinheiro, mandar andar, cobrar de todos ou dar um vale-aluguel e uma isenção de IPTU para guardar."));
   } else {
     const imovel = estado.imoveis[casa.id];
@@ -1285,7 +1293,7 @@ function criarCarrossel(classe, intervalo, legenda) {
       setTimeout(() => { for (const velha of fotos.querySelectorAll(".foto")) if (velha !== nova) velha.remove(); }, 1300);
     }, { once: true });
     fotos.append(nova);
-    texto.replaceChildren(...legenda(lugar, el));
+    texto.replaceChildren(...legenda(lugar, el).filter(Boolean));
     new Image().src = `lugares/${lugares[(el.atual + 1) % lugares.length].id}.webp`;
     el.ligar(true);
   };
@@ -1319,6 +1327,7 @@ function albumDaCapa() {
     h("h2", {}, lugar.nome),
     h("p", { class: "local" }, `📍 ${lugar.local}`),
     h("p", { class: "texto-lugar" }, lugar.texto),
+    noJogo(lugar),
     h("div", { class: "album-controles" },
       h("button", { class: "btn icone", type: "button", "aria-label": "Lugar anterior", onclick: () => el.mostrar(el.atual - 1) }, "‹"),
       h("div", { class: "pontos" }, app.cidade.lugares.map((l, i) =>
@@ -1326,6 +1335,12 @@ function albumDaCapa() {
       h("button", { class: "btn icone", type: "button", "aria-label": "Próximo lugar", onclick: () => el.mostrar(el.atual + 1) }, "›"),
       h("button", { class: "btn", type: "button", onclick: () => abrirAlbum(el.atual) }, "Abrir o álbum")),
   ]);
+}
+
+// Lugares que também são casas do tabuleiro contam o que fazem no jogo.
+function noJogo(lugar) {
+  if (lugar.id !== "represa") return null;
+  return h("p", { class: "no-jogo" }, "🎲 No jogo: é o cofrinho da cidade. Quem parar lá leva o dinheiro do imposto!");
 }
 
 function abrirAlbum(i) {
@@ -1342,6 +1357,7 @@ function abrirAlbum(i) {
     h("h2", {}, lugar.nome),
     h("p", { class: "local" }, `📍 ${lugar.local}`),
     h("p", {}, lugar.texto),
+    noJogo(lugar),
     h("p", { class: "nota fontes" }, "Fontes: ", lugar.fontes.map((url, k) =>
       [k ? " · " : "", h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, fonteCurta(url))])),
     h("div", { class: "album-controles" },
@@ -1429,18 +1445,132 @@ function painelFeed(estado, titulo = "O que aconteceu") {
     h("ul", { class: "feed" }, itens.map((item) => h("li", { class: "feed-" + item.tipo }, item.texto))));
 }
 
+// Como jogar em passos com imagem e uma frase curta; as regras completas ficam recolhidas.
 function comoJogar() {
   const r = app.cidade.regras;
+  const img = (src, alt = "") => h("img", { src, alt, width: 64, height: 64, loading: "lazy", decoding: "async" });
+  const rosto = (id) => img(`personagens/${id}-rosto.webp`);
+  const passos = [
+    [h("span", { class: "passo-emoji" }, "🎲"), ["Na sua vez, toque em ", h("strong", {}, "Jogar os dados"), " e ande pelo tabuleiro."]],
+    [[img("construcoes/casas-1.webp"), h("span", { class: "etiqueta-preco" }, "R$ 110")], ["Caiu num bairro à venda? ", h("strong", {}, "Compre"), " e ele fica com o seu rosto."]],
+    [[rosto("enzo"), h("span", { class: "passo-seta" }, "💵"), rosto("arlete")], ["Caiu no bairro de alguém? ", h("strong", {}, "Pague o aluguel"), " para o dono."]],
+    [[img("construcoes/comercio-1.webp"), h("span", { class: "passo-seta" }, "→"), img("construcoes/comercio-3.webp")], ["Caiu no seu bairro? ", h("strong", {}, "Construa!"), " Cada construção faz o aluguel subir."]],
+    [h("span", { class: "passo-emoji" }, "⭐🏠🏠🏠"), ["Junte os ", h("strong", {}, "3 bairros da mesma cor"), ": o aluguel vale o dobro."]],
+    [[h("span", { class: "passo-emoji" }, "🏆"), img("personagens/citrico.webp")], ["No fim das rodadas, ", h("strong", {}, "ganha quem tiver mais"), ": dinheiro + bairros + construções."]],
+  ];
   return h("section", { class: "painel como" },
     h("h2", {}, "Como jogar"),
-    h("ol", {},
+    h("ol", { class: "passos" }, passos.map(([figura, frase], k) =>
+      h("li", {}, h("span", { class: "passo-num" }, k + 1), h("span", { class: "passo-fig", "aria-hidden": "true" }, figura), h("span", { class: "passo-frase" }, frase)))),
+    h("p", { class: "passo-extra" }, `Todo mundo começa com ${grana(r.dinheiro_inicial)} e ganha ${grana(r.salario)} ao passar pela 🏁 Saída. Ninguém sai do jogo.`),
+    h("details", { class: "regras-completas" }, h("summary", {}, "Regras completas"),
+      h("ol", {},
       h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto.`),
       h("li", {}, "Caiu num bairro à venda? Compre ou passe. Caiu no bairro de alguém? Pague o aluguel."),
       h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Com ${app.cidade.bairros_para_melhorar} bairros da mesma região, dá para fazer uma melhoria por vez antes de jogar os dados. Quem tem a região inteira cobra o dobro de aluguel.`),
       h("li", {}, "Notícias da cidade valorizam ou desvalorizam bairros, ou mexem no seu bolso. Toda rodada sai uma notícia nova."),
       h("li", {}, "Negocie quando quiser: ofereça bairros e dinheiro em troca de bairros dos outros."),
       h("li", {}, `Passou pela Saída, recebe ${grana(r.salario)}. Ficou sem dinheiro? Seus bairros mais baratos vão para o banco, mas ninguém sai do jogo.`),
-      h("li", {}, "No fim das rodadas vence quem tiver a maior fortuna: dinheiro, bairros e construções.")));
+      h("li", {}, "No fim das rodadas vence quem tiver a maior fortuna: dinheiro, bairros e construções."))));
+}
+
+// As casas especiais com uma frase cada; a Represa ganha destaque e a ligação com o imposto.
+function casasEspeciais() {
+  const r = app.cidade.regras;
+  const especial = (tipo) => app.cidade.especiais.find((e) => e.tipo === tipo);
+  const cartao = (tipo, texto) => h("li", { class: "especial-cartao " + tipo },
+    h("span", { class: "especial-icone", "aria-hidden": "true" }, ICONES[tipo]),
+    h("strong", {}, especial(tipo).curto === "Imposto" ? "Imposto da cidade" : especial(tipo).curto),
+    h("span", {}, texto));
+  return h("section", { class: "painel especiais" },
+    h("h2", {}, "As casas especiais"),
+    h("ul", { class: "especiais-lista" },
+      cartao("inicio", `Passou por aqui? Ganha ${grana(r.salario)} de salário!`),
+      cartao("noticia", "Sai uma notícia da cidade: um bairro fica mais caro ▲ ou mais barato ▼, ou mexe no seu dinheiro."),
+      cartao("carta", "Tire uma carta surpresa: sorte, azar, andar ou voltar casas."),
+      cartao("imposto", "Pague um imposto pelos seus bairros. Esse dinheiro vai para a Represa 🌳."),
+      h("li", { class: "especial-cartao descanso destaque" },
+        h("span", { class: "especial-icone", "aria-hidden": "true" }, "🌳"),
+        h("strong", {}, "Represa: o cofrinho da cidade"),
+        h("span", {}, "Todo imposto e toda multa ficam guardados aqui. Quem ", h("strong", {}, "parar na Represa leva tudo!"), " 💰"),
+        h("span", { class: "caminho-dinheiro", "aria-label": "O imposto vai para a Represa e quem parar lá leva o dinheiro" },
+          h("span", {}, "🧾 Imposto"), h("i", {}, "→"), h("span", {}, "💰 guardado"), h("i", {}, "→"), h("span", {}, "🎉 quem parar leva")))));
+}
+
+// Tabuleiro de exemplo com donos, construções, fichas e R$ 240 guardados na Represa.
+function estadoExemplo() {
+  const mult = app.cidade.regras.multiplicador_aluguel;
+  const pessoas = [["salim", 1, 3], ["arlete", 2, 19], ["citrico", 3, 9]];
+  const jogadores = pessoas.map(([pid, id, posicao]) => {
+    const p = app.cidade.personagem[pid];
+    return { id, nome: p.nome, personagem: pid, cor: p.cor, posicao, dinheiro: 1000, ordem: id };
+  });
+  const donos = { "solo-sagrado": [2, 1], "jardim-nazare": [2, 2], "nova-esperanca": [2, 0], "boa-vista": [3, 3], "centro": [3, 1],
+    "quinta-do-golfe": [3, 2], "santa-regina": [1, 2], "jardim-tarraf": [1, 1] };
+  const imoveis = {};
+  for (const [bid, [dono, nivel]] of Object.entries(donos)) {
+    if (app.cidade.bairro[bid]) imoveis[bid] = { dono, nivel, aluguel: app.cidade.bairro[bid].aluguel * mult[nivel] };
+  }
+  return { exemplo: true, fase: "exemplo", jogadores, imoveis, pote: 240, lance: null, noticia: null, feed: [], propostas: [], ranking: [],
+    valor: Object.fromEntries(app.cidade.bairros.map((b) => [b.id, { pct: 100, preco: b.preco }])), config: {} };
+}
+
+// Uma vez de exemplo, em loop: dados, a ficha anda, compra um bairro, depois para na Represa.
+async function animarExemplo(caixa) {
+  const minha = (app.exemploGeracao = (app.exemploGeracao || 0) + 1);
+  const vivo = () => caixa.isConnected && minha === app.exemploGeracao;
+  const PASSO = 420;
+  const lento = semMovimento();
+  while (vivo()) {
+    const estado = estadoExemplo();
+    app.exemploEstado = estado;
+    caixa.replaceChildren(tabuleiro(estado));
+    const narrar = (conteudo, classe = "") => {
+      const el = caixa.querySelector(".exemplo-narra");
+      if (el) { el.className = "exemplo-narra " + classe; el.replaceChildren(...[conteudo].flat()); }
+    };
+    const dados = (a, b) => caixa.querySelector(".exemplo-dados")?.replaceChildren(h("span", { class: "dado rolou" }, a), h("span", { class: "dado rolou" }, b));
+    const andar = async (de, passos) => {
+      const p = { jogador: 1, de, passos, extra: 0, k: 0 };
+      for (let k = 0; k < passos && vivo(); k++) {
+        p.k++;
+        if (!lento) moverFicha(p);
+        await esperar(PASSO);
+      }
+      if (lento) { p.k = passos; moverFicha(p); }
+    };
+    narrar([avatar("salim", "mini"), " Vez do Vovô Salim!"]);
+    await esperar(1800); if (!vivo()) return;
+    dados(1, 2);
+    narrar("🎲 Tirou 1 + 2: anda 3 casas");
+    await esperar(1300); if (!vivo()) return;
+    await andar(3, 3); if (!vivo()) return;
+    narrar("🏷️ Vila Itália está à venda!");
+    await esperar(1700); if (!vivo()) return;
+    const casa = caixa.querySelector('.casa[data-casa="6"]');
+    if (casa) {
+      casa.classList.add("comprada", "compra-nova");
+      casa.style.setProperty("--dono", app.cidade.personagem.salim.cor);
+      casa.style.setProperty("--ja", "0ms");
+      casa.prepend(avatar("salim", "selo-dono"));
+    }
+    narrar("🔑 Comprou! Agora quem cair aqui paga aluguel para ele.", "boa");
+    await esperar(2800); if (!vivo()) return;
+    dados(4, 2);
+    narrar("🎲 Tirou 4 + 2: anda 6 casas");
+    await esperar(1300); if (!vivo()) return;
+    await andar(6, 6); if (!vivo()) return;
+    narrar("🌳 Parou na Represa, o cofrinho da cidade!");
+    await esperar(1800); if (!vivo()) return;
+    const represa = caixa.querySelector('.casa[data-casa="12"]');
+    const narra = caixa.querySelector(".exemplo-narra");
+    if (represa && narra && !lento) for (let k = 0; k < 6; k++) voo("🪙", centroDe(represa), centroDe(narra), { atraso: k * 120, duracao: 900 });
+    represa?.querySelector(".pote")?.remove();
+    narrar("💰 Levou os R$ 240 do imposto guardados lá!", "boa");
+    await esperar(3400); if (!vivo()) return;
+    narrar("Depois é a vez do próximo… 🔁");
+    await esperar(1600);
+  }
 }
 
 // ------------------------------------------------------------ telas
@@ -1478,10 +1608,10 @@ function telaInicio() {
   const ultima = guardado.ler("rpi:ultima-sala");
   const nomeGuardado = guardado.ler("rpi:nome") || "";
 
-  const formOrganizar = h("form", { class: "painel", onsubmit: async (ev) => {
+  const formOrganizar = h("form", { class: "painel organizar", id: "organizar", onsubmit: async (ev) => {
     ev.preventDefault();
     const dadosForm = new FormData(ev.target);
-    const botao = ev.target.querySelector("button");
+    const botao = ev.target.querySelector("button[type=submit]");
     botao.disabled = true;
     try {
       const nome = String(dadosForm.get("nome") || "").trim();
@@ -1496,38 +1626,57 @@ function telaInicio() {
       botao.disabled = false;
     }
   } },
-    h("h2", {}, "Organizar"),
-    h("p", { class: "nota" }, "Você abre a sala e mostra o tabuleiro na TV. Cada pessoa joga no próprio celular."),
+    h("h2", {}, "📺 Vai organizar? Abra a sala na TV"),
+    h("ol", { class: "passos-org" },
+      h("li", {}, "Abra esta página na TV ou no computador."),
+      h("li", {}, "Escreva seu nome e toque em ", h("strong", {}, "Abrir sala"), "."),
+      h("li", {}, "Cada um lê o QR Code da TV com o celular.")),
     h("label", {}, "Seu nome", h("input", { name: "nome", required: true, maxlength: 20, autocomplete: "nickname", value: nomeGuardado })),
     h("label", { class: "check" }, h("input", { type: "checkbox", name: "joga", checked: true }), "Eu também quero jogar"),
-    h("p", { class: "rotulo" }, "Seu personagem (se for jogar)"),
+    h("p", { class: "rotulo" }, "Escolha quem você vai ser (se for jogar)"),
     seletorPersonagem(guardado.ler("rpi:personagem"), new Set(), (id) => guardado.gravar("rpi:personagem", id)),
-    h("button", { class: "btn primario", type: "submit" }, "Abrir sala"));
+    h("button", { class: "btn primario grande", type: "submit" }, "Abrir sala"));
 
-  const formEntrar = h("form", { class: "painel", onsubmit: (ev) => {
+  const formEntrar = h("form", { class: "entrar-rapido", onsubmit: (ev) => {
     ev.preventDefault();
     const codigo = String(new FormData(ev.target).get("codigo") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (codigo.length !== 4) return avisar("O código tem 4 letras ou números.", "erro");
     location.href = "?sala=" + codigo;
   } },
-    h("h2", {}, "Entrar numa sala"),
-    h("p", { class: "nota" }, "Leia o QR Code da tela do organizador ou digite o código da sala."),
-    h("label", {}, "Código da sala", h("input", { name: "codigo", required: true, maxlength: 4, autocomplete: "off", autocapitalize: "characters", class: "codigo-input" })),
-    h("button", { class: "btn primario", type: "submit" }, "Entrar"));
+    h("label", { for: "codigo-sala" }, "🎟️ Tem um código? Digite aqui:"),
+    h("div", { class: "entrar-linha" },
+      h("input", { id: "codigo-sala", name: "codigo", required: true, maxlength: 4, autocomplete: "off", autocapitalize: "characters", class: "codigo-input", placeholder: "ABCD" }),
+      h("button", { class: "btn primario", type: "submit" }, "Entrar")),
+    h("small", {}, "O código aparece na TV de quem organiza (ou leia o QR Code com a câmera)."));
 
-  const exemplo = { exemplo: true, fase: "espera", jogadores: [], imoveis: {}, valor: Object.fromEntries(app.cidade.bairros.map((b) => [b.id, { pct: 100, preco: b.preco }])), config: {} };
+  const exemplo = h("div", { class: "tab-exemplo" });
+  const personagens = ["salim", "arlete", "citrico"].filter((id) => app.cidade.personagem[id]);
   trocarTela("inicio",
-    h("section", { class: "abertura vitrine" },
-      h("div", {},
-        h("h1", {}, "Compre os bairros de Rio Preto, cobre aluguel e negocie com a família."),
-        h("p", { class: "lead" }, `${app.cidade.bairros.length} bairros em ${app.cidade.grupos.length} regiões da cidade, dados, notícias que mexem com o valor dos imóveis e partida com hora para acabar. Sem cadastro.`),
-        h("ul", { class: "regioes" }, app.cidade.grupos.map((g) => h("li", { vars: { "--grupo": g.cor } }, g.nome)))),
-      albumDaCapa()),
-    ultima && guardado.ler("rpi:org:" + ultima)
-      ? h("p", { class: "retomar" }, h("a", { class: "btn", href: "?sala=" + ultima }, `Voltar para a sala ${ultima}`))
-      : null,
-    h("div", { class: "duas-colunas" }, formOrganizar, formEntrar),
-    h("div", { class: "duas-colunas" }, comoJogar(), h("section", { class: "painel" }, h("h2", {}, "O tabuleiro"), tabuleiro(exemplo))));
+    h("div", { class: "pagina-inicial" },
+      h("section", { class: "hero" },
+        h("div", { class: "hero-rua", "aria-hidden": "true" },
+          ["casas-2", "comercio-2", "predios-3", "escola-1", "hospital-2"].map((c) => h("img", { src: `construcoes/${c}.webp`, alt: "", width: 80, height: 80, decoding: "async" }))),
+        h("div", { class: "hero-bonecos", "aria-hidden": "true" },
+          personagens.map((id) => h("img", { src: `personagens/${id}.webp`, alt: "", width: 240, height: 240, decoding: "async", vars: { "--cor": app.cidade.personagem[id].cor } }))),
+        h("h1", {}, "Compre bairros de Rio Preto e construa a sua cidade!"),
+        h("p", { class: "hero-frase" }, "Cada um joga no celular e o tabuleiro aparece na TV. Quem tiver mais no fim, ganha! 🏆"),
+        h("ul", { class: "hero-chips" }, h("li", {}, "👨‍👩‍👧 2 a 6 jogadores"), h("li", {}, "⏱️ 30 a 60 min"), h("li", {}, "📱 sem cadastro")),
+        formEntrar,
+        h("a", { class: "btn grande", href: "#organizar" }, "📺 Vou organizar na TV"),
+        ultima && guardado.ler("rpi:org:" + ultima)
+          ? h("a", { class: "btn grande retomar", href: "?sala=" + ultima }, `↩️ Voltar para a sala ${ultima}`)
+          : null),
+      comoJogar(),
+      h("section", { class: "painel tabuleiro-exemplo" },
+        h("h2", {}, "O tabuleiro"),
+        h("p", { class: "nota" }, "As casas coloridas são bairros. O rosto mostra o dono, e o desenho, o que ele já construiu."),
+        exemplo),
+      casasEspeciais(),
+      formOrganizar,
+      h("section", { class: "album-inicio" },
+        h("h2", {}, "📸 Conheça Rio Preto: os lugares do jogo"),
+        albumDaCapa())));
+  animarExemplo(exemplo);
 }
 
 function telaSalaInexistente(mensagem, titulo) {

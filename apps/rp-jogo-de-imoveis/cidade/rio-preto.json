@@ -262,42 +262,42 @@
    "tipo": "inicio",
    "nome": "Saída",
    "curto": "Saída",
-   "descricao": "Quem passa por aqui recebe o salário."
+   "descricao": "Passou por aqui? Ganha o salário!"
   },
   {
    "id": "noticia-1",
    "tipo": "noticia",
    "nome": "Notícia da cidade",
    "curto": "Notícia",
-   "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
+   "descricao": "Sai uma notícia da cidade: um bairro pode ficar mais caro ▲ ou mais barato ▼, ou você ganha ou perde dinheiro."
   },
   {
    "id": "imprevisto",
    "tipo": "carta",
    "nome": "Imprevisto",
    "curto": "Imprevisto",
-   "descricao": "Tire uma carta: pode ser sorte ou azar, andar pelo tabuleiro ou guardar para depois."
+   "descricao": "Tire uma carta surpresa: pode ser sorte ou azar, andar ou voltar casas, ou uma carta para guardar."
   },
   {
    "id": "noticia-3",
    "tipo": "noticia",
    "nome": "Notícia da cidade",
    "curto": "Notícia",
-   "descricao": "Uma notícia sorteada mexe com um bairro ou com o seu bolso."
+   "descricao": "Sai uma notícia da cidade: um bairro pode ficar mais caro ▲ ou mais barato ▼, ou você ganha ou perde dinheiro."
   },
   {
    "id": "iptu",
    "tipo": "imposto",
    "nome": "IPTU",
    "curto": "Imposto",
-   "descricao": "Imposto da cidade (IPTU). Escolha como pagar: pelos seus bairros, 10% de tudo que você tem ou arriscar. O dinheiro fica na Represa."
+   "descricao": "Imposto da cidade (IPTU). Você escolhe como pagar: pelos seus bairros, 10% de tudo que tem ou arriscando. Esse dinheiro vai para a Represa 🌳."
   },
   {
    "id": "represa",
    "tipo": "descanso",
    "nome": "Represa Municipal",
    "curto": "Represa",
-   "descricao": "Quem para aqui leva o dinheiro acumulado do IPTU e das multas."
+   "descricao": "É o cofrinho da cidade! Todo imposto e toda multa ficam guardados aqui. Quem parar na Represa leva tudo! 💰"
   }
  ],
  "tabuleiro": [
