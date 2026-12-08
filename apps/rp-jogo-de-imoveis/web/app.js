@@ -779,8 +779,8 @@ function conteudoLetreiro(estado, alvo) {
   if (alvo.tipo === "andando") {
     const total = alvo.p.passos + Math.abs(alvo.p.extra);
     const faltam = total - alvo.p.k;
-    texto = `🎲 ${lance.dados[0]} + ${lance.dados[1]}`;
-    detalhe = alvo.p.k === 0 ? "jogando os dados…" : faltam > 0 ? `${faltam} ${faltam === 1 ? "casa" : "casas"} para andar` : `chegou em ${casa.nome}`;
+    texto = alvo.p.k === 0 ? `🎲 ${lance.dados[0]} + ${lance.dados[1]}` : faltam > 0 ? `passando por ${casa.nome}` : `chegou em ${casa.nome}`;
+    detalhe = alvo.p.k === 0 ? "jogando os dados…" : [sobreACasa(estado, casa), faltam > 0 ? `faltam ${faltam}` : ""].filter(Boolean).join(" · ");
   } else if (alvo.tipo === "obra") {
     texto = `🔨 ${nomeDaObra(casa, alvo.foco.nivel)}`;
     detalhe = `nova construção em ${casa.nome}`;
@@ -795,6 +795,15 @@ function conteudoLetreiro(estado, alvo) {
     detalhe = alvo.tipo === "comprar" ? "decidindo se compra" : "decidindo a melhoria";
   }
   return [quem ? avatar(quem.personagem, "mini") : null, h("span", {}, h("strong", {}, quem ? `${quem.nome} · ${texto}` : texto), h("small", {}, detalhe))].filter(Boolean);
+}
+
+// O que se vê ao passar por uma casa: dono e construção, ou o preço se estiver à venda.
+function sobreACasa(estado, casa) {
+  if (casa.especial) return casa.tipo === "descanso" && estado.pote ? `💰 ${grana(estado.pote)} acumulados` : "";
+  const imovel = estado.imoveis[casa.id];
+  if (!imovel) return `à venda por ${grana(estado.valor[casa.id].preco)}`;
+  const dono = jogadorPorId(estado, imovel.dono);
+  return [`de ${dono ? dono.nome : "?"}`, imovel.nivel ? nomeDaObra(casa, imovel.nivel) : "", `aluguel ${grana(imovel.aluguel)}`].filter(Boolean).join(" · ");
 }
 
 // Compra ou melhoria nova: a câmera vai até o bairro e a obra cresce.
