@@ -1173,7 +1173,7 @@ function cartaoNoticia(estado) {
 function centroTabuleiro(estado) {
   if (estado.exemplo) {
     return h("div", { class: "centro-tab exemplo-centro" },
-      h("p", { class: "rodada" }, "Veja uma vez"),
+      h("p", { class: "rodada" }, "Exemplo de uma jogada"),
       h("div", { class: "dados exemplo-dados" }),
       h("p", { class: "exemplo-narra" }, "🎲"),
       h("p", { class: "exemplo-dica" }, "Toque numa casa para ver o que ela faz 👆"));
@@ -1207,7 +1207,9 @@ function abrirDetalhe(i) {
     corpo = [h("h2", {}, `${ICONES[casa.tipo] || ""} ${casa.nome}`), h("p", {}, casa.descricao)];
     if (casa.tipo === "inicio") corpo.push(h("p", { class: "nota" }, `Salário: ${grana(app.cidade.regras.salario)}`));
     if (casa.tipo === "imposto") corpo.push(h("p", { class: "nota" }, `Imposto da cidade. Quem cai aqui escolhe: pagar pelos bairros (${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por construção), pagar 10% de tudo que tem, ou arriscar: ou não paga nada, ou paga o dobro.`));
-    if (casa.tipo === "descanso") corpo.push(h("p", { class: "nota" }, `💰 Guardado agora: ${grana(estado.pote || 0)}`));
+    if (casa.tipo === "descanso") corpo.push(
+      h("p", { class: "caminho-dinheiro claro" }, h("span", {}, "🧾 Imposto"), h("i", {}, "→"), h("span", {}, "💰 guardado"), h("i", {}, "→"), h("span", {}, "🎉 quem parar leva")),
+      h("p", { class: "nota" }, `💰 Guardado agora: ${grana(estado.pote || 0)}`));
     if (casa.tipo === "carta") corpo.push(h("p", { class: "nota" }, "As cartas podem dar ou tirar dinheiro, mandar andar, cobrar de todos ou dar um vale-aluguel e uma isenção de IPTU para guardar."));
   } else {
     const imovel = estado.imoveis[casa.id];
@@ -1492,7 +1494,7 @@ function casasEspeciais() {
       h("li", { class: "especial-cartao descanso destaque" },
         h("span", { class: "especial-icone", "aria-hidden": "true" }, "🌳"),
         h("strong", {}, "Represa: o cofrinho da cidade"),
-        h("span", {}, "Todo imposto e toda multa ficam guardados aqui. Quem ", h("strong", {}, "parar na Represa leva tudo!"), " 💰"),
+        h("span", {}, "Todo imposto e toda multa das cartas ficam guardados aqui. Quem ", h("strong", {}, "parar na Represa leva tudo!"), " 💰"),
         h("span", { class: "caminho-dinheiro", "aria-label": "O imposto vai para a Represa e quem parar lá leva o dinheiro" },
           h("span", {}, "🧾 Imposto"), h("i", {}, "→"), h("span", {}, "💰 guardado"), h("i", {}, "→"), h("span", {}, "🎉 quem parar leva")))));
 }
@@ -1500,7 +1502,7 @@ function casasEspeciais() {
 // Tabuleiro de exemplo com donos, construções, fichas e R$ 240 guardados na Represa.
 function estadoExemplo() {
   const mult = app.cidade.regras.multiplicador_aluguel;
-  const pessoas = [["salim", 1, 3], ["arlete", 2, 19], ["citrico", 3, 9]];
+  const pessoas = [["salim", 1, 3], ["arlete", 2, null], ["citrico", 3, null]];
   const jogadores = pessoas.map(([pid, id, posicao]) => {
     const p = app.cidade.personagem[pid];
     return { id, nome: p.nome, personagem: pid, cor: p.cor, posicao, dinheiro: 1000, ordem: id };
@@ -1564,7 +1566,7 @@ async function animarExemplo(caixa) {
     await esperar(1800); if (!vivo()) return;
     const represa = caixa.querySelector('.casa[data-casa="12"]');
     const narra = caixa.querySelector(".exemplo-narra");
-    if (represa && narra && !lento) for (let k = 0; k < 6; k++) voo("🪙", centroDe(represa), centroDe(narra), { atraso: k * 120, duracao: 900 });
+    if (represa && narra && !lento) for (let k = 0; k < 6; k++) voo("🪙", centroDe(represa), centroDe(caixa.querySelector(".exemplo-dados") || narra), { atraso: k * 120, duracao: 900 });
     represa?.querySelector(".pote")?.remove();
     narrar("💰 Levou os R$ 240 do imposto guardados lá!", "boa");
     await esperar(3400); if (!vivo()) return;

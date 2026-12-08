@@ -676,3 +676,17 @@ body.telao .camera{max-width:min(100%,88vh)}
 .album-inicio h2{margin-bottom:10px}
 .no-jogo{font-weight:700;background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-radius:12px;padding:8px 10px}
 @media (prefers-reduced-motion:reduce){.hero-bonecos img{animation:none}}
+/* ajustes da avaliação: modo escuro, ficha do exemplo, pote e textos legíveis */
+.entrar-rapido .entrar-linha input.codigo-input{background:#f3f1ec;color:#1b2230;border-color:#d9d3c7}
+.tab-exemplo .casa .fichas .ficha{width:clamp(20px,52cqi,34px);height:clamp(20px,52cqi,34px);border-width:3px;
+  box-shadow:0 0 0 2px var(--cor),0 3px 6px rgba(0,0,0,.45)}
+.tab-exemplo .casa .nome-casa{position:relative;z-index:2;text-shadow:0 0 3px var(--surface),0 0 3px var(--surface)}
+.tab-exemplo .casa .pote{font-size:clamp(10px,14cqi,13px);white-space:nowrap}
+.exemplo-centro .rodada{font-size:clamp(.75rem,3cqi,1rem)}
+.exemplo-dica{font-size:clamp(.8rem,3cqi,1rem)}
+.caminho-dinheiro.claro span{background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ink)}
+@media (max-width:360px){
+  .tab-exemplo .nome-casa{font-size:8px}
+  .tab-exemplo .casa .pote{font-size:8px;padding:0 2px;white-space:nowrap}
+  .tab-exemplo .casa .fichas .ficha{width:clamp(16px,40cqi,26px);height:clamp(16px,40cqi,26px);border-width:2px}
+}
