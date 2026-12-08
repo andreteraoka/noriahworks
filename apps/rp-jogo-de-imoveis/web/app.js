@@ -211,8 +211,10 @@ function aplicar(estado) {
     app.token = null;
   }
   const chegada = iniciarPasseio(anterior, estado);
+  detectarObras(anterior, estado, chegada);
   desenhar();
   efeitos(anterior, estado, chegada);
+  mostrarDinheiro(anterior, estado, chegada);
   if (estado.lance) app.vistos.lance = estado.lance.n;
   if (estado.noticia) app.vistos.noticia = estado.noticia.n;
   app.vistos.feed = Math.max(app.vistos.feed, ...estado.feed.map((f) => f.id));
@@ -294,6 +296,7 @@ function efeitos(antes, agora, chegada = 0) {
       vibrar([200, 80, 200, 80, 400]);
     }
     depois.forEach((nome, i) => setTimeout(() => tocar(nome), i * 650));
+    if (virouMinhaVez || duplaMinha || (lanceNovo && eu && lance.jogador === eu.id && minhaVez(agora))) setTimeout(mostrarOQueFazer, 120);
     if (app.token && app.voz) {
       const noticia = agora.noticia;
       if (terminou) {
@@ -607,7 +610,8 @@ function lugar(i) {
 // Depois dos dados, a ficha anda casa por casa, com um "toc" a cada passo. Só na chegada
 // aparecem o aluguel, a notícia e os sons do que aconteceu. Os redesenhos no meio do caminho
 // (outra pessoa negociando, por exemplo) desenham a ficha na casa em que ela está agora.
-const PASSO_MS = 380;
+const PASSO_MS = 230; // um passo a cada ~0,2 s: dá para "sentir" a ficha andando
+const SEGURA_MS = 900; // a câmera fica um instante na casa de chegada antes de abrir o tabuleiro
 const ESPERA_DADOS_MS = 1100; // o som dos dados chacoalha e cai em ~1,3 s
 const DESTAQUE_MS = 3200;
 const PAUSA_CARTA_MS = 2200;
@@ -626,6 +630,7 @@ function iniciarPasseio(antes, estado) {
     n: lance.n, jogador: lance.jogador, de: lance.de, passos, extra, k: 0, timer: 0,
     noticia: estado.noticia && estado.noticia.n !== app.vistos.noticia ? estado.noticia.n : null,
     som: Boolean(app.token) || Boolean(estado.eu && estado.eu.id === lance.jogador),
+    vibra: Boolean(estado.eu && estado.eu.id === lance.jogador),
   };
   app.passeio = p;
   // k conta os passos: primeiro os dos dados, depois, após uma pausa para ler a carta, os da carta.
@@ -635,12 +640,14 @@ function iniciarPasseio(antes, estado) {
     p.k++;
     moverFicha(p);
     if (p.som) tocar("passo");
+    if (p.vibra) vibrar(p.k >= fim ? [40, 60, 90] : 22);
     const pausa = p.k === passos && extra ? PAUSA_CARTA_MS : p.k > passos ? PASSO_CARTA_MS : PASSO_MS;
     if (p.k === passos && extra) desenhar(); // mostra a carta antes do segundo trecho
-    p.timer = setTimeout(p.k >= fim ? () => terminarPasseio(true) : andar, p.k >= fim ? 250 : pausa);
+    p.timer = setTimeout(p.k >= fim ? () => terminarPasseio(true) : andar, p.k >= fim ? SEGURA_MS : pausa);
   };
   p.timer = setTimeout(andar, ESPERA_DADOS_MS);
-  return ESPERA_DADOS_MS + passos * PASSO_MS + Math.abs(extra) * PASSO_CARTA_MS + (extra ? PAUSA_CARTA_MS : 0) + 250;
+  p.chegaEm = Date.now() + ESPERA_DADOS_MS + passos * PASSO_MS + Math.abs(extra) * PASSO_CARTA_MS + (extra ? PAUSA_CARTA_MS : 0) + SEGURA_MS;
+  return ESPERA_DADOS_MS + passos * PASSO_MS + Math.abs(extra) * PASSO_CARTA_MS + (extra ? PAUSA_CARTA_MS : 0) + SEGURA_MS;
 }
 
 function terminarPasseio(chegou) {
@@ -651,6 +658,9 @@ function terminarPasseio(chegou) {
   if (chegou) {
     app.destaque = { n: p.n, noticia: p.noticia, desde: Date.now() };
     desenhar();
+    // Aluguel: as notas saem de quem pagou e vão para o dono, no aviso do centro do tabuleiro.
+    const r = app.estado && app.estado.lance && app.estado.lance.resultado;
+    if (r && r.tipo === "aluguel") setTimeout(() => voarNotas(), 450);
   }
 }
 
@@ -702,6 +712,189 @@ function moverFicha(p) {
     void casa.offsetWidth;
     ficha.classList.add("andou");
     casa.classList.add("pisou");
+    if (p.k >= p.passos + Math.abs(p.extra)) casa.classList.add("pousou");
+  }
+  ajustarCamera();
+}
+
+// ------------------------------------------------------------ câmera
+
+// A câmera aproxima o tabuleiro e segue a ficha de quem anda; depois fica na casa em que
+// a pessoa caiu enquanto ela decide, e mostra a obra nova crescendo. No resto do tempo, o
+// tabuleiro aparece inteiro. Quem não quiser desliga no botão do canto (fica no aparelho).
+const ZOOM = 2.3;
+const FOCO_MS = 2800;
+app.camera = guardado.ler("rpi:camera") !== "0" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function alvoCamera(estado) {
+  if (!app.camera || !estado || estado.fase !== "jogando") return null;
+  const p = passeioDe(estado);
+  if (p) return { casa: casaDoPasso(p), tipo: "andando", p };
+  const foco = app.foco;
+  if (foco && Date.now() < foco.ate) return { casa: foco.casa, tipo: foco.tipo, foco };
+  const lance = estado.lance;
+  if (lance && lance.jogador === estado.vez && ["comprar", "melhorar", "iptu"].includes(estado.etapa)) {
+    return { casa: lance.final ?? lance.para, tipo: estado.etapa };
+  }
+  return null;
+}
+
+function transformCamera(casa) {
+  if (casa == null) return "";
+  const [linha, coluna] = lugar(casa);
+  // A casa vai para o meio da tela, sem deixar aparecer nada além da borda do tabuleiro.
+  const limite = (v) => Math.min(0, Math.max(1 - ZOOM, v));
+  const x = limite(0.5 - (ZOOM * (coluna - 0.5)) / 7) * 100;
+  const y = limite(0.5 - (ZOOM * (linha - 0.5)) / 7) * 100;
+  return `translate(${x.toFixed(2)}%, ${y.toFixed(2)}%) scale(${ZOOM})`;
+}
+
+function ajustarCamera() {
+  const estado = app.estado;
+  const alvo = alvoCamera(estado);
+  const transform = transformCamera(alvo && alvo.casa);
+  app.cameraAtual = transform;
+  for (const cam of document.querySelectorAll(".camera")) {
+    const tab = cam.querySelector(".tabuleiro");
+    cam.classList.toggle("zoom", Boolean(transform));
+    // Letreiro embaixo quando a casa em foco está na metade de cima, para não cobri-la.
+    cam.classList.toggle("letreiro-embaixo", Boolean(alvo) && lugar(alvo.casa)[0] <= 3);
+    if (tab && tab.style.transform !== transform) {
+      void tab.offsetWidth; // tabuleiro recém-desenhado: parte da posição anterior e desliza
+      tab.style.transform = transform;
+    }
+    const letreiro = cam.querySelector(".letreiro");
+    if (letreiro) letreiro.replaceChildren(...conteudoLetreiro(estado, alvo));
+  }
+}
+
+// Letreiro sobre o tabuleiro aproximado: quem anda, quantas casas faltam, o que está decidindo.
+function conteudoLetreiro(estado, alvo) {
+  if (!alvo || !estado.lance) return [];
+  const lance = estado.lance;
+  const quem = jogadorPorId(estado, alvo.p ? alvo.p.jogador : alvo.foco ? alvo.foco.jogador : estado.vez);
+  const casa = app.cidade.casas[alvo.casa];
+  let texto;
+  let detalhe = "";
+  if (alvo.tipo === "andando") {
+    const total = alvo.p.passos + Math.abs(alvo.p.extra);
+    const faltam = total - alvo.p.k;
+    texto = `🎲 ${lance.dados[0]} + ${lance.dados[1]}`;
+    detalhe = alvo.p.k === 0 ? "jogando os dados…" : faltam > 0 ? `${faltam} ${faltam === 1 ? "casa" : "casas"} para andar` : `chegou em ${casa.nome}`;
+  } else if (alvo.tipo === "obra") {
+    texto = `🔨 ${nomeDaObra(casa, alvo.foco.nivel)}`;
+    detalhe = `nova construção em ${casa.nome}`;
+  } else if (alvo.tipo === "compra") {
+    texto = "🔑 Comprou!";
+    detalhe = casa.nome;
+  } else if (alvo.tipo === "iptu") {
+    texto = "🧾 IPTU";
+    detalhe = "escolhendo como pagar";
+  } else {
+    texto = casa.nome;
+    detalhe = alvo.tipo === "comprar" ? "decidindo se compra" : "decidindo a melhoria";
+  }
+  return [quem ? avatar(quem.personagem, "mini") : null, h("span", {}, h("strong", {}, quem ? `${quem.nome} · ${texto}` : texto), h("small", {}, detalhe))].filter(Boolean);
+}
+
+// Compra ou melhoria nova: a câmera vai até o bairro e a obra cresce.
+function detectarObras(antes, agora, atraso) {
+  if (!antes || antes.fase !== "jogando" || agora.fase !== "jogando" || document.visibilityState !== "visible") return;
+  for (const [id, imovel] of Object.entries(agora.imoveis)) {
+    const velho = antes.imoveis[id];
+    let tipo = null;
+    if (!velho) tipo = "compra";
+    else if (velho.dono === imovel.dono && imovel.nivel > velho.nivel) tipo = "obra";
+    if (!tipo) continue;
+    if (app.passeio && app.passeio.chegaEm) atraso = Math.max(atraso, app.passeio.chegaEm - Date.now());
+    const desde = Date.now() + atraso;
+    app.foco = { casa: app.cidade.tabuleiro.indexOf(id), tipo, nivel: imovel.nivel, anterior: velho ? velho.nivel : 0, jogador: imovel.dono, desde, ate: desde + FOCO_MS };
+    clearTimeout(app.focoTimer);
+    if (atraso) setTimeout(ajustarCamera, atraso);
+    app.focoTimer = setTimeout(() => desenhar(), atraso + FOCO_MS + 20);
+    return;
+  }
+}
+
+function botaoCamera() {
+  return h("button", { class: "btn-camera", type: "button", "aria-pressed": String(app.camera),
+    title: app.camera ? "Parar de aproximar o tabuleiro" : "Aproximar o tabuleiro e seguir as jogadas",
+    onclick: () => {
+      app.camera = !app.camera;
+      guardado.gravar("rpi:camera", app.camera ? "1" : "0");
+      desenhar();
+    } }, app.camera ? "🔍 Seguindo" : "🔍 Seguir jogadas");
+}
+
+// ------------------------------------------------------------ dinheiro voando
+
+const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function voo(texto, de, para, { duracao = 900, atraso = 0, classe = "" } = {}) {
+  const el = h("span", { class: "voo " + classe, "aria-hidden": "true" }, texto);
+  document.body.append(el);
+  const meio = { x: (de.x + para.x) / 2, y: Math.min(de.y, para.y) - 60 - Math.random() * 40 };
+  const anim = el.animate([
+    { transform: `translate(${de.x}px, ${de.y}px) scale(.6) rotate(-10deg)`, opacity: 0 },
+    { transform: `translate(${meio.x}px, ${meio.y}px) scale(1.25) rotate(8deg)`, opacity: 1, offset: 0.45 },
+    { transform: `translate(${para.x}px, ${para.y}px) scale(.8) rotate(-4deg)`, opacity: 0.9, offset: 0.92 },
+    { transform: `translate(${para.x}px, ${para.y}px) scale(.4)`, opacity: 0 },
+  ], { duration: duracao, delay: atraso, easing: "cubic-bezier(.4,.1,.4,1)", fill: "both" });
+  anim.onfinish = () => el.remove();
+}
+
+const centroDe = (el) => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2 - 14, y: r.top + r.height / 2 - 14 };
+};
+
+// Notas de dinheiro saem do rosto de quem pagou o aluguel e vão para o do dono.
+function voarNotas() {
+  if (semMovimento()) return;
+  const rostos = document.querySelectorAll(".resultado.aluguel .resultado-troca .avatar");
+  if (rostos.length < 2) return;
+  const de = centroDe(rostos[0]);
+  const para = centroDe(rostos[rostos.length - 1]);
+  for (let i = 0; i < 7; i++) voo(i % 3 === 2 ? "🪙" : "💵", de, para, { atraso: i * 120, duracao: 950 });
+}
+
+// Toda vez que o dinheiro de alguém muda, o valor sobe do saldo: vermelho com notas saindo
+// quando paga, verde com moedas caindo quando recebe.
+function mostrarDinheiro(antes, agora, atraso) {
+  if (!antes || semMovimento() || document.visibilityState !== "visible") return;
+  for (const j of agora.jogadores) {
+    const velho = jogadorPorId(antes, j.id);
+    if (!velho || velho.dinheiro == null || j.dinheiro == null || velho.dinheiro === j.dinheiro) continue;
+    const diferenca = j.dinheiro - velho.dinheiro;
+    setTimeout(() => {
+      for (const alvo of document.querySelectorAll(`[data-dinheiro="${j.id}"]`)) {
+        if (!alvo.offsetParent) continue;
+        const r = alvo.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) continue;
+        const ponto = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        const rotulo = h("span", { class: "voo valor-voo " + (diferenca > 0 ? "ganho" : "perda"), "aria-hidden": "true" },
+          `${diferenca > 0 ? "+" : "−"}${grana(Math.abs(diferenca))}`);
+        document.body.append(rotulo);
+        const largura = rotulo.offsetWidth;
+        ponto.x = Math.min(innerWidth - largura / 2 - 8, Math.max(largura / 2 + 8, ponto.x));
+        rotulo.animate([
+          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 10}px) scale(.6)`, opacity: 0 },
+          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 34}px) scale(1.15)`, opacity: 1, offset: 0.2 },
+          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 60}px) scale(1)`, opacity: 1, offset: 0.75 },
+          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 80}px) scale(.9)`, opacity: 0 },
+        ], { duration: 1900, easing: "ease-out", fill: "both" }).onfinish = () => rotulo.remove();
+        const n = Math.min(6, 2 + Math.round(Math.abs(diferenca) / 60));
+        for (let i = 0; i < n; i++) {
+          const longe = { x: ponto.x - 14 + (Math.random() * 120 - 60), y: ponto.y - 14 + (diferenca > 0 ? -90 : -70) - Math.random() * 40 };
+          const perto = { x: ponto.x - 14, y: ponto.y - 14 };
+          if (diferenca > 0) voo("🪙", longe, perto, { atraso: i * 110, duracao: 800 });
+          else voo("💸", perto, longe, { atraso: i * 110, duracao: 850 });
+        }
+        alvo.classList.remove("pulsa-ganho", "pulsa-perda");
+        void alvo.offsetWidth;
+        alvo.classList.add(diferenca > 0 ? "pulsa-ganho" : "pulsa-perda");
+      }
+    }, atraso);
   }
 }
 
@@ -766,6 +959,7 @@ function tabuleiro(estado) {
   }
   const completas = {};
   for (const r of regioes(estado)) if (r.completo) completas[r.grupo.id] = r.completo;
+  const foco = app.foco && Date.now() < app.foco.ate ? app.foco : null;
   const casas = cidade.casas.map((casa, i) => {
     const [linha, coluna] = lugar(i);
     const classes = ["casa"];
@@ -796,13 +990,19 @@ function tabuleiro(estado) {
         valor.pct !== 100 ? h("span", { class: "seta " + (valor.pct > 100 ? "sobe" : "desce") }, valor.pct > 100 ? "▲" : "▼") : null,
         h("span", { class: "nome-casa" }, casa.curto),
         h("span", { class: "preco-casa" }, imovel ? grana(imovel.aluguel) : grana(valor.preco)),
+        foco && foco.casa === i && foco.tipo === "obra" && foco.anterior ? desenhoObra(casa, foco.anterior, "obra-casa obra-antiga") : null,
         imovel && imovel.nivel ? desenhoObra(casa, imovel.nivel, "obra-casa") : null,
+        foco && foco.casa === i ? h("span", { class: "brilhos", "aria-hidden": "true" }, (foco.tipo === "obra" ? ["✨", "🔨", "✨"] : ["🔑", "✨", "⭐"]).map((e) => h("i", {}, e))) : null,
         imovel && imovel.nivel ? h("span", { class: "niveis", "aria-label": `${nomeDaObra(casa, imovel.nivel)}, ${imovel.nivel} de 3` },
           [1, 2, 3].map((n) => h("i", { class: n <= imovel.nivel ? "feito" : "" }))) : null,
       ];
       if (imovel && imovel.nivel) {
         classes.push("construida", `nivel-${imovel.nivel}`);
         rotulo += `, ${nomeDaObra(casa, imovel.nivel)}`;
+      }
+      if (foco && foco.casa === i) {
+        classes.push(foco.tipo === "obra" ? "obra-nova" : "compra-nova");
+        vars["--ja"] = `${foco.desde - Date.now()}ms`;
       }
       if (noticiaNova && noticia.bairros.includes(casa.id) && noticia.bairros.length < cidade.bairros.length) classes.push("noticiada");
     }
@@ -822,7 +1022,14 @@ function tabuleiro(estado) {
         return ficha;
       })) : null);
   });
-  return h("div", { class: "tabuleiro", role: "group", "aria-label": `Tabuleiro de ${cidade.cidade}` }, casas, centroTabuleiro(estado));
+  const tab = h("div", { class: "tabuleiro", role: "group", "aria-label": `Tabuleiro de ${cidade.cidade}` }, casas, centroTabuleiro(estado));
+  if (estado.exemplo) return tab;
+  // Começa onde a câmera estava; ajustarCamera() a leva, deslizando, para o alvo de agora.
+  if (app.cameraAtual) tab.style.transform = app.cameraAtual;
+  return h("div", { class: "camera" + (app.cameraAtual ? " zoom" : "") },
+    tab,
+    h("div", { class: "letreiro", role: "status" }),
+    estado.fase === "jogando" ? botaoCamera() : null);
 }
 
 // Os dados do último lance, com o nome de quem jogou. Quando a vez já passou, ficam apagados.
@@ -1128,7 +1335,7 @@ function painelRanking(estado, titulo = "Patrimônio") {
           h("span", { class: "pos" }, `${r.posicao}º`),
           h("span", { class: "nome" }, avatar(r.personagem, "mini"), r.nome, estado.vez === r.id ? " 🎲" : "",
             ((jogadorPorId(estado, r.id) || {}).cartas || []).map((c) => h("span", { class: "guardada", title: GUARDADAS[c] || c }, " 🎟️"))),
-          h("span", { class: "pts" }, grana(r.patrimonio), h("small", {}, `${grana(r.dinheiro)} · ${r.bairros} ${r.bairros === 1 ? "bairro" : "bairros"}`)))))
+          h("span", { class: "pts", "data-dinheiro": r.id }, grana(r.patrimonio), h("small", {}, `${grana(r.dinheiro)} · ${r.bairros} ${r.bairros === 1 ? "bairro" : "bairros"}`)))))
       : h("p", { class: "nota" }, "A partida ainda não começou."),
     estado.fase === "jogando" ? h("p", { class: "nota", style: "margin:8px 0 0" }, "Patrimônio = dinheiro + valor dos bairros + melhorias.") : null);
 }
@@ -1183,9 +1390,10 @@ function desenhar() {
   const estado = app.estado;
   document.body.classList.toggle("telao", app.telao && Boolean(app.token));
   if (!estado || !app.cidade) return;
-  if (app.token && estado.org) return telaOrganizador(estado);
-  if (estado.eu) return telaJogador(estado);
-  if (app.tela !== "entrar") telaEntrar(estado);
+  if (app.token && estado.org) telaOrganizador(estado);
+  else if (estado.eu) telaJogador(estado);
+  else if (app.tela !== "entrar") telaEntrar(estado);
+  ajustarCamera();
 }
 
 function trocarTela(nome, ...conteudo) {
@@ -1320,7 +1528,7 @@ function painelAcao(estado) {
     return h("section", { class: "sua-vez" },
       avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, "Sua vez!"),
-      h("button", { class: "btn grande", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"),
+      h("button", { class: "btn enorme botao-dados", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"),
       obrasAntesDosDados(estado));
   }
   const andando = passeioDe(estado);
@@ -1577,22 +1785,30 @@ function telaJogador(estado) {
       h("section", { class: "painel centro" }, h("h1", {}, "Partida em andamento"), h("p", {}, "Aguarde o organizador.")),
       tabuleiro(estado));
   }
-  // Celular: situação em uma linha, tabuleiro, o que dá para fazer agora e o botão dos dados no rodapé.
+  // Celular: situação em uma linha, o tabuleiro e, logo abaixo dele, o que fazer agora
+  // (jogar os dados, comprar, melhorar, pagar o IPTU). O resto fica mais para baixo.
   const decidindo = minhaVez(estado) && estado.etapa !== "rolar";
   trocarTela("jogador-jogo",
     statusJogador(estado),
-    decidindo && !minhaCaminhada(estado) ? painelAcao(estado) : null,
-    minhaCaminhada(estado) ? h("section", { class: "sua-vez andando" },
-      h("h2", {}, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}`), h("p", {}, "Sua ficha está andando…")) : null,
-    h("section", { class: "painel tab-celular" }, tabuleiro(estado),
-      h("p", { class: "nota", style: "margin:8px 0 0" }, "Toque numa casa para ver preço, aluguel e dono.")),
-    decidindo ? null : nestaRodada(estado),
+    h("section", { class: "painel tab-celular" }, tabuleiro(estado)),
+    h("div", { id: "o-que-fazer", class: "o-que-fazer" },
+      minhaCaminhada(estado) ? h("section", { class: "sua-vez andando" },
+        h("h2", {}, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}`), h("p", {}, "Sua ficha está andando…"))
+        : decidindo ? painelAcao(estado) : nestaRodada(estado)),
     painelPropostas(estado, true),
     painelRegioes(estado),
     painelMeu(estado, true),
     h("div", { class: "duas-colunas" }, painelRanking(estado), painelFeed(estado)),
-    botaoSair,
-    barraDados(estado));
+    h("p", { class: "nota centro" }, "Toque numa casa do tabuleiro para ver preço, aluguel, dono e construções."),
+    botaoSair);
+}
+
+// Quando chega a vez (ou a hora de decidir), o painel de ação aparece inteiro na tela.
+function mostrarOQueFazer() {
+  const painel = document.getElementById("o-que-fazer");
+  if (!painel) return;
+  const r = painel.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) painel.scrollIntoView({ behavior: semMovimento() ? "auto" : "smooth", block: "end" });
 }
 
 function statusJogador(estado) {
@@ -1606,7 +1822,7 @@ function statusJogador(estado) {
     h("div", { class: "status-vez" },
       h("strong", {}, minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : ""),
       h("small", {}, `Rodada ${estado.rodada} de ${estado.config.rodadas}`)),
-    h("div", { class: "cifra" }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
+    h("div", { class: "cifra", "data-dinheiro": eu.id }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
     h("div", { class: "cifra patrimonio" }, h("small", {}, "Patrimônio"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
     (meu.cartas || []).length ? h("p", { class: "guardadas" }, "Guardadas: ", meu.cartas.map((c) => h("span", {}, GUARDADAS[c] || c))) : null);
 }
@@ -1618,26 +1834,19 @@ function nestaRodada(estado) {
   const minha = minhaVez(estado) && estado.etapa === "rolar" && !minhaCaminhada(estado);
   const vez = jogadorPorId(estado, estado.vez);
   const dicas = [];
-  if (minha) dicas.push("Jogue os dados no botão lá embaixo.");
-  else if (vez) dicas.push(`Agora é a vez de ${vez.nome}. Enquanto isso, dá para negociar.`);
+  if (vez && !minha) dicas.push(`Agora é a vez de ${vez.nome}. Enquanto isso, dá para negociar.`);
   if (!minha && (eu.melhoraveis || []).length) {
     dicas.push(`Na sua vez, antes dos dados, dá para melhorar ${listaNomes(eu.melhoraveis.map((b) => app.cidade.bairro[b].nome))}.`);
   }
   return h("section", { class: minha ? "sua-vez nesta-rodada" : "painel nesta-rodada" },
-    h("h2", {}, minha ? "Nesta rodada você pode" : "Enquanto espera"),
+    h("h2", {}, minha ? "Sua vez!" : "Enquanto espera"),
+    minha ? h("button", { class: "btn enorme botao-dados", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados") : null,
     minha ? obrasAntesDosDados(estado) : null,
     h("div", { class: "acoes" }, h("button", { class: "btn pequeno" + (minha ? "" : " primario"), onclick: () => abrirNegociar() }, "🤝 Propor troca")),
     dicas.map((d) => h("p", { class: "nota" }, d)));
 }
 
 const minhaCaminhada = (estado) => Boolean(estado.eu && passeioDe(estado) && passeioDe(estado).jogador === estado.eu.id);
-
-// Botão dos dados fixo no rodapé, ao alcance do polegar (some enquanto a própria ficha anda).
-function barraDados(estado) {
-  if (!minhaVez(estado) || estado.etapa !== "rolar" || minhaCaminhada(estado)) return null;
-  return h("div", { class: "barra-dados" },
-    h("button", { class: "btn grande primario", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"));
-}
 
 async function sair() {
   if (!confirm("Sair da sala? Seus bairros voltam para o banco.")) return;
@@ -1661,9 +1870,9 @@ function botoesTopoOrganizador() {
       if (app.voz) falar("Voz ligada");
       else if ("speechSynthesis" in window) speechSynthesis.cancel();
       desenhar();
-    } }, app.voz ? "Voz ligada" : "Voz desligada"),
-    h("button", { class: "btn pequeno" + (app.telao ? " ativo" : ""), "aria-pressed": String(app.telao), onclick: alternarTelao },
-      app.telao ? "Sair do telão" : "Modo telão"),
+    }, "aria-label": app.voz ? "Voz ligada" : "Voz desligada" }, "🗣️", h("span", { class: "rotulo-topo" }, app.voz ? "Voz ligada" : "Voz desligada")),
+    h("button", { class: "btn pequeno" + (app.telao ? " ativo" : ""), "aria-pressed": String(app.telao), onclick: alternarTelao,
+      "aria-label": app.telao ? "Sair do telão" : "Modo telão" }, "📺", h("span", { class: "rotulo-topo" }, app.telao ? "Sair do telão" : "Modo telão")),
     h("button", { class: "btn pequeno perigo", onclick: abrirEncerrar }, "Encerrar"),
   ];
 }
@@ -1823,9 +2032,9 @@ function telaOrganizador(estado) {
   const souJogador = Boolean(estado.eu && estado.eu.na_partida);
   trocarTela("org-jogo",
     h("div", { class: "org-grade imoveis" },
-      h("div", {},
-        souJogador ? painelAcao(estado) : null,
-        h("section", { class: "painel" }, tabuleiro(estado))),
+      h("div", { class: "principal-tab" },
+        h("section", { class: "painel tab-celular" }, tabuleiro(estado)),
+        souJogador ? h("div", { id: "o-que-fazer", class: "o-que-fazer" }, painelAcao(estado)) : null),
       h("div", { class: "lado" },
         painelRanking(estado, `Patrimônio · Sala ${estado.codigo}`),
         painelRegioes(estado),

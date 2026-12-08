@@ -97,7 +97,7 @@ label.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:v
 /* organizador */
 .org-titulo{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
 .org-titulo h1{margin:0}
-.org-grade{display:grid;gap:0 16px;grid-template-columns:1fr}
+.org-grade{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){
   .org-grade.espera{grid-template-columns:1fr 1fr}
   .org-grade.espera .convite{grid-row:span 2}
@@ -246,7 +246,7 @@ body.telao .qr{width:min(100%,360px)}
 .escolhas input{width:20px;height:20px;accent-color:var(--brand);flex:none}
 .detalhe-caixa{max-width:380px;text-align:left;border-top:10px solid var(--grupo,var(--brand))}
 .detalhe-caixa h2{margin-bottom:4px}
-.org-grade.imoveis{grid-template-columns:1fr}
+.org-grade.imoveis{grid-template-columns:minmax(0,1fr)}
 @media (min-width:980px){.org-grade.imoveis{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);align-items:start}}
 .lado{display:flex;flex-direction:column}
 body.telao .tabuleiro{max-width:min(100%,88vh)}
@@ -430,13 +430,7 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 .nesta-rodada .nota{margin:8px 0 0}
 .sua-vez.nesta-rodada .nota{color:inherit;opacity:.85}
 .sua-vez.andando p{margin:0}
-.barra-dados{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center;animation:sobe-barra .35s ease}
-.barra-dados .btn{width:min(100%,480px);font-size:1.25rem;padding:16px}
-@keyframes sobe-barra{from{transform:translateY(100%)}to{transform:none}}
-body:has(.barra-dados) #app{padding-bottom:96px}
-body:has(.barra-dados) .toast{bottom:100px}
 .toast{pointer-events:none}
-body:has(.barra-dados) .toast:not(.mostrar){transform:translate(-50%,calc(100% + 140px))}
 
 /* celular: o aviso de aluguel ocupa o centro do tabuleiro */
 @media (max-width:560px){
@@ -494,3 +488,63 @@ body:has(.barra-dados) .toast:not(.mostrar){transform:translate(-50%,calc(100% +
 .meus-bairros .obra-nome{color:var(--muted);font-weight:700}
 .guardadas{grid-column:1/-1;margin:2px 0 0;font-size:.8rem;font-weight:800;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .guardadas span{background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);border-radius:99px;padding:1px 8px}
+
+/* tabuleiro, e logo abaixo dele o que fazer agora */
+.o-que-fazer{scroll-margin:12px}
+.o-que-fazer>*{margin-bottom:16px}
+.o-que-fazer .vez-outro{background:var(--surface);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.btn.botao-dados{width:100%;margin-bottom:6px;animation:chama 1.8s ease-in-out infinite}
+@keyframes chama{50%{transform:scale(1.03);box-shadow:0 0 0 8px color-mix(in srgb,var(--brand-ink) 30%,transparent)}}
+.sua-vez{scroll-margin:12px}
+.tab-celular{padding:6px}
+.principal-tab{min-width:0}
+@media (max-width:560px){
+  main{padding:10px 6px 24px}
+  .tab-celular{padding:3px;border-radius:14px;margin-bottom:12px}
+  .topo{padding:8px 10px}
+  .rotulo-topo{display:none}
+  .status-jogador{margin-bottom:8px}
+  .sua-vez{padding:14px 12px}
+}
+.rotulo-topo{margin-left:4px}
+
+/* câmera: aproxima o tabuleiro e segue a ficha */
+.camera{position:relative;overflow:hidden;border-radius:20px;width:100%;max-width:min(100%,86vh);margin:0 auto;aspect-ratio:1;isolation:isolate}
+.camera .tabuleiro{max-width:none;transform-origin:0 0;transition:transform .34s cubic-bezier(.3,.7,.4,1);will-change:transform}
+body.telao .camera{max-width:min(100%,88vh)}
+.letreiro{position:absolute;left:8px;top:8px;z-index:5;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:5px 14px 5px 5px;border-radius:99px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);box-shadow:var(--shadow);font-size:clamp(.82rem,2.3vw,1.25rem);line-height:1.15;opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s;pointer-events:none}
+.letreiro small{display:block;color:var(--muted);font-weight:700;font-size:.8em}
+.letreiro .avatar.mini{width:clamp(28px,5vw,44px);height:clamp(28px,5vw,44px)}
+.camera.zoom .letreiro:not(:empty){opacity:1;transform:none}
+.btn-camera{position:absolute;right:8px;bottom:8px;z-index:5;border:0;border-radius:99px;padding:6px 12px;font-weight:800;font-size:.8rem;cursor:pointer;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);box-shadow:var(--shadow);opacity:.85}
+.btn-camera[aria-pressed=false]{opacity:.7}
+.camera:not(.zoom) .btn-camera{bottom:auto;top:calc(100% / 7 + 8px);right:calc(100% / 7 + 8px);font-size:.72rem;padding:4px 10px}
+
+/* obra nova crescendo e bairro recém-comprado */
+.casa.obra-nova,.casa.compra-nova{animation:pousou .5s ease calc(var(--ja,0ms) + 300ms) 3;z-index:3}
+.casa.obra-nova .obra-casa{transform-origin:50% 100%;animation:obra-cresce 1.1s cubic-bezier(.3,1.6,.5,1) calc(var(--ja,0ms) + 450ms) both}
+.casa.obra-nova .obra-casa.obra-antiga{animation:obra-some .5s ease calc(var(--ja,0ms) + 300ms) both}
+@keyframes obra-cresce{0%{transform:translateX(-50%) scale(.2,0);opacity:0}60%{transform:translateX(-50%) scale(1.08,1.12);opacity:1}100%{transform:translateX(-50%)}}
+@keyframes obra-some{0%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.7) translateY(10%)}}
+.casa.compra-nova .selo-dono{animation:carimbo .6s cubic-bezier(.3,1.6,.5,1) calc(var(--ja,0ms) + 350ms) both}
+@keyframes carimbo{0%{transform:scale(3.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.brilhos{position:absolute;inset:0;pointer-events:none;z-index:3}
+.brilhos i{position:absolute;font-style:normal;font-size:clamp(8px,24cqi,24px);line-height:1;animation:brilho 1.5s ease calc(var(--ja,0ms) + 600ms) both}
+.brilhos i:nth-child(1){left:6%;top:34%}
+.brilhos i:nth-child(2){left:40%;top:14%;animation-delay:calc(var(--ja,0ms) + 800ms)}
+.brilhos i:nth-child(3){right:6%;top:44%;animation-delay:calc(var(--ja,0ms) + 1000ms)}
+@keyframes brilho{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.35) rotate(15deg)}100%{opacity:0;transform:translateY(-40%) scale(.8)}}
+
+/* dinheiro voando */
+.voo{position:fixed;left:0;top:0;z-index:50;font-size:28px;line-height:1;pointer-events:none;will-change:transform}
+.valor-voo{font-weight:900;font-size:1.25rem;padding:3px 12px;border-radius:99px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;font-variant-numeric:tabular-nums}
+.valor-voo.perda{color:var(--hot);border:2px solid var(--hot)}
+.valor-voo.ganho{color:var(--ok);border:2px solid var(--ok)}
+.pulsa-perda{animation:pulsa-perda .9s ease}
+.pulsa-ganho{animation:pulsa-ganho .9s ease}
+@keyframes pulsa-perda{25%{background:color-mix(in srgb,var(--hot) 35%,var(--bg));transform:scale(1.06)}}
+@keyframes pulsa-ganho{25%{background:color-mix(in srgb,var(--ok) 35%,var(--bg));transform:scale(1.06)}}
+.camera.letreiro-embaixo .letreiro{top:auto;bottom:8px}
+.camera.letreiro-embaixo .btn-camera{bottom:auto;top:8px}
+.casa.obra-nova .obra-casa:not(.obra-antiga){opacity:1;height:72%}
+.casa.obra-nova .fichas{opacity:0;transition:opacity .3s}
