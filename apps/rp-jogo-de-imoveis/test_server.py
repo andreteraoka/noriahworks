@@ -114,13 +114,22 @@ class TestRegras(unittest.TestCase):
         self._rolar = server.rolar
         server.rolar = lambda: self.dados.pop(0)
         self.sala["baralho"] = []
+        server.DUPLA_JOGA_DE_NOVO = False  # os testes usam dados iguais; a regra da dupla tem teste próprio
 
     def tearDown(self):
         server.rolar = self._rolar
+        server.DUPLA_JOGA_DE_NOVO = True
 
     def lance(self, jogador, d1, d2):
         self.dados.append((d1, d2))
         server.jogar_dados(self.sala, jogador)
+
+    def test_sem_dinheiro_para_comprar(self):
+        self.ana["dinheiro"] = 10
+        self.lance(self.ana, 1, 1)  # Jardim Nazaré (casa 2), mais caro que R$ 10
+        self.assertEqual(self.sala["etapa"], "rolar")
+        self.assertEqual(self.sala["lance"]["resultado"]["tipo"], "sem_dinheiro")
+        self.assertEqual(self.sala["lance"]["resultado"]["bairro"], "jardim-nazare")
 
     def test_compra_aluguel_e_grupo(self):
         self.lance(self.ana, 1, 1)  # Jardim Nazaré (casa 2)
@@ -131,8 +140,11 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(self.ana["dinheiro"], INICIAL - B["jardim-nazare"]["preco"])
         self.assertEqual(self.sala["imoveis"]["jardim-nazare"], {"dono": 1, "nivel": 0})
         # Bia cai no bairro da Ana e paga o aluguel.
+        self.assertIsNone(self.sala["lance"]["resultado"])
         self.lance(self.bia, 1, 1)
         aluguel = B["jardim-nazare"]["aluguel"]
+        # O lance conta o aluguel, para a tela mostrar quem pagou a quem depois da caminhada.
+        self.assertEqual(self.sala["lance"]["resultado"], {"tipo": "aluguel", "valor": aluguel, "dono": 1, "bairro": "jardim-nazare"})
         self.assertEqual(self.bia["dinheiro"], INICIAL - aluguel)
         self.assertEqual(self.ana["dinheiro"], INICIAL - B["jardim-nazare"]["preco"] + aluguel)
         # Grupo completo: aluguel em dobro (valores de tabela; a notícia da rodada 2 já saiu).
@@ -184,6 +196,10 @@ class TestRegras(unittest.TestCase):
         self.lance(self.ana, 2, 2)  # vai para a casa 2
         self.assertEqual(self.ana["posicao"], 2)
         self.assertEqual(self.ana["dinheiro"], INICIAL + server.REGRAS["salario"])
+        self.assertTrue(self.sala["lance"]["salario"])
+        server.decidir(self.sala, self.ana, False)
+        self.lance(self.bia, 1, 2)
+        self.assertFalse(self.sala["lance"]["salario"])
 
     def test_noticia_muda_valor_e_aluguel(self):
         self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 0}
@@ -209,8 +225,116 @@ class TestRegras(unittest.TestCase):
         self.lance(self.bia, 4, 4)  # casa 8: IPTU sem imóveis
         self.assertEqual(self.bia["dinheiro"], INICIAL)
         self.ana["posicao"] = 4
-        self.lance(self.ana, 2, 2)  # IPTU: 20 por bairro + 10 por melhoria
+        self.lance(self.ana, 2, 2)  # IPTU: escolhe como pagar
+        self.assertEqual(self.sala["etapa"], "iptu")
+        opcoes = self.sala["pendente"]["opcoes"]
+        self.assertEqual(opcoes["imovel"], 40)  # 20 por bairro + 10 por melhoria
+        self.assertEqual(opcoes["percentual"], round(server.patrimonio(self.sala, self.ana) / 10))
+        self.assertEqual(opcoes["recurso"], 80)
+        with self.assertRaises(server.ErroJogo):
+            server.decidir_iptu(self.sala, self.ana, "nada")
+        server.decidir_iptu(self.sala, self.ana, "imovel")
         self.assertEqual(self.ana["dinheiro"], INICIAL - 20 - 40)
+        self.assertEqual(self.sala["lance"]["resultado"], {"tipo": "iptu", "valor": 40, "opcao": "imovel"})
+        self.assertEqual(self.sala["pote"], 40)  # o IPTU fica na Represa
+        self.assertEqual(server.da_vez(self.sala), self.bia)
+
+    def test_iptu_recurso_isencao_e_represa(self):
+        self.sala["imoveis"]["centro"] = {"dono": 1, "nivel": 0}
+        sorte = server.sorte.random
+        try:
+            server.sorte.random = lambda: 0.1  # ganha o recurso
+            self.lance(self.ana, 4, 4)
+            server.decidir_iptu(self.sala, self.ana, "recurso")
+            self.assertEqual((self.ana["dinheiro"], self.sala["pote"]), (INICIAL, 0))
+            self.lance(self.bia, 6, 6)  # Represa vazia
+            self.ana["posicao"] = 0
+            server.sorte.random = lambda: 0.9  # perde o recurso: paga o dobro
+            self.lance(self.ana, 4, 4)
+            server.decidir_iptu(self.sala, self.ana, "recurso")
+            self.assertEqual((self.ana["dinheiro"], self.sala["pote"]), (INICIAL - 40, 40))
+        finally:
+            server.sorte.random = sorte
+        # Bia para na Represa e leva o pote.
+        self.bia["posicao"] = 0
+        self.lance(self.bia, 6, 6)
+        self.assertEqual((self.bia["dinheiro"], self.sala["pote"]), (INICIAL + 40, 0))
+        self.assertEqual(self.sala["lance"]["resultado"], {"tipo": "pote", "valor": 40})
+        # Isenção guardada: não paga e nem escolhe.
+        self.ana["cartas"] = ["isencao_iptu"]
+        self.ana["posicao"] = 0
+        self.lance(self.ana, 4, 4)
+        self.assertEqual((self.ana["dinheiro"], self.ana["cartas"], self.sala["etapa"]), (INICIAL - 40, [], "rolar"))
+        self.assertEqual(self.sala["lance"]["resultado"]["tipo"], "isencao")
+
+    def test_dados_iguais_jogam_de_novo_uma_vez(self):
+        server.DUPLA_JOGA_DE_NOVO = True
+        self.lance(self.ana, 6, 6)  # Represa
+        self.assertTrue(self.sala["lance"]["dupla"])
+        self.assertEqual(server.da_vez(self.sala), self.ana)
+        self.lance(self.ana, 3, 3)  # segunda dupla na mesma vez: não joga de novo
+        self.assertFalse(self.sala["lance"]["dupla"])
+        server.decidir(self.sala, self.ana, False)  # casa 18 à venda
+        self.assertEqual(server.da_vez(self.sala), self.bia)
+        self.lance(self.bia, 1, 1)  # a Bia tem a sua própria dupla
+        server.decidir(self.sala, self.bia, False)
+        self.assertEqual(server.da_vez(self.sala), self.bia)
+        self.lance(self.bia, 1, 2)
+        server.decidir(self.sala, self.bia, False)
+        self.assertEqual(server.da_vez(self.sala), self.ana)
+
+    def vez_da_bia(self):
+        """A Bia passa a vez sem mexer em nada: cai no Parque Nova Esperança, à venda, e não compra."""
+        self.bia["posicao"] = 0
+        self.lance(self.bia, 1, 2)
+        server.decidir(self.sala, self.bia, False)
+
+    def carta(self, cid):
+        self.sala["cartas"] = [cid]
+        self.ana["posicao"] = 12  # Represa: 2 + 2 leva ao Imprevisto (casa 16)
+        self.lance(self.ana, 2, 2)
+
+    def test_cartas_de_imprevisto(self):
+        self.assertEqual(server.TABULEIRO[16], "imprevisto")
+        self.carta("c01")  # aniversário: 30 de cada jogador
+        self.assertEqual((self.ana["dinheiro"], self.bia["dinheiro"]), (INICIAL + 30, INICIAL - 30))
+        self.assertTrue(self.sala["noticia"]["carta"])
+        self.vez_da_bia()
+        self.carta("c03")  # carona até a Saída: recebe o salário
+        self.assertEqual((self.ana["posicao"], self.ana["dinheiro"]), (0, INICIAL + 30 + server.REGRAS["salario"]))
+        self.assertEqual(self.sala["lance"]["carta_passos"], 8)
+        self.vez_da_bia()
+        self.sala["imoveis"]["jardim-yolanda"] = {"dono": 2, "nivel": 0}
+        antes = self.ana["dinheiro"]
+        self.carta("c05")  # volta 3 casas: Jardim Yolanda, da Bia → paga aluguel
+        self.assertEqual(self.ana["posicao"], 13)
+        self.assertEqual(self.ana["dinheiro"], antes - server.aluguel(self.sala, "jardim-yolanda"))
+        self.assertEqual(self.sala["lance"]["resultado"]["tipo"], "aluguel")
+        self.vez_da_bia()
+        self.carta("c07")  # guarda o vale-aluguel
+        self.assertEqual(self.ana["cartas"], ["vale_aluguel"])
+        self.vez_da_bia()
+        antes = self.ana["dinheiro"]
+        self.carta("c05")  # cai de novo no Jardim Yolanda: usa o vale
+        self.assertEqual((self.ana["dinheiro"], self.ana["cartas"]), (antes, []))
+        self.assertEqual(self.sala["lance"]["resultado"]["tipo"], "vale")
+        self.vez_da_bia()
+        self.sala["imoveis"]["centro"] = {"dono": 1, "nivel": 2}
+        antes = self.ana["dinheiro"]
+        self.carta("c10")  # reforma: 25 por melhoria e 10 por bairro
+        self.assertEqual(self.ana["dinheiro"], antes - 2 * 25 - 10)
+        self.vez_da_bia()
+        antes = self.ana["dinheiro"]
+        self.carta("c11")  # multa: vai para a Represa
+        self.assertEqual((self.ana["dinheiro"], self.sala["pote"]), (antes - 60, 60))
+        self.vez_da_bia()
+        self.carta("c16")  # mutirão: melhoria grátis no Centro
+        self.assertEqual(self.sala["imoveis"]["centro"]["nivel"], 3)
+        self.vez_da_bia()
+        self.carta("c04")  # vai para a Represa e leva o pote
+        self.assertEqual((self.ana["posicao"], self.sala["pote"]), (12, 0))
+        self.assertEqual(self.sala["lance"]["resultado"], {"tipo": "pote", "valor": 60})
+        self.assertEqual(server.da_vez(self.sala), self.bia)
 
     def test_divida_vende_bairros_e_ninguem_sai(self):
         self.sala["imoveis"]["eco-village"] = {"dono": 2, "nivel": 3}
@@ -330,11 +454,13 @@ class TestHTTP(Base):
                          ["catedral", "represa", "cristo", "ponte", "estacao", "rodoviaria", "teixeirao"])
         self.assertTrue(all(lugar["nome"] and lugar["local"] and lugar["texto"] and lugar["fontes"] for lugar in dados["lugares"]))
         for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/sons/tema.mp3",
+                        *(f"/sons/dados-{n}.mp3" for n in (1, 2, 3)), *(f"/sons/passo-{n}.mp3" for n in range(4)),
+                        *(f"/construcoes/{t}-{n}.webp" for t in ("casas", "comercio", "predios", "escola", "hospital") for n in (1, 2, 3)),
                         *(f"/lugares/{lugar['id']}.webp" for lugar in dados["lugares"]),
                         *(f"/personagens/{p}{sufixo}.webp" for p in server.PERSONAGENS for sufixo in ("", "-rosto"))):
             with urllib.request.urlopen(self.url + "/rp-jogo-de-imoveis" + caminho) as resposta:
                 self.assertEqual(resposta.status, 200)
-        for caminho in ("/cidade/rio-preto.json", "/cidade/lugares.json", "/server.py", "/../server.py", "/dados/salas.json"):
+        for caminho in ("/cidade/rio-preto.json", "/cidade/lugares.json", "/server.py", "/../server.py", "/dados/salas.json", "/gerar_construcoes.py"):
             with self.assertRaises(urllib.error.HTTPError):
                 urllib.request.urlopen(self.url + caminho)
 
@@ -349,6 +475,8 @@ class TestHTTP(Base):
         status, estado = self.org("iniciar")
         self.assertEqual((status, estado["fase"], estado["rodada"]), (200, "jogando", 1))
         server.rolar = lambda: (1, 1)
+        server.DUPLA_JOGA_DE_NOVO = False
+        self.addCleanup(setattr, server, "DUPLA_JOGA_DE_NOVO", True)
         quem = {j["id"]: (0 if j["organizador"] else 1) for j in estado["jogadores"]}
         primeiro = quem[estado["vez"]]
         status, erro = self.jogar(1 - primeiro, "rolar")

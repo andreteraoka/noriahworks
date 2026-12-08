@@ -97,7 +97,7 @@ label.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:v
 /* organizador */
 .org-titulo{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
 .org-titulo h1{margin:0}
-.org-grade{display:grid;gap:0 16px;grid-template-columns:1fr}
+.org-grade{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){
   .org-grade.espera{grid-template-columns:1fr 1fr}
   .org-grade.espera .convite{grid-row:span 2}
@@ -246,7 +246,7 @@ body.telao .qr{width:min(100%,360px)}
 .escolhas input{width:20px;height:20px;accent-color:var(--brand);flex:none}
 .detalhe-caixa{max-width:380px;text-align:left;border-top:10px solid var(--grupo,var(--brand))}
 .detalhe-caixa h2{margin-bottom:4px}
-.org-grade.imoveis{grid-template-columns:1fr}
+.org-grade.imoveis{grid-template-columns:minmax(0,1fr)}
 @media (min-width:980px){.org-grade.imoveis{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);align-items:start}}
 .lado{display:flex;flex-direction:column}
 body.telao .tabuleiro{max-width:min(100%,88vh)}
@@ -262,8 +262,6 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 .tabuleiro{background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 30%,var(--line)),var(--line));padding:5px;gap:4px;border-radius:20px;box-shadow:0 18px 40px -22px rgba(10,20,50,.55)}
 .casa{border-radius:9px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
 .casa .faixa{background:linear-gradient(180deg,color-mix(in srgb,var(--grupo) 80%,#fff),var(--grupo))}
-.casa.passo{animation:rastro .5s ease var(--atraso,0s) both}
-@keyframes rastro{0%{filter:none}40%{filter:brightness(1.25) saturate(1.3);box-shadow:inset 0 0 0 3px var(--brand)}100%{filter:none}}
 .rotulo{font-weight:700;font-size:.95rem;margin:4px 0 -4px}
 
 /* ---------- personagens */
@@ -292,7 +290,6 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 .casa .fichas .ficha{width:clamp(15px,38cqi,40px);height:clamp(15px,38cqi,40px);border-width:2px;border-color:#fff;margin:0 -3px;background:var(--cor)}
 .casa .fichas.muitas .ficha{width:clamp(12px,28cqi,30px);height:clamp(12px,28cqi,30px)}
 .casa:has(.fichas) .preco-casa,.casa:has(.fichas) .niveis{opacity:.35}
-.ficha.pulou{animation:pula .6s cubic-bezier(.3,1.6,.6,1) var(--atraso,0s) both}
 @keyframes pula{0%{transform:translateY(-120%) scale(.6);opacity:0}60%{transform:translateY(8%) scale(1.1);opacity:1}100%{transform:none}}
 
 /* centro do tabuleiro com o álbum de Rio Preto ao fundo */
@@ -367,3 +364,243 @@ body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(-
 .casa.especial:has(.fichas){padding-top:12%}
 .casa.especial:has(.fichas) .icone-casa{font-size:clamp(8px,18cqi,18px)}
 .casa:not(.especial):has(.fichas) .nome-casa{margin-top:26%}
+
+/* dono de cada bairro: rosto no canto e estrela quando a região é toda de uma pessoa */
+.casa .selo-dono{position:absolute;top:1px;left:1px;width:clamp(11px,30cqi,30px);height:clamp(11px,30cqi,30px);border-width:2px;border-color:var(--dono);z-index:1}
+.casa .faixa .estrela{position:absolute;right:2px;top:50%;transform:translateY(-50%);color:#fff;font-size:clamp(7px,18cqi,18px);line-height:1;text-shadow:0 0 3px rgba(0,0,0,.6)}
+.casa.regiao-completa.comprada{box-shadow:inset 0 0 0 4px var(--dono),0 0 0 2px var(--ouro)}
+.casa.comprada .nome-casa{margin-top:20%}
+
+/* caminhada da ficha */
+.casa .fichas .ficha{position:relative;z-index:2}
+.ficha.andou{animation:passo-ficha .3s cubic-bezier(.3,1.7,.6,1)}
+@keyframes passo-ficha{0%{transform:translateY(-60%) scale(1.25)}100%{transform:none}}
+.casa.pisou{animation:pisou .45s ease}
+@keyframes pisou{0%{box-shadow:inset 0 0 0 4px var(--brand);filter:brightness(1.2)}100%{filter:none}}
+.casa.pousou{animation:pousou .5s ease 3}
+@keyframes pousou{50%{transform:scale(1.08);z-index:3;box-shadow:0 0 0 4px var(--ouro),var(--shadow)}}
+
+/* dados com o nome de quem jogou */
+.lance{display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .4s}
+.lance.antigo{opacity:.45;transform:scale(.85)}
+.lance.antigo .dados .dado{box-shadow:none}
+.quem-jogou{display:flex;align-items:center;gap:6px;margin:0;font-weight:800;font-size:clamp(.72rem,1.6vw,1.05rem);background:color-mix(in srgb,var(--surface) 85%,transparent);padding:3px 12px 3px 4px;border-radius:99px;text-align:left;line-height:1.15}
+.quem-jogou small{display:block;font-weight:700;color:var(--muted);font-size:.85em}
+.quem-jogou .avatar.mini{width:clamp(20px,3vw,30px);height:clamp(20px,3vw,30px)}
+
+/* aviso de aluguel e IPTU na chegada */
+.resultado{background:var(--surface);border-radius:16px;padding:clamp(6px,1.2vw,14px) clamp(10px,2vw,22px);box-shadow:var(--shadow);border:3px solid var(--hot);text-align:center;max-width:520px}
+.resultado-titulo{margin:0;font-weight:900;color:var(--hot);text-transform:uppercase;letter-spacing:.08em;font-size:clamp(.75rem,1.8vw,1.2rem)}
+.resultado-troca{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,16px)}
+.resultado-troca .avatar.grande{width:clamp(30px,5vw,64px);height:clamp(30px,5vw,64px)}
+.resultado-valor{font-size:clamp(1.1rem,3.6vw,2.6rem);font-weight:900;font-variant-numeric:tabular-nums;color:var(--hot);letter-spacing:-.02em}
+.resultado-texto{margin:2px 0 0;font-weight:700;color:var(--muted);font-size:clamp(.7rem,1.5vw,1rem)}
+.resultado.estouro{animation:estouro 3.2s ease var(--ja,0s) both}
+@keyframes estouro{0%{transform:scale(.3) rotate(-6deg);opacity:0}12%{transform:scale(1.25) rotate(2deg);opacity:1}20%{transform:scale(1.15)}24%{transform:scale(1.2) rotate(-1deg)}80%{transform:scale(1.15)}100%{transform:none}}
+.centro-tab.com-estouro .resultado{z-index:2}
+
+/* painel das regiões */
+.lista-regioes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lista-regioes li{border-left:8px solid var(--grupo);background:var(--bg);border-radius:12px;padding:8px 10px}
+.lista-regioes li.completa{box-shadow:inset 0 0 0 2px var(--ouro)}
+.regiao-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+.regiao-cab small{color:var(--muted);font-weight:700}
+.lista-regioes li.completa .regiao-cab small{color:var(--ink)}
+.regiao-bairros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.regiao-bairro{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border-radius:10px;padding:6px 4px;line-height:1.1;min-width:0;text-align:center}
+.regiao-bairro.vendido{box-shadow:inset 0 0 0 2px var(--dono)}
+.regiao-nome{font-weight:800;font-size:.8rem;overflow-wrap:anywhere}
+.regiao-bairro small{color:var(--muted);font-size:.72rem;font-weight:700}
+
+/* celular: situação, tabuleiro, o que fazer e o botão dos dados no rodapé */
+.status-jogador{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;background:var(--surface);border-radius:var(--radius);padding:8px 10px;margin-bottom:12px;box-shadow:var(--shadow)}
+.status-jogador.minha{background:var(--brand);color:var(--brand-ink)}
+.status-jogador .avatar.grande{width:44px;height:44px;border-width:3px}
+.status-vez strong{display:block;font-size:1.05rem;line-height:1.1}
+.status-vez small{opacity:.75;font-weight:700;font-size:.75rem}
+.status-jogador .cifra{padding:4px 8px;border-radius:10px;text-align:right}
+.status-jogador .cifra strong{font-size:1rem}
+.status-jogador .cifra small{font-size:.62rem}
+.status-jogador.minha .cifra{background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink)}
+@media (max-width:420px){.status-jogador{grid-template-columns:auto 1fr auto}.status-jogador .cifra.patrimonio{display:none}}
+.tab-celular{padding:8px}
+.nesta-rodada{text-align:left}
+.nesta-rodada h2{font-size:1.2rem;margin-bottom:8px}
+.nesta-rodada .acoes{margin-top:10px}
+.nesta-rodada .nota{margin:8px 0 0}
+.sua-vez.nesta-rodada .nota{color:inherit;opacity:.85}
+.sua-vez.andando p{margin:0}
+.toast{pointer-events:none}
+
+/* celular: o aviso de aluguel ocupa o centro do tabuleiro */
+@media (max-width:560px){
+  .centro-tab:has(.resultado) .rodada,.centro-tab:has(.resultado) .postal .legenda,.centro-tab:has(.resultado) .lance .dados{display:none}
+  .centro-tab:has(.resultado) .vez-de .avatar.grande{width:34px;height:34px;border-width:3px}
+  .resultado{padding:6px 10px;border-width:2px}
+  .resultado-texto{font-size:.68rem}
+}
+.obras details summary{cursor:pointer;font-weight:700;margin-top:6px}
+
+/* construções: o desenho cresce a cada melhoria, com bolinhas na cor do dono */
+.casa.construida{justify-content:flex-start}
+.casa .obra-casa{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);height:54%;width:auto;max-width:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));z-index:0}
+.casa.nivel-2 .obra-casa{height:62%}
+.casa.nivel-3 .obra-casa{height:70%}
+.casa.construida .nome-casa,.casa.construida .preco-casa{position:relative;z-index:1}
+.casa.construida .nome-casa{margin-top:24%}
+.casa.construida .preco-casa{background:color-mix(in srgb,var(--surface) 80%,transparent);border-radius:99px;padding:0 4px}
+.casa .niveis{position:absolute;right:3px;bottom:3px;display:flex;gap:2px;z-index:1}
+.casa .niveis i{width:clamp(4px,9cqi,10px);height:clamp(4px,9cqi,10px);border-radius:50%;background:rgba(0,0,0,.18);border:1px solid #fff}
+.casa .niveis i.feito{background:var(--dono)}
+.casa:has(.fichas) .obra-casa{opacity:.55}
+.casa .pote{font-weight:900;font-size:clamp(6px,13cqi,13px);color:var(--ok);background:color-mix(in srgb,var(--surface) 85%,transparent);border-radius:99px;padding:0 4px;margin-top:1px}
+.casa.carta{background:color-mix(in srgb,#8e44ad 14%,var(--surface))}
+
+/* carta de Imprevisto e avisos bons */
+.cartao-noticia.carta{border-left-color:#8e44ad;background:color-mix(in srgb,#8e44ad 8%,var(--surface))}
+.cartao-noticia.carta .etiqueta{color:#8e44ad}
+.resultado.bom{border-color:var(--ok)}
+.resultado.bom .resultado-titulo,.resultado.bom .resultado-valor{color:var(--ok)}
+
+/* IPTU: três opções */
+.opcoes-iptu{display:grid;gap:8px;margin:6px 0 10px}
+.sua-vez .btn.opcao-iptu{width:100%;border-radius:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:10px 14px;text-align:left;line-height:1.2}
+.opcao-iptu strong{font-size:1.02rem}
+.opcao-iptu .valor{font-weight:900;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.opcao-iptu small{grid-column:1/-1;color:var(--muted);font-weight:600}
+.sua-vez.iptu .nota{color:inherit;opacity:.85;margin:0}
+
+/* evolução do bairro (detalhe da casa) e obra oferecida */
+.evolucao{margin:10px 0}
+.evolucao ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.evolucao li{background:var(--bg);border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;opacity:.55}
+.evolucao li.feita{opacity:.85}
+.evolucao li.atual{opacity:1;box-shadow:inset 0 0 0 3px var(--dono,var(--brand));background:color-mix(in srgb,var(--dono,var(--brand)) 12%,var(--surface))}
+.evolucao .obra-img{width:100%;max-width:96px;height:auto;aspect-ratio:1;object-fit:contain}
+.evolucao strong{font-size:.8rem}
+.evolucao small{font-size:.72rem;color:var(--muted);font-weight:700}
+.obra-proxima{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.obra-proxima img{width:84px;height:84px;object-fit:contain}
+.obra-proxima .obra-antes{width:56px;height:56px;opacity:.7}
+.obra-proxima small{flex-basis:100%;text-align:center;font-weight:800}
+.meus-bairros li.com-obra{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.meus-bairros li.com-obra .obra-mini{grid-row:1/3;width:48px;height:48px;object-fit:contain}
+.meus-bairros .obra-nome{color:var(--muted);font-weight:700}
+.guardadas{grid-column:1/-1;margin:2px 0 0;font-size:.8rem;font-weight:800;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.guardadas span{background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);border-radius:99px;padding:1px 8px}
+
+/* tabuleiro, e logo abaixo dele o que fazer agora */
+.o-que-fazer{scroll-margin:12px}
+.o-que-fazer>*{margin-bottom:16px}
+.o-que-fazer .vez-outro{background:var(--surface);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.btn.botao-dados{width:100%;margin-bottom:6px;animation:chama 1.8s ease-in-out infinite}
+@keyframes chama{50%{transform:scale(1.03);box-shadow:0 0 0 8px color-mix(in srgb,var(--brand-ink) 30%,transparent)}}
+.sua-vez{scroll-margin:12px}
+.tab-celular{padding:6px}
+.principal-tab{min-width:0}
+@media (max-width:560px){
+  main{padding:10px 6px 24px}
+  .tab-celular{padding:3px;border-radius:14px;margin-bottom:12px}
+  .topo{padding:8px 10px}
+  .rotulo-topo{display:none}
+  .status-jogador{margin-bottom:8px}
+  .sua-vez{padding:14px 12px}
+}
+.rotulo-topo{margin-left:4px}
+
+/* câmera: aproxima o tabuleiro e segue a ficha */
+.camera{position:relative;overflow:hidden;border-radius:20px;width:100%;max-width:min(100%,86vh);margin:0 auto;aspect-ratio:1;isolation:isolate}
+.camera .tabuleiro{max-width:none;transform-origin:0 0;transition:transform .34s cubic-bezier(.3,.7,.4,1);will-change:transform}
+body.telao .camera{max-width:min(100%,88vh)}
+.letreiro{position:absolute;left:8px;top:8px;z-index:5;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:5px 14px 5px 5px;border-radius:99px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);box-shadow:var(--shadow);font-size:clamp(.82rem,2.3vw,1.25rem);line-height:1.15;opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .25s;pointer-events:none}
+.letreiro small{display:block;color:var(--muted);font-weight:700;font-size:.8em}
+.letreiro .avatar.mini{width:clamp(28px,5vw,44px);height:clamp(28px,5vw,44px)}
+.camera.zoom .letreiro:not(:empty){opacity:1;transform:none}
+.btn-camera{position:absolute;right:8px;bottom:8px;z-index:5;border:0;border-radius:99px;padding:6px 12px;font-weight:800;font-size:.8rem;cursor:pointer;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);box-shadow:var(--shadow);opacity:.85}
+.btn-camera[aria-pressed=false]{opacity:.7}
+.camera:not(.zoom) .btn-camera{bottom:auto;top:calc(100% / 7 + 8px);right:calc(100% / 7 + 8px);font-size:.72rem;padding:4px 10px}
+
+/* obra nova crescendo e bairro recém-comprado */
+.casa.obra-nova,.casa.compra-nova{animation:pousou .5s ease calc(var(--ja,0ms) + 300ms) 3;z-index:3}
+.casa.obra-nova .obra-casa{transform-origin:50% 100%;animation:obra-cresce 1.1s cubic-bezier(.3,1.6,.5,1) calc(var(--ja,0ms) + 450ms) both}
+.casa.obra-nova .obra-casa.obra-antiga{animation:obra-some .5s ease calc(var(--ja,0ms) + 300ms) both}
+@keyframes obra-cresce{0%{transform:translateX(-50%) scale(.2,0);opacity:0}60%{transform:translateX(-50%) scale(1.08,1.12);opacity:1}100%{transform:translateX(-50%)}}
+@keyframes obra-some{0%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.7) translateY(10%)}}
+.casa.compra-nova .selo-dono{animation:carimbo .6s cubic-bezier(.3,1.6,.5,1) calc(var(--ja,0ms) + 350ms) both}
+@keyframes carimbo{0%{transform:scale(3.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.brilhos{position:absolute;inset:0;pointer-events:none;z-index:3}
+.brilhos i{position:absolute;font-style:normal;font-size:clamp(8px,24cqi,24px);line-height:1;animation:brilho 1.5s ease calc(var(--ja,0ms) + 600ms) both}
+.brilhos i:nth-child(1){left:6%;top:34%}
+.brilhos i:nth-child(2){left:40%;top:14%;animation-delay:calc(var(--ja,0ms) + 800ms)}
+.brilhos i:nth-child(3){right:6%;top:44%;animation-delay:calc(var(--ja,0ms) + 1000ms)}
+@keyframes brilho{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.35) rotate(15deg)}100%{opacity:0;transform:translateY(-40%) scale(.8)}}
+
+/* dinheiro voando */
+.voo{position:fixed;left:0;top:0;z-index:50;font-size:28px;line-height:1;pointer-events:none;will-change:transform}
+.valor-voo{font-weight:900;font-size:1.25rem;padding:3px 12px;border-radius:99px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;font-variant-numeric:tabular-nums}
+.valor-voo.perda{color:var(--hot);border:2px solid var(--hot)}
+.valor-voo.ganho{color:var(--ok);border:2px solid var(--ok)}
+.pulsa-perda{animation:pulsa-perda .9s ease}
+.pulsa-ganho{animation:pulsa-ganho .9s ease}
+@keyframes pulsa-perda{25%{background:color-mix(in srgb,var(--hot) 35%,var(--bg));transform:scale(1.06)}}
+@keyframes pulsa-ganho{25%{background:color-mix(in srgb,var(--ok) 35%,var(--bg));transform:scale(1.06)}}
+.camera.letreiro-embaixo .letreiro{top:auto;bottom:8px}
+.camera.letreiro-embaixo .btn-camera{bottom:auto;top:8px}
+.casa.obra-nova .obra-casa:not(.obra-antiga){opacity:1;height:72%}
+.casa.obra-nova .fichas{opacity:0;transition:opacity .3s}
+
+/* ficha em bairro com construção: vai para o canto esquerdo, menor, e a obra fica inteira à direita */
+.casa.construida .fichas{left:2px;right:auto;bottom:3%;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:1px}
+.casa.construida .fichas .ficha{width:clamp(11px,28cqi,30px);height:clamp(11px,28cqi,30px);margin:0}
+.casa.construida .fichas.muitas{flex-direction:row;flex-wrap:wrap;max-width:46%}
+.casa.construida .fichas.muitas .ficha{width:clamp(9px,20cqi,22px);height:clamp(9px,20cqi,22px)}
+.casa.construida:has(.fichas) .obra-casa{left:64%;height:50%;max-width:70%;opacity:1}
+
+/* ---------- ajustes da avaliação de UX (crianças) ---------- */
+/* P2: no zoom, o centro do tabuleiro não aparece em pedaços; a casa de destino pulsa */
+.camera .centro-tab>*:not(.postal){transition:opacity .25s}
+.camera.zoom .centro-tab>*:not(.postal){opacity:0}
+.casa.destino{z-index:2;animation:destino 1s ease-in-out infinite}
+.casa.destino::after{content:"📍";position:absolute;top:22%;right:2px;font-size:clamp(9px,26cqi,26px);line-height:1;z-index:4;animation:pula .6s ease both}
+@keyframes destino{50%{box-shadow:inset 0 0 0 3px var(--ouro),0 0 0 3px var(--ouro)}}
+/* P1: celular pequeno */
+.andando-linha{background:var(--brand);color:var(--brand-ink);font-weight:800;text-align:center;border-radius:var(--radius);padding:10px 14px;margin:0 0 16px;box-shadow:var(--shadow)}
+.obras>summary{cursor:pointer;font-weight:800;padding:8px 0;list-style-position:inside}
+.obras ul{margin-top:6px}
+.sua-vez .btn.obra{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.btn.obra .obra-botao{grid-row:1/3;width:44px;height:44px;object-fit:contain}
+.nesta-rodada.sua-vez{padding-top:12px}
+/* P8: controle da câmera fora das casas */
+.tab-camera{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tab-camera .btn-camera{position:static;opacity:1;font-size:.8rem;padding:4px 12px;background:var(--bg);box-shadow:none;border:1px solid var(--line);color:var(--muted);align-self:flex-end}
+.tab-camera .btn-camera[aria-pressed=true]{color:var(--brand);border-color:var(--brand)}
+/* P9: aviso compacto depois da chegada */
+.resultado.compacto{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;padding:4px 12px;border-width:2px;max-width:94%}
+.resultado.compacto .resultado-titulo{font-size:clamp(.65rem,1.3vw,.9rem)}
+.resultado.compacto .resultado-troca .avatar,.resultado.compacto .resultado-valor span{display:none}
+.resultado.compacto .resultado-valor{font-size:clamp(.8rem,1.8vw,1.2rem)}
+.resultado.compacto .resultado-texto{flex-basis:100%;margin:0;font-size:clamp(.62rem,1.2vw,.85rem)}
+/* P6: letras maiores nas casas; preço não desbota; aluguel com 💰 só quando dá para ler */
+.casa .nome-casa{font-size:clamp(8px,16cqi,17px);overflow-wrap:anywhere;hyphens:auto;line-height:1}
+.casa .preco-casa{font-size:clamp(7px,13.5cqi,14px)}
+.casa:has(.fichas) .preco-casa{opacity:1}
+@media (max-width:560px){.camera:not(.zoom) .casa .aluguel-casa{display:none}}
+.casa .niveis{background:rgba(255,255,255,.85);border-radius:99px;padding:1px 2px}
+/* P12: o que se ganha com a compra */
+.ganho-compra{font-weight:800;color:var(--ok);margin:4px 0 8px}
+.futuras-obras small{font-weight:700;color:var(--muted)}
+.futuras-obras>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 8px}
+.futuras-obras figure{margin:0;text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);line-height:1.1}
+.obra-futura{width:100%;max-width:64px;height:auto;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
+/* P10: selo de mais barato bem visível */
+.mais-barato{display:inline-block;font-size:.78rem;font-weight:900;background:var(--ok);color:#fff;border-radius:99px;padding:1px 8px;vertical-align:1px}
+/* P14: nomes inteiros no placar do celular */
+.placar .nome{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:420px){.placar li{grid-template-columns:2em minmax(0,1fr) auto;gap:6px}.placar .pts{font-size:.92rem}.placar .pts small{font-size:.7rem}}
+/* segunda avaliação de UX */
+.casa.dono-aqui .selo-dono{display:none}
+.camera.zoom .postal .legenda{opacity:0}
+.casa .aluguel-casa{white-space:nowrap;position:relative;z-index:2;background:color-mix(in srgb,var(--surface) 85%,transparent);border-radius:99px;padding:0 3px;font-size:clamp(6px,12cqi,13px);letter-spacing:-.03em}
+.casa .niveis i{width:clamp(5px,11cqi,12px);height:clamp(5px,11cqi,12px)}
+.o-que-fazer .botao-dados{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6}
+@media (max-width:560px){.centro-tab .cartao-noticia.carta p{display:block}}

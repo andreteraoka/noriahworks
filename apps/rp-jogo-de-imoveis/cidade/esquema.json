@@ -136,6 +136,17 @@
      "descricao": {
       "type": "string",
       "description": "Uma frase sobre o bairro."
+     },
+     "construcao": {
+      "type": "string",
+      "enum": [
+       "casas",
+       "comercio",
+       "predios",
+       "escola",
+       "hospital"
+      ],
+      "description": "Desenho das melhorias do bairro: casas, comércio, prédios comerciais, escola ou hospital."
      }
     },
     "required": [
@@ -146,7 +157,8 @@
      "preco",
      "aluguel",
      "melhoria",
-     "descricao"
+     "descricao",
+     "construcao"
     ]
    }
   },
@@ -168,7 +180,8 @@
        "inicio",
        "noticia",
        "imposto",
-       "descanso"
+       "descanso",
+       "carta"
       ]
      },
      "nome": {
@@ -273,6 +286,79 @@
      "efeito"
     ]
    }
+  },
+  "cartas": {
+   "type": "array",
+   "description": "Cartas da casa de Imprevisto (sorte ou azar).",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "titulo": {
+      "type": "string"
+     },
+     "texto": {
+      "type": "string"
+     },
+     "acao": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "tipo": {
+        "type": "string",
+        "enum": [
+         "dinheiro",
+         "multa",
+         "cada_jogador",
+         "andar",
+         "ir_para",
+         "reforma",
+         "guardar",
+         "obra_gratis"
+        ]
+       },
+       "valor": {
+        "type": "integer",
+        "description": "Dinheiro ou casas a andar; 0 quando não se aplica."
+       },
+       "casa": {
+        "type": "string",
+        "description": "id da casa para ir_para; vazio nos outros tipos."
+       },
+       "carta": {
+        "type": "string",
+        "enum": [
+         "",
+         "vale_aluguel",
+         "isencao_iptu"
+        ],
+        "description": "Carta guardada, para guardar."
+       },
+       "por_bairro": {
+        "type": "integer",
+        "description": "Valor por bairro na reforma; 0 nos outros tipos."
+       }
+      },
+      "required": [
+       "tipo",
+       "valor",
+       "casa",
+       "carta",
+       "por_bairro"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "titulo",
+     "texto",
+     "acao"
+    ]
+   }
   }
  },
  "required": [
@@ -285,6 +371,7 @@
   "bairros",
   "especiais",
   "tabuleiro",
-  "eventos"
+  "eventos",
+  "cartas"
  ]
 }

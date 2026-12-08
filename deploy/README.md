@@ -10,7 +10,7 @@ A configuração neste diretório prepara os aplicativos em uma porta local da V
 | Radar de IFs | `andreteraoka/dados-bcb-radar-ifs` | `dist/` da branch `main` |
 | Brincadeira dos Números | este repositório | `apps/brincadeira-dos-numeros/`, exportada da última revisão que alterou a pasta |
 | Roda de Perguntas | este repositório | `apps/roda-de-perguntas/`, exportada da última revisão que alterou a pasta |
-| RP Jogo de Imóveis | este repositório | `apps/rp-jogo-de-imoveis/`, exportada da última revisão que alterou a pasta (sem `test_server.py`, `gerar_cidade.py`, `gerar_imagens.py` e `simular.py`) |
+| RP Jogo de Imóveis | este repositório | `apps/rp-jogo-de-imoveis/`, exportada da última revisão que alterou a pasta (sem `test_server.py`, `gerar_cidade.py`, `gerar_imagens.py`, `gerar_construcoes.py` e `simular.py`) |
 | Santa Bruma — Decisões | `andreteraoka/santa-bruma` | `web_campaign.py` da revisão a migrar. A VPS publica `claude/eager-lovelace-ky5w7t` (0.10.1); o blueprint do Render ainda aponta para `claude/inspiring-faraday-hrc6m6`. |
 
 Use checkouts Git na VPS. Dê à VPS acesso de leitura a cada repositório privado com uma chave de deploy própria, a partir do GitHub. Mantenha as chaves e os checkouts fora dos diretórios de arquivos públicos. Confirme as revisões de origem antes de publicar. Para Santa Bruma, prefira um checkout separado para cada revisão implantada.

@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -69,6 +69,10 @@ LUGARES = [
 ]
 TABULEIRO = CIDADE["tabuleiro"]
 EVENTOS = {e["id"]: e for e in CIDADE["eventos"]}
+CARTAS = {c["id"]: c for c in CIDADE.get("cartas", [])}
+IPTU_PERCENTUAL = 10  # opção de IPTU: 10% do patrimônio
+DUPLA_JOGA_DE_NOVO = True  # dados iguais: joga de novo (uma vez por vez)
+GUARDADAS = {"vale_aluguel": "🎟️ vale-aluguel", "isencao_iptu": "🎟️ isenção de IPTU"}
 DO_GRUPO = {gid: [b for b in BAIRROS if BAIRROS[b]["grupo"] == gid] for gid in GRUPOS}
 CASAS = len(TABULEIRO)
 
@@ -281,7 +285,8 @@ def aplicar_evento(sala, evento, jogador=None):
             mudar_valor(sala, bid, pontos)
         onde = BAIRROS[afetados[0]]["nome"] if len(afetados) == 1 else (
             "todos os bairros" if len(afetados) == len(BAIRROS) else ", ".join(BAIRROS[b]["nome"] for b in afetados))
-        detalhe = f"{'+' if pontos > 0 else ''}{pontos}% no valor de {onde}"
+        detalhe = (f"▲ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {pontos}% mais caro{'' if len(afetados) == 1 else 's'}" if pontos > 0
+                   else f"▼ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {-pontos}% mais barato{'' if len(afetados) == 1 else 's'}")
         bom = pontos > 0
     else:
         quem = em_jogo(sala) if tipo == "todos_jogadores" else [jogador] if jogador else []
@@ -316,7 +321,7 @@ def da_vez(sala):
 
 
 def preparar_jogador(jogador):
-    jogador.update(dinheiro=REGRAS["dinheiro_inicial"], posicao=0, cor=PERSONAGENS[jogador["personagem"]]["cor"])
+    jogador.update(dinheiro=REGRAS["dinheiro_inicial"], posicao=0, cor=PERSONAGENS[jogador["personagem"]]["cor"], cartas=[])
 
 
 def personagens_ocupados(sala, exceto=None):
@@ -366,9 +371,12 @@ def iniciar_partida(sala):
     sala.update(
         fase="jogando", ordem=[j["id"] for j in jogadores], vez=0, rodada=1, etapa="rolar", pendente=None,
         imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[], lance=None, noticia=None, melhorou_na_vez=False,
+        pote=0, de_novo=False, jogou_de_novo=False,
     )
     sala["baralho"] = list(EVENTOS)
     sorte.shuffle(sala["baralho"])
+    sala["cartas"] = list(CARTAS)
+    sorte.shuffle(sala["cartas"])
     registrar(sala, f"Partida {sala['partida']} começou! {sala['config']['rodadas']} rodadas. Ordem: {nomes(jogadores)}.")
     registrar(sala, f"Vez de {jogadores[0]['nome']}.", "vez")
 
@@ -394,14 +402,19 @@ def jogar_dados(sala, jogador):
     origem = jogador["posicao"]
     destino = mover(sala, jogador, d1 + d2)
     sala["lance_n"] += 1
-    sala["lance"] = {"n": sala["lance_n"], "jogador": jogador["id"], "dados": [d1, d2], "de": origem, "para": destino}
+    # "resultado" conta o que aconteceu na chegada (aluguel, IPTU), para a tela mostrar depois da caminhada.
+    # Dados iguais: joga de novo, uma vez por vez.
+    dupla = DUPLA_JOGA_DE_NOVO and d1 == d2 and not sala.get("jogou_de_novo")
+    sala["de_novo"] = dupla
+    sala["lance"] = {"n": sala["lance_n"], "jogador": jogador["id"], "dados": [d1, d2], "de": origem, "para": destino,
+                     "salario": origem + d1 + d2 >= CASAS, "resultado": None, "dupla": dupla}
     casa = TABULEIRO[destino]
     nome_casa = BAIRROS[casa]["nome"] if casa in BAIRROS else ESPECIAIS[casa]["nome"]
     registrar(sala, f"🎲 {jogador['nome']} tirou {d1} + {d2} e foi para {nome_casa}.", "dados")
     resolver_casa(sala, jogador, casa)
 
 
-def resolver_casa(sala, jogador, casa):
+def resolver_casa(sala, jogador, casa, profundidade=0):
     if casa in BAIRROS:
         imovel = sala["imoveis"].get(casa)
         if not imovel:
@@ -410,6 +423,8 @@ def resolver_casa(sala, jogador, casa):
                 sala["etapa"], sala["pendente"] = "comprar", {"bairro": casa, "valor": preco}
                 return
             registrar(sala, f"{jogador['nome']} não tem {dinheiro(preco)} para comprar {BAIRROS[casa]['nome']}.")
+            if sala.get("lance") and sala["lance"].get("jogador") == jogador["id"]:
+                sala["lance"]["resultado"] = {"tipo": "sem_dinheiro", "valor": preco, "bairro": casa}
         elif imovel["dono"] == jogador["id"]:
             custo = BAIRROS[casa]["melhoria"]
             if imovel["nivel"] < REGRAS["max_melhorias"] and jogador["dinheiro"] >= custo:
@@ -418,24 +433,174 @@ def resolver_casa(sala, jogador, casa):
         else:
             dono = por_id(sala, imovel["dono"])
             valor = aluguel(sala, casa)
-            pago = pagar(sala, jogador, valor, dono)
-            registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de aluguel a {dono['nome']} em {BAIRROS[casa]['nome']}.", "aluguel")
+            if usar_carta(jogador, "vale_aluguel"):
+                sala["lance"]["resultado"] = {"tipo": "vale", "valor": valor, "dono": dono["id"], "bairro": casa}
+                registrar(sala, f"🎟️ {jogador['nome']} usou o vale-aluguel em {BAIRROS[casa]['nome']} e não pagou {dinheiro(valor)} a {dono['nome']}.", "bom")
+            else:
+                pago = pagar(sala, jogador, valor, dono)
+                sala["lance"]["resultado"] = {"tipo": "aluguel", "valor": pago, "dono": dono["id"], "bairro": casa}
+                registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de aluguel a {dono['nome']} em {BAIRROS[casa]['nome']}.", "aluguel")
     else:
         tipo = ESPECIAIS[casa]["tipo"]
         if tipo == "noticia":
             aplicar_evento(sala, sortear_evento(sala), jogador)
+        elif tipo == "carta":
+            andou = aplicar_carta(sala, sortear_carta(sala), jogador)
+            if andou and profundidade < 2:
+                return resolver_casa(sala, jogador, TABULEIRO[jogador["posicao"]], profundidade + 1)
         elif tipo == "imposto":
-            meus = bairros_de(sala, jogador)
-            valor = len(meus) * REGRAS["imposto_por_bairro"] + sum(
-                sala["imoveis"][b]["nivel"] for b in meus) * REGRAS["imposto_por_melhoria"]
-            if valor:
-                pago = pagar(sala, jogador, valor)
-                registrar(sala, f"{jogador['nome']} pagou {dinheiro(pago)} de IPTU.", "ruim")
-            else:
-                registrar(sala, f"{jogador['nome']} não tem imóveis: nada de IPTU.")
+            if oferecer_iptu(sala, jogador):
+                return
         elif tipo == "descanso":
-            registrar(sala, f"{jogador['nome']} foi passear na {ESPECIAIS[casa]['nome']}.")
+            pote = sala.get("pote", 0)
+            if pote:
+                receber(jogador, pote)
+                sala["pote"] = 0
+                sala["lance"]["resultado"] = {"tipo": "pote", "valor": pote}
+                registrar(sala, f"💰 {jogador['nome']} chegou na {ESPECIAIS[casa]['nome']} e levou {dinheiro(pote)} do IPTU e das multas!", "bom")
+            else:
+                registrar(sala, f"{jogador['nome']} foi passear na {ESPECIAIS[casa]['nome']}.")
     encerrar_vez(sala)
+
+
+# ---------------------------------------------------------------- IPTU, cartas e Represa
+
+def usar_carta(jogador, carta):
+    cartas = jogador.setdefault("cartas", [])
+    if carta in cartas:
+        cartas.remove(carta)
+        return True
+    return False
+
+
+def para_o_pote(sala, jogador, valor):
+    """Multas e IPTU: o dinheiro fica na Represa para quem parar lá."""
+    pago = pagar(sala, jogador, valor)
+    sala["pote"] = sala.get("pote", 0) + pago
+    return pago
+
+
+def iptu_por_imovel(sala, jogador):
+    meus = bairros_de(sala, jogador)
+    return len(meus) * REGRAS["imposto_por_bairro"] + sum(sala["imoveis"][b]["nivel"] for b in meus) * REGRAS["imposto_por_melhoria"]
+
+
+def oferecer_iptu(sala, jogador):
+    """Casa do IPTU. Devolve True se o jogador precisa escolher como pagar."""
+    por_imovel = iptu_por_imovel(sala, jogador)
+    if not por_imovel:
+        registrar(sala, f"{jogador['nome']} não tem imóveis: nada de IPTU.")
+        return False
+    if usar_carta(jogador, "isencao_iptu"):
+        sala["lance"]["resultado"] = {"tipo": "isencao", "valor": por_imovel}
+        registrar(sala, f"🎟️ {jogador['nome']} usou a isenção e não pagou o IPTU.", "bom")
+        return False
+    opcoes = {"imovel": por_imovel, "percentual": max(10, round(patrimonio(sala, jogador) * IPTU_PERCENTUAL / 100)),
+              "recurso": 2 * por_imovel}
+    sala["etapa"], sala["pendente"] = "iptu", {"opcoes": opcoes}
+    return True
+
+
+def decidir_iptu(sala, jogador, opcao):
+    if da_vez(sala) is not jogador or sala["etapa"] != "iptu":
+        raise ErroJogo("Não há IPTU para você agora.", HTTPStatus.CONFLICT)
+    opcoes = sala["pendente"]["opcoes"]
+    if opcao not in opcoes:
+        raise ErroJogo("Escolha uma das opções do IPTU.")
+    if opcao == "recurso":
+        # Recorrer na prefeitura: metade das vezes fica isento; na outra metade paga o dobro.
+        if sorte.random() < 0.5:
+            sala["lance"]["resultado"] = {"tipo": "recurso", "ganhou": True, "valor": 0}
+            registrar(sala, f"⚖️ {jogador['nome']} arriscou no IPTU e se deu bem: não paga nada!", "bom")
+        else:
+            pago = para_o_pote(sala, jogador, opcoes["recurso"])
+            sala["lance"]["resultado"] = {"tipo": "recurso", "ganhou": False, "valor": pago}
+            registrar(sala, f"⚖️ {jogador['nome']} arriscou no IPTU e não deu: pagou {dinheiro(pago)}, o dobro.", "ruim")
+    else:
+        pago = para_o_pote(sala, jogador, opcoes[opcao])
+        como = "pelos bairros" if opcao == "imovel" else f"{IPTU_PERCENTUAL}% de tudo que tem"
+        sala["lance"]["resultado"] = {"tipo": "iptu", "valor": pago, "opcao": opcao}
+        registrar(sala, f"🧾 {jogador['nome']} pagou {dinheiro(pago)} de IPTU ({como}).", "ruim")
+    encerrar_vez(sala)
+
+
+def sortear_carta(sala):
+    if not sala.get("cartas"):
+        sala["cartas"] = list(CARTAS)
+        sorte.shuffle(sala["cartas"])
+    return CARTAS[sala["cartas"].pop()]
+
+
+def aplicar_carta(sala, carta, jogador):
+    """Aplica uma carta de Imprevisto. Devolve True se o jogador mudou de casa."""
+    acao, valor = carta["acao"], carta["acao"].get("valor", 0)
+    tipo, detalhe, bom, andou = acao["tipo"], "", True, False
+    if tipo == "dinheiro":
+        if valor >= 0:
+            receber(jogador, valor)
+        else:
+            valor = -pagar(sala, jogador, -valor)
+        detalhe, bom = f"{jogador['nome']} {'recebe' if valor >= 0 else 'paga'} {dinheiro(abs(valor))}", valor >= 0
+    elif tipo == "multa":
+        pago = para_o_pote(sala, jogador, valor)
+        detalhe, bom = f"{jogador['nome']} paga {dinheiro(pago)}; o dinheiro fica na Represa", False
+    elif tipo == "cada_jogador":
+        outros = [j for j in em_jogo(sala) if j is not jogador]
+        total = 0
+        for outro in outros:
+            total += pagar(sala, outro, valor, jogador) if valor > 0 else pagar(sala, jogador, -valor, outro)
+        bom = valor > 0
+        detalhe = (f"{jogador['nome']} recebe {dinheiro(total)} ({dinheiro(valor)} de cada)" if bom
+                   else f"{jogador['nome']} paga {dinheiro(total)} ({dinheiro(-valor)} a cada um)")
+    elif tipo == "reforma":
+        meus = bairros_de(sala, jogador)
+        conta = valor * sum(sala["imoveis"][b]["nivel"] for b in meus) + acao.get("por_bairro", 0) * len(meus)
+        pago = pagar(sala, jogador, conta) if conta else 0
+        detalhe, bom = (f"{jogador['nome']} paga {dinheiro(pago)}" if pago else f"{jogador['nome']} não tem imóveis: nada a pagar"), not pago
+    elif tipo == "guardar":
+        jogador.setdefault("cartas", []).append(acao["carta"])
+        detalhe = f"{jogador['nome']} guardou um {GUARDADAS[acao['carta']]}"
+    elif tipo == "obra_gratis":
+        opcoes = [b for b in bairros_de(sala, jogador) if sala["imoveis"][b]["nivel"] < REGRAS["max_melhorias"]]
+        if opcoes:
+            def ganho(b):
+                imovel = sala["imoveis"][b]
+                antes = aluguel(sala, b)
+                imovel["nivel"] += 1
+                depois = aluguel(sala, b)
+                imovel["nivel"] -= 1
+                return depois - antes, b
+            bid = max(opcoes, key=ganho)
+            sala["imoveis"][bid]["nivel"] += 1
+            detalhe = f"Melhoria grátis em {BAIRROS[bid]['nome']}: aluguel agora {dinheiro(aluguel(sala, bid))}"
+        else:
+            receber(jogador, valor)
+            detalhe = f"{jogador['nome']} recebe {dinheiro(valor)}"
+    elif tipo in ("andar", "ir_para"):
+        origem = jogador["posicao"]
+        if tipo == "ir_para":
+            passos = (TABULEIRO.index(acao["casa"]) - origem) % CASAS
+            mover(sala, jogador, passos)
+        else:
+            passos = valor
+            if passos > 0:
+                mover(sala, jogador, passos)
+            else:
+                jogador["posicao"] = (origem + passos) % CASAS
+        andou = passos != 0
+        casa = TABULEIRO[jogador["posicao"]]
+        nome = BAIRROS[casa]["nome"] if casa in BAIRROS else ESPECIAIS[casa]["nome"]
+        detalhe = f"{jogador['nome']} vai para {nome}"
+        if sala.get("lance"):
+            sala["lance"]["carta_passos"] = sala["lance"].get("carta_passos", 0) + passos
+            sala["lance"]["final"] = jogador["posicao"]
+    sala["noticia_n"] += 1
+    sala["noticia"] = {
+        "n": sala["noticia_n"], "titulo": carta["titulo"], "texto": carta["texto"], "detalhe": detalhe,
+        "bom": bom, "bairros": [], "rodada": sala["rodada"], "carta": True,
+    }
+    registrar(sala, f"🎴 {carta['titulo']}: {carta['texto']} ({detalhe}).", "bom" if bom else "ruim")
+    return andou
 
 
 def decidir(sala, jogador, aceitar):
@@ -491,9 +656,15 @@ def melhorar_na_vez(sala, jogador, bid):
 
 
 def encerrar_vez(sala):
-    sala["etapa"], sala["pendente"], sala["melhorou_na_vez"] = "rolar", None, False
+    sala["etapa"], sala["pendente"] = "rolar", None
     if not sala["ordem"]:
         return
+    jogador = da_vez(sala)
+    if sala.get("de_novo") and jogador and sala["fase"] == "jogando":
+        sala["de_novo"], sala["jogou_de_novo"] = False, True
+        registrar(sala, f"🎲🎲 Dados iguais! {jogador['nome']} joga de novo.", "vez")
+        return
+    sala["melhorou_na_vez"], sala["de_novo"], sala["jogou_de_novo"] = False, False, False
     sala["vez"] += 1
     if sala["vez"] >= len(sala["ordem"]):
         sala["vez"] = 0
@@ -514,10 +685,14 @@ def jogar_por(sala):
     if not jogador:
         raise ErroJogo("Não há vez em andamento.", HTTPStatus.CONFLICT)
     registrar(sala, f"O organizador jogou por {jogador['nome']}.")
+    sala["de_novo"], sala["jogou_de_novo"] = False, True  # sem jogar de novo quando os dados saem iguais
     if sala["etapa"] == "rolar":
         jogar_dados(sala, jogador)
     if da_vez(sala) is jogador and sala["etapa"] in ("comprar", "melhorar"):
         decidir(sala, jogador, False)
+    if da_vez(sala) is jogador and sala["etapa"] == "iptu":
+        opcoes = sala["pendente"]["opcoes"]
+        decidir_iptu(sala, jogador, min(("imovel", "percentual"), key=lambda o: opcoes[o]))
 
 
 def finalizar(sala):
@@ -527,7 +702,7 @@ def finalizar(sala):
         primeiros = [r for r in lista if r["posicao"] == 1]
         valor = dinheiro(primeiros[0]["patrimonio"])
         if len(primeiros) == 1:
-            registrar(sala, f"🏆 {primeiros[0]['nome']} venceu com patrimônio de {valor}!", "vitoria")
+            registrar(sala, f"🏆 {primeiros[0]['nome']} venceu com fortuna de {valor}!", "vitoria")
         else:
             registrar(sala, f"🏆 Empate! {nomes(primeiros)} com {valor}.", "vitoria")
 
@@ -893,6 +1068,8 @@ def acao_jogador(sala, jogador, dados):
         decidir(sala, jogador, acao == "comprar")
     elif acao == "melhorar":
         melhorar_na_vez(sala, jogador, str(dados.get("bairro", "")))
+    elif acao == "iptu":
+        decidir_iptu(sala, jogador, str(dados.get("opcao", "")))
     elif acao == "propor":
         propor(sala, jogador, dados)
     elif acao == "proposta":
@@ -942,6 +1119,7 @@ def visao(sala, dispositivo, token):
         "pendente": sala["pendente"],
         "lance": sala["lance"],
         "noticia": sala["noticia"],
+        "pote": sala.get("pote", 0),
         "jogadores": [
             {
                 "id": j["id"], "nome": j["nome"], "status": j["status"], "organizador": j.get("organizador", False),
@@ -950,6 +1128,7 @@ def visao(sala, dispositivo, token):
                 "dinheiro": j["dinheiro"] if jogando and j["id"] in ordem else None,
                 "posicao": j["posicao"] if jogando and j["id"] in ordem else None,
                 "ordem": ordem.index(j["id"]) if j["id"] in ordem else None,
+                "cartas": j.get("cartas", []) if jogando and j["id"] in ordem else [],
             }
             for j in visiveis
         ],
