@@ -548,3 +548,10 @@ body.telao .camera{max-width:min(100%,88vh)}
 .camera.letreiro-embaixo .btn-camera{bottom:auto;top:8px}
 .casa.obra-nova .obra-casa:not(.obra-antiga){opacity:1;height:72%}
 .casa.obra-nova .fichas{opacity:0;transition:opacity .3s}
+
+/* ficha em bairro com construção: vai para o canto esquerdo, menor, e a obra fica inteira à direita */
+.casa.construida .fichas{left:2px;right:auto;bottom:3%;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:1px}
+.casa.construida .fichas .ficha{width:clamp(11px,28cqi,30px);height:clamp(11px,28cqi,30px);margin:0}
+.casa.construida .fichas.muitas{flex-direction:row;flex-wrap:wrap;max-width:46%}
+.casa.construida .fichas.muitas .ficha{width:clamp(9px,20cqi,22px);height:clamp(9px,20cqi,22px)}
+.casa.construida:has(.fichas) .obra-casa{left:64%;height:50%;max-width:70%;opacity:1}
