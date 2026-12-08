@@ -293,7 +293,7 @@ function efeitos(antes, agora, chegada = 0) {
       vibrar([120, 60, 120]);
       if (!depois.includes("vez")) depois.push("vez");
     }
-    if (virouMinhaVez) {
+    if (virouMinhaVez && app.estado && app.estado.fase === "jogando") {
       avisar("Sua vez! Jogue os dados.", "vitoria");
       vibrar([120, 60, 120]);
       if (!depois.includes("vez")) depois.push("vez");
@@ -728,6 +728,10 @@ function moverFicha(p) {
     ficha.classList.add("andou");
     casa.classList.add("pisou");
     if (p.k >= p.passos + Math.abs(p.extra)) casa.classList.add("pousou");
+    // Quando o dono está no próprio bairro, aparece só a ficha (sem o rosto repetido no canto).
+    for (const c of [casa, origem && origem.closest(".casa")]) {
+      if (c && c.dataset.dono) c.classList.toggle("dono-aqui", Boolean(c.querySelector(`.ficha[data-jogador="${c.dataset.dono}"]`)));
+    }
   }
   ajustarCamera();
 }
@@ -749,7 +753,8 @@ function alvoCamera(estado) {
   const foco = app.foco;
   if (foco && Date.now() < foco.ate) return { casa: foco.casa, tipo: foco.tipo, foco };
   const lance = estado.lance;
-  if (lance && lance.jogador === estado.vez && ["comprar", "melhorar", "iptu"].includes(estado.etapa)) {
+  // No celular, a câmera fica na casa enquanto a pessoa decide; na TV, a família vê a cidade inteira.
+  if (innerWidth < 900 && lance && lance.jogador === estado.vez && ["comprar", "melhorar", "iptu"].includes(estado.etapa)) {
     return { casa: lance.final ?? lance.para, tipo: estado.etapa };
   }
   return null;
@@ -814,7 +819,7 @@ function conteudoLetreiro(estado, alvo) {
     texto = "🔑 Comprou!";
     detalhe = casa.nome;
   } else if (alvo.tipo === "iptu") {
-    texto = "🧾 IPTU";
+    texto = "🧾 Imposto da cidade";
     detalhe = "escolhendo como pagar";
   } else {
     texto = casa.nome;
@@ -831,7 +836,9 @@ function sobreACasa(estado, casa, passando) {
   if (!imovel) return passando ? " · à venda" : ` · à venda por ${grana(estado.valor[casa.id].preco)}`;
   const dono = jogadorPorId(estado, imovel.dono);
   const obra = imovel.nivel ? `${nomeDaObra(casa, imovel.nivel)} ` : "casa ";
-  return ` · ${obra}${dono ? (dono.id === (estado.eu && estado.eu.id) ? "sua" : `de ${dono.nome}`) : ""}${passando ? "" : ` · aluguel ${grana(imovel.aluguel)}`}`;
+  const minha = dono && estado.eu && dono.id === estado.eu.id;
+  const quem = minha ? `sua ${obra.trim().toLowerCase()}` : `${obra}de ${dono ? dono.nome : "?"}`;
+  return ` · ${quem}${passando ? "" : ` · aluguel ${grana(imovel.aluguel)}`}`;
 }
 
 // Compra ou melhoria nova: a câmera vai até o bairro e a obra cresce.
@@ -961,7 +968,7 @@ function regioes(estado) {
 }
 
 function resumoRegiao(r) {
-  if (r.completo) return `⭐ ${r.completo.nome} tem a região inteira: aluguel em dobro`;
+  if (r.completo) return `⭐ ${r.completo.nome} tem a região inteira: cobra o dobro de aluguel`;
   if (r.maioria.length) return `${listaNomes(r.maioria.map((j) => j.nome))} pode melhorar antes dos dados`;
   if (!r.vendidos) return "Tudo à venda";
   return `${r.vendidos} de ${r.bairros.length} vendidos`;
@@ -1025,9 +1032,12 @@ function tabuleiro(estado) {
         if (dono) rotulo += `, de ${dono.nome}`;
       }
       if (completas[casa.grupo]) classes.push("regiao-completa");
+      if (dono) {
+        if ((fichas[i] || []).some((j) => j.id === dono.id)) classes.push("dono-aqui");
+      }
       conteudo = [
         h("span", { class: "faixa", "aria-hidden": "true" }, completas[casa.grupo] ? h("span", { class: "estrela" }, "★") : null),
-        dono && !(fichas[i] || []).some((j) => j.id === dono.id) ? avatar(dono.personagem, "selo-dono") : null,
+        dono ? avatar(dono.personagem, "selo-dono") : null,
         valor.pct !== 100 ? h("span", { class: "seta " + (valor.pct > 100 ? "sobe" : "desce") }, valor.pct > 100 ? "▲" : "▼") : null,
         h("span", { class: "nome-casa" }, casa.curto),
         imovel ? h("span", { class: "preco-casa aluguel-casa", title: "aluguel" }, `💰${grana(imovel.aluguel)}`)
@@ -1056,6 +1066,7 @@ function tabuleiro(estado) {
     const quem = fichas[i] || [];
     return h("button", { class: classes.join(" "), type: "button", style: `grid-row:${linha};grid-column:${coluna}`, vars,
       "data-casa": i,
+      "data-dono": !casa.especial && estado.imoveis[casa.id] ? estado.imoveis[casa.id].dono : null,
       "aria-label": `${rotulo}${quem.length ? ", aqui: " + listaNomes(quem.map((j) => j.nome)) : ""}`,
       onclick: () => abrirDetalhe(i) },
       conteudo,
@@ -1119,7 +1130,7 @@ function resultadoDoLance(estado) {
   }
   if (r.tipo === "iptu") {
     return h("div", { class: classe, vars, role: "status" },
-      h("p", { class: "resultado-titulo" }, "🧾 IPTU"),
+      h("p", { class: "resultado-titulo" }, "🧾 Imposto da cidade"),
       h("div", { class: "resultado-troca" }, quem ? avatar(quem.personagem, "grande") : null, h("strong", { class: "resultado-valor" }, grana(r.valor))),
       h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou o imposto da cidade; o dinheiro fica na Represa 🌳`));
   }
@@ -1425,7 +1436,7 @@ function comoJogar() {
     h("ol", {},
       h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto.`),
       h("li", {}, "Caiu num bairro à venda? Compre ou passe. Caiu no bairro de alguém? Pague o aluguel."),
-      h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Com ${app.cidade.bairros_para_melhorar} bairros da mesma região, dá para fazer uma melhoria por vez antes de jogar os dados. Quem tem a região inteira cobra aluguel em dobro.`),
+      h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Com ${app.cidade.bairros_para_melhorar} bairros da mesma região, dá para fazer uma melhoria por vez antes de jogar os dados. Quem tem a região inteira cobra o dobro de aluguel.`),
       h("li", {}, "Notícias da cidade valorizam ou desvalorizam bairros, ou mexem no seu bolso. Toda rodada sai uma notícia nova."),
       h("li", {}, "Negocie quando quiser: ofereça bairros e dinheiro em troca de bairros dos outros."),
       h("li", {}, `Passou pela Saída, recebe ${grana(r.salario)}. Ficou sem dinheiro? Seus bairros mais baratos vão para o banco, mas ninguém sai do jogo.`),
@@ -1830,6 +1841,8 @@ function telaJogador(estado) {
   }
 
   if (estado.fase === "final") {
+    clearTimeout(temporizadorAviso);
+    document.getElementById("toast")?.classList.remove("mostrar");
     const minha = estado.ranking.find((r) => r.id === eu.id);
     return trocarTela("jogador-final",
       h("section", { class: "painel centro" },

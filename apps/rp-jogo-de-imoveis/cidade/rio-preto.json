@@ -289,8 +289,8 @@
    "id": "iptu",
    "tipo": "imposto",
    "nome": "IPTU",
-   "curto": "IPTU",
-   "descricao": "Escolha como pagar: por imóvel, 10% do patrimônio ou recorrer na prefeitura. O dinheiro vai para a Represa."
+   "curto": "Imposto",
+   "descricao": "Imposto da cidade (IPTU). Escolha como pagar: pelos seus bairros, 10% de tudo que você tem ou arriscar. O dinheiro fica na Represa."
   },
   {
    "id": "represa",

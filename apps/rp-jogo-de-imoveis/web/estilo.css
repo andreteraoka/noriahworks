@@ -597,3 +597,10 @@ body.telao .camera{max-width:min(100%,88vh)}
 /* P14: nomes inteiros no placar do celular */
 .placar .nome{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:420px){.placar li{grid-template-columns:2em minmax(0,1fr) auto;gap:6px}.placar .pts{font-size:.92rem}.placar .pts small{font-size:.7rem}}
+/* segunda avaliação de UX */
+.casa.dono-aqui .selo-dono{display:none}
+.camera.zoom .postal .legenda{opacity:0}
+.casa .aluguel-casa{white-space:nowrap;position:relative;z-index:2;background:color-mix(in srgb,var(--surface) 85%,transparent);border-radius:99px;padding:0 3px;font-size:clamp(6px,12cqi,13px);letter-spacing:-.03em}
+.casa .niveis i{width:clamp(5px,11cqi,12px);height:clamp(5px,11cqi,12px)}
+.o-que-fazer .botao-dados{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6}
+@media (max-width:560px){.centro-tab .cartao-noticia.carta p{display:block}}
