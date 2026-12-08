@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.1.0"
+VERSAO = "1.2.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -50,7 +50,7 @@ PERSONAGENS = {
     "arlete": {"nome": "Madame Arlete", "cor": "#8e44ad"},
     "manoel": {"nome": "Manoel Portuga", "cor": "#e63946"},
     "enzo": {"nome": "Enzo Z", "cor": "#ff7ab6"},
-    "mortgage": {"nome": "Mortgage Bank", "cor": "#2a7de1"},
+    "mortgage": {"nome": "Almofadinha", "cor": "#2a7de1"},
     "citrico": {"nome": "Lavador Cítrico", "cor": "#2a9d5c"},
 }
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"

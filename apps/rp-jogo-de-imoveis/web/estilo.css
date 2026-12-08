@@ -690,3 +690,8 @@ body.telao .camera{max-width:min(100%,88vh)}
   .tab-exemplo .casa .pote{font-size:8px;padding:0 2px;white-space:nowrap}
   .tab-exemplo .casa .fichas .ficha{width:clamp(16px,40cqi,26px);height:clamp(16px,40cqi,26px);border-width:2px}
 }
+/* celular estreito: o tabuleiro de exemplo usa a largura toda do painel */
+@media (max-width:420px){
+  .tabuleiro-exemplo{padding:14px 3px 6px}
+  .tabuleiro-exemplo h2,.tabuleiro-exemplo .nota{padding:0 10px}
+}

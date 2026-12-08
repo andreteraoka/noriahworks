@@ -1217,7 +1217,6 @@ function abrirDetalhe(i) {
     const dono = imovel ? jogadorPorId(estado, imovel.dono) : null;
     const grupo = app.cidade.grupo[casa.grupo];
     const doGrupo = app.cidade.bairros.filter((b) => b.grupo === casa.grupo).map((b) => b.nome);
-    const mult = app.cidade.regras.multiplicador_aluguel;
     const base = Math.round(casa.aluguel * valor.pct / 100);
     corpo = [
       h("p", { class: "etiqueta" }, `Grupo ${grupo.nome}`),
@@ -1227,8 +1226,7 @@ function abrirDetalhe(i) {
         h("dt", {}, "Dono"), h("dd", {}, dono ? dono.nome : "À venda"),
         h("dt", {}, "Valor hoje"), h("dd", {}, `${grana(valor.preco)}${valor.pct !== 100 ? ` (${valor.pct > 100 ? "+" : ""}${valor.pct - 100}%)` : ""}`),
         h("dt", {}, imovel ? "Aluguel agora" : "Aluguel"), h("dd", {}, grana(imovel ? imovel.aluguel : base)),
-        h("dt", {}, "Cada construção"), h("dd", {}, grana(casa.melhoria)),
-        h("dt", {}, "Aluguel com construções"), h("dd", {}, mult.slice(1).map((m) => grana(base * m)).join(" · ")))),
+        h("dt", {}, "Cada construção"), h("dd", {}, grana(casa.melhoria)))),
       evolucao(casa, imovel ? imovel.nivel : 0, base, dono),
       h("p", { class: "nota" }, `Quem tem ${listaNomes(doGrupo)} cobra o dobro de aluguel nos bairros ainda sem construção.`),
     ];
