@@ -285,7 +285,8 @@ def aplicar_evento(sala, evento, jogador=None):
             mudar_valor(sala, bid, pontos)
         onde = BAIRROS[afetados[0]]["nome"] if len(afetados) == 1 else (
             "todos os bairros" if len(afetados) == len(BAIRROS) else ", ".join(BAIRROS[b]["nome"] for b in afetados))
-        detalhe = f"{'+' if pontos > 0 else ''}{pontos}% no valor de {onde}"
+        detalhe = (f"▲ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {pontos}% mais caro{'' if len(afetados) == 1 else 's'}" if pontos > 0
+                   else f"▼ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {-pontos}% mais barato{'' if len(afetados) == 1 else 's'}")
         bom = pontos > 0
     else:
         quem = em_jogo(sala) if tipo == "todos_jogadores" else [jogador] if jogador else []
@@ -422,6 +423,8 @@ def resolver_casa(sala, jogador, casa, profundidade=0):
                 sala["etapa"], sala["pendente"] = "comprar", {"bairro": casa, "valor": preco}
                 return
             registrar(sala, f"{jogador['nome']} não tem {dinheiro(preco)} para comprar {BAIRROS[casa]['nome']}.")
+            if sala.get("lance") and sala["lance"].get("jogador") == jogador["id"]:
+                sala["lance"]["resultado"] = {"tipo": "sem_dinheiro", "valor": preco, "bairro": casa}
         elif imovel["dono"] == jogador["id"]:
             custo = BAIRROS[casa]["melhoria"]
             if imovel["nivel"] < REGRAS["max_melhorias"] and jogador["dinheiro"] >= custo:
@@ -508,14 +511,14 @@ def decidir_iptu(sala, jogador, opcao):
         # Recorrer na prefeitura: metade das vezes fica isento; na outra metade paga o dobro.
         if sorte.random() < 0.5:
             sala["lance"]["resultado"] = {"tipo": "recurso", "ganhou": True, "valor": 0}
-            registrar(sala, f"⚖️ {jogador['nome']} recorreu do IPTU e ganhou: não paga nada!", "bom")
+            registrar(sala, f"⚖️ {jogador['nome']} arriscou no IPTU e se deu bem: não paga nada!", "bom")
         else:
             pago = para_o_pote(sala, jogador, opcoes["recurso"])
             sala["lance"]["resultado"] = {"tipo": "recurso", "ganhou": False, "valor": pago}
-            registrar(sala, f"⚖️ {jogador['nome']} recorreu do IPTU e perdeu: pagou {dinheiro(pago)}, o dobro.", "ruim")
+            registrar(sala, f"⚖️ {jogador['nome']} arriscou no IPTU e não deu: pagou {dinheiro(pago)}, o dobro.", "ruim")
     else:
         pago = para_o_pote(sala, jogador, opcoes[opcao])
-        como = "por imóvel" if opcao == "imovel" else f"{IPTU_PERCENTUAL}% do patrimônio"
+        como = "pelos bairros" if opcao == "imovel" else f"{IPTU_PERCENTUAL}% de tudo que tem"
         sala["lance"]["resultado"] = {"tipo": "iptu", "valor": pago, "opcao": opcao}
         registrar(sala, f"🧾 {jogador['nome']} pagou {dinheiro(pago)} de IPTU ({como}).", "ruim")
     encerrar_vez(sala)
@@ -699,7 +702,7 @@ def finalizar(sala):
         primeiros = [r for r in lista if r["posicao"] == 1]
         valor = dinheiro(primeiros[0]["patrimonio"])
         if len(primeiros) == 1:
-            registrar(sala, f"🏆 {primeiros[0]['nome']} venceu com patrimônio de {valor}!", "vitoria")
+            registrar(sala, f"🏆 {primeiros[0]['nome']} venceu com fortuna de {valor}!", "vitoria")
         else:
             registrar(sala, f"🏆 Empate! {nomes(primeiros)} com {valor}.", "vitoria")
 

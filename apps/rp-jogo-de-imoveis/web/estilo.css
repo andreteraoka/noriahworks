@@ -555,3 +555,45 @@ body.telao .camera{max-width:min(100%,88vh)}
 .casa.construida .fichas.muitas{flex-direction:row;flex-wrap:wrap;max-width:46%}
 .casa.construida .fichas.muitas .ficha{width:clamp(9px,20cqi,22px);height:clamp(9px,20cqi,22px)}
 .casa.construida:has(.fichas) .obra-casa{left:64%;height:50%;max-width:70%;opacity:1}
+
+/* ---------- ajustes da avaliação de UX (crianças) ---------- */
+/* P2: no zoom, o centro do tabuleiro não aparece em pedaços; a casa de destino pulsa */
+.camera .centro-tab>*:not(.postal){transition:opacity .25s}
+.camera.zoom .centro-tab>*:not(.postal){opacity:0}
+.casa.destino{z-index:2;animation:destino 1s ease-in-out infinite}
+.casa.destino::after{content:"📍";position:absolute;top:22%;right:2px;font-size:clamp(9px,26cqi,26px);line-height:1;z-index:4;animation:pula .6s ease both}
+@keyframes destino{50%{box-shadow:inset 0 0 0 3px var(--ouro),0 0 0 3px var(--ouro)}}
+/* P1: celular pequeno */
+.andando-linha{background:var(--brand);color:var(--brand-ink);font-weight:800;text-align:center;border-radius:var(--radius);padding:10px 14px;margin:0 0 16px;box-shadow:var(--shadow)}
+.obras>summary{cursor:pointer;font-weight:800;padding:8px 0;list-style-position:inside}
+.obras ul{margin-top:6px}
+.sua-vez .btn.obra{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.btn.obra .obra-botao{grid-row:1/3;width:44px;height:44px;object-fit:contain}
+.nesta-rodada.sua-vez{padding-top:12px}
+/* P8: controle da câmera fora das casas */
+.tab-camera{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tab-camera .btn-camera{position:static;opacity:1;font-size:.8rem;padding:4px 12px;background:var(--bg);box-shadow:none;border:1px solid var(--line);color:var(--muted);align-self:flex-end}
+.tab-camera .btn-camera[aria-pressed=true]{color:var(--brand);border-color:var(--brand)}
+/* P9: aviso compacto depois da chegada */
+.resultado.compacto{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;padding:4px 12px;border-width:2px;max-width:94%}
+.resultado.compacto .resultado-titulo{font-size:clamp(.65rem,1.3vw,.9rem)}
+.resultado.compacto .resultado-troca .avatar,.resultado.compacto .resultado-valor span{display:none}
+.resultado.compacto .resultado-valor{font-size:clamp(.8rem,1.8vw,1.2rem)}
+.resultado.compacto .resultado-texto{flex-basis:100%;margin:0;font-size:clamp(.62rem,1.2vw,.85rem)}
+/* P6: letras maiores nas casas; preço não desbota; aluguel com 💰 só quando dá para ler */
+.casa .nome-casa{font-size:clamp(8px,16cqi,17px);overflow-wrap:anywhere;hyphens:auto;line-height:1}
+.casa .preco-casa{font-size:clamp(7px,13.5cqi,14px)}
+.casa:has(.fichas) .preco-casa{opacity:1}
+@media (max-width:560px){.camera:not(.zoom) .casa .aluguel-casa{display:none}}
+.casa .niveis{background:rgba(255,255,255,.85);border-radius:99px;padding:1px 2px}
+/* P12: o que se ganha com a compra */
+.ganho-compra{font-weight:800;color:var(--ok);margin:4px 0 8px}
+.futuras-obras small{font-weight:700;color:var(--muted)}
+.futuras-obras>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 8px}
+.futuras-obras figure{margin:0;text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);line-height:1.1}
+.obra-futura{width:100%;max-width:64px;height:auto;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
+/* P10: selo de mais barato bem visível */
+.mais-barato{display:inline-block;font-size:.78rem;font-weight:900;background:var(--ok);color:#fff;border-radius:99px;padding:1px 8px;vertical-align:1px}
+/* P14: nomes inteiros no placar do celular */
+.placar .nome{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:420px){.placar li{grid-template-columns:2em minmax(0,1fr) auto;gap:6px}.placar .pts{font-size:.92rem}.placar .pts small{font-size:.7rem}}

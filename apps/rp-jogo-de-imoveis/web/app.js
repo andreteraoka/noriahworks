@@ -210,9 +210,17 @@ function aplicar(estado) {
     guardado.apagar("rpi:org:" + app.codigo);
     app.token = null;
   }
+  if (!anterior && minhaVez(estado)) setTimeout(mostrarOQueFazer, 400);
   const chegada = iniciarPasseio(anterior, estado);
+  const minhaFichaAnda = Boolean(app.passeio && app.passeio.vibra && app.passeio.n !== (anterior && anterior.lance && anterior.lance.n));
+  // Última jogada da partida: primeiro a ficha anda e o aviso aparece; o pódio vem depois.
+  if (chegada && estado.fase === "final") {
+    app.adiarFinal = Date.now() + chegada + DESTAQUE_MS;
+    setTimeout(() => desenhar(), chegada + DESTAQUE_MS + 30);
+  }
   detectarObras(anterior, estado, chegada);
   desenhar();
+  if (minhaFichaAnda) mostrarTabuleiro();
   efeitos(anterior, estado, chegada);
   mostrarDinheiro(anterior, estado, chegada);
   if (estado.lance) app.vistos.lance = estado.lance.n;
@@ -291,9 +299,14 @@ function efeitos(antes, agora, chegada = 0) {
       if (!depois.includes("vez")) depois.push("vez");
     }
     if (terminou) {
-      if (!depois.includes("vitoria")) depois.push("vitoria");
-      confete();
-      vibrar([200, 80, 200, 80, 400]);
+      document.getElementById("toast")?.classList.remove("mostrar");
+      setTimeout(() => {
+        tocar("vitoria");
+        confete();
+        vibrar([200, 80, 200, 80, 400]);
+      }, chegada ? DESTAQUE_MS : 0);
+      const i = depois.indexOf("vitoria");
+      if (i >= 0) depois.splice(i, 1);
     }
     depois.forEach((nome, i) => setTimeout(() => tocar(nome), i * 650));
     if (virouMinhaVez || duplaMinha || (lanceNovo && eu && lance.jogador === eu.id && minhaVez(agora))) setTimeout(mostrarOQueFazer, 120);
@@ -614,14 +627,15 @@ const PASSO_MS = 230; // um passo a cada ~0,2 s: dá para "sentir" a ficha andan
 const SEGURA_MS = 900; // a câmera fica um instante na casa de chegada antes de abrir o tabuleiro
 const ESPERA_DADOS_MS = 1100; // o som dos dados chacoalha e cai em ~1,3 s
 const DESTAQUE_MS = 3200;
-const PAUSA_CARTA_MS = 2200;
+const PAUSA_CARTA_MS = 5000; // tempo para ler a carta de Imprevisto (com o tabuleiro inteiro à vista)
 const PASSO_CARTA_MS = 200; // a carta manda andar: a ficha vai mais depressa
 
 // Devolve em quantos milissegundos a ficha chega (0 se não houver caminhada).
 function iniciarPasseio(antes, estado) {
   const lance = estado.lance;
   if (app.passeio && (!lance || app.passeio.n !== lance.n)) terminarPasseio(false);
-  if (!antes || !lance || lance.n === app.vistos.lance || estado.fase !== "jogando" || document.visibilityState !== "visible") return 0;
+  const ultimaJogada = estado.fase === "final" && antes && antes.fase === "jogando";
+  if (!antes || !lance || lance.n === app.vistos.lance || (estado.fase !== "jogando" && !ultimaJogada) || document.visibilityState !== "visible") return 0;
   const total = app.cidade.casas.length;
   const passos = (lance.para - lance.de + total) % total;
   if (!passos) return 0;
@@ -638,6 +652,7 @@ function iniciarPasseio(antes, estado) {
   const andar = () => {
     if (app.passeio !== p) return;
     p.k++;
+    p.lendoCarta = Boolean(extra) && p.k === passos;
     moverFicha(p);
     if (p.som) tocar("passo");
     if (p.vibra) vibrar(p.k >= fim ? [40, 60, 90] : 22);
@@ -722,13 +737,14 @@ function moverFicha(p) {
 // A câmera aproxima o tabuleiro e segue a ficha de quem anda; depois fica na casa em que
 // a pessoa caiu enquanto ela decide, e mostra a obra nova crescendo. No resto do tempo, o
 // tabuleiro aparece inteiro. Quem não quiser desliga no botão do canto (fica no aparelho).
-const ZOOM = 2.3;
+const ZOOM = 1.6;
 const FOCO_MS = 2800;
 app.camera = guardado.ler("rpi:camera") !== "0" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function alvoCamera(estado) {
   if (!app.camera || !estado || estado.fase !== "jogando") return null;
   const p = passeioDe(estado);
+  if (p && p.lendoCarta) return null; // a carta aparece no centro do tabuleiro inteiro
   if (p) return { casa: casaDoPasso(p), tipo: "andando", p };
   const foco = app.foco;
   if (foco && Date.now() < foco.ate) return { casa: foco.casa, tipo: foco.tipo, foco };
@@ -750,7 +766,7 @@ function transformCamera(casa) {
 }
 
 function ajustarCamera() {
-  const estado = app.estado;
+  const estado = vista(app.estado);
   const alvo = alvoCamera(estado);
   const transform = transformCamera(alvo && alvo.casa);
   app.cameraAtual = transform;
@@ -779,8 +795,18 @@ function conteudoLetreiro(estado, alvo) {
   if (alvo.tipo === "andando") {
     const total = alvo.p.passos + Math.abs(alvo.p.extra);
     const faltam = total - alvo.p.k;
-    texto = alvo.p.k === 0 ? `🎲 ${lance.dados[0]} + ${lance.dados[1]}` : faltam > 0 ? `passando por ${casa.nome}` : `chegou em ${casa.nome}`;
-    detalhe = alvo.p.k === 0 ? "jogando os dados…" : [sobreACasa(estado, casa), faltam > 0 ? `faltam ${faltam}` : ""].filter(Boolean).join(" · ");
+    const naCarta = alvo.p.extra && alvo.p.k > alvo.p.passos;
+    if (alvo.p.k === 0) {
+      texto = `🎲 ${lance.dados[0]} + ${lance.dados[1]}`;
+      detalhe = `vai andar ${alvo.p.passos} ${alvo.p.passos === 1 ? "casa" : "casas"}`;
+    } else if (faltam > 0) {
+      const resta = `${faltam === 1 ? "falta" : "faltam"} ${faltam} ${faltam === 1 ? "casa" : "casas"}`;
+      texto = naCarta ? `🎴 a carta manda ${alvo.p.extra > 0 ? "andar" : "voltar"}: ${resta}` : resta;
+      detalhe = `passando por ${casa.nome}${sobreACasa(estado, casa, true)}`;
+    } else {
+      texto = `chegou em ${casa.nome}!`;
+      detalhe = sobreACasa(estado, casa, false).replace(/^ · /, "");
+    }
   } else if (alvo.tipo === "obra") {
     texto = `🔨 ${nomeDaObra(casa, alvo.foco.nivel)}`;
     detalhe = `nova construção em ${casa.nome}`;
@@ -792,18 +818,20 @@ function conteudoLetreiro(estado, alvo) {
     detalhe = "escolhendo como pagar";
   } else {
     texto = casa.nome;
-    detalhe = alvo.tipo === "comprar" ? "decidindo se compra" : "decidindo a melhoria";
+    detalhe = alvo.tipo === "comprar" ? "decidindo se compra" : "decidindo se constrói";
   }
   return [quem ? avatar(quem.personagem, "mini") : null, h("span", {}, h("strong", {}, quem ? `${quem.nome} · ${texto}` : texto), h("small", {}, detalhe))].filter(Boolean);
 }
 
-// O que se vê ao passar por uma casa: dono e construção, ou o preço se estiver à venda.
-function sobreACasa(estado, casa) {
-  if (casa.especial) return casa.tipo === "descanso" && estado.pote ? `💰 ${grana(estado.pote)} acumulados` : "";
+// O que se diz sobre uma casa no letreiro. De passagem, só de quem é (para ninguém achar que
+// vai pagar); na chegada, também o preço ou o aluguel.
+function sobreACasa(estado, casa, passando) {
+  if (casa.especial) return !passando && casa.tipo === "descanso" && estado.pote ? ` · 💰 ${grana(estado.pote)} guardados aqui` : "";
   const imovel = estado.imoveis[casa.id];
-  if (!imovel) return `à venda por ${grana(estado.valor[casa.id].preco)}`;
+  if (!imovel) return passando ? " · à venda" : ` · à venda por ${grana(estado.valor[casa.id].preco)}`;
   const dono = jogadorPorId(estado, imovel.dono);
-  return [`de ${dono ? dono.nome : "?"}`, imovel.nivel ? nomeDaObra(casa, imovel.nivel) : "", `aluguel ${grana(imovel.aluguel)}`].filter(Boolean).join(" · ");
+  const obra = imovel.nivel ? `${nomeDaObra(casa, imovel.nivel)} ` : "casa ";
+  return ` · ${obra}${dono ? (dono.id === (estado.eu && estado.eu.id) ? "sua" : `de ${dono.nome}`) : ""}${passando ? "" : ` · aluguel ${grana(imovel.aluguel)}`}`;
 }
 
 // Compra ou melhoria nova: a câmera vai até o bairro e a obra cresce.
@@ -832,7 +860,7 @@ function botaoCamera() {
       app.camera = !app.camera;
       guardado.gravar("rpi:camera", app.camera ? "1" : "0");
       desenhar();
-    } }, app.camera ? "🔍 Seguindo" : "🔍 Seguir jogadas");
+    } }, app.camera ? "🔍 Zoom na ficha: ligado" : "🔍 Zoom na ficha: desligado");
 }
 
 // ------------------------------------------------------------ dinheiro voando
@@ -885,13 +913,17 @@ function mostrarDinheiro(antes, agora, atraso) {
           `${diferenca > 0 ? "+" : "−"}${grana(Math.abs(diferenca))}`);
         document.body.append(rotulo);
         const largura = rotulo.offsetWidth;
-        ponto.x = Math.min(innerWidth - largura / 2 - 8, Math.max(largura / 2 + 8, ponto.x));
+        const altura = rotulo.offsetHeight;
+        // O valor aparece ao lado do saldo, na mesma linha, e sobe só um pouquinho:
+        // no placar, não pode parecer que é de outra pessoa.
+        const x = Math.max(8, r.left - largura - 6 < 8 ? Math.min(innerWidth - largura - 8, r.right + 6) : r.left - largura - 6);
+        const y = ponto.y - altura / 2;
         rotulo.animate([
-          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 10}px) scale(.6)`, opacity: 0 },
-          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 34}px) scale(1.15)`, opacity: 1, offset: 0.2 },
-          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 60}px) scale(1)`, opacity: 1, offset: 0.75 },
-          { transform: `translate(${ponto.x - largura / 2}px, ${ponto.y - 80}px) scale(.9)`, opacity: 0 },
-        ], { duration: 1900, easing: "ease-out", fill: "both" }).onfinish = () => rotulo.remove();
+          { transform: `translate(${x + 12}px, ${y}px) scale(.6)`, opacity: 0 },
+          { transform: `translate(${x}px, ${y}px) scale(1.12)`, opacity: 1, offset: 0.15 },
+          { transform: `translate(${x}px, ${y - 4}px) scale(1)`, opacity: 1, offset: 0.8 },
+          { transform: `translate(${x}px, ${y - 14}px) scale(.95)`, opacity: 0 },
+        ], { duration: 2200, easing: "ease-out", fill: "both" }).onfinish = () => rotulo.remove();
         const n = Math.min(6, 2 + Math.round(Math.abs(diferenca) / 60));
         for (let i = 0; i < n; i++) {
           const longe = { x: ponto.x - 14 + (Math.random() * 120 - 60), y: ponto.y - 14 + (diferenca > 0 ? -90 : -70) - Math.random() * 40 };
@@ -995,10 +1027,11 @@ function tabuleiro(estado) {
       if (completas[casa.grupo]) classes.push("regiao-completa");
       conteudo = [
         h("span", { class: "faixa", "aria-hidden": "true" }, completas[casa.grupo] ? h("span", { class: "estrela" }, "★") : null),
-        dono ? avatar(dono.personagem, "selo-dono") : null,
+        dono && !(fichas[i] || []).some((j) => j.id === dono.id) ? avatar(dono.personagem, "selo-dono") : null,
         valor.pct !== 100 ? h("span", { class: "seta " + (valor.pct > 100 ? "sobe" : "desce") }, valor.pct > 100 ? "▲" : "▼") : null,
         h("span", { class: "nome-casa" }, casa.curto),
-        h("span", { class: "preco-casa" }, imovel ? grana(imovel.aluguel) : grana(valor.preco)),
+        imovel ? h("span", { class: "preco-casa aluguel-casa", title: "aluguel" }, `💰${grana(imovel.aluguel)}`)
+          : h("span", { class: "preco-casa", title: "preço" }, grana(valor.preco)),
         foco && foco.casa === i && foco.tipo === "obra" && foco.anterior ? desenhoObra(casa, foco.anterior, "obra-casa obra-antiga") : null,
         imovel && imovel.nivel ? desenhoObra(casa, imovel.nivel, "obra-casa") : null,
         foco && foco.casa === i ? h("span", { class: "brilhos", "aria-hidden": "true" }, (foco.tipo === "obra" ? ["✨", "🔨", "✨"] : ["🔑", "✨", "⭐"]).map((e) => h("i", {}, e))) : null,
@@ -1017,6 +1050,8 @@ function tabuleiro(estado) {
     }
     const final = lance ? lance.final ?? lance.para : null;
     if (final === i && !passeio) classes.push("chegou");
+    // Durante a caminhada, a casa onde a ficha vai parar fica marcada desde o primeiro passo.
+    if (passeio && (passeio.extra && passeio.k < passeio.passos ? lance.para : final) === i) classes.push("destino");
     if (agora && final === i) classes.push("pousou");
     const quem = fichas[i] || [];
     return h("button", { class: classes.join(" "), type: "button", style: `grid-row:${linha};grid-column:${coluna}`, vars,
@@ -1035,9 +1070,8 @@ function tabuleiro(estado) {
   if (estado.exemplo) return tab;
   // Começa onde a câmera estava; ajustarCamera() a leva, deslizando, para o alvo de agora.
   if (app.cameraAtual) tab.style.transform = app.cameraAtual;
-  return h("div", { class: "camera" + (app.cameraAtual ? " zoom" : "") },
-    tab,
-    h("div", { class: "letreiro", role: "status" }),
+  return h("div", { class: "tab-camera" },
+    h("div", { class: "camera" + (app.cameraAtual ? " zoom" : "") }, tab, h("div", { class: "letreiro", role: "status" })),
     estado.fase === "jogando" ? botaoCamera() : null);
 }
 
@@ -1069,7 +1103,8 @@ function resultadoDoLance(estado) {
   if (!agora && lance.jogador === estado.vez) return null;
   if (!agora && estado.etapa !== "rolar") return null;
   const quem = jogadorPorId(estado, lance.jogador);
-  const classe = "resultado " + r.tipo + (agora ? " estouro" : "");
+  // Grande logo depois da chegada; depois, uma faixa compacta que divide o centro com a notícia.
+  const classe = "resultado " + r.tipo + (agora ? " estouro" : " compacto");
   const vars = agora ? { "--ja": `-${agora.decorrido}ms` } : {};
   if (r.tipo === "aluguel") {
     const dono = jogadorPorId(estado, r.dono);
@@ -1086,7 +1121,7 @@ function resultadoDoLance(estado) {
     return h("div", { class: classe, vars, role: "status" },
       h("p", { class: "resultado-titulo" }, "🧾 IPTU"),
       h("div", { class: "resultado-troca" }, quem ? avatar(quem.personagem, "grande") : null, h("strong", { class: "resultado-valor" }, grana(r.valor))),
-      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou o imposto (${r.opcao === "percentual" ? "10% do patrimônio" : "por imóvel"}); o dinheiro vai para a Represa`));
+      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou o imposto da cidade; o dinheiro fica na Represa 🌳`));
   }
   const simples = (titulo, valor, texto, bom = true) => h("div", { class: classe + (bom ? " bom" : ""), vars, role: "status" },
     h("p", { class: "resultado-titulo" }, titulo),
@@ -1099,8 +1134,12 @@ function resultadoDoLance(estado) {
   }
   if (r.tipo === "isencao") return simples("🎟️ Isento do IPTU", grana(r.valor), `${nome} usou a carta de isenção`);
   if (r.tipo === "recurso") {
-    return r.ganhou ? simples("⚖️ Recurso aceito!", null, `${nome} recorreu e não pagou o IPTU`)
-      : simples("⚖️ Recurso negado", grana(r.valor), `${nome} recorreu, perdeu e pagou o dobro`, false);
+    return r.ganhou ? simples("🎲 Deu sorte!", null, `${nome} arriscou e não pagou o imposto`)
+      : simples("🎲 Não deu", grana(r.valor), `${nome} arriscou e pagou o dobro do imposto`, false);
+  }
+  if (r.tipo === "sem_dinheiro") {
+    const bairro = app.cidade.bairro[r.bairro];
+    return simples("😕 Faltou dinheiro", grana(r.valor), `${nome} não tinha dinheiro para comprar ${bairro ? bairro.nome : "o bairro"}`, false);
   }
   if (r.tipo === "pote") return simples("💰 Bolada da Represa!", `+${grana(r.valor)}`, `${nome} levou o dinheiro do IPTU e das multas`);
   return null;
@@ -1127,7 +1166,7 @@ function centroTabuleiro(estado) {
   else if (estado.fase === "espera") titulo = h("p", { class: "vez-de" }, app.cidade.jogo);
   else if (vez) {
     const andando = passeioDe(estado);
-    const decidindo = andando ? "" : estado.etapa === "comprar" ? "decidindo a compra" : estado.etapa === "melhorar" ? "decidindo a melhoria" : "";
+    const decidindo = andando ? "" : estado.etapa === "comprar" ? "decidindo a compra" : estado.etapa === "melhorar" ? "decidindo se constrói" : "";
     titulo = h("p", { class: "vez-de" }, avatar(vez.personagem, "grande"), h("span", {}, `Vez de ${vez.nome}`, decidindo ? h("small", {}, decidindo) : null));
   }
   const resultado = resultadoDoLance(estado);
@@ -1148,7 +1187,7 @@ function abrirDetalhe(i) {
   if (casa.especial) {
     corpo = [h("h2", {}, `${ICONES[casa.tipo] || ""} ${casa.nome}`), h("p", {}, casa.descricao)];
     if (casa.tipo === "inicio") corpo.push(h("p", { class: "nota" }, `Salário: ${grana(app.cidade.regras.salario)}`));
-    if (casa.tipo === "imposto") corpo.push(h("p", { class: "nota" }, `Por imóvel: ${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por melhoria. Ou 10% do patrimônio. Ou recorrer: metade das vezes não paga, na outra metade paga o dobro.`));
+    if (casa.tipo === "imposto") corpo.push(h("p", { class: "nota" }, `Imposto da cidade. Quem cai aqui escolhe: pagar pelos bairros (${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por construção), pagar 10% de tudo que tem, ou arriscar: ou não paga nada, ou paga o dobro.`));
     if (casa.tipo === "descanso") corpo.push(h("p", { class: "nota" }, `Acumulado agora: ${grana(estado.pote || 0)}`));
     if (casa.tipo === "carta") corpo.push(h("p", { class: "nota" }, "As cartas podem dar ou tirar dinheiro, mandar andar, cobrar de todos ou dar um vale-aluguel e uma isenção de IPTU para guardar."));
   } else {
@@ -1167,10 +1206,10 @@ function abrirDetalhe(i) {
         h("dt", {}, "Dono"), h("dd", {}, dono ? dono.nome : "À venda"),
         h("dt", {}, "Valor hoje"), h("dd", {}, `${grana(valor.preco)}${valor.pct !== 100 ? ` (${valor.pct > 100 ? "+" : ""}${valor.pct - 100}%)` : ""}`),
         h("dt", {}, imovel ? "Aluguel agora" : "Aluguel"), h("dd", {}, grana(imovel ? imovel.aluguel : base)),
-        h("dt", {}, "Melhoria"), h("dd", {}, `${grana(casa.melhoria)} cada`),
-        h("dt", {}, "Aluguel com melhorias"), h("dd", {}, mult.slice(1).map((m) => grana(base * m)).join(" · ")))),
+        h("dt", {}, "Cada construção"), h("dd", {}, grana(casa.melhoria)),
+        h("dt", {}, "Aluguel com construções"), h("dd", {}, mult.slice(1).map((m) => grana(base * m)).join(" · ")))),
       evolucao(casa, imovel ? imovel.nivel : 0, base, dono),
-      h("p", { class: "nota" }, `Quem tem ${listaNomes(doGrupo)} cobra aluguel em dobro nos bairros sem melhoria.`),
+      h("p", { class: "nota" }, `Quem tem ${listaNomes(doGrupo)} cobra o dobro de aluguel nos bairros ainda sem construção.`),
     ];
   }
   abrirModal(h("div", { class: "modal-caixa detalhe-caixa", vars: casa.especial ? {} : { "--grupo": app.cidade.grupo[casa.grupo].cor } },
@@ -1334,7 +1373,7 @@ function linkSala() {
   return `${location.origin}${location.pathname}?sala=${app.codigo}`;
 }
 
-function painelRanking(estado, titulo = "Patrimônio") {
+function painelRanking(estado, titulo = "Quem tem mais") {
   const meuId = estado.eu ? estado.eu.id : null;
   return h("section", { class: "painel placar ranking-imoveis" },
     h("h2", {}, titulo),
@@ -1346,7 +1385,7 @@ function painelRanking(estado, titulo = "Patrimônio") {
             ((jogadorPorId(estado, r.id) || {}).cartas || []).map((c) => h("span", { class: "guardada", title: GUARDADAS[c] || c }, " 🎟️"))),
           h("span", { class: "pts", "data-dinheiro": r.id }, grana(r.patrimonio), h("small", {}, `${grana(r.dinheiro)} · ${r.bairros} ${r.bairros === 1 ? "bairro" : "bairros"}`)))))
       : h("p", { class: "nota" }, "A partida ainda não começou."),
-    estado.fase === "jogando" ? h("p", { class: "nota", style: "margin:8px 0 0" }, "Patrimônio = dinheiro + valor dos bairros + melhorias.") : null);
+    estado.fase === "jogando" ? h("p", { class: "nota", style: "margin:8px 0 0" }, "Fortuna = dinheiro + bairros + construções. Quem tiver mais no fim, ganha!") : null);
 }
 
 function podio(estado) {
@@ -1390,13 +1429,22 @@ function comoJogar() {
       h("li", {}, "Notícias da cidade valorizam ou desvalorizam bairros, ou mexem no seu bolso. Toda rodada sai uma notícia nova."),
       h("li", {}, "Negocie quando quiser: ofereça bairros e dinheiro em troca de bairros dos outros."),
       h("li", {}, `Passou pela Saída, recebe ${grana(r.salario)}. Ficou sem dinheiro? Seus bairros mais baratos vão para o banco, mas ninguém sai do jogo.`),
-      h("li", {}, "No fim das rodadas vence quem tiver o maior patrimônio: dinheiro, bairros e melhorias.")));
+      h("li", {}, "No fim das rodadas vence quem tiver a maior fortuna: dinheiro, bairros e construções.")));
 }
 
 // ------------------------------------------------------------ telas
 
+// Enquanto a última jogada ainda é mostrada, a tela continua a de jogo.
+function vista(estado) {
+  if (estado && estado.fase === "final" && app.adiarFinal && Date.now() < app.adiarFinal) {
+    return { ...estado, fase: "jogando", vez: null, etapa: "rolar", propostas: [], ultimaJogada: true,
+      rodada: Math.min(estado.rodada, estado.config.rodadas) };
+  }
+  return estado;
+}
+
 function desenhar() {
-  const estado = app.estado;
+  const estado = vista(app.estado);
   document.body.classList.toggle("telao", app.telao && Boolean(app.token));
   if (!estado || !app.cidade) return;
   if (app.token && estado.org) telaOrganizador(estado);
@@ -1537,14 +1585,12 @@ function painelAcao(estado) {
     return h("section", { class: "sua-vez" },
       avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, "Sua vez!"),
-      h("button", { class: "btn enorme botao-dados", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados"),
+      botaoDados(),
       obrasAntesDosDados(estado));
   }
   const andando = passeioDe(estado);
   if (andando && andando.jogador === eu.id) {
-    return h("section", { class: "sua-vez andando" },
-      h("h2", {}, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}`),
-      h("p", {}, "Sua ficha está andando…"));
+    return h("p", { class: "andando-linha" }, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}: olhe sua ficha andando no tabuleiro!`);
   }
   if (estado.etapa === "iptu") return escolhaIptu(estado);
   const p = estado.pendente;
@@ -1557,38 +1603,44 @@ function painelAcao(estado) {
   const base = Math.round(bairro.aluguel * valor.pct / 100);
   const mult = app.cidade.regras.multiplicador_aluguel;
   return h("section", { class: "sua-vez" },
-    h("h2", {}, comprar ? "Comprar este bairro?" : "Fazer uma melhoria?"),
+    h("h2", {}, comprar ? "🏷️ Comprar este bairro?" : "🔨 Construir aqui?"),
     h("div", { class: "oferta", vars: { "--grupo": grupo.cor } },
       comprar ? null : h("div", { class: "obra-proxima" },
         imovel.nivel ? desenhoObra(bairro, imovel.nivel, "obra-antes") : null,
         imovel.nivel ? h("span", { "aria-hidden": "true" }, "→") : null,
         desenhoObra(bairro, imovel.nivel + 1, "obra-depois"),
         h("small", {}, `Construir: ${nomeDaObra(bairro, imovel.nivel + 1)}`)),
-      h("p", { class: "etiqueta" }, `Grupo ${grupo.nome}`),
+      h("p", { class: "etiqueta" }, grupo.nome),
       h("h3", {}, bairro.nome),
+      h("p", { class: "ganho-compra" }, comprar
+        ? `💰 Quem cair aqui te paga ${grana(base)}`
+        : `💰 Quem cair aqui vai te pagar ${grana(base * mult[imovel.nivel + 1])} (hoje paga ${grana(imovel.aluguel)})`),
+      comprar ? h("div", { class: "futuras-obras" },
+        h("small", {}, "Depois dá para construir:"),
+        h("div", {}, [1, 2, 3].map((n) => h("figure", {}, desenhoObra(bairro, n, "obra-futura"), h("figcaption", {}, nomeDaObra(bairro, n)))))) : null,
       h("dl", {},
-        h("dt", {}, comprar ? "Preço" : "Custo da melhoria"), h("dd", {}, grana(p.valor)),
-        h("dt", {}, "Aluguel hoje"), h("dd", {}, grana(comprar ? base : imovel.aluguel)),
-        comprar ? null : [h("dt", {}, "Aluguel depois"), h("dd", {}, grana(base * mult[imovel.nivel + 1]))],
-        h("dt", {}, "Seu dinheiro"), h("dd", {}, grana(meuDinheiro)))),
+        h("dt", {}, comprar ? "Preço" : "Custo da construção"), h("dd", {}, grana(p.valor)),
+        h("dt", {}, "Seu dinheiro"), h("dd", {}, grana(meuDinheiro)),
+        h("dt", {}, "Sobra"), h("dd", {}, grana(meuDinheiro - p.valor)))),
     h("div", { class: "acoes centro" },
-      h("button", { class: "btn", onclick: () => jogar("comprar") }, comprar ? `Comprar por ${grana(p.valor)}` : `Melhorar por ${grana(p.valor)}`),
+      h("button", { class: "btn", onclick: () => { mostrarTabuleiro(); jogar("comprar"); } }, comprar ? `✅ Comprar por ${grana(p.valor)}` : `🔨 Construir por ${grana(p.valor)}`),
       h("button", { class: "btn secundario", onclick: () => jogar("passar") }, comprar ? "Não comprar" : "Agora não")));
 }
 
 // IPTU: três jeitos de pagar. O dinheiro fica na Represa para quem parar lá.
 function escolhaIptu(estado) {
   const o = estado.pendente.opcoes;
-  const opcao = (id, titulo, valor, texto) => h("button", { class: "btn opcao-iptu", onclick: () => { vibrar(30); jogar("iptu", { opcao: id }); } },
+  const opcao = (id, titulo, valor, texto) => h("button", { class: "btn opcao-iptu", onclick: () => { vibrar(30); mostrarTabuleiro(); jogar("iptu", { opcao: id }); } },
     h("strong", {}, titulo), valor ? h("span", { class: "valor" }, valor) : null, h("small", {}, texto));
   const melhor = o.imovel <= o.percentual ? "imovel" : "percentual";
+  const selo = (id) => (melhor === id ? h("span", { class: "mais-barato" }, "✅ mais barato") : null);
   return h("section", { class: "sua-vez iptu" },
-    h("h2", {}, "🧾 IPTU: como você paga?"),
+    h("h2", {}, "🧾 Imposto da cidade! Como você paga?"),
     h("div", { class: "opcoes-iptu" },
-      opcao("imovel", "Por imóvel", grana(o.imovel), `${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por melhoria${melhor === "imovel" ? " · mais barato" : ""}`),
-      opcao("percentual", "10% do patrimônio", grana(o.percentual), `dinheiro + bairros + melhorias${melhor === "percentual" ? " · mais barato" : ""}`),
-      opcao("recurso", "⚖️ Recorrer na prefeitura", null, `metade das vezes não paga nada; na outra metade, paga o dobro: ${grana(o.recurso)}`)),
-    h("p", { class: "nota" }, "O IPTU fica na Represa: quem parar lá leva tudo."));
+      opcao("imovel", ["🏠 Pelos seus bairros ", selo("imovel")], grana(o.imovel), `${grana(app.cidade.regras.imposto_por_bairro)} por bairro e ${grana(app.cidade.regras.imposto_por_melhoria)} por construção`),
+      opcao("percentual", ["💼 Um pedacinho de tudo ", selo("percentual")], grana(o.percentual), "10% do seu dinheiro, bairros e construções"),
+      opcao("recurso", "🎲 Arriscar", null, `cara ou coroa: ou não paga nada, ou paga o dobro (${grana(o.recurso)})`)),
+    h("p", { class: "nota" }, "Esse dinheiro fica guardado na Represa 🌳: quem parar lá leva tudo."));
 }
 
 // Com 2 bairros do mesmo grupo, dá para fazer uma melhoria por vez antes de jogar os dados.
@@ -1601,7 +1653,8 @@ function obrasAntesDosDados(estado) {
     const imovel = estado.imoveis[bid];
     const base = Math.round(bairro.aluguel * estado.valor[bid].pct / 100);
     return h("li", { vars: { "--grupo": app.cidade.grupo[bairro.grupo].cor } },
-      h("button", { class: "btn obra", onclick: () => { vibrar(30); jogar("melhorar", { bairro: bid }); } },
+      h("button", { class: "btn obra", onclick: () => { vibrar(30); mostrarTabuleiro(); jogar("melhorar", { bairro: bid }); } },
+        desenhoObra(bairro, imovel.nivel + 1, "obra-botao"),
         h("strong", {}, `🔨 ${bairro.nome}: ${nomeDaObra(bairro, imovel.nivel + 1)}`),
         h("small", {}, `${grana(bairro.melhoria)} · aluguel ${grana(imovel.aluguel)} → ${grana(base * mult[imovel.nivel + 1])}`)));
   };
@@ -1612,10 +1665,9 @@ function obrasAntesDosDados(estado) {
     return base * (mult[imovel.nivel + 1] - mult[imovel.nivel]) / app.cidade.bairro[bid].melhoria;
   };
   const ordem = [...lista].sort((a, b) => ganho(b) - ganho(a));
-  return h("div", { class: "obras" },
-    h("p", {}, "Antes de jogar, você pode fazer uma melhoria:"),
-    h("ul", {}, ordem.slice(0, 4).map(botao)),
-    ordem.length > 4 ? h("details", { open: app.verObras, ontoggle: (e) => { app.verObras = e.target.open; } }, h("summary", {}, `Ver todas (${ordem.length})`), h("ul", {}, ordem.slice(4).map(botao))) : null);
+  return h("details", { class: "obras", open: app.verObras, ontoggle: (e) => { app.verObras = e.target.open; } },
+    h("summary", {}, `🔨 Construir antes de jogar (${ordem.length} ${ordem.length === 1 ? "bairro" : "bairros"})`),
+    h("ul", {}, ordem.map(botao)));
 }
 
 function descreverLado(bairros, valor) {
@@ -1709,7 +1761,7 @@ function painelMeu(estado, compacto = false) {
   return h("section", { class: "painel" },
     compacto ? null : h("div", { class: "meu-painel" },
       h("div", { class: "cifra" }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
-      h("div", { class: "cifra" }, h("small", {}, "Patrimônio"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
+      h("div", { class: "cifra" }, h("small", {}, "Fortuna"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
       h("div", { class: "cifra" }, h("small", {}, "Você está em"), h("strong", { style: "font-size:1.05rem;display:flex;align-items:center;gap:6px" },
         avatar(meu.personagem, "mini"), casa.nome))),
     h("h2", { style: compacto ? "" : "margin-top:14px" }, `Meus bairros (${meus.length})`),
@@ -1783,7 +1835,7 @@ function telaJogador(estado) {
       h("section", { class: "painel centro" },
         h("p", { class: "etiqueta" }, `Fim da partida ${estado.partida}`),
         podio(estado),
-        minha ? h("p", { class: "lead" }, `Você ficou em ${minha.posicao}º lugar com patrimônio de ${grana(minha.patrimonio)}.`) : null,
+        minha ? h("p", { class: "lead" }, `Você ficou em ${minha.posicao}º lugar com fortuna de ${grana(minha.patrimonio)}.`) : null,
         h("p", { class: "nota" }, "Aguarde o organizador abrir a próxima partida.")),
       h("div", { class: "duas-colunas" }, painelRanking(estado, "Classificação"), painelFeed(estado)),
       botaoSair);
@@ -1801,8 +1853,7 @@ function telaJogador(estado) {
     statusJogador(estado),
     h("section", { class: "painel tab-celular" }, tabuleiro(estado)),
     h("div", { id: "o-que-fazer", class: "o-que-fazer" },
-      minhaCaminhada(estado) ? h("section", { class: "sua-vez andando" },
-        h("h2", {}, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}`), h("p", {}, "Sua ficha está andando…"))
+      minhaCaminhada(estado) ? h("p", { class: "andando-linha" }, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}: olhe sua ficha andando no tabuleiro!`)
         : decidindo ? painelAcao(estado) : nestaRodada(estado)),
     painelPropostas(estado, true),
     painelRegioes(estado),
@@ -1816,8 +1867,10 @@ function telaJogador(estado) {
 function mostrarOQueFazer() {
   const painel = document.getElementById("o-que-fazer");
   if (!painel) return;
-  const r = painel.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) painel.scrollIntoView({ behavior: semMovimento() ? "auto" : "smooth", block: "end" });
+  // O alvo é o botão principal (dados) ou o cartão da decisão: o resto pode ficar para baixo.
+  const alvo = painel.querySelector(".botao-dados") || painel.querySelector(".acoes, .opcoes-iptu") || painel;
+  const r = alvo.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) alvo.scrollIntoView({ behavior: "auto", block: "end" });
 }
 
 function statusJogador(estado) {
@@ -1825,14 +1878,14 @@ function statusJogador(estado) {
   const meu = jogadorPorId(estado, eu.id);
   const linha = estado.ranking.find((r) => r.id === eu.id);
   const vez = jogadorPorId(estado, estado.vez);
-  const minha = minhaVez(estado);
+  const minha = minhaVez(estado) || minhaCaminhada(estado);
   return h("section", { class: "status-jogador" + (minha ? " minha" : "") },
-    avatar(minha ? meu.personagem : vez && vez.personagem, "grande"),
+    avatar(minha ? meu.personagem : vez ? vez.personagem : estado.ultimaJogada && estado.lance ? (jogadorPorId(estado, estado.lance.jogador) || {}).personagem : null, "grande"),
     h("div", { class: "status-vez" },
-      h("strong", {}, minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : ""),
+      h("strong", {}, minhaCaminhada(estado) ? "Sua jogada!" : minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : estado.ultimaJogada ? "🏁 Última jogada!" : ""),
       h("small", {}, `Rodada ${estado.rodada} de ${estado.config.rodadas}`)),
     h("div", { class: "cifra", "data-dinheiro": eu.id }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
-    h("div", { class: "cifra patrimonio" }, h("small", {}, "Patrimônio"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
+    h("div", { class: "cifra patrimonio" }, h("small", {}, "Fortuna"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
     (meu.cartas || []).length ? h("p", { class: "guardadas" }, "Guardadas: ", meu.cartas.map((c) => h("span", {}, GUARDADAS[c] || c))) : null);
 }
 
@@ -1848,11 +1901,24 @@ function nestaRodada(estado) {
     dicas.push(`Na sua vez, antes dos dados, dá para melhorar ${listaNomes(eu.melhoraveis.map((b) => app.cidade.bairro[b].nome))}.`);
   }
   return h("section", { class: minha ? "sua-vez nesta-rodada" : "painel nesta-rodada" },
-    h("h2", {}, minha ? "Sua vez!" : "Enquanto espera"),
-    minha ? h("button", { class: "btn enorme botao-dados", onclick: () => { vibrar(40); jogar("rolar"); } }, "🎲 Jogar os dados") : null,
+    minha ? null : h("h2", {}, "Enquanto espera"),
+    minha ? botaoDados() : null,
     minha ? obrasAntesDosDados(estado) : null,
     h("div", { class: "acoes" }, h("button", { class: "btn pequeno" + (minha ? "" : " primario"), onclick: () => abrirNegociar() }, "🤝 Propor troca")),
     dicas.map((d) => h("p", { class: "nota" }, d)));
+}
+
+function botaoDados() {
+  return h("button", { class: "btn enorme botao-dados", onclick: () => { vibrar(40); mostrarTabuleiro(); jogar("rolar"); } }, "🎲 Jogar os dados");
+}
+
+// Depois de um toque (dados, compra, melhoria, IPTU), a tela volta para o tabuleiro para a
+// criança ver a ficha andar, a obra crescer ou o dinheiro sair.
+function mostrarTabuleiro() {
+  const cam = document.querySelector(".camera");
+  if (!cam) return;
+  const r = cam.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) cam.scrollIntoView({ behavior: "auto", block: r.height > innerHeight ? "start" : "nearest" });
 }
 
 const minhaCaminhada = (estado) => Boolean(estado.eu && passeioDe(estado) && passeioDe(estado).jogador === estado.eu.id);
@@ -1895,7 +1961,7 @@ function abrirEncerrar() {
     emAndamento
       ? h("div", { class: "opcao-encerrar" },
         h("button", { class: "btn primario grande", onclick: () => { fecharModal(); acao("encerrar"); } }, "Encerrar a partida agora"),
-        h("p", { class: "nota" }, "A partida termina agora e vence quem tem o maior patrimônio. A sala continua aberta para outra partida."))
+        h("p", { class: "nota" }, "A partida termina agora e vence quem tem a maior fortuna (dinheiro, bairros e construções). A sala continua aberta para outra partida."))
       : null,
     h("div", { class: "opcao-encerrar" },
       h("button", { class: "btn grande perigo-forte", onclick: encerrarSala }, "Encerrar a sala"),
@@ -2045,7 +2111,7 @@ function telaOrganizador(estado) {
         h("section", { class: "painel tab-celular" }, tabuleiro(estado)),
         souJogador ? h("div", { id: "o-que-fazer", class: "o-que-fazer" }, painelAcao(estado)) : null),
       h("div", { class: "lado" },
-        painelRanking(estado, `Patrimônio · Sala ${estado.codigo}`),
+        painelRanking(estado, `Quem tem mais · Sala ${estado.codigo}`),
         painelRegioes(estado),
         painelParticipantes(estado, true),
         souJogador ? painelPropostas(estado) : null,

@@ -124,6 +124,13 @@ class TestRegras(unittest.TestCase):
         self.dados.append((d1, d2))
         server.jogar_dados(self.sala, jogador)
 
+    def test_sem_dinheiro_para_comprar(self):
+        self.ana["dinheiro"] = 10
+        self.lance(self.ana, 1, 1)  # Jardim Nazaré (casa 2), mais caro que R$ 10
+        self.assertEqual(self.sala["etapa"], "rolar")
+        self.assertEqual(self.sala["lance"]["resultado"]["tipo"], "sem_dinheiro")
+        self.assertEqual(self.sala["lance"]["resultado"]["bairro"], "jardim-nazare")
+
     def test_compra_aluguel_e_grupo(self):
         self.lance(self.ana, 1, 1)  # Jardim Nazaré (casa 2)
         self.assertEqual(self.sala["etapa"], "comprar")
