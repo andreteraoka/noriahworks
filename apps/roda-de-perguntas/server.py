@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-VERSAO = "1.2.0"
+VERSAO = "1.2.1"
 HOST = os.environ.get("RODA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RODA_PORT", "8020"))
 REVISAO = os.environ.get("RODA_REVISION", "")
@@ -99,9 +99,11 @@ TEMAS, BANCO = carregar_banco()
 TEMAS_PADRAO = tuple(t["id"] for t in TEMAS if t["padrao"])
 NOME_TEMA = {t["id"]: t["nome"] for t in TEMAS}
 
-# As salas da versão 1.0 guardam ids e a ordem das alternativas.
+# As salas existentes guardam ids e a ordem das alternativas.
 # O banco legado só é consultado para retomar perguntas já sorteadas.
-BANCO_LEGADO = json.loads((PERGUNTAS / "legado" / "v1.json").read_text("utf-8"))
+BANCO_LEGADO = {}
+for arquivo in sorted((PERGUNTAS / "legado").glob("*.json")):
+    BANCO_LEGADO.update(json.loads(arquivo.read_text("utf-8")))
 
 
 def candidatas(temas, faixa):

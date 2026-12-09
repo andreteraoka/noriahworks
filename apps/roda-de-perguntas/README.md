@@ -15,7 +15,7 @@ Jogo de perguntas e respostas para a família, cada pessoa no próprio celular e
 
 ## Perguntas
 
-O banco padrão tem 320 perguntas em doze temas. Os dez temas originais têm 30 perguntas cada. **Economia doméstica** e **Saúde humana** têm dez questões cada, na faixa “Todas as idades”. Nos exemplos de compras, use os valores informados no enunciado. As questões de saúde trazem links para as fontes.
+O banco padrão tem 320 perguntas em doze temas. Os dez temas originais têm 30 perguntas cada. **Economia doméstica** e **Saúde humana** têm dez questões cada, na faixa “Todas as idades”. As perguntas de economia doméstica ensinam decisões de compra e planejamento de materiais, refeições, orçamento e tempo. As questões de saúde trazem links para as fontes.
 
 O filtro “Até 12 anos” inclui 136 perguntas dos temas padrão. A opção **9 a 10 anos · mais fácil** tem 60 perguntas próprias, seis de cada tema original, com frases mais curtas e exemplos familiares.
 
@@ -25,7 +25,7 @@ As [100 sugestões de perguntas](sugestoes-100.md) estão disponíveis para revi
 
 Cada arquivo JSON direto em `perguntas/` representa um tema. O campo `certa` contém a resposta correta e `erradas` lista duas ou três alternativas. O servidor embaralha as opções. Nas questões com `motivos`, cada comentário segue a posição correspondente em `erradas`, e `fonte` traz uma referência e um link. O servidor envia esses dados somente na revelação.
 
-Use um `id` novo ao substituir perguntas para evitar colisões com o histórico dos jogadores. `perguntas/legado/v1.json` permite retomar salas abertas na versão anterior, preservando o texto e a ordem das alternativas. Essas perguntas não voltam ao sorteio.
+Use um `id` novo ao substituir perguntas para evitar colisões com o histórico dos jogadores. Os arquivos em `perguntas/legado/` permitem retomar salas abertas na versão anterior, preservando o texto e a ordem das alternativas. Essas perguntas não voltam ao sorteio.
 
 ### Sem repetição
 
