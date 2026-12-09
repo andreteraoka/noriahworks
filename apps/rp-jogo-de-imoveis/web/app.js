@@ -797,6 +797,7 @@ function conteudoLetreiro(estado, alvo) {
   const casa = app.cidade.casas[alvo.casa];
   let texto;
   let detalhe = "";
+  let figura = null;
   if (alvo.tipo === "andando") {
     const total = alvo.p.passos + Math.abs(alvo.p.extra);
     const faltam = total - alvo.p.k;
@@ -811,6 +812,11 @@ function conteudoLetreiro(estado, alvo) {
     } else {
       texto = `chegou em ${casa.nome}!`;
       detalhe = sobreACasa(estado, casa, false).replace(/^ · /, "");
+      // Na casa de Notícia, o letreiro já conta qual foi (com a figurinha, se tiver).
+      if (casa.tipo === "noticia" && estado.noticia && !estado.noticia.carta) {
+        detalhe = `📰 ${estado.noticia.titulo}${estado.noticia.detalhe ? ` · ${estado.noticia.detalhe}` : ""}`;
+        figura = estado.noticia.figura;
+      }
     }
   } else if (alvo.tipo === "obra") {
     texto = `🔨 ${nomeDaObra(casa, alvo.foco.nivel)}`;
@@ -825,7 +831,8 @@ function conteudoLetreiro(estado, alvo) {
     texto = casa.nome;
     detalhe = alvo.tipo === "comprar" ? "decidindo se compra" : "decidindo se constrói";
   }
-  return [quem ? avatar(quem.personagem, "mini") : null, h("span", {}, h("strong", {}, quem ? `${quem.nome} · ${texto}` : texto), h("small", {}, detalhe))].filter(Boolean);
+  return [quem ? avatar(quem.personagem, "mini") : null, h("span", {}, h("strong", {}, quem ? `${quem.nome} · ${texto}` : texto), h("small", {}, detalhe)),
+    figura ? h("img", { class: "figurinha-letreiro", src: `noticias/${figura}.webp`, alt: "" }) : null].filter(Boolean);
 }
 
 // O que se diz sobre uma casa no letreiro. De passagem, só de quem é (para ninguém achar que
@@ -1163,11 +1170,13 @@ function cartaoNoticia(estado) {
   if (passeio && passeio.noticia === n.n && !(n.carta && passeio.k >= passeio.passos)) return null;
   const agora = destaque(estado);
   const nova = agora ? agora.noticia === n.n : n.n !== app.vistos.noticia;
-  return h("div", { class: `cartao-noticia ${n.bom ? "bom" : "ruim"}${n.carta ? " carta" : ""}${nova ? " novo" : ""}` },
-    h("p", { class: "etiqueta" }, n.carta ? "🎴 Imprevisto" : `📰 Notícia · rodada ${n.rodada}`),
-    h("strong", {}, n.titulo),
-    h("p", {}, n.texto),
-    n.detalhe ? h("p", { class: "efeito" }, n.detalhe) : null);
+  return h("div", { class: `cartao-noticia ${n.bom ? "bom" : "ruim"}${n.carta ? " carta" : ""}${nova ? " novo" : ""}${n.figura ? " com-figura" : ""}` },
+    n.figura ? h("img", { class: "figurinha", src: `noticias/${n.figura}.webp`, alt: "", width: 512, height: 512, decoding: "async" }) : null,
+    h("div", { class: "noticia-textos" },
+      h("p", { class: "etiqueta" }, n.carta ? "🎴 Imprevisto" : `📰 Notícia · rodada ${n.rodada}`),
+      h("strong", {}, n.titulo),
+      h("p", {}, n.texto),
+      n.detalhe ? h("p", { class: "efeito" }, n.detalhe) : null));
 }
 
 function centroTabuleiro(estado) {
@@ -1478,15 +1487,16 @@ function comoJogar() {
 function casasEspeciais() {
   const r = app.cidade.regras;
   const especial = (tipo) => app.cidade.especiais.find((e) => e.tipo === tipo);
-  const cartao = (tipo, texto) => h("li", { class: "especial-cartao " + tipo },
+  const cartao = (tipo, texto, figura) => h("li", { class: "especial-cartao " + tipo + (figura ? " com-figura" : "") },
     h("span", { class: "especial-icone", "aria-hidden": "true" }, ICONES[tipo]),
     h("strong", {}, especial(tipo).curto === "Imposto" ? "Imposto da cidade" : especial(tipo).curto),
-    h("span", {}, texto));
+    h("span", {}, texto),
+    figura ? h("img", { class: "figurinha", src: `noticias/${figura}.webp`, alt: "", width: 512, height: 512, loading: "lazy", decoding: "async" }) : null);
   return h("section", { class: "painel especiais" },
     h("h2", {}, "As casas especiais"),
     h("ul", { class: "especiais-lista" },
       cartao("inicio", `Passou por aqui? Ganha ${grana(r.salario)} de salário!`),
-      cartao("noticia", "Sai uma notícia da cidade: um bairro fica mais caro ▲ ou mais barato ▼, ou mexe no seu dinheiro."),
+      cartao("noticia", "Sai uma notícia da cidade: um bairro fica mais caro ▲ ou mais barato ▼, ou mexe no seu dinheiro. Tem até capivara invadindo terreno!", "capivara"),
       cartao("carta", "Tire uma carta surpresa: sorte, azar, andar ou voltar casas."),
       cartao("imposto", "Pague um imposto pelos seus bairros. Esse dinheiro vai para a Represa 🌳."),
       h("li", { class: "especial-cartao descanso destaque" },

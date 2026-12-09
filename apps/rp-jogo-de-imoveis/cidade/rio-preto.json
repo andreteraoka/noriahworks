@@ -338,8 +338,10 @@
    "efeito": {
     "valorizacao": 20,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e02",
@@ -352,8 +354,10 @@
    "efeito": {
     "valorizacao": 15,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e03",
@@ -366,8 +370,10 @@
    "efeito": {
     "valorizacao": 15,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e04",
@@ -380,8 +386,10 @@
    "efeito": {
     "valorizacao": 15,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e05",
@@ -394,8 +402,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e06",
@@ -408,8 +418,10 @@
    "efeito": {
     "valorizacao": 5,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e07",
@@ -422,8 +434,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e08",
@@ -436,8 +450,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e09",
@@ -450,8 +466,10 @@
    "efeito": {
     "valorizacao": 15,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e10",
@@ -464,8 +482,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e11",
@@ -478,8 +498,10 @@
    "efeito": {
     "valorizacao": 15,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e12",
@@ -492,8 +514,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e13",
@@ -506,8 +530,10 @@
    "efeito": {
     "valorizacao": 5,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e14",
@@ -520,8 +546,10 @@
    "efeito": {
     "valorizacao": -15,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e15",
@@ -534,8 +562,10 @@
    "efeito": {
     "valorizacao": -10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e16",
@@ -548,8 +578,10 @@
    "efeito": {
     "valorizacao": -10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e17",
@@ -562,8 +594,10 @@
    "efeito": {
     "valorizacao": -10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e18",
@@ -576,8 +610,10 @@
    "efeito": {
     "valorizacao": -5,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e19",
@@ -590,8 +626,10 @@
    "efeito": {
     "valorizacao": -10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e20",
@@ -604,8 +642,10 @@
    "efeito": {
     "valorizacao": -10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e21",
@@ -618,8 +658,10 @@
    "efeito": {
     "valorizacao": -10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e22",
@@ -632,8 +674,10 @@
    "efeito": {
     "valorizacao": -5,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e23",
@@ -646,8 +690,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": 150,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e24",
@@ -660,8 +706,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": 100,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e25",
@@ -674,8 +722,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": 80,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e26",
@@ -688,8 +738,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 15
-   }
+    "dinheiro_por_bairro": 15,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e27",
@@ -702,8 +754,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": -50,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e28",
@@ -716,8 +770,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": -100,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e29",
@@ -730,8 +786,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": 0,
-    "dinheiro_por_bairro": -20
-   }
+    "dinheiro_por_bairro": -20,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e30",
@@ -744,8 +802,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": 50,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e31",
@@ -758,8 +818,10 @@
    "efeito": {
     "valorizacao": 0,
     "dinheiro": -30,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e32",
@@ -772,8 +834,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e33",
@@ -786,8 +850,10 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e34",
@@ -800,8 +866,10 @@
    "efeito": {
     "valorizacao": -5,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
   },
   {
    "id": "e35",
@@ -814,8 +882,90 @@
    "efeito": {
     "valorizacao": 10,
     "dinheiro": 0,
-    "dinheiro_por_bairro": 0
-   }
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": ""
+  },
+  {
+   "id": "e36",
+   "titulo": "Capivara invasora",
+   "texto": "Uma capivara saiu da Represa, se mudou para um terreno em {bairro} e não quer sair. O dono paga o resgate.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 100
+   },
+   "figura": "capivara"
+  },
+  {
+   "id": "e37",
+   "titulo": "Mais uma sorveteria italiana",
+   "texto": "Abriu mais uma sorveteria italiana em {bairro}. Já são sete na mesma rua. Ninguém aguenta mais gelato!",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": "sorveteria"
+  },
+  {
+   "id": "e38",
+   "titulo": "Cheiro de churrasco",
+   "texto": "A fumaça da churrascaria invade as casas de {bairro}. A roupa no varal fica com cheiro de picanha.",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": -10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": "churrascaria"
+  },
+  {
+   "id": "e39",
+   "titulo": "Mais uma dupla sertaneja",
+   "texto": "Mais uma dupla sertaneja aparece na cidade e ensaia nos bairros do grupo {grupo}. Os donos pagam o isolamento acústico.",
+   "alvo": {
+    "tipo": "grupo_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 0,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 100
+   },
+   "figura": "sertaneja"
+  },
+  {
+   "id": "e40",
+   "titulo": "Olha a pamonha!",
+   "texto": "O carro da pamonha passa toda manhã em {bairro}. Pamonha fresquinha: todo mundo quer morar lá!",
+   "alvo": {
+    "tipo": "bairro_sorteado",
+    "id": ""
+   },
+   "efeito": {
+    "valorizacao": 10,
+    "dinheiro": 0,
+    "dinheiro_por_bairro": 0,
+    "dono_paga": 0
+   },
+   "figura": "pamonha"
   }
  ],
  "cartas": [

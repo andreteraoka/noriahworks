@@ -148,13 +148,19 @@ def validar(dados):
         if tipo == "grupo" and alvo.get("id") not in grupos:
             erros.append(f"evento {eid}: grupo {alvo.get('id')!r} não existe.")
         v, d, pb = efeito.get("valorizacao"), efeito.get("dinheiro"), efeito.get("dinheiro_por_bairro")
-        if not (_inteiro(v, -30, 30) and _inteiro(d, -300, 300) and _inteiro(pb, -50, 50)):
+        dp = efeito.get("dono_paga", 0)
+        if not (_inteiro(v, -30, 30) and _inteiro(d, -300, 300) and _inteiro(pb, -50, 50) and _inteiro(dp, 0, 200)):
             erros.append(f"evento {eid}: efeito fora dos limites.")
             continue
+        figura = evento.get("figura", "")
+        if figura and not (isinstance(figura, str) and ID.fullmatch(figura)):
+            erros.append(f"evento {eid}: figura deve ser um id (web/noticias/<figura>.webp) ou vazia.")
         sobre_bairro = tipo in ("bairro", "grupo", "bairro_sorteado", "grupo_sorteado", "todos_bairros")
-        if sobre_bairro and (not v or d or pb):
-            erros.append(f"evento {eid}: notícia de bairro muda só a valorização (diferente de zero).")
-        if not sobre_bairro and (v or not (d or pb)):
+        if sobre_bairro and (not (v or dp) or d or pb):
+            erros.append(f"evento {eid}: notícia de bairro muda a valorização ou cobra do dono (dono_paga).")
+        if sobre_bairro and dp and tipo == "todos_bairros":
+            erros.append(f"evento {eid}: dono_paga não vale para todos os bairros.")
+        if not sobre_bairro and (v or dp or not (d or pb)):
             erros.append(f"evento {eid}: notícia de jogador muda só dinheiro.")
         if tipo == "todos_jogadores" and pb:
             erros.append(f"evento {eid}: dinheiro_por_bairro só vale para o alvo jogador.")

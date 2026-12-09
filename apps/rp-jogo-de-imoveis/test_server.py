@@ -216,6 +216,27 @@ class TestRegras(unittest.TestCase):
             server.mudar_valor(self.sala, "centro", -30)
         self.assertEqual(self.sala["valor"]["centro"], server.REGRAS["valorizacao_minima"])
 
+    def test_noticia_cobra_do_dono(self):
+        pote = self.sala.get("pote", 0)
+        server.aplicar_evento(self.sala, server.EVENTOS["e36"])  # capivara, sem nenhum bairro com dono
+        self.assertIn("ninguém paga", self.sala["noticia"]["detalhe"])
+        self.assertEqual(self.sala.get("pote", 0), pote)
+        self.sala["imoveis"]["centro"] = {"dono": 2, "nivel": 0}
+        server.aplicar_evento(self.sala, server.EVENTOS["e36"])  # cai no único bairro com dono
+        self.assertEqual(self.sala["noticia"]["bairros"], ["centro"])
+        self.assertEqual(self.bia["dinheiro"], INICIAL - 100)
+        self.assertEqual(self.sala["pote"], pote + 100)
+        self.assertFalse(self.sala["noticia"]["bom"])
+        self.assertIn("Bia paga", self.sala["noticia"]["detalhe"])
+        # Dupla sertaneja num grupo: cada dono paga uma vez, mesmo com dois bairros lá.
+        grupo = B["centro"]["grupo"]
+        do_grupo = [b for b in B if B[b]["grupo"] == grupo]
+        self.sala["imoveis"][do_grupo[1] if do_grupo[0] == "centro" else do_grupo[0]] = {"dono": 2, "nivel": 0}
+        evento = dict(server.EVENTOS["e39"], alvo={"tipo": "grupo", "id": grupo})
+        server.aplicar_evento(self.sala, evento)
+        self.assertEqual(self.bia["dinheiro"], INICIAL - 200)
+        self.assertEqual(self.sala["valor"]["centro"], 100)  # não muda o preço
+
     def test_casa_de_noticia_e_iptu(self):
         self.sala["baralho"] = ["e29"]  # manutenção: paga 20 por bairro
         self.sala["imoveis"]["centro"] = {"dono": 1, "nivel": 2}

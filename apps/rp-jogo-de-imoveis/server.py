@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.2.0"
+VERSAO = "1.3.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -256,22 +256,31 @@ def sortear_evento(sala, so_bairros=False):
     """Tira a próxima notícia do baralho da sala, que é reembaralhado quando acaba."""
     for _ in range(2):
         for n, eid in enumerate(sala["baralho"]):
-            if eid in EVENTOS and (not so_bairros or EVENTOS[eid]["efeito"]["valorizacao"]):
+            if eid in EVENTOS and (not so_bairros or EVENTOS[eid]["efeito"]["valorizacao"] or EVENTOS[eid]["efeito"].get("dono_paga")):
                 return EVENTOS[sala["baralho"].pop(n)]
         sala["baralho"] = list(EVENTOS)
         sorte.shuffle(sala["baralho"])
     raise RuntimeError("Sem notícias no arquivo da cidade.")
 
 
+def figura_da(evento):
+    """A figurinha da notícia, se o desenho existir em web/noticias/."""
+    figura = evento.get("figura")
+    return figura if figura and (WEB / "noticias" / f"{figura}.webp").is_file() else None
+
+
 def aplicar_evento(sala, evento, jogador=None):
     alvo, efeito = evento["alvo"], evento["efeito"]
     tipo, texto, afetados, detalhe = alvo["tipo"], evento["texto"], [], ""
+    dono_paga = efeito.get("dono_paga", 0)
     if tipo == "bairro":
         afetados = [alvo["id"]]
     elif tipo == "grupo":
         afetados = DO_GRUPO[alvo["id"]]
     elif tipo == "bairro_sorteado":
-        afetados = [sorte.choice(list(BAIRROS))]
+        # Quando o dono paga, a notícia cai num bairro que tem dono (se houver algum).
+        com_dono = [b for b in BAIRROS if b in sala["imoveis"]] if dono_paga else []
+        afetados = [sorte.choice(com_dono or list(BAIRROS))]
         texto = texto.replace("{bairro}", BAIRROS[afetados[0]]["nome"])
     elif tipo == "grupo_sorteado":
         gid = sorte.choice(list(GRUPOS))
@@ -285,9 +294,21 @@ def aplicar_evento(sala, evento, jogador=None):
             mudar_valor(sala, bid, pontos)
         onde = BAIRROS[afetados[0]]["nome"] if len(afetados) == 1 else (
             "todos os bairros" if len(afetados) == len(BAIRROS) else ", ".join(BAIRROS[b]["nome"] for b in afetados))
-        detalhe = (f"▲ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {pontos}% mais caro{'' if len(afetados) == 1 else 's'}" if pontos > 0
-                   else f"▼ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {-pontos}% mais barato{'' if len(afetados) == 1 else 's'}")
-        bom = pontos > 0
+        partes = []
+        if pontos:
+            partes.append(f"▲ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {pontos}% mais caro{'' if len(afetados) == 1 else 's'}" if pontos > 0
+                          else f"▼ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {-pontos}% mais barato{'' if len(afetados) == 1 else 's'}")
+        if dono_paga:
+            # Cada dono de bairro atingido paga uma vez; o dinheiro vai para a Represa.
+            donos = [por_id(sala, d) for d in dict.fromkeys(sala["imoveis"][b]["dono"] for b in afetados if b in sala["imoveis"])]
+            donos = [d for d in donos if d]
+            for d in donos:
+                pago = para_o_pote(sala, d, dono_paga)
+                partes.append(f"{d['nome']} paga {dinheiro(pago)} 🌳")
+            if not donos:
+                partes.append(f"{onde} ainda não tem dono: ninguém paga" if len(afetados) == 1 else "Ninguém tem bairro lá: ninguém paga")
+        detalhe = " · ".join(partes)
+        bom = pontos > 0 and not dono_paga
     else:
         quem = em_jogo(sala) if tipo == "todos_jogadores" else [jogador] if jogador else []
         partes = []
@@ -307,7 +328,7 @@ def aplicar_evento(sala, evento, jogador=None):
     sala["noticia_n"] += 1
     sala["noticia"] = {
         "n": sala["noticia_n"], "titulo": evento["titulo"], "texto": texto, "detalhe": detalhe,
-        "bom": bom, "bairros": afetados, "rodada": sala["rodada"],
+        "bom": bom, "bairros": afetados, "rodada": sala["rodada"], "figura": figura_da(evento),
     }
     registrar(sala, f"📰 {evento['titulo']}: {texto} ({detalhe}).", "bom" if bom else "ruim")
 
