@@ -27,14 +27,14 @@ def aparelho(n):
 class TestBanco(unittest.TestCase):
     def test_perguntas_e_faixas_por_tema(self):
         temas_padrao = [t for t in server.TEMAS if t["padrao"]]
-        self.assertEqual(len(server.BANCO), 404)
+        self.assertEqual(len(server.BANCO), 456)
         self.assertEqual({t["nome"] for t in temas_padrao}, TEMAS_PEDIDOS)
         self.assertEqual([t["id"] for t in server.TEMAS if not t["padrao"]], ["encontros-cristaos"])
         for tema in temas_padrao:
             if tema["id"] in ("economia-domestica", "saude-humana"):
-                self.assertEqual((tema["total"], tema["infantil"], tema["junior"]), (10, 0, 0))
+                self.assertEqual((tema["total"], tema["infantil"], tema["junior"]), (14, 0, 0))
                 continue
-            self.assertEqual(tema["total"], 30, tema["id"])
+            self.assertEqual(tema["total"], 34, tema["id"])
             self.assertEqual(tema["junior"], 6, tema["id"])
             # Partida só com perguntas infantis de um tema ainda tem o mínimo.
             self.assertGreaterEqual(tema["infantil"], 10, tema["id"])
@@ -46,7 +46,7 @@ class TestBanco(unittest.TestCase):
             self.assertIn(len(alternativas), (3, 4), pid)
             self.assertEqual(len(set(a.casefold() for a in alternativas)), len(alternativas), pid)
             self.assertTrue(all(a.strip() for a in alternativas), pid)
-            self.assertIn(p["nivel"], ("infantil", "geral", "junior"), pid)
+            self.assertIn(p["nivel"], ("infantil", "geral", "junior", "adulto"), pid)
             self.assertGreater(len(p["explicacao"]), 40, pid)
             self.assertTrue(p["pergunta"].strip(), pid)
             self.assertNotIn(p["pergunta"], textos, pid)
@@ -57,15 +57,15 @@ class TestBanco(unittest.TestCase):
         vistas = [set(), set()]
         usadas = []
         vistas_total = set()
-        for _ in range(21):  # 21 partidas × 15 = 315 de 320 questões padrão
+        for _ in range(24):  # 24 partidas × 15 = 360 de 368 questões padrão
             ids = server.escolher_perguntas(temas, "todas", vistas, usadas)
             self.assertEqual(len(ids), 15)
             self.assertFalse(vistas_total & set(ids))
             vistas_total |= set(ids)
             usadas += ids
-        self.assertEqual(len(vistas_total), 315)
-        ultimas = server.escolher_perguntas(temas, "todas", vistas, usadas, quantidade=5)
-        self.assertEqual(len(ultimas), 5)
+        self.assertEqual(len(vistas_total), 360)
+        ultimas = server.escolher_perguntas(temas, "todas", vistas, usadas, quantidade=8)
+        self.assertEqual(len(ultimas), 8)
         self.assertFalse(vistas_total & set(ultimas))
         # Banco esgotado: ainda monta a partida, repetindo o mínimo.
         self.assertEqual(len(server.escolher_perguntas(temas, "todas", vistas, usadas[-100:])), 15)
@@ -93,6 +93,15 @@ class TestBanco(unittest.TestCase):
         self.assertEqual(len(junior), 60)
         self.assertTrue(all(p["nivel"] == "junior" for p in junior))
         self.assertTrue(all(p["nivel"] != "junior" for p in server.candidatas(temas, "todas")))
+
+    def test_filtro_adulto_exclui_questoes_de_outras_faixas(self):
+        ids = server.escolher_perguntas(server.TEMAS_PADRAO, "adulto", [], [])
+        self.assertEqual(len(ids), 15)
+        self.assertTrue(all(server.BANCO[pid]["nivel"] == "adulto" for pid in ids))
+        temas = [t["id"] for t in server.TEMAS]
+        self.assertEqual(len(server.candidatas(temas, "adulto")), 191)
+        self.assertEqual(len(server.candidatas(server.TEMAS_PADRAO, "adulto")), 173)
+        self.assertTrue(all(t["adulto"] >= 5 for t in server.TEMAS))
 
     def test_filtro_infantil(self):
         temas = [t["id"] for t in server.TEMAS]
@@ -159,7 +168,7 @@ class Base(unittest.TestCase):
 class TestSala(Base):
     def test_rotas_basicas(self):
         status, versao = self.chamar("/api/versao")
-        self.assertEqual((status, versao["perguntas"]), (200, 404))
+        self.assertEqual((status, versao["perguntas"]), (200, 456))
         status, temas = self.chamar("/api/temas", prefixo="/roda-de-perguntas")
         self.assertEqual((status, len(temas["temas"])), (200, 13))
         for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/icone.svg"):
@@ -207,6 +216,15 @@ class TestSala(Base):
         _, revelada = self.responder(0, self.certa())
         self.assertEqual(revelada["pergunta"]["explicacao"], antiga["explicacao"])
 
+    def test_cria_sala_so_adultos(self):
+        self.criar(faixa="adulto")
+        status, estado = self.org("iniciar")
+        self.assertEqual((status, estado["total"]), (200, 15))
+        self.assertEqual(estado["config"]["faixa"], "adulto")
+        self.assertEqual(estado["config"]["faixa_nome"], "Só adultos")
+        self.assertTrue(all(server.BANCO[p["id"]]["nivel"] == "adulto"
+                            for p in server.salas[self.codigo]["perguntas"]))
+
     def test_cria_sala_junior_e_sorteia_perguntas_da_faixa(self):
         self.criar(faixa="junior")
         status, estado = self.org("iniciar")
@@ -219,7 +237,7 @@ class TestSala(Base):
         self.criar()
         self.assertEqual(self.org("configurar", temas=["saude-humana"])[0], 200)
         status, estado = self.org("iniciar")
-        self.assertEqual((status, estado["total"]), (200, 10))
+        self.assertEqual((status, estado["total"]), (200, 14))
         self.assertNotIn("fonte", estado["pergunta"])
         _, estado = self.responder(0, self.certa())
         self.assertIn("fonte", estado["pergunta"])

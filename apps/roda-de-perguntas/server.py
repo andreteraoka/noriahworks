@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-VERSAO = "1.2.1"
+VERSAO = "1.3.0"
 HOST = os.environ.get("RODA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RODA_PORT", "8020"))
 REVISAO = os.environ.get("RODA_REVISION", "")
@@ -44,8 +44,18 @@ TEMPO_PADRAO = 30
 TOLERANCIA = 1.5  # segundos aceitos depois do prazo (atraso da rede)
 PONTOS_ACERTO = 100
 BONUS_RAPIDEZ = 50
-FAIXAS = {"todas": "Todas as idades", "infantil": "Até 12 anos", "junior": "9 a 10 anos · mais fácil"}
-NIVEIS_POR_FAIXA = {"todas": {"geral", "infantil"}, "infantil": {"infantil"}, "junior": {"junior"}}
+FAIXAS = {
+    "todas": "Todas as idades",
+    "adulto": "Só adultos",
+    "infantil": "Até 12 anos",
+    "junior": "9 a 10 anos · mais fácil",
+}
+NIVEIS_POR_FAIXA = {
+    "todas": {"geral", "adulto", "infantil"},
+    "adulto": {"adulto"},
+    "infantil": {"infantil"},
+    "junior": {"junior"},
+}
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 FRASES_TODOS = ["Todo mundo acertou! Essa estava fácil.", "Gabaritaram essa! Ninguém errou."]
@@ -89,8 +99,9 @@ def carregar_banco(pasta=PERGUNTAS):
     temas.sort(key=lambda t: (t["ordem"], t["nome"]))
     for tema in temas:
         do_tema = [p for p in banco.values() if p["tema"] == tema["id"]]
-        for faixa, campo in (("todas", "total"), ("infantil", "infantil"), ("junior", "junior")):
-            tema[campo] = sum(p["nivel"] in NIVEIS_POR_FAIXA[faixa] for p in do_tema)
+        for faixa, niveis in NIVEIS_POR_FAIXA.items():
+            campo = "total" if faixa == "todas" else faixa
+            tema[campo] = sum(p["nivel"] in niveis for p in do_tema)
         del tema["ordem"]
     return temas, banco
 

@@ -5,7 +5,7 @@ Jogo de perguntas e respostas para a família, cada pessoa no próprio celular e
 ## Como funciona
 
 - **Sala.** O organizador abre a sala com o nome e escolhe se também joga. Recebe um código de 4 caracteres e um QR Code. A entrada segue o modelo da Brincadeira dos Números: cada pessoa entra só com o nome, um aparelho por pessoa, e o organizador libera ou recusa. Até 16 participantes, contando o organizador.
-- **Regras.** Antes de cada partida o organizador escolhe os temas, a faixa de idade (todas as idades, até 12 anos ou o nível mais fácil de 9 a 10 anos) e o tempo de resposta (15 a 60 s, ou sem limite).
+- **Regras.** Antes de cada partida o organizador escolhe os temas, a faixa de idade (todas as idades, só adultos, até 12 anos ou o nível mais fácil de 9 a 10 anos) e o tempo de resposta (15 a 60 s, ou sem limite).
 - **Partida.** Até 15 perguntas, conforme os filtros. A pergunta aparece no painel e nos celulares; cada um toca numa alternativa e não pode trocar. A resposta é revelada quando o tempo acaba, quando todos responderam ou quando o organizador manda. O servidor só envia a alternativa certa na revelação, por isso o organizador pode jogar sem vantagem.
 - **Pontos.** Acerto vale 100 pontos, mais até 50 de bônus pela rapidez (proporcional ao tempo que sobrou). Empate em pontos divide a posição.
 - **Revelação.** Todos veem a alternativa certa e a explicação. O organizador vê quantos marcaram cada alternativa e quem marcou o quê.
@@ -15,11 +15,15 @@ Jogo de perguntas e respostas para a família, cada pessoa no próprio celular e
 
 ## Perguntas
 
-O banco padrão tem 320 perguntas em doze temas. Os dez temas originais têm 30 perguntas cada. **Economia doméstica** e **Saúde humana** têm dez questões cada, na faixa “Todas as idades”. As perguntas de economia doméstica ensinam decisões de compra e planejamento de materiais, refeições, orçamento e tempo. As questões de saúde trazem links para as fontes.
+O banco padrão tem 368 perguntas em doze temas. Os dez temas originais têm 34 perguntas cada. **Economia doméstica** e **Saúde humana** têm 14 questões cada. As perguntas de economia doméstica ensinam decisões de compra e planejamento de materiais, refeições, orçamento e tempo. As questões de saúde trazem links para as fontes.
+
+**Só adultos** sorteia 173 perguntas dos temas padrão. Com Encontros cristãos ativado, são 191. A seleção dá preferência a raciocínio, interpretação e conhecimento de nível intermediário ou avançado.
 
 O filtro “Até 12 anos” inclui 136 perguntas dos temas padrão. A opção **9 a 10 anos · mais fácil** tem 60 perguntas próprias, seis de cada tema original, com frases mais curtas e exemplos familiares.
 
-**Encontros cristãos** tem 24 perguntas e começa desmarcado. O organizador pode selecioná-lo junto de outros temas ou jogar apenas com esse tema. As 10 perguntas de parábolas também aparecem com o filtro “Até 12 anos”. A revelação traz uma explicação principal, um comentário para cada alternativa incorreta e a referência bíblica ou histórica.
+**Encontros cristãos** tem 28 perguntas e começa desmarcado. O organizador pode selecioná-lo junto de outros temas ou jogar apenas com esse tema. As 10 perguntas de parábolas também aparecem com o filtro “Até 12 anos”. A revelação traz uma explicação principal, um comentário para cada alternativa incorreta e a referência bíblica ou histórica.
+
+O agente [editor-auditor](../../.codex/agents/editor-auditor.toml) pode revisar o banco inteiro ou apenas as perguntas alteradas. No Codex, peça «Use o agente editor-auditor para revisar as perguntas da Roda».
 
 As [100 sugestões de perguntas](sugestoes-100.md) estão disponíveis para revisão editorial.
 
@@ -29,7 +33,7 @@ Use um `id` novo ao substituir perguntas para evitar colisões com o histórico 
 
 ### Sem repetição
 
-Cada aparelho guarda no navegador a lista das perguntas que já viu e a envia ao entrar na sala (o organizador envia a sua ao começar a partida). Na escolha das 15 perguntas, o peso de cada uma é o número de pessoas da sala que já a viram, e as já usadas na sala pesam muito mais. O sorteio pega sempre as de menor peso e, entre as empatadas, alterna os temas. Com os temas padrão e a faixa “Todas as idades”, uma mesma família joga 21 partidas completas antes de ver uma pergunta repetida; quando o banco filtrado acaba, repete as menos vistas.
+Cada aparelho guarda no navegador a lista das perguntas que já viu e a envia ao entrar na sala (o organizador envia a sua ao começar a partida). Na escolha das 15 perguntas, o peso de cada uma é o número de pessoas da sala que já a viram, e as já usadas na sala pesam muito mais. O sorteio pega sempre as de menor peso e, entre as empatadas, alterna os temas. Com os temas padrão e a faixa “Todas as idades”, uma mesma família joga 24 partidas completas antes de ver uma pergunta repetida; quando o banco filtrado acaba, repete as menos vistas.
 
 ## Execução
 

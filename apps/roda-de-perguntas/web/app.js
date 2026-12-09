@@ -3,7 +3,12 @@
 
 const API = "api/";
 const LETRAS = "ABCD";
-const FAIXAS = { todas: "Todas as idades", infantil: "Até 12 anos", junior: "9 a 10 anos · mais fácil" };
+const FAIXAS = {
+  todas: "Todas as idades",
+  adulto: "Só adultos",
+  infantil: "Até 12 anos",
+  junior: "9 a 10 anos · mais fácil",
+};
 const CHAVE_VISTAS = "rdp:vistas";
 const MAX_VISTAS = 600;
 
