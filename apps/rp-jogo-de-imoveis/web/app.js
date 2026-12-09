@@ -104,7 +104,7 @@ const app = {
   voz: guardado.ler("rpi:voz") === "1",
   telao: false,
   qr: null,
-  vistos: { lance: 0, noticia: 0, feed: 0 },
+  vistos: { lance: 0, noticia: 0, feed: 0, sorteio: null },
   avisos: [], // fila de avisos grandes no centro do tabuleiro: notícia, "faltou dinheiro"
   aviso: null,
   livreEm: 0, // quando o servidor libera os próximos dados (ficha chegou, notícia lida)
@@ -228,6 +228,7 @@ function aplicar(estado) {
     if (estado.espera > 0) app.livreTimer = setTimeout(desenhar, estado.espera * 1000 + 60);
   }
   enfileirarAvisos(anterior, estado, chegada);
+  mostrarSorteio(anterior, estado);
   desenhar();
   // Quando alguém joga, o celular volta para o tabuleiro (se ninguém estiver escrevendo ou numa janela).
   const fichaAnda = Boolean(app.passeio && app.passeio.n !== (anterior && anterior.lance && anterior.lance.n));
@@ -300,9 +301,16 @@ function efeitos(antes, agora, chegada = 0) {
   agoraSons.forEach((nome, i) => setTimeout(() => tocar(nome), i * 650));
   setTimeout(() => {
     if (duplaMinha) {
-      avisar("🎲🎲 Dados iguais! Jogue de novo.", "vitoria");
+      // Primeiro o aviso grande no tabuleiro; o botão acende e o celular chama quando todos viram.
       vibrar([120, 60, 120]);
-      if (!depois.includes("vez")) depois.push("vez");
+      const deNovo = () => {
+        if (!minhaVez(app.estado) || app.estado.etapa !== "rolar") return;
+        if (esperaDaVez(app.estado)) return void setTimeout(deNovo, 400);
+        avisar("🎲🎲 Dados iguais! Jogue de novo.", "vitoria");
+        tocar("vez");
+        desenhar();
+      };
+      deNovo();
     }
     if (virouMinhaVez && app.estado && app.estado.fase === "jogando") {
       // Só chama quando o botão acende: antes, todo mundo ainda lê a notícia ou vê a ficha chegar.
@@ -335,7 +343,7 @@ function efeitos(antes, agora, chegada = 0) {
         const primeiros = agora.ranking.filter((r) => r.posicao === 1);
         if (primeiros.length) falar(`${listaNomes(primeiros.map((r) => r.nome))} venceu!`);
       } else if (noticia && noticia.n !== (antes.noticia && antes.noticia.n)) falar(`${noticia.titulo}. ${noticia.texto}`);
-      else if (agora.vez && agora.vez !== antes.vez) {
+      else if (agora.vez && agora.vez !== antes.vez && !sorteioAtivo()) {
         const quem = jogadorPorId(agora, agora.vez);
         if (quem) falar(`Vez de ${quem.nome}`);
       }
@@ -705,6 +713,7 @@ function terminarPasseio(chegou) {
 // ficha chega, pelo tempo que o servidor espera antes dos próximos dados (todo mundo consegue ler).
 const LEITURA_MS = 7000;
 const VENDA_MS = 5500;
+const DUPLA_MS = 2500;
 
 function enfileirarAvisos(antes, agora, atraso) {
   if (!antes || !["jogando", "final"].includes(agora.fase) || antes.fase !== "jogando") return;
@@ -712,6 +721,8 @@ function enfileirarAvisos(antes, agora, atraso) {
   if (n && !n.carta && n.n !== (antes.noticia && antes.noticia.n)) app.avisos.push({ tipo: "noticia", noticia: n, ms: LEITURA_MS });
   const ultima = Math.max(0, ...(antes.vendas || []).map((v) => v.n));
   for (const v of (agora.vendas || []).filter((v) => v.n > ultima)) app.avisos.push({ tipo: v.tipo, venda: v, ms: VENDA_MS });
+  const l = agora.lance;
+  if (agora.fase === "jogando" && l && l.dupla && l.n !== (antes.lance && antes.lance.n)) app.avisos.push({ tipo: "dupla", lance: l, ms: DUPLA_MS });
   if (app.avisos.length) setTimeout(proximoAviso, atraso || 0);
 }
 
@@ -734,6 +745,7 @@ function proximoAviso() {
   const eu = app.estado && app.estado.eu;
   if (item.venda && eu && item.venda.jogador === eu.id) vibrar([200, 100, 200]);
   if (item.venda && (app.token || (eu && item.venda.jogador === eu.id))) tocar("pagar");
+  if (item.tipo === "dupla" && app.token) tocar("grupo");
 }
 
 const avisoAtivo = () => (app.aviso && Date.now() < app.aviso.ate ? app.aviso : null);
@@ -746,13 +758,14 @@ function fecharAviso() {
 // A vez é minha, mas ainda não dá para jogar: a ficha anterior anda, ou falta ler a notícia.
 function esperaDaVez(estado) {
   if (!minhaVez(estado) || estado.etapa !== "rolar" || minhaCaminhada(estado)) return null;
+  if (sorteioAtivo()) return "Sorteando a ordem dos jogadores… 🎲";
   const outra = passeioDe(estado);
   if (outra) {
     const quem = jogadorPorId(estado, outra.jogador);
     return `Espere a ficha de ${quem ? quem.nome : "quem jogou"} chegar… 👀`;
   }
   const aviso = avisoAtivo();
-  if (aviso) return aviso.tipo === "noticia" ? "Leia a notícia no tabuleiro 📰" : "Veja o que aconteceu no tabuleiro 🏦";
+  if (aviso) return aviso.tipo === "noticia" ? "Leia a notícia no tabuleiro 📰" : aviso.tipo === "dupla" ? "O botão acende em um instante…" : "Veja o que aconteceu no tabuleiro 🏦";
   if (Date.now() < app.livreEm - 250) return "Só um instante: todo mundo está lendo… 📰";
   return null;
 }
@@ -760,6 +773,19 @@ function esperaDaVez(estado) {
 function centroAviso(estado, aviso) {
   const vars = { "--dur": `${aviso.ms}ms`, "--ja": `${aviso.desde - Date.now()}ms` };
   const tempo = h("span", { class: "aviso-tempo", "aria-hidden": "true" });
+  if (aviso.tipo === "dupla") {
+    const l = aviso.lance;
+    const quem = jogadorPorId(estado, l.jogador);
+    const nome = quem ? quem.nome : "Alguém";
+    const eu = estado.eu && estado.eu.id === l.jogador;
+    return h("div", { class: "centro-tab com-aviso aviso-dupla bom", vars, role: "status", onclick: fecharAviso },
+      h("div", { class: "aviso-caixa" },
+        h("p", { class: "aviso-etiqueta" }, "🎲🎲 Dados iguais!"),
+        h("div", { class: "dupla-dados", "aria-hidden": "true" }, l.dados.map((d) => h("span", { class: "dado iguais" }, d))),
+        h("strong", { class: "aviso-titulo" }, eu ? "Você joga de novo!" : `${nome} joga de novo!`),
+        h("p", { class: "aviso-efeito" }, "Quando os dois dados saem iguais, joga mais uma vez (uma vez só por vez)."),
+        tempo));
+  }
   if (aviso.tipo === "noticia") {
     const n = aviso.noticia;
     return h("div", { class: `centro-tab com-aviso aviso-noticia ${n.bom ? "bom" : "ruim"}`, vars, role: "status", onclick: fecharAviso },
@@ -807,6 +833,122 @@ function centroAviso(estado, aviso) {
       h("p", { class: "aviso-texto" }, `O banco comprou ${listaNomes(nomes)} pela metade do preço: ${nome} recebeu ${grana(total)}.`),
       h("p", { class: "aviso-efeito" }, "Sem dinheiro, os bairros vão para o banco. Ninguém sai do jogo!"),
       tempo));
+}
+
+// ------------------------------------------------------------ sorteio da ordem
+
+// No começo da partida todos jogam os dados; quem tira mais começa e os empatados jogam de novo.
+// O servidor já sorteou e espera o tempo desta animação antes de liberar os primeiros dados.
+const SORTEIO = { inicio: 800, lance: 900, empate: 2200, final: 4500 };
+
+const sorteioAtivo = () => Boolean(app.sorteio && Date.now() < app.sorteio.ate);
+
+function duracaoSorteio(s) {
+  const lances = s.rodadas.reduce((n, r) => n + r.lances.length, 0);
+  return SORTEIO.inicio + lances * SORTEIO.lance + (s.rodadas.length - 1) * SORTEIO.empate + SORTEIO.final;
+}
+
+function fecharSorteio() {
+  if (!app.sorteio) return;
+  app.sorteio.ate = 0;
+  app.sorteio.timers.forEach(clearTimeout);
+  document.getElementById("sorteio")?.remove();
+  desenhar();
+}
+
+function mostrarSorteio(anterior, estado) {
+  const s = estado.sorteio;
+  if (!s || s.n === app.vistos.sorteio) return;
+  app.vistos.sorteio = s.n;
+  const total = duracaoSorteio(s);
+  // Só no começo: quem chega com a partida andando não vê; quem recarrega no meio continua de onde está.
+  const comeco = anterior ? anterior.fase !== "jogando" : !estado.lance && (estado.espera || 0) * 1000 > SORTEIO.final;
+  if (!comeco || document.visibilityState !== "visible") return;
+  const ja = anterior ? 0 : Math.max(0, total - estado.espera * 1000);
+  const eu = estado.eu && estado.eu.id;
+  const pessoa = new Map(estado.jogadores.map((j) => [j.id, j]));
+  const nome = (id) => (pessoa.get(id) || { nome: "?" }).nome;
+  const linhas = new Map();
+  const lista = h("ol", { class: "sorteio-lista" }, s.rodadas[0].lances.map(({ id }) => {
+    const j = pessoa.get(id);
+    const d1 = h("span", { class: "dado" }, "?");
+    const d2 = h("span", { class: "dado" }, "?");
+    const soma = h("strong", { class: "sorteio-soma" }, "");
+    const lugar = h("span", { class: "sorteio-lugar" }, "");
+    const selo = h("span", { class: "sorteio-selo" }, "");
+    const li = h("li", { class: "sorteio-linha" + (id === eu ? " sou-eu" : "") },
+      lugar, j ? avatar(j.personagem, "mini") : null,
+      h("span", { class: "sorteio-nome" }, nome(id), selo),
+      h("span", { class: "sorteio-dados" }, d1, d2), soma);
+    linhas.set(id, { li, d1, d2, soma, lugar, selo });
+    return li;
+  }));
+  const titulo = h("h2", {}, "🎲 Quem começa?");
+  const sub = h("p", { class: "sorteio-sub" }, "Cada um joga os dois dados. Quem tirar mais começa!");
+  const faixa = h("p", { class: "sorteio-faixa", hidden: true }, "");
+  const caixa = h("div", { class: "sorteio-caixa" }, titulo, sub, faixa, lista,
+    h("button", { class: "btn secundario sorteio-pular", onclick: fecharSorteio }, "Pular ⏭"));
+  const pular = caixa.querySelector(".sorteio-pular");
+  document.getElementById("sorteio")?.remove();
+  document.body.append(h("div", { class: "sorteio-tela", id: "sorteio", role: "dialog", "aria-modal": "true", "aria-live": "polite" }, caixa));
+
+  const passos = [];
+  let t = SORTEIO.inicio;
+  s.rodadas.forEach((rodada, k) => {
+    const ids = rodada.lances.map((l) => l.id);
+    if (k > 0) {
+      const antes = s.rodadas[k - 1].lances.find((l) => l.id === ids[0]);
+      const empate = antes ? antes.dados[0] + antes.dados[1] : "";
+      passos.push([t, () => {
+        faixa.hidden = false;
+        faixa.textContent = `Empate${empate ? ` no ${empate}` : ""} entre ${listaNomes(ids.map(nome))}! Só eles jogam de novo.`;
+        ids.forEach((id) => linhas.get(id).li.classList.add("empatou"));
+        if (app.token) tocar("rodada");
+      }]);
+      t += SORTEIO.empate;
+      passos.push([t - 350, () => ids.forEach((id) => {
+        const l = linhas.get(id);
+        l.li.classList.remove("empatou", "jogou");
+        l.d1.textContent = l.d2.textContent = "?";
+        l.soma.textContent = "";
+      })]);
+    }
+    rodada.lances.forEach(({ id, dados: [a, b] }) => {
+      passos.push([t, () => {
+        const l = linhas.get(id);
+        l.d1.textContent = a;
+        l.d2.textContent = b;
+        for (const d of [l.d1, l.d2]) { d.classList.remove("rolou"); void d.offsetWidth; d.classList.add("rolou"); }
+        l.soma.textContent = a + b;
+        l.li.classList.add("jogou");
+        if (app.token || id === eu) tocar("dados");
+        if (id === eu) vibrar(60);
+      }]);
+      t += SORTEIO.lance;
+    });
+  });
+  passos.push([t, () => {
+    const primeiro = s.ordem[0];
+    faixa.hidden = true;
+    caixa.classList.add("pronto");
+    pular.textContent = "Vamos jogar! ▶";
+    titulo.textContent = `🍀 ${nome(primeiro)} começa!`;
+    sub.textContent = "Esta é a ordem da partida:";
+    s.ordem.forEach((id, i) => {
+      const l = linhas.get(id);
+      if (!l) return;
+      l.li.style.order = i;
+      l.lugar.textContent = `${i + 1}º`;
+      l.li.classList.remove("empatou");
+      l.li.classList.toggle("primeiro", i === 0);
+      if (i === 0) l.selo.textContent = "🍀 Que sorte!";
+    });
+    tocar("grupo");
+    if (primeiro === eu) vibrar([120, 60, 120]);
+    if (app.token && app.voz) falar(`${nome(primeiro)} tirou mais e começa. Que sorte!`);
+  }]);
+  passos.push([total, fecharSorteio]);
+  app.sorteio = { ate: Date.now() + total - ja, timers: passos.map(([quando, fn]) => setTimeout(fn, Math.max(0, quando - ja))) };
 }
 
 // Caminhada em andamento para este lance (ou null).
@@ -1242,9 +1384,12 @@ function dados(estado) {
   const antigo = !passeio && !destaque(estado) && estado.etapa === "rolar" && lance.jogador !== estado.vez;
   const destino = app.cidade.casas[lance.final ?? lance.para];
   const nome = quem ? quem.nome : "Alguém";
-  const extras = [lance.salario ? `passou pela Saída: +${grana(app.cidade.regras.salario)}` : "", lance.dupla ? "🎲🎲 dados iguais: joga de novo!" : ""].filter(Boolean);
+  const iguais = lance.dados[0] === lance.dados[1];
+  const extras = [lance.salario ? `passou pela Saída: +${grana(app.cidade.regras.salario)}` : "",
+    lance.dupla ? "🎲🎲 dados iguais: joga de novo!" : iguais ? "iguais de novo, mas a vez extra é uma só" : ""].filter(Boolean);
   return h("div", { class: "lance" + (antigo ? " antigo" : ""), "aria-label": `${nome} tirou ${lance.dados[0]} e ${lance.dados[1]}` },
-    h("div", { class: "dados" }, lance.dados.map((d) => h("span", { class: "dado" + (novo ? " rolou" : "") }, d))),
+    h("div", { class: "dados" + (lance.dupla ? " dupla" : "") }, lance.dados.map((d) => h("span", { class: "dado" + (novo ? " rolou" : "") + (lance.dupla ? " iguais" : "") }, d)),
+      lance.dupla ? h("span", { class: "selo-dupla" }, "×2") : null),
     h("p", { class: "quem-jogou" },
       quem ? avatar(quem.personagem, "mini") : null,
       h("span", {}, `${nome} tirou ${lance.dados[0]} + ${lance.dados[1]}`,
@@ -1601,7 +1746,7 @@ function comoJogar() {
   const img = (src, alt = "") => h("img", { src, alt, width: 64, height: 64, loading: "lazy", decoding: "async" });
   const rosto = (id) => img(`personagens/${id}-rosto.webp`);
   const passos = [
-    [h("span", { class: "passo-emoji" }, "🎲"), ["Na sua vez, toque em ", h("strong", {}, "Jogar os dados"), " e ande pelo tabuleiro."]],
+    [h("span", { class: "passo-emoji" }, "🎲"), ["Na sua vez, toque em ", h("strong", {}, "Jogar os dados"), " e ande pelo tabuleiro. Saíram iguais (🎲🎲)? ", h("strong", {}, "Joga de novo!")]],
     [[img("construcoes/casas-1.webp"), h("span", { class: "etiqueta-preco" }, "R$ 110")], ["Caiu num bairro à venda? ", h("strong", {}, "Compre"), " e ele fica com o seu rosto."]],
     [[rosto("enzo"), h("span", { class: "passo-seta" }, "💵"), rosto("arlete")], ["Caiu no bairro de alguém? ", h("strong", {}, "Pague o aluguel"), " para o dono."]],
     [[img("construcoes/comercio-1.webp"), h("span", { class: "passo-seta" }, "→"), img("construcoes/comercio-3.webp")], ["Caiu no seu bairro? ", h("strong", {}, "Construa!"), " Cada construção faz o aluguel subir."]],
@@ -1612,10 +1757,11 @@ function comoJogar() {
     h("h2", {}, "Como jogar"),
     h("ol", { class: "passos" }, passos.map(([figura, frase], k) =>
       h("li", {}, h("span", { class: "passo-num" }, k + 1), h("span", { class: "passo-fig", "aria-hidden": "true" }, figura), h("span", { class: "passo-frase" }, frase)))),
-    h("p", { class: "passo-extra" }, `Todo mundo começa com ${grana(r.dinheiro_inicial)} e ganha ${grana(r.salario)} ao passar pela 🏁 Saída. Se o dinheiro acabar, o banco compra seus bairros pela metade do preço, e ninguém sai do jogo.`),
+    h("p", { class: "passo-extra" }, `Quem começa? Todos jogam os dados: quem tirar mais vai primeiro, e quem empatar joga de novo. Todo mundo começa com ${grana(r.dinheiro_inicial)} e ganha ${grana(r.salario)} ao passar pela 🏁 Saída. Se o dinheiro acabar, o banco compra seus bairros pela metade do preço, e ninguém sai do jogo.`),
     h("details", { class: "regras-completas" }, h("summary", {}, "Regras completas"),
       h("ol", {},
-      h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto.`),
+      h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Para decidir a ordem, todos jogam os dados: quem tirar mais começa, o segundo maior vem depois, e assim por diante. Empatou? Só os empatados jogam de novo.`),
+      h("li", {}, "Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto. Dados iguais (🎲🎲)? Jogue mais uma vez (só uma vez extra por vez)."),
       h("li", {}, "Caiu num bairro à venda? Compre ou passe. Caiu no bairro de alguém? Pague o aluguel."),
       h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Com ${app.cidade.bairros_para_melhorar} bairros da mesma região, dá para fazer uma melhoria por vez antes de jogar os dados. Quem tem a região inteira cobra o dobro de aluguel.`),
       h("li", {}, "Notícias da cidade valorizam ou desvalorizam bairros, ou mexem no seu bolso. Toda rodada sai uma notícia nova."),
@@ -1896,16 +2042,18 @@ function painelAcao(estado) {
   const espera = esperaDaVez(estado);
   if (espera) {
     // A vez já é sua, mas a jogada anterior ainda está na tela: o botão acende quando todos tiverem visto.
-    return h("section", { class: "sua-vez esperando" },
+    const deNovo = estado.lance && estado.lance.jogador === eu.id && estado.lance.dupla;
+    return h("section", { class: "sua-vez esperando" + (deNovo ? " de-novo" : "") },
       avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
-      h("h2", {}, "Sua vez já vem!"),
+      h("h2", {}, deNovo ? "🎲🎲 Você joga de novo!" : "Sua vez já vem!"),
       h("p", { class: "nota" }, espera),
       h("button", { class: "btn enorme botao-dados", disabled: true }, "🎲 Jogar os dados"));
   }
   if (estado.etapa === "rolar") {
-    return h("section", { class: "sua-vez" },
+    const deNovo = estado.lance && estado.lance.jogador === eu.id && estado.lance.dupla;
+    return h("section", { class: "sua-vez" + (deNovo ? " de-novo" : "") },
       avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
-      h("h2", {}, "Sua vez!"),
+      h("h2", {}, deNovo ? "🎲🎲 Dados iguais! Jogue de novo" : "Sua vez!"),
       botaoDados(),
       obrasAntesDosDados(estado));
   }
@@ -2205,7 +2353,7 @@ function statusJogador(estado) {
   return h("section", { class: "status-jogador" + (minha ? " minha" : "") },
     avatar(minha ? meu.personagem : vez ? vez.personagem : estado.ultimaJogada && estado.lance ? (jogadorPorId(estado, estado.lance.jogador) || {}).personagem : null, "grande"),
     h("div", { class: "status-vez" },
-      h("strong", {}, minhaCaminhada(estado) ? "Sua jogada!" : esperaDaVez(estado) ? "Sua vez já vem!" : minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : estado.ultimaJogada ? "🏁 Última jogada!" : ""),
+      h("strong", {}, minhaCaminhada(estado) ? "Sua jogada!" : esperaDaVez(estado) ? "Sua vez já vem!" : minha ? (estado.lance && estado.lance.jogador === estado.eu.id && estado.lance.dupla && estado.etapa === "rolar" ? "🎲🎲 Jogue de novo!" : "Sua vez!") : vez ? `Vez de ${vez.nome}` : estado.ultimaJogada ? "🏁 Última jogada!" : ""),
       h("small", {}, `Rodada ${estado.rodada} de ${estado.config.rodadas}`)),
     h("div", { class: "cifra" + (meu.dinheiro < 100 ? " pouco" : ""), "data-dinheiro": eu.id },
       h("small", {}, meu.dinheiro < 100 ? "⚠️ Pouco dinheiro" : "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
@@ -2404,7 +2552,7 @@ function painelRegras(estado) {
       guardado.gravar("rpi:personagem", id);
       acao("personagem", { id: meu.id, personagem: id });
     })] : null,
-    h("p", { class: "nota" }, `Cada um começa com ${grana(app.cidade.regras.dinheiro_inicial)}. A ordem de jogada é sorteada.`),
+    h("p", { class: "nota" }, `Cada um começa com ${grana(app.cidade.regras.dinheiro_inicial)}. A ordem é decidida nos dados: quem tirar mais começa; empatou, os empatados jogam de novo.`),
     h("button", { class: "btn primario grande", disabled: faltam > 0, onclick: () => acao("iniciar") },
       faltam > 0 ? `Faltam ${faltam} ${faltam === 1 ? "jogador" : "jogadores"}` : (estado.fase === "final" ? "Jogar outra partida" : "Começar a partida")));
 }

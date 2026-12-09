@@ -774,3 +774,41 @@ body.telao .camera{max-width:min(100%,88vh)}
 @keyframes pulsa-pouco{50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 40%,transparent)}}
 @media (prefers-reduced-motion:reduce){.casa.vendida-banco,.casa .selo-caindo,.venda-bairro,.venda-seta,.cifra.pouco{animation:none}}
 .sua-vez.esperando .nota{color:inherit;opacity:.95}
+
+/* ---------------------------------------------------- dados iguais: joga de novo */
+.dado.iguais{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 45%,transparent),var(--shadow)}
+.dados.dupla{position:relative}
+.selo-dupla{align-self:center;font-weight:900;color:var(--ink);background:var(--ouro);border-radius:99px;padding:2px 8px;font-size:clamp(.8rem,2vw,1.2rem);animation:surge .4s ease .4s both}
+.aviso-dupla .aviso-caixa{text-align:center;align-items:center}
+.dupla-dados{display:flex;gap:clamp(8px,4cqi,20px);justify-content:center}
+.dupla-dados .dado{width:clamp(40px,20cqi,110px);font-size:clamp(22px,11cqi,60px);animation:rola .55s ease both,dupla-pula .6s ease .6s 2}
+.dupla-dados .dado:nth-child(2){animation-delay:.08s,.7s}
+@keyframes dupla-pula{50%{transform:translateY(-10%) scale(1.08)}}
+.sua-vez.de-novo h2{animation:dupla-pula .6s ease 2}
+
+/* ---------------------------------------------------- sorteio da ordem */
+.sorteio-tela{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,14,22,.78);animation:surge .3s ease}
+.sorteio-caixa{background:var(--surface);border-radius:22px;padding:clamp(16px,3vw,32px);width:min(100%,620px);max-height:94vh;overflow:auto;text-align:center;box-shadow:var(--shadow)}
+.sorteio-caixa h2{font-size:clamp(1.5rem,5.5vw,2.6rem);margin:0 0 4px}
+.sorteio-sub{margin:0 0 10px;color:var(--muted);font-weight:700;font-size:clamp(.95rem,3.4vw,1.3rem)}
+.sorteio-faixa{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ouro) 22%,var(--surface));font-weight:900;font-size:clamp(1rem,3.8vw,1.4rem);animation:surge .3s ease}
+.sorteio-lista{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.sorteio-linha{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg);border:2px solid transparent;transition:opacity .3s,border-color .3s,background .3s}
+.sorteio-linha.sou-eu{border-color:var(--brand)}
+.sorteio-linha .avatar.mini{width:clamp(30px,8vw,48px);height:clamp(30px,8vw,48px);flex:none}
+.sorteio-nome{flex:1;min-width:0;text-align:left;font-weight:800;font-size:clamp(.95rem,3.6vw,1.35rem);display:flex;flex-direction:column;line-height:1.15}
+.sorteio-dados{display:flex;gap:6px}
+.sorteio-dados .dado{width:clamp(30px,8.5vw,50px);font-size:clamp(1rem,4.4vw,1.7rem);color:var(--muted)}
+.sorteio-linha.jogou .sorteio-dados .dado{color:var(--ink)}
+.sorteio-soma{min-width:2.2ch;font-size:clamp(1.2rem,5vw,2rem);font-weight:900;text-align:right}
+.sorteio-lugar{font-weight:900;min-width:0;font-size:clamp(1rem,4vw,1.5rem)}
+.sorteio-lugar:empty{display:none}
+.sorteio-linha.empatou{border-color:var(--ouro);animation:empate-treme .45s ease 2}
+@keyframes empate-treme{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sorteio-selo{font-size:.8em;color:var(--ok);font-weight:900}
+.sorteio-selo:empty{display:none}
+.sorteio-caixa.pronto .sorteio-linha{opacity:.85}
+.sorteio-caixa.pronto .sorteio-linha.primeiro{opacity:1;border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 18%,var(--bg));animation:surge .5s cubic-bezier(.3,1.6,.5,1)}
+.sorteio-pular{font-size:.95rem}
+body.telao .sorteio-caixa{width:min(100%,900px)}
+@media (prefers-reduced-motion:reduce){.sorteio-linha.empatou,.dupla-dados .dado,.sua-vez.de-novo h2{animation:none}}

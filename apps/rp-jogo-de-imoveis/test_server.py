@@ -104,6 +104,7 @@ class TestRegras(unittest.TestCase):
 
     def setUp(self):
         server.salas.clear()
+        server.criacoes_por_ip.clear()
         self.sala = server.criar_sala({"nome": "Ana", "dispositivo": aparelho(1), "joga": True}, "regras")
         self.bia = server.adicionar_jogador(self.sala, "Bia", aparelho(2), "liberado")
         self.ana = self.sala["jogadores"][0]
@@ -333,6 +334,35 @@ class TestRegras(unittest.TestCase):
         server.robos_jogam(self.sala, self.sala["propostas"][0]["t"] + 60)
         self.assertEqual(self.sala["imoveis"]["solo-sagrado"]["dono"], self.ana["id"])
         self.assertEqual(self.sala["imoveis"]["eco-village"]["dono"], robo["id"])
+
+    def test_sorteio_da_ordem_com_desempate(self):
+        caio = {"id": 3, "nome": "Caio"}
+        ana, bia = {"id": 1, "nome": "Ana"}, {"id": 2, "nome": "Bia"}
+        self.dados[:] = [(3, 4), (6, 5), (2, 5), (1, 1), (6, 6)]  # Ana 7, Bia 11, Caio 7; desempate: Ana 2, Caio 12
+        ordem, sorteio = server.sortear_ordem([ana, bia, caio])
+        self.assertEqual([j["nome"] for j in ordem], ["Bia", "Caio", "Ana"])
+        self.assertEqual(sorteio["ordem"], [2, 3, 1])
+        self.assertEqual([r["desempate"] for r in sorteio["rodadas"]], [False, True])
+        self.assertEqual([l["id"] for l in sorteio["rodadas"][1]["lances"]], [1, 3])  # só os empatados
+        server.rolar = lambda: (3, 3)  # sempre empata: não trava
+        ordem, sorteio = server.sortear_ordem([ana, bia, caio])
+        self.assertEqual(sorted(j["id"] for j in ordem), [1, 2, 3])
+
+    def test_dados_iguais_dao_tempo_de_ver_o_aviso(self):
+        self.sala["lance"] = {"dupla": True}
+        n, v = self.sala["noticia_n"], 0
+        self.assertEqual(server.tempo_de_aviso(self.sala, n, v), server.AVISO_DUPLA)
+        self.sala["lance"] = {"dupla": False}
+        self.assertEqual(server.tempo_de_aviso(self.sala, n, v), 0)
+
+    def test_partida_comeca_pelo_sorteio(self):
+        self.dados[:] = [(1, 2), (6, 6)]  # Ana 3, Bia 12: Bia começa
+        self.sala["fase"] = "espera"
+        server.iniciar_partida(self.sala)
+        self.assertEqual(self.sala["ordem"], [2, 1])
+        self.assertIs(server.da_vez(self.sala), self.bia)
+        self.assertEqual(server.visao(self.sala, aparelho(1), None)["sorteio"]["ordem"], [2, 1])
+        self.assertTrue(any("Bia tirou mais e começa" in f["texto"] for f in self.sala["feed"]))
 
     def test_noticia_cobra_do_dono(self):
         pote = self.sala.get("pote", 0)
