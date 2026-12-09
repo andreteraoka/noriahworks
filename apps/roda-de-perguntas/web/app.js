@@ -3,6 +3,7 @@
 
 const API = "api/";
 const LETRAS = "ABCD";
+const FAIXAS = { todas: "Todas as idades", infantil: "Até 12 anos", junior: "9 a 10 anos · mais fácil" };
 const CHAVE_VISTAS = "rdp:vistas";
 const MAX_VISTAS = 600;
 
@@ -413,13 +414,22 @@ function painelFeed(estado) {
     h("ul", { class: "feed" }, itens.map((item) => h("li", { class: "feed-" + item.tipo }, item.texto))));
 }
 
+function perguntasTema(tema, faixa) {
+  return (faixa === "todas" ? tema.total : tema[faixa]) || 0;
+}
+
+function totalDisponivel(estado) {
+  const { temas, faixa } = estado.config;
+  return estado.temas.filter((t) => temas.includes(t.id)).reduce((soma, tema) => soma + perguntasTema(tema, faixa), 0);
+}
+
 function resumoRegras(estado) {
   const c = estado.config;
   const padrao = estado.temas.filter((t) => t.padrao !== false).map((t) => t.id);
   const todos = c.temas.length === padrao.length && padrao.every((id) => c.temas.includes(id));
   return h("section", { class: "painel" },
     h("h2", {}, "Regras da partida"),
-    h("p", {}, `15 perguntas · ${c.tempo ? `${c.tempo} s para responder` : "sem limite de tempo"} · ${c.faixa_nome}`),
+    h("p", {}, `${Math.min(15, totalDisponivel(estado))} perguntas · ${c.tempo ? `${c.tempo} s para responder` : "sem limite de tempo"} · ${c.faixa_nome}`),
     h("p", { class: "nota" }, "Acerto vale 100 pontos", c.tempo ? ", mais um bônus de até 50 para quem responde rápido." : "."),
     h("ul", { class: "temas-lista" }, todos ? h("li", {}, "Todos os temas padrão") : c.temas_nomes.map((n) => h("li", {}, n))));
 }
@@ -460,7 +470,7 @@ function telaInicio() {
       const sala = await enviar("salas", {
         nome,
         joga: dados.get("joga") === "on",
-        faixa: dados.get("infantil") === "on" ? "infantil" : "todas",
+        faixa: dados.get("faixa"),
         vistas: vistas(),
       });
       guardado.gravar("rdp:org:" + sala.codigo, sala.token);
@@ -475,7 +485,9 @@ function telaInicio() {
     h("p", { class: "nota" }, "Você abre a sala, libera quem entra e conduz as perguntas. Sua tela pode ir para a TV."),
     h("label", {}, "Seu nome", h("input", { name: "nome", required: true, maxlength: 20, autocomplete: "nickname", value: nomeGuardado })),
     h("label", { class: "check" }, h("input", { type: "checkbox", name: "joga", checked: true }), "Eu também quero jogar"),
-    h("label", { class: "check" }, h("input", { type: "checkbox", name: "infantil" }), "Só perguntas para crianças (até 12 anos)"),
+    h("label", {}, "Faixa de perguntas",
+      h("select", { name: "faixa" }, Object.entries(FAIXAS).map(([valor, texto]) =>
+        h("option", { value: valor }, texto)))),
     h("button", { class: "btn primario", type: "submit" }, "Abrir sala"));
 
   const formEntrar = h("form", { class: "painel", onsubmit: (ev) => {
@@ -492,9 +504,9 @@ function telaInicio() {
   trocarTela("inicio",
     h("section", { class: "abertura" },
       h("h1", {}, "Perguntas na TV, respostas no celular e a família toda na disputa."),
-      h("p", { class: "lead" }, "15 perguntas por partida, de 10 temas, cada uma com a explicação da resposta certa. Sem cadastro e sem senha."),
+      h("p", { class: "lead" }, "Até 15 perguntas por partida, com explicação da resposta certa. Sem cadastro e sem senha."),
       h("ul", { class: "temas-lista" },
-        ["Português", "Literatura", "Ciências", "História", "Geografia", "Atualidades", "Música Brasileira", "Bíblia", "Matemática", "Conhecimentos Gerais"].map((t) => h("li", {}, t)))),
+        ["Português", "Literatura", "Ciências", "História", "Geografia", "Atualidades", "Música Brasileira", "Bíblia", "Matemática", "Conhecimentos Gerais", "Economia doméstica", "Saúde humana"].map((t) => h("li", {}, t)))),
     ultima && guardado.ler("rdp:org:" + ultima)
       ? h("p", { class: "retomar" }, h("a", { class: "btn", href: "?sala=" + ultima }, `Voltar para a sala ${ultima}`))
       : null,
@@ -506,7 +518,7 @@ function telaInicio() {
         h("li", {}, "Cada pessoa entra com o nome, no próprio celular. O organizador libera quem joga e pode jogar também."),
         h("li", {}, "A pergunta aparece na tela do organizador e nos celulares. Cada um toca na resposta antes do tempo acabar."),
         h("li", {}, "Acerto vale 100 pontos, mais um bônus de até 50 para quem responde rápido. Depois, todo mundo vê a resposta certa e o porquê."),
-        h("li", {}, "No fim das 15 perguntas aparece o pódio. As próximas partidas evitam repetir perguntas que alguém da sala já viu."))));
+        h("li", {}, "No fim da partida aparece o pódio. As próximas partidas evitam repetir perguntas que alguém da sala já viu."))));
 }
 
 function telaSalaInexistente(mensagem, titulo) {
@@ -786,8 +798,7 @@ function painelParticipantes(estado, soPendentes = false) {
 function painelRegras(estado) {
   const c = estado.config;
   const ativos = new Set(c.temas);
-  const infantil = c.faixa === "infantil";
-  const disponiveis = estado.temas.filter((t) => ativos.has(t.id)).reduce((s, t) => s + (infantil ? t.infantil : t.total), 0);
+  const disponiveis = totalDisponivel(estado);
   const souJogador = estado.jogadores.some((j) => j.organizador);
   return h("section", { class: "painel regras so-org" },
     h("h2", {}, "Regras da partida"),
@@ -803,14 +814,14 @@ function painelRegras(estado) {
             }
             acao("configurar", { temas: novos });
           } }),
-          h("span", {}, t.nome, " ", h("small", {}, `(${infantil ? t.infantil : t.total})`),
+          h("span", {}, t.nome, " ", h("small", {}, `(${perguntasTema(t, c.faixa)})`),
             t.padrao === false ? h("small", {}, " · opcional") : null)))),
       h("p", { class: "acoes", style: "margin-top:8px" },
         h("button", { class: "btn pequeno", type: "button", onclick: () => acao("configurar", { temas: estado.temas.filter((t) => t.padrao !== false || ativos.has(t.id)).map((t) => t.id) }) }, "Marcar temas padrão"))),
     h("fieldset", {},
       h("legend", {}, "Para quem"),
       h("div", { class: "faixas" },
-        [["todas", "Todas as idades"], ["infantil", "Até 12 anos"]].map(([valor, texto]) =>
+        Object.entries(estado.faixas || FAIXAS).map(([valor, texto]) =>
           h("label", {}, h("input", { type: "radio", name: "faixa", value: valor, checked: c.faixa === valor, onchange: () => acao("configurar", { faixa: valor }) }), texto)))),
     h("label", {}, "Tempo para responder",
       h("select", { onchange: (ev) => acao("configurar", { tempo: Number(ev.target.value) }) },
@@ -819,8 +830,9 @@ function painelRegras(estado) {
       h("input", { type: "checkbox", checked: souJogador, onchange: (ev) => acao("organizador_joga", { joga: ev.target.checked }) }),
       "Eu (organizador) também jogo"),
     h("p", { class: "nota" }, `${disponiveis} perguntas disponíveis com estes filtros. O sorteio evita as que alguém da sala já viu.`),
-    h("button", { class: "btn primario grande", disabled: !estado.em_jogo, onclick: () => acao("iniciar", { vistas: vistas() }) },
-      estado.em_jogo ? (estado.fase === "final" ? "Jogar outra partida" : "Começar a partida") : "Libere ao menos uma pessoa"));
+    h("button", { class: "btn primario grande", disabled: !estado.em_jogo || disponiveis < 5, onclick: () => acao("iniciar", { vistas: vistas() }) },
+      !estado.em_jogo ? "Libere ao menos uma pessoa" : disponiveis < 5 ? "Selecione temas com perguntas nesta faixa" :
+        estado.fase === "final" ? "Jogar outra partida" : "Começar a partida"));
 }
 
 function telaOrganizador(estado) {

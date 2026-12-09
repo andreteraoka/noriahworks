@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-VERSAO = "1.1.0"
+VERSAO = "1.2.0"
 HOST = os.environ.get("RODA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RODA_PORT", "8020"))
 REVISAO = os.environ.get("RODA_REVISION", "")
@@ -44,7 +44,8 @@ TEMPO_PADRAO = 30
 TOLERANCIA = 1.5  # segundos aceitos depois do prazo (atraso da rede)
 PONTOS_ACERTO = 100
 BONUS_RAPIDEZ = 50
-FAIXAS = {"todas": "Todas as idades", "infantil": "Até 12 anos"}
+FAIXAS = {"todas": "Todas as idades", "infantil": "Até 12 anos", "junior": "9 a 10 anos · mais fácil"}
+NIVEIS_POR_FAIXA = {"todas": {"geral", "infantil"}, "infantil": {"infantil"}, "junior": {"junior"}}
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 FRASES_TODOS = ["Todo mundo acertou! Essa estava fácil.", "Gabaritaram essa! Ninguém errou."]
@@ -88,8 +89,8 @@ def carregar_banco(pasta=PERGUNTAS):
     temas.sort(key=lambda t: (t["ordem"], t["nome"]))
     for tema in temas:
         do_tema = [p for p in banco.values() if p["tema"] == tema["id"]]
-        tema["total"] = len(do_tema)
-        tema["infantil"] = sum(p["nivel"] == "infantil" for p in do_tema)
+        for faixa, campo in (("todas", "total"), ("infantil", "infantil"), ("junior", "junior")):
+            tema[campo] = sum(p["nivel"] in NIVEIS_POR_FAIXA[faixa] for p in do_tema)
         del tema["ordem"]
     return temas, banco
 
@@ -104,7 +105,8 @@ BANCO_LEGADO = json.loads((PERGUNTAS / "legado" / "v1.json").read_text("utf-8"))
 
 
 def candidatas(temas, faixa):
-    return [p for p in BANCO.values() if p["tema"] in temas and (faixa == "todas" or p["nivel"] == "infantil")]
+    niveis = NIVEIS_POR_FAIXA[faixa]
+    return [p for p in BANCO.values() if p["tema"] in temas and p["nivel"] in niveis]
 
 
 def escolher_perguntas(temas, faixa, vistas, usadas, quantidade=PERGUNTAS_POR_PARTIDA):
@@ -400,7 +402,7 @@ def criar_sala(dados, ip):
         "partida": 1,
         "config": {
             "temas": list(TEMAS_PADRAO),
-            "faixa": "infantil" if dados.get("faixa") == "infantil" else "todas",
+            "faixa": dados["faixa"] if dados.get("faixa") in tuple(FAIXAS) else "todas",
             "tempo": TEMPO_PADRAO,
         },
         "jogadores": [],
@@ -623,6 +625,7 @@ def visao(sala, dispositivo, token):
             "faixa_nome": FAIXAS[sala["config"]["faixa"]],
         },
         "temas": TEMAS,
+        "faixas": FAIXAS,
         "tempos": TEMPOS,
         "max_jogadores": MAX_JOGADORES,
         "em_jogo": len(em_jogo(sala)),
@@ -670,6 +673,7 @@ def visao(sala, dispositivo, token):
                     {"alternativa": posicao, "texto": pergunta["motivos"][indice - 1]}
                     for posicao, indice in enumerate(item["ordem"]) if indice != 0
                 ]
+            if "fonte" in pergunta:
                 dados["fonte"] = pergunta["fonte"]
         resposta["pergunta"] = dados
     if eu:
