@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.4.0"
+VERSAO = "1.5.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -78,6 +78,9 @@ ESPERAR_CAMINHADA = True
 ROBO_PENSA = 1.6  # segundos que o robô espera antes de cada jogada, para todo mundo acompanhar
 ROBO_RESPONDE = 4.0  # segundos até o robô responder uma proposta de troca
 LEITURA_NOTICIA = 7.0  # segundos para todo mundo ler uma notícia antes dos próximos dados
+AVISO_DUPLA = 2.5  # aviso "dados iguais: joga de novo" antes do segundo lance
+# Sorteio da ordem na tela (web/app.js, mostrarSorteio): cada lance, cada aviso de empate e a ordem final.
+SORTEIO_LANCE, SORTEIO_EMPATE, SORTEIO_FINAL = 0.9, 2.2, 4.5
 AVISO_VENDA = 8.7  # aviso do aluguel (3,2 s) e depois "faltou dinheiro: o banco comprou o bairro" (5,5 s)
 GUARDADAS = {"vale_aluguel": "🎟️ vale-aluguel", "isencao_iptu": "🎟️ isenção de IPTU"}
 DO_GRUPO = {gid: [b for b in BAIRROS if BAIRROS[b]["grupo"] == gid] for gid in GRUPOS}
@@ -406,8 +409,8 @@ def iniciar_partida(sala):
     jogadores = em_jogo(sala)
     if len(jogadores) < MIN_JOGADORES:
         raise ErroJogo(f"São precisos pelo menos {MIN_JOGADORES} jogadores.", HTTPStatus.CONFLICT)
-    sorte.shuffle(jogadores)
     garantir_personagens(sala)
+    jogadores, sorteio = sortear_ordem(jogadores)
     for jogador in jogadores:
         preparar_jogador(jogador)
     sala.update(
@@ -419,8 +422,38 @@ def iniciar_partida(sala):
     sorte.shuffle(sala["baralho"])
     sala["cartas"] = list(CARTAS)
     sorte.shuffle(sala["cartas"])
-    registrar(sala, f"Partida {sala['partida']} começou! {sala['config']['rodadas']} rodadas. Ordem: {nomes(jogadores)}.")
+    sala["sorteio"] = dict(sorteio, n=sala["partida"])
+    registrar(sala, f"Partida {sala['partida']} começou! {sala['config']['rodadas']} rodadas.")
+    for rodada in sorteio["rodadas"]:
+        lances = ", ".join(f"{por_id(sala, l['id'])['nome']} {l['dados'][0]} + {l['dados'][1]}" for l in rodada["lances"])
+        registrar(sala, f"🎲 {'Desempate' if rodada['desempate'] else 'Sorteio da ordem'}: {lances}.", "dados")
+    registrar(sala, f"🍀 {jogadores[0]['nome']} tirou mais e começa! Ordem: {nomes(jogadores)}.", "bom")
+    if ESPERAR_CAMINHADA:  # todos veem o sorteio na tela antes do primeiro lance
+        lances = sum(len(r["lances"]) for r in sorteio["rodadas"])
+        sala["livre_em"] = time.time() + 0.8 + lances * SORTEIO_LANCE + (len(sorteio["rodadas"]) - 1) * SORTEIO_EMPATE + SORTEIO_FINAL
     registrar(sala, f"Vez de {jogadores[0]['nome']}.", "vez")
+
+
+def sortear_ordem(jogadores):
+    """Cada um joga os dois dados; quem tira mais começa. Empate: só os empatados jogam de novo
+    (quantas vezes for preciso), e o desempate decide a ordem entre eles."""
+    rodadas = []
+
+    def ordenar(grupo, desempate, profundidade=0):
+        if profundidade > 6:  # dados viciados (só nos testes): o resto vai na ordem sorteada
+            grupo = grupo[:]
+            sorte.shuffle(grupo)
+            return grupo
+        lances = {j["id"]: rolar() for j in grupo}
+        rodadas.append({"desempate": desempate, "lances": [{"id": j["id"], "dados": list(lances[j["id"]])} for j in grupo]})
+        ordem = []
+        for soma in sorted({sum(d) for d in lances.values()}, reverse=True):
+            mesmos = [j for j in grupo if sum(lances[j["id"]]) == soma]
+            ordem += mesmos if len(mesmos) == 1 else ordenar(mesmos, True, profundidade + 1)
+        return ordem
+
+    ordem = ordenar(list(jogadores), False)
+    return ordem, {"rodadas": rodadas, "ordem": [j["id"] for j in ordem]}
 
 
 def mover(sala, jogador, passos):
@@ -442,6 +475,8 @@ def jogar_dados(sala, jogador):
         raise ErroJogo("Você já jogou os dados. Decida a compra.", HTTPStatus.CONFLICT)
     if ESPERAR_CAMINHADA and (time.time() < sala.get("livre_em", 0) - 0.4 or sala.get("noticia_da_rodada")):
         anterior = por_id(sala, (sala.get("lance") or {}).get("jogador"))
+        if not sala.get("lance"):
+            raise ErroJogo("Espere o sorteio da ordem terminar na tela 🎲", HTTPStatus.CONFLICT)
         raise ErroJogo(f"Espere a jogada de {anterior['nome'] if anterior else 'quem jogou'} terminar na tela "
                        "(e todo mundo ler a notícia).", HTTPStatus.CONFLICT)
     d1, d2 = rolar()
@@ -468,6 +503,8 @@ def tempo_de_aviso(sala, noticia_antes, venda_antes):
     if sala["noticia_n"] != noticia_antes and sala["noticia"] and not sala["noticia"].get("carta"):
         extra += LEITURA_NOTICIA
     extra += AVISO_VENDA * len({v["jogador"] for v in sala.get("vendas", []) if v["n"] > venda_antes})
+    if sala["lance"].get("dupla"):
+        extra += AVISO_DUPLA
     return extra
 
 
@@ -1359,6 +1396,7 @@ def visao(sala, dispositivo, token):
         "noticia": sala["noticia"],
         "pote": sala.get("pote", 0),
         "vendas": sala.get("vendas", [])[-6:],
+        "sorteio": sala.get("sorteio") if fase == "jogando" and sala["rodada"] == 1 else None,
         # Segundos até os próximos dados (ficha andando, notícia para ler): o celular apaga o botão até lá.
         "espera": round(max(0.0, sala.get("livre_em", 0) - time.time()), 2) + (LEITURA_NOTICIA if sala.get("noticia_da_rodada") else 0),
         "jogadores": [
