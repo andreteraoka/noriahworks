@@ -237,6 +237,70 @@ class TestRegras(unittest.TestCase):
         finally:
             server.ESPERAR_CAMINHADA = False
 
+    def test_noticia_da_rodada_espera_a_anterior_ser_lida(self):
+        import time
+        server.ESPERAR_CAMINHADA = True
+        try:
+            self.sala["baralho"] = ["e29"]  # manutenção: Ana cai na Notícia no fim da rodada
+            self.sala["vez"] = 1
+            self.bia["posicao"] = 0
+            self.lance(self.bia, 2, 2)  # casa 4: notícia, e a rodada acaba
+            noticia = self.sala["noticia"]
+            self.assertEqual(noticia["titulo"], "Manutenção")
+            self.assertTrue(self.sala["noticia_da_rodada"])  # a da rodada ainda não saiu
+            self.assertGreaterEqual(self.sala["livre_em"] - time.time(), server.LEITURA_NOTICIA)
+            self.assertFalse(server.passo_do_tempo(self.sala, time.time()))  # ainda lendo
+            self.assertIs(self.sala["noticia"], noticia)
+            with self.assertRaises(server.ErroJogo):
+                self.lance(self.ana, 1, 2)
+            self.dados.clear()
+            depois = self.sala["livre_em"] + 0.1
+            self.assertTrue(server.passo_do_tempo(self.sala, depois))  # agora sai a notícia da rodada
+            self.assertNotEqual(self.sala["noticia"]["n"], noticia["n"])
+            self.assertFalse(self.sala.get("noticia_da_rodada"))
+            self.assertAlmostEqual(self.sala["livre_em"], depois + server.LEITURA_NOTICIA)
+        finally:
+            server.ESPERAR_CAMINHADA = False
+
+    def test_sem_dinheiro_o_banco_compra_e_a_tela_sabe(self):
+        self.sala["imoveis"]["centro"] = {"dono": 2, "nivel": 0}
+        self.sala["imoveis"]["eldorado"] = {"dono": 1, "nivel": 1}
+        self.ana["dinheiro"] = 5
+        server.pagar(self.sala, self.ana, 60)
+        venda = self.sala["vendas"][-1]
+        self.assertEqual((venda["tipo"], venda["jogador"], venda["falta"]), ("venda", 1, 55))
+        self.assertEqual(venda["bairros"][0]["bairro"], "eldorado")
+        self.assertNotIn("eldorado", self.sala["imoveis"])
+        self.ana["dinheiro"] = 0
+        server.pagar(self.sala, self.ana, 30)  # sem bairros: recomeça do zero
+        self.assertEqual(self.sala["vendas"][-1]["tipo"], "zerou")
+        visao = server.visao(self.sala, aparelho(1), None)
+        self.assertEqual([v["tipo"] for v in visao["vendas"]], ["venda", "zerou"])
+
+    def test_robo_propoe_compra_e_venda(self):
+        robo = server.adicionar_robo(self.sala, "citrico")
+        grupo = B["centro"]["grupo"]
+        do_grupo = [b for b in B if B[b]["grupo"] == grupo]
+        for b in do_grupo[:2]:
+            self.sala["imoveis"][b] = {"dono": robo["id"], "nivel": 0}
+        self.sala["imoveis"][do_grupo[2]] = {"dono": self.ana["id"], "nivel": 0}
+        self.assertTrue(server.robo_propoe(self.sala, robo))
+        proposta = self.sala["propostas"][-1]
+        self.assertEqual((proposta["de"], proposta["para"], proposta["quero_bairros"]), (robo["id"], 1, [do_grupo[2]]))
+        self.assertGreater(proposta["dou_dinheiro"], server.valor_bairro(self.sala, do_grupo[2]))
+        self.assertFalse(server.robo_propoe(self.sala, robo))  # uma a cada duas rodadas
+        # Venda: Bia tem dois bairros de um grupo e o robô tem o terceiro.
+        self.sala["rodada"] += 2
+        outro = next(g for g in server.GRUPOS if g != grupo)
+        bairros = [b for b in B if B[b]["grupo"] == outro]
+        self.sala["imoveis"][bairros[0]] = {"dono": robo["id"], "nivel": 0}
+        for b in bairros[1:]:
+            self.sala["imoveis"][b] = {"dono": self.bia["id"], "nivel": 0}
+        robo["ja_propos"].append([1, do_grupo[2]])  # a compra já foi oferecida
+        self.assertTrue(server.robo_propoe(self.sala, robo))
+        proposta = self.sala["propostas"][-1]
+        self.assertEqual((proposta["para"], proposta["dou_bairros"]), (self.bia["id"], [bairros[0]]))
+
     def test_robo_joga_sozinho_e_responde_troca(self):
         robo = server.adicionar_robo(self.sala, "citrico")
         self.assertTrue(robo["robo"])

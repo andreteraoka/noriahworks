@@ -105,6 +105,9 @@ const app = {
   telao: false,
   qr: null,
   vistos: { lance: 0, noticia: 0, feed: 0 },
+  avisos: [], // fila de avisos grandes no centro do tabuleiro: notícia, "faltou dinheiro"
+  aviso: null,
+  livreEm: 0, // quando o servidor libera os próximos dados (ficha chegou, notícia lida)
 };
 if (app.codigo) {
   // Link do painel para outra tela (TV, notebook): ?sala=XXXX#org=<token>.
@@ -210,7 +213,7 @@ function aplicar(estado) {
     guardado.apagar("rpi:org:" + app.codigo);
     app.token = null;
   }
-  if (!anterior && minhaVez(estado)) setTimeout(mostrarOQueFazer, 400);
+  if (!anterior && minhaVez(estado) && !esperaDaVez(estado)) setTimeout(mostrarOQueFazer, 400);
   const chegada = iniciarPasseio(anterior, estado);
   const minhaFichaAnda = Boolean(app.passeio && app.passeio.vibra && app.passeio.n !== (anterior && anterior.lance && anterior.lance.n));
   // Última jogada da partida: primeiro a ficha anda e o aviso aparece; o pódio vem depois.
@@ -219,8 +222,16 @@ function aplicar(estado) {
     setTimeout(() => desenhar(), chegada + DESTAQUE_MS + 30);
   }
   detectarObras(anterior, estado, chegada);
+  if (estado.espera != null) {
+    app.livreEm = Date.now() + estado.espera * 1000;
+    clearTimeout(app.livreTimer);
+    if (estado.espera > 0) app.livreTimer = setTimeout(desenhar, estado.espera * 1000 + 60);
+  }
+  enfileirarAvisos(anterior, estado, chegada);
   desenhar();
-  if (minhaFichaAnda) mostrarTabuleiro();
+  // Quando alguém joga, o celular volta para o tabuleiro (se ninguém estiver escrevendo ou numa janela).
+  const fichaAnda = Boolean(app.passeio && app.passeio.n !== (anterior && anterior.lance && anterior.lance.n));
+  if (minhaFichaAnda || (fichaAnda && !document.getElementById("modal") && !document.activeElement?.matches("input, select, textarea"))) mostrarTabuleiro();
   efeitos(anterior, estado, chegada);
   mostrarDinheiro(anterior, estado, chegada);
   if (estado.lance) app.vistos.lance = estado.lance.n;
@@ -294,9 +305,17 @@ function efeitos(antes, agora, chegada = 0) {
       if (!depois.includes("vez")) depois.push("vez");
     }
     if (virouMinhaVez && app.estado && app.estado.fase === "jogando") {
-      avisar("Sua vez! Jogue os dados.", "vitoria");
-      vibrar([120, 60, 120]);
-      if (!depois.includes("vez")) depois.push("vez");
+      // Só chama quando o botão acende: antes, todo mundo ainda lê a notícia ou vê a ficha chegar.
+      const chamar = () => {
+        if (!minhaVez(app.estado) || app.estado.etapa !== "rolar") return;
+        if (esperaDaVez(app.estado)) return void setTimeout(chamar, 400);
+        avisar("Sua vez! Jogue os dados.", "vitoria");
+        vibrar([120, 60, 120]);
+        tocar("vez");
+        desenhar();
+        mostrarOQueFazer();
+      };
+      chamar();
     }
     if (terminou) {
       document.getElementById("toast")?.classList.remove("mostrar");
@@ -309,7 +328,7 @@ function efeitos(antes, agora, chegada = 0) {
       if (i >= 0) depois.splice(i, 1);
     }
     depois.forEach((nome, i) => setTimeout(() => tocar(nome), i * 650));
-    if (virouMinhaVez || duplaMinha || (lanceNovo && eu && lance.jogador === eu.id && minhaVez(agora))) setTimeout(mostrarOQueFazer, 120);
+    if ((virouMinhaVez || duplaMinha || (lanceNovo && eu && lance.jogador === eu.id && minhaVez(agora))) && !esperaDaVez(agora)) setTimeout(mostrarOQueFazer, 120);
     if (app.token && app.voz) {
       const noticia = agora.noticia;
       if (terminou) {
@@ -673,10 +692,121 @@ function terminarPasseio(chegou) {
   if (chegou) {
     app.destaque = { n: p.n, noticia: p.noticia, desde: Date.now() };
     desenhar();
+    proximoAviso();
     // Aluguel: as notas saem de quem pagou e vão para o dono, no aviso do centro do tabuleiro.
     const r = app.estado && app.estado.lance && app.estado.lance.resultado;
     if (r && r.tipo === "aluguel") setTimeout(() => voarNotas(), 450);
   }
+}
+
+// ------------------------------------------------------------ avisos grandes
+
+// Notícia e "faltou dinheiro" aparecem grandes no centro do tabuleiro, uma de cada vez, depois que a
+// ficha chega, pelo tempo que o servidor espera antes dos próximos dados (todo mundo consegue ler).
+const LEITURA_MS = 7000;
+const VENDA_MS = 5500;
+
+function enfileirarAvisos(antes, agora, atraso) {
+  if (!antes || !["jogando", "final"].includes(agora.fase) || antes.fase !== "jogando") return;
+  const n = agora.noticia;
+  if (n && !n.carta && n.n !== (antes.noticia && antes.noticia.n)) app.avisos.push({ tipo: "noticia", noticia: n, ms: LEITURA_MS });
+  const ultima = Math.max(0, ...(antes.vendas || []).map((v) => v.n));
+  for (const v of (agora.vendas || []).filter((v) => v.n > ultima)) app.avisos.push({ tipo: v.tipo, venda: v, ms: VENDA_MS });
+  if (app.avisos.length) setTimeout(proximoAviso, atraso || 0);
+}
+
+function proximoAviso() {
+  const agora = Date.now();
+  if ((app.aviso && agora < app.aviso.ate) || app.passeio) return; // o fim da caminhada chama de novo
+  // O aviso grande do aluguel (logo depois da chegada) aparece primeiro; a venda ao banco vem depois.
+  const resto = app.destaque ? app.destaque.desde + DESTAQUE_MS - agora : 0;
+  if (app.avisos[0] && app.avisos[0].venda && resto > 0) {
+    clearTimeout(app.avisoTimer);
+    app.avisoTimer = setTimeout(proximoAviso, resto + 30);
+    return;
+  }
+  const item = app.avisos.shift();
+  app.aviso = item ? { ...item, desde: agora, ate: agora + item.ms } : null;
+  desenhar();
+  if (!item) return;
+  clearTimeout(app.avisoTimer);
+  app.avisoTimer = setTimeout(proximoAviso, item.ms + 30);
+  const eu = app.estado && app.estado.eu;
+  if (item.venda && eu && item.venda.jogador === eu.id) vibrar([200, 100, 200]);
+  if (item.venda && (app.token || (eu && item.venda.jogador === eu.id))) tocar("pagar");
+}
+
+const avisoAtivo = () => (app.aviso && Date.now() < app.aviso.ate ? app.aviso : null);
+
+function fecharAviso() {
+  if (app.aviso) app.aviso.ate = 0;
+  proximoAviso();
+}
+
+// A vez é minha, mas ainda não dá para jogar: a ficha anterior anda, ou falta ler a notícia.
+function esperaDaVez(estado) {
+  if (!minhaVez(estado) || estado.etapa !== "rolar" || minhaCaminhada(estado)) return null;
+  const outra = passeioDe(estado);
+  if (outra) {
+    const quem = jogadorPorId(estado, outra.jogador);
+    return `Espere a ficha de ${quem ? quem.nome : "quem jogou"} chegar… 👀`;
+  }
+  const aviso = avisoAtivo();
+  if (aviso) return aviso.tipo === "noticia" ? "Leia a notícia no tabuleiro 📰" : "Veja o que aconteceu no tabuleiro 🏦";
+  if (Date.now() < app.livreEm - 250) return "Só um instante: todo mundo está lendo… 📰";
+  return null;
+}
+
+function centroAviso(estado, aviso) {
+  const vars = { "--dur": `${aviso.ms}ms`, "--ja": `${aviso.desde - Date.now()}ms` };
+  const tempo = h("span", { class: "aviso-tempo", "aria-hidden": "true" });
+  if (aviso.tipo === "noticia") {
+    const n = aviso.noticia;
+    return h("div", { class: `centro-tab com-aviso aviso-noticia ${n.bom ? "bom" : "ruim"}`, vars, role: "status", onclick: fecharAviso },
+      h("div", { class: "aviso-caixa" },
+        h("p", { class: "aviso-etiqueta" }, "📰 Notícia da cidade"),
+        h("div", { class: "aviso-topo" },
+          n.figura ? h("img", { class: "aviso-figura", src: `noticias/${n.figura}.webp`, alt: "" })
+            : h("span", { class: "aviso-icone", "aria-hidden": "true" }, n.bom ? "📈" : "📉"),
+          h("strong", { class: "aviso-titulo" }, n.titulo)),
+        h("p", { class: "aviso-texto" }, n.texto),
+        n.detalhe ? h("p", { class: "aviso-efeito" }, n.detalhe) : null,
+        tempo));
+  }
+  const v = aviso.venda;
+  const quem = jogadorPorId(estado, v.jogador);
+  const nome = quem ? quem.nome : "Alguém";
+  if (v.tipo === "zerou") {
+    return h("div", { class: "centro-tab com-aviso aviso-venda ruim", vars, role: "status", onclick: fecharAviso },
+      h("div", { class: "aviso-caixa" },
+        h("p", { class: "aviso-etiqueta" }, "😮 Ficou sem nada!"),
+        h("div", { class: "aviso-topo" }, quem ? avatar(quem.personagem, "grande") : null,
+          h("strong", { class: "aviso-titulo" }, `${nome} recomeça do zero`)),
+        h("p", { class: "aviso-texto" }, `Faltaram ${grana(v.falta)} e não havia mais bairros para vender.`),
+        h("p", { class: "aviso-efeito" }, "Ninguém sai do jogo: o salário da 🏁 Saída ajuda a virar!"),
+        tempo));
+  }
+  const total = v.bairros.reduce((soma, b) => soma + b.valor, 0);
+  const nomes = v.bairros.map((b) => app.cidade.bairro[b.bairro].nome);
+  return h("div", { class: "centro-tab com-aviso aviso-venda ruim", vars, role: "status", onclick: fecharAviso },
+    h("div", { class: "aviso-caixa" },
+      h("p", { class: "aviso-etiqueta" }, "🏦 Faltou dinheiro!"),
+      h("div", { class: "venda-cena", "aria-hidden": "true" },
+        quem ? avatar(quem.personagem, "grande") : null,
+        h("span", { class: "venda-seta" }, "→"),
+        v.bairros.slice(0, 2).map((b) => {
+          const bairro = app.cidade.bairro[b.bairro];
+          return h("span", { class: "venda-bairro", vars: { "--grupo": app.cidade.grupo[bairro.grupo].cor } },
+            desenhoObra(bairro, b.nivel) || h("span", { class: "venda-casinha" }, "🏠"),
+            h("small", {}, bairro.curto || bairro.nome),
+            h("i", { class: "carimbo" }, "VENDIDO"));
+        }),
+        h("span", { class: "venda-seta" }, "→"),
+        h("span", { class: "venda-banco" }, "🏦")),
+      h("strong", { class: "aviso-titulo" }, `${nome} precisava de ${grana(v.falta)}`),
+      h("p", { class: "aviso-texto" }, `O banco comprou ${listaNomes(nomes)} pela metade do preço: ${nome} recebeu ${grana(total)}.`),
+      h("p", { class: "aviso-efeito" }, "Sem dinheiro, os bairros vão para o banco. Ninguém sai do jogo!"),
+      tempo));
 }
 
 // Caminhada em andamento para este lance (ou null).
@@ -750,6 +880,7 @@ function alvoCamera(estado) {
   const p = passeioDe(estado);
   if (p && p.lendoCarta) return null; // a carta aparece no centro do tabuleiro inteiro
   if (p) return { casa: casaDoPasso(p), tipo: "andando", p };
+  if (avisoAtivo()) return null; // o aviso aparece no centro do tabuleiro inteiro
   const foco = app.foco;
   if (foco && Date.now() < foco.ate) return { casa: foco.casa, tipo: foco.tipo, foco };
   const lance = estado.lance;
@@ -1071,12 +1202,20 @@ function tabuleiro(estado) {
     if (passeio && (passeio.extra && passeio.k < passeio.passos ? lance.para : final) === i) classes.push("destino");
     if (agora && final === i) classes.push("pousou");
     const quem = fichas[i] || [];
+    const aviso = !estado.exemplo && avisoAtivo();
+    const vendida = aviso && aviso.venda && aviso.venda.bairros.some((b) => b.bairro === casa.id) ? jogadorPorId(estado, aviso.venda.jogador) : null;
+    if (vendida) {
+      classes.push("vendida-banco");
+      vars["--ja"] = `${aviso.desde - Date.now()}ms`;
+      vars["--dono-antigo"] = vendida.cor;
+    }
     return h("button", { class: classes.join(" "), type: "button", style: `grid-row:${linha};grid-column:${coluna}`, vars,
       "data-casa": i,
       "data-dono": !casa.especial && estado.imoveis[casa.id] ? estado.imoveis[casa.id].dono : null,
       "aria-label": `${rotulo}${quem.length ? ", aqui: " + listaNomes(quem.map((j) => j.nome)) : ""}`,
       onclick: () => abrirDetalhe(i) },
       conteudo,
+      vendida ? [avatar(vendida.personagem, "selo-caindo"), h("span", { class: "carimbo-banco", "aria-hidden": "true" }, "🏦")] : null,
       quem.length ? h("span", { class: "fichas" + (quem.length > 2 ? " muitas" : "") }, quem.map((j) => {
         const ficha = avatar(j.personagem, "ficha" + (passeio && passeio.jogador === j.id ? " andando" : ""));
         ficha.dataset.jogador = j.id;
@@ -1180,6 +1319,8 @@ function cartaoNoticia(estado) {
 }
 
 function centroTabuleiro(estado) {
+  const aviso = !estado.exemplo && avisoAtivo();
+  if (aviso) return centroAviso(estado, aviso);
   if (estado.exemplo) {
     return h("div", { class: "centro-tab exemplo-centro" },
       h("p", { class: "rodada" }, "Exemplo de uma jogada"),
@@ -1471,7 +1612,7 @@ function comoJogar() {
     h("h2", {}, "Como jogar"),
     h("ol", { class: "passos" }, passos.map(([figura, frase], k) =>
       h("li", {}, h("span", { class: "passo-num" }, k + 1), h("span", { class: "passo-fig", "aria-hidden": "true" }, figura), h("span", { class: "passo-frase" }, frase)))),
-    h("p", { class: "passo-extra" }, `Todo mundo começa com ${grana(r.dinheiro_inicial)} e ganha ${grana(r.salario)} ao passar pela 🏁 Saída. Ninguém sai do jogo.`),
+    h("p", { class: "passo-extra" }, `Todo mundo começa com ${grana(r.dinheiro_inicial)} e ganha ${grana(r.salario)} ao passar pela 🏁 Saída. Se o dinheiro acabar, o banco compra seus bairros pela metade do preço, e ninguém sai do jogo.`),
     h("details", { class: "regras-completas" }, h("summary", {}, "Regras completas"),
       h("ol", {},
       h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto.`),
@@ -1752,14 +1893,13 @@ function painelAcao(estado) {
   if (!minhaVez(estado)) {
     return h("p", { class: "vez-outro" }, vez ? `Vez de ${vez.nome}. Enquanto isso, dá para negociar.` : "");
   }
-  const outraFicha = passeioDe(estado);
-  if (estado.etapa === "rolar" && outraFicha && outraFicha.jogador !== eu.id) {
-    // A vez já é sua, mas a ficha de quem jogou antes ainda anda: o botão aparece quando ela chegar.
-    const quem = jogadorPorId(estado, outraFicha.jogador);
+  const espera = esperaDaVez(estado);
+  if (espera) {
+    // A vez já é sua, mas a jogada anterior ainda está na tela: o botão acende quando todos tiverem visto.
     return h("section", { class: "sua-vez esperando" },
       avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, "Sua vez já vem!"),
-      h("p", { class: "nota" }, `Espere a ficha de ${quem ? quem.nome : "quem jogou"} chegar… 👀`),
+      h("p", { class: "nota" }, espera),
       h("button", { class: "btn enorme botao-dados", disabled: true }, "🎲 Jogar os dados"));
   }
   if (estado.etapa === "rolar") {
@@ -2065,9 +2205,10 @@ function statusJogador(estado) {
   return h("section", { class: "status-jogador" + (minha ? " minha" : "") },
     avatar(minha ? meu.personagem : vez ? vez.personagem : estado.ultimaJogada && estado.lance ? (jogadorPorId(estado, estado.lance.jogador) || {}).personagem : null, "grande"),
     h("div", { class: "status-vez" },
-      h("strong", {}, minhaCaminhada(estado) ? "Sua jogada!" : minha && passeioDe(estado) ? "Sua vez já vem!" : minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : estado.ultimaJogada ? "🏁 Última jogada!" : ""),
+      h("strong", {}, minhaCaminhada(estado) ? "Sua jogada!" : esperaDaVez(estado) ? "Sua vez já vem!" : minha ? "Sua vez!" : vez ? `Vez de ${vez.nome}` : estado.ultimaJogada ? "🏁 Última jogada!" : ""),
       h("small", {}, `Rodada ${estado.rodada} de ${estado.config.rodadas}`)),
-    h("div", { class: "cifra", "data-dinheiro": eu.id }, h("small", {}, "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
+    h("div", { class: "cifra" + (meu.dinheiro < 100 ? " pouco" : ""), "data-dinheiro": eu.id },
+      h("small", {}, meu.dinheiro < 100 ? "⚠️ Pouco dinheiro" : "Dinheiro"), h("strong", {}, grana(meu.dinheiro))),
     h("div", { class: "cifra patrimonio" }, h("small", {}, "Fortuna"), h("strong", {}, linha ? grana(linha.patrimonio) : "—")),
     (meu.cartas || []).length ? h("p", { class: "guardadas" }, "Guardadas: ", meu.cartas.map((c) => h("span", {}, GUARDADAS[c] || c))) : null);
 }
@@ -2076,8 +2217,7 @@ function statusJogador(estado) {
 function nestaRodada(estado) {
   const eu = estado.eu;
   if (!eu || !eu.na_partida) return null;
-  const outraFicha = passeioDe(estado);
-  if (minhaVez(estado) && estado.etapa === "rolar" && outraFicha && outraFicha.jogador !== eu.id) return painelAcao(estado);
+  if (esperaDaVez(estado)) return painelAcao(estado);
   const minha = minhaVez(estado) && estado.etapa === "rolar" && !minhaCaminhada(estado);
   const vez = jogadorPorId(estado, estado.vez);
   const dicas = [];

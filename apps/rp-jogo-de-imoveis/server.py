@@ -77,6 +77,8 @@ DUPLA_JOGA_DE_NOVO = True  # dados iguais: joga de novo (uma vez por vez)
 ESPERAR_CAMINHADA = True
 ROBO_PENSA = 1.6  # segundos que o robô espera antes de cada jogada, para todo mundo acompanhar
 ROBO_RESPONDE = 4.0  # segundos até o robô responder uma proposta de troca
+LEITURA_NOTICIA = 7.0  # segundos para todo mundo ler uma notícia antes dos próximos dados
+AVISO_VENDA = 8.7  # aviso do aluguel (3,2 s) e depois "faltou dinheiro: o banco comprou o bairro" (5,5 s)
 GUARDADAS = {"vale_aluguel": "🎟️ vale-aluguel", "isencao_iptu": "🎟️ isenção de IPTU"}
 DO_GRUPO = {gid: [b for b in BAIRROS if BAIRROS[b]["grupo"] == gid] for gid in GRUPOS}
 CASAS = len(TABULEIRO)
@@ -231,24 +233,38 @@ def pagar(sala, jogador, valor, credor=None):
     if jogador["dinheiro"] < 0:
         pago = valor + jogador["dinheiro"]
         registrar(sala, f"{jogador['nome']} ficou sem nada e recomeça do zero. Ainda dá para virar!", "ruim")
+        aviso_de_venda(sala, {"tipo": "zerou", "jogador": jogador["id"], "falta": -jogador["dinheiro"], "bairros": []})
         jogador["dinheiro"] = 0
     if credor is not None:
         receber(credor, pago)
     return pago
 
 
+def aviso_de_venda(sala, item):
+    """Guarda o que o banco comprou de quem ficou sem dinheiro, para a tela explicar com animação."""
+    sala["venda_n"] = sala.get("venda_n", 0) + 1
+    item["n"] = sala["venda_n"]
+    sala.setdefault("vendas", []).append(item)
+    del sala["vendas"][:-8]
+
+
 def vender_para_quitar(sala, jogador):
+    falta = -jogador["dinheiro"]
+    vendidos = []
     while jogador["dinheiro"] < 0:
         meus = bairros_de(sala, jogador)
         if not meus:
-            return
+            break
         bid = min(meus, key=lambda b: (valor_bairro(sala, b), b))
         nivel = sala["imoveis"][bid]["nivel"]
         venda = (valor_bairro(sala, bid) + nivel * BAIRROS[bid]["melhoria"]) // 2
         del sala["imoveis"][bid]
         jogador["dinheiro"] += venda
         cancelar_propostas_com(sala, bid)
+        vendidos.append({"bairro": bid, "nivel": nivel, "valor": venda})
         registrar(sala, f"{jogador['nome']} vendeu {BAIRROS[bid]['nome']} ao banco por {dinheiro(venda)} para pagar as contas.", "ruim")
+    if vendidos:
+        aviso_de_venda(sala, {"tipo": "venda", "jogador": jogador["id"], "falta": falta, "bairros": vendidos})
 
 
 # ---------------------------------------------------------------- notícias
@@ -397,7 +413,7 @@ def iniciar_partida(sala):
     sala.update(
         fase="jogando", ordem=[j["id"] for j in jogadores], vez=0, rodada=1, etapa="rolar", pendente=None,
         imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[], lance=None, noticia=None, melhorou_na_vez=False,
-        pote=0, de_novo=False, jogou_de_novo=False,
+        pote=0, de_novo=False, jogou_de_novo=False, vendas=[], livre_em=0, noticia_da_rodada=False,
     )
     sala["baralho"] = list(EVENTOS)
     sorte.shuffle(sala["baralho"])
@@ -424,9 +440,10 @@ def jogar_dados(sala, jogador):
         raise ErroJogo("Não é a sua vez.", HTTPStatus.CONFLICT)
     if sala["etapa"] != "rolar":
         raise ErroJogo("Você já jogou os dados. Decida a compra.", HTTPStatus.CONFLICT)
-    if ESPERAR_CAMINHADA and time.time() < sala.get("livre_em", 0) - 0.4:
+    if ESPERAR_CAMINHADA and (time.time() < sala.get("livre_em", 0) - 0.4 or sala.get("noticia_da_rodada")):
         anterior = por_id(sala, (sala.get("lance") or {}).get("jogador"))
-        raise ErroJogo(f"Espere a ficha de {anterior['nome'] if anterior else 'quem jogou'} chegar.", HTTPStatus.CONFLICT)
+        raise ErroJogo(f"Espere a jogada de {anterior['nome'] if anterior else 'quem jogou'} terminar na tela "
+                       "(e todo mundo ler a notícia).", HTTPStatus.CONFLICT)
     d1, d2 = rolar()
     origem = jogador["posicao"]
     destino = mover(sala, jogador, d1 + d2)
@@ -440,8 +457,18 @@ def jogar_dados(sala, jogador):
     casa = TABULEIRO[destino]
     nome_casa = BAIRROS[casa]["nome"] if casa in BAIRROS else ESPECIAIS[casa]["nome"]
     registrar(sala, f"🎲 {jogador['nome']} tirou {d1} + {d2} e foi para {nome_casa}.", "dados")
+    noticia_antes, venda_antes = sala["noticia_n"], sala.get("venda_n", 0)
     resolver_casa(sala, jogador, casa)
-    sala["livre_em"] = time.time() + duracao_da_caminhada(sala["lance"])
+    sala["livre_em"] = time.time() + duracao_da_caminhada(sala["lance"]) + tempo_de_aviso(sala, noticia_antes, venda_antes)
+
+
+def tempo_de_aviso(sala, noticia_antes, venda_antes):
+    """Tempo extra para ler a notícia (não a carta, que já tem pausa) e ver as vendas ao banco."""
+    extra = 0.0
+    if sala["noticia_n"] != noticia_antes and sala["noticia"] and not sala["noticia"].get("carta"):
+        extra += LEITURA_NOTICIA
+    extra += AVISO_VENDA * len({v["jogador"] for v in sala.get("vendas", []) if v["n"] > venda_antes})
+    return extra
 
 
 def duracao_da_caminhada(lance):
@@ -710,7 +737,10 @@ def encerrar_vez(sala):
             finalizar(sala)
             return
         registrar(sala, f"Rodada {sala['rodada']} de {sala['config']['rodadas']}.", "rodada")
-        aplicar_evento(sala, sortear_evento(sala, so_bairros=True))
+        if ESPERAR_CAMINHADA:
+            sala["noticia_da_rodada"] = True  # sai quando a jogada anterior terminar na tela (ver passo_do_tempo)
+        else:
+            aplicar_evento(sala, sortear_evento(sala, so_bairros=True))
     proximo = da_vez(sala)
     if proximo:
         registrar(sala, f"Vez de {proximo['nome']}.", "vez")
@@ -1034,10 +1064,26 @@ def robo_decide(sala, robo):
         decidir_iptu(sala, robo, min(("imovel", "percentual"), key=lambda o: opcoes[o]))
 
 
-def robos_jogam(sala, agora):
-    """Chamado a cada meio segundo: o robô da vez joga e os robôs respondem às propostas. Devolve se mudou algo."""
+def passo_do_tempo(sala, agora):
+    """Chamado a cada meio segundo. Solta a notícia da rodada quando a jogada anterior já foi vista
+    e deixa os robôs jogarem. Devolve se mudou algo."""
     if sala["fase"] != "jogando":
+        sala.pop("noticia_da_rodada", None)
         return False
+    if sala.get("noticia_da_rodada"):
+        if agora < sala.get("livre_em", 0):
+            return False
+        sala.pop("noticia_da_rodada")
+        venda_antes = sala.get("venda_n", 0)
+        aplicar_evento(sala, sortear_evento(sala, so_bairros=True))
+        sala["livre_em"] = agora + LEITURA_NOTICIA + AVISO_VENDA * len(
+            {v["jogador"] for v in sala.get("vendas", []) if v["n"] > venda_antes})
+        return True
+    return robos_jogam(sala, agora)
+
+
+def robos_jogam(sala, agora):
+    """O robô da vez joga e os robôs respondem às propostas e fazem as suas. Devolve se mudou algo."""
     mudou = False
     for proposta in list(sala["propostas"]):
         para = por_id(sala, proposta["para"])
@@ -1059,11 +1105,67 @@ def robos_jogam(sala, agora):
         return mudou
     if agora < sala["robo_em"][1]:
         return mudou
+    if sala["etapa"] == "rolar" and sala.get("robo_propos") != sala["lance_n"]:
+        sala["robo_propos"] = sala["lance_n"]  # no máximo uma proposta por vez, antes dos dados
+        if robo_propoe(sala, robo):
+            sala["robo_em"] = [momento, agora + ROBO_PENSA]
+            return True
     try:
         robo_decide(sala, robo)
     except ErroJogo:
         jogar_por(sala)  # se algo der errado, a vez não trava
     sala.pop("robo_em", None)
+    return True
+
+
+def arredondar(valor):
+    return int(round(valor / 10.0)) * 10
+
+
+def robo_propoe(sala, robo):
+    """O robô oferece comprar o bairro que falta no grupo dele, ou vender a alguém o bairro que falta no
+    grupo dessa pessoa. Paga ou cobra um pouco acima do valor, uma proposta a cada duas rodadas."""
+    if sala["rodada"] - robo.get("propos_na_rodada", -9) < 2:
+        return False
+    ja = robo.setdefault("ja_propos", [])
+    ideias = []
+    for gid, grupo in DO_GRUPO.items():
+        donos = {b: sala["imoveis"].get(b, {}).get("dono") for b in grupo}
+        meus = [b for b in grupo if donos[b] == robo["id"]]
+        for bid in grupo:
+            outro = por_id(sala, donos[bid]) if donos[bid] not in (None, robo["id"]) else None
+            if not outro or outro["id"] not in sala["ordem"] or [outro["id"], bid] in ja:
+                continue
+            valor = valor_bairro(sala, bid) + sala["imoveis"][bid]["nivel"] * BAIRROS[bid]["melhoria"]
+            # Comprar: o robô já tem bairro no grupo e o outro não tem o grupo inteiro.
+            if meus and dono_do_grupo(sala, gid) is None:
+                preco = arredondar(valor * (1.5 if len(meus) == len(grupo) - 1 else 1.3))
+                if robo["dinheiro"] - preco >= 200:
+                    ideias.append((len(meus) * 2 + (1 if not outro.get("robo") else 0), "compra", outro, bid, preco))
+        # Vender: alguém tem todos os outros bairros do grupo e o robô tem o que falta.
+        if len(meus) == 1:
+            bid = meus[0]
+            outros = {donos[b] for b in grupo if b != bid}
+            if len(outros) == 1 and None not in outros:
+                outro = por_id(sala, outros.pop())
+                if outro and outro["id"] in sala["ordem"] and [outro["id"], bid] not in ja:
+                    valor = valor_bairro(sala, bid) + sala["imoveis"][bid]["nivel"] * BAIRROS[bid]["melhoria"]
+                    preco = arredondar(valor * 1.6)
+                    if outro["dinheiro"] >= preco:
+                        ideias.append((3 + (1 if not outro.get("robo") else 0), "venda", outro, bid, preco))
+    if not ideias:
+        return False
+    _, tipo, outro, bid, preco = max(ideias, key=lambda i: i[0])
+    if tipo == "compra":
+        dados = {"para": outro["id"], "quero_bairros": [bid], "dou_dinheiro": preco}
+    else:
+        dados = {"para": outro["id"], "dou_bairros": [bid], "quero_dinheiro": preco}
+    try:
+        propor(sala, robo, dados)
+    except ErroJogo:
+        return False
+    ja.append([outro["id"], bid])
+    robo["propos_na_rodada"] = sala["rodada"]
     return True
 
 
@@ -1256,6 +1358,9 @@ def visao(sala, dispositivo, token):
         "lance": sala["lance"],
         "noticia": sala["noticia"],
         "pote": sala.get("pote", 0),
+        "vendas": sala.get("vendas", [])[-6:],
+        # Segundos até os próximos dados (ficha andando, notícia para ler): o celular apaga o botão até lá.
+        "espera": round(max(0.0, sala.get("livre_em", 0) - time.time()), 2) + (LEITURA_NOTICIA if sala.get("noticia_da_rodada") else 0),
         "jogadores": [
             {
                 "id": j["id"], "nome": j["nome"], "status": j["status"], "organizador": j.get("organizador", False),
@@ -1339,7 +1444,7 @@ def manutencao():
             agora = time.time()
             for sala in list(salas.values()):
                 try:
-                    if robos_jogam(sala, agora):
+                    if passo_do_tempo(sala, agora):
                         alterar(sala)
                 except Exception as erro:  # um robô com problema não derruba o servidor
                     print(f"Robô na sala {sala.get('codigo')}: {erro!r}", flush=True)
