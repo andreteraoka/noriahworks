@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.3.0"
+VERSAO = "1.4.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -72,6 +72,11 @@ EVENTOS = {e["id"]: e for e in CIDADE["eventos"]}
 CARTAS = {c["id"]: c for c in CIDADE.get("cartas", [])}
 IPTU_PERCENTUAL = 10  # opção de IPTU: 10% do patrimônio
 DUPLA_JOGA_DE_NOVO = True  # dados iguais: joga de novo (uma vez por vez)
+# A ficha anda na tela depois dos dados (web/app.js: ESPERA_DADOS_MS, PASSO_MS, PAUSA_CARTA_MS, PASSO_CARTA_MS,
+# SEGURA_MS). Ninguém joga os dados antes de a ficha anterior chegar; assim a fila não embola.
+ESPERAR_CAMINHADA = True
+ROBO_PENSA = 1.6  # segundos que o robô espera antes de cada jogada, para todo mundo acompanhar
+ROBO_RESPONDE = 4.0  # segundos até o robô responder uma proposta de troca
 GUARDADAS = {"vale_aluguel": "🎟️ vale-aluguel", "isencao_iptu": "🎟️ isenção de IPTU"}
 DO_GRUPO = {gid: [b for b in BAIRROS if BAIRROS[b]["grupo"] == gid] for gid in GRUPOS}
 CASAS = len(TABULEIRO)
@@ -419,6 +424,9 @@ def jogar_dados(sala, jogador):
         raise ErroJogo("Não é a sua vez.", HTTPStatus.CONFLICT)
     if sala["etapa"] != "rolar":
         raise ErroJogo("Você já jogou os dados. Decida a compra.", HTTPStatus.CONFLICT)
+    if ESPERAR_CAMINHADA and time.time() < sala.get("livre_em", 0) - 0.4:
+        anterior = por_id(sala, (sala.get("lance") or {}).get("jogador"))
+        raise ErroJogo(f"Espere a ficha de {anterior['nome'] if anterior else 'quem jogou'} chegar.", HTTPStatus.CONFLICT)
     d1, d2 = rolar()
     origem = jogador["posicao"]
     destino = mover(sala, jogador, d1 + d2)
@@ -433,6 +441,14 @@ def jogar_dados(sala, jogador):
     nome_casa = BAIRROS[casa]["nome"] if casa in BAIRROS else ESPECIAIS[casa]["nome"]
     registrar(sala, f"🎲 {jogador['nome']} tirou {d1} + {d2} e foi para {nome_casa}.", "dados")
     resolver_casa(sala, jogador, casa)
+    sala["livre_em"] = time.time() + duracao_da_caminhada(sala["lance"])
+
+
+def duracao_da_caminhada(lance):
+    """Quanto tempo (s) a tela leva para mostrar o lance: dados, passos, carta e a chegada."""
+    passos = (lance["para"] - lance["de"]) % CASAS
+    extra = abs(lance.get("carta_passos", 0))
+    return 1.1 + passos * 0.23 + (5.0 + extra * 0.2 if extra else 0) + 0.9
 
 
 def resolver_casa(sala, jogador, casa, profundidade=0):
@@ -821,7 +837,7 @@ def propor(sala, jogador, dados):
     sala["propostas"] = [p for p in sala["propostas"] if not (p["de"] == jogador["id"] and p["para"] == para["id"])]
     if len(sala["propostas"]) >= MAX_PROPOSTAS:
         raise ErroJogo("Muitas propostas abertas. Espere as respostas.", HTTPStatus.CONFLICT)
-    proposta.update(id=novo_id(sala), de=jogador["id"], para=para["id"])
+    proposta.update(id=novo_id(sala), de=jogador["id"], para=para["id"], t=time.time())
     sala["propostas"].append(proposta)
     registrar(sala, f"🤝 {jogador['nome']} oferece {descrever(proposta['dou_bairros'], proposta['dou_dinheiro'])} "
                     f"a {para['nome']} em troca de {descrever(proposta['quero_bairros'], proposta['quero_dinheiro'])}.", "negocio")
@@ -958,7 +974,97 @@ def adicionar_jogador(sala, nome, dispositivo, status="pendente", organizador=Fa
 
 
 def jogador_do_aparelho(sala, dispositivo):
-    return next((j for j in sala["jogadores"] if j["dispositivo"] == dispositivo), None)
+    return next((j for j in sala["jogadores"] if j["dispositivo"] == dispositivo), None) if dispositivo else None
+
+
+# ---------------------------------------------------------------- robôs
+
+def nome_de_robo(personagem):
+    return f"{PERSONAGENS[personagem]['nome']} 🤖"
+
+
+def adicionar_robo(sala, personagem=None):
+    if len(em_jogo(sala)) >= MAX_JOGADORES:
+        raise ErroJogo(f"Limite de {MAX_JOGADORES} jogadores atingido.", HTTPStatus.CONFLICT)
+    escolhido = personagem_livre(sala, personagem)
+    if not escolhido:
+        raise ErroJogo("Todos os personagens já têm dono.", HTTPStatus.CONFLICT)
+    robo = adicionar_jogador(sala, nome_de_robo(escolhido), None, "pendente", personagem=escolhido)
+    robo["robo"] = True
+    liberar(sala, robo)
+    return robo
+
+
+def valor_para_robo(sala, bairros, dinheiro_):
+    return dinheiro_ + sum(valor_bairro(sala, b) + sala["imoveis"][b]["nivel"] * BAIRROS[b]["melhoria"] for b in bairros)
+
+
+def robo_aceita(sala, robo, proposta):
+    """O robô aceita trocas boas para ele, sem entregar um bairro de grupo que ele tem inteiro."""
+    for bid in proposta["quero_bairros"]:
+        if dono_do_grupo(sala, BAIRROS[bid]["grupo"]) == robo["id"]:
+            return False
+    recebe = valor_para_robo(sala, proposta["dou_bairros"], proposta["dou_dinheiro"])
+    entrega = valor_para_robo(sala, proposta["quero_bairros"], proposta["quero_dinheiro"])
+    return recebe >= entrega * 1.15 and robo["dinheiro"] >= proposta["quero_dinheiro"]
+
+
+def completa_grupo(sala, jogador, bid):
+    grupo = DO_GRUPO[BAIRROS[bid]["grupo"]]
+    return all(b == bid or sala["imoveis"].get(b, {}).get("dono") == jogador["id"] for b in grupo)
+
+
+def robo_decide(sala, robo):
+    """Uma jogada do robô da vez. Joga como uma criança cuidadosa: compra se sobra dinheiro."""
+    etapa = sala["etapa"]
+    if etapa == "rolar":
+        obras = [b for b in melhoraveis(sala, robo) if robo["dinheiro"] - BAIRROS[b]["melhoria"] >= 350]
+        if obras:
+            melhorar_na_vez(sala, robo, max(obras, key=lambda b: aluguel(sala, b)))
+        else:
+            jogar_dados(sala, robo)
+    elif etapa == "comprar":
+        valor = sala["pendente"]["valor"]
+        reserva = 60 if completa_grupo(sala, robo, sala["pendente"]["bairro"]) else 180
+        decidir(sala, robo, robo["dinheiro"] - valor >= reserva)
+    elif etapa == "melhorar":
+        decidir(sala, robo, robo["dinheiro"] - sala["pendente"]["valor"] >= 300)
+    elif etapa == "iptu":
+        opcoes = sala["pendente"]["opcoes"]
+        decidir_iptu(sala, robo, min(("imovel", "percentual"), key=lambda o: opcoes[o]))
+
+
+def robos_jogam(sala, agora):
+    """Chamado a cada meio segundo: o robô da vez joga e os robôs respondem às propostas. Devolve se mudou algo."""
+    if sala["fase"] != "jogando":
+        return False
+    mudou = False
+    for proposta in list(sala["propostas"]):
+        para = por_id(sala, proposta["para"])
+        if para and para.get("robo") and agora - proposta.get("t", 0) >= ROBO_RESPONDE:
+            resposta = "aceitar" if robo_aceita(sala, para, proposta) else "recusar"
+            try:
+                responder_proposta(sala, para, {"proposta": proposta["id"], "resposta": resposta})
+            except ErroJogo:
+                pass
+            mudou = True
+    robo = da_vez(sala)
+    if not robo or not robo.get("robo"):
+        sala.pop("robo_em", None)
+        return mudou
+    momento = [robo["id"], sala["lance_n"], sala["etapa"], sala.get("melhorou_na_vez", False)]
+    if sala.get("robo_em", [None])[0] != momento:
+        # Espera a ficha anterior chegar e mais um instante, para a jogada não passar despercebida.
+        sala["robo_em"] = [momento, max(agora, sala.get("livre_em", 0)) + ROBO_PENSA]
+        return mudou
+    if agora < sala["robo_em"][1]:
+        return mudou
+    try:
+        robo_decide(sala, robo)
+    except ErroJogo:
+        jogar_por(sala)  # se algo der errado, a vez não trava
+    sala.pop("robo_em", None)
+    return True
 
 
 def entrar(sala, dados):
@@ -1028,8 +1134,14 @@ def acao_organizador(sala, dados):
             raise ErroJogo("Use a opção \"Eu também jogo\".")
         tirar(sala, jogador)
         jogador["status"] = "recusado"
+    elif acao == "robo":
+        adicionar_robo(sala, dados.get("personagem"))
     elif acao == "remover":
         jogador = achar_jogador(sala, dados)
+        if jogador.get("robo"):
+            tirar(sala, jogador)
+            sala["jogadores"].remove(jogador)
+            return
         if jogador["status"] == "liberado":
             raise ErroJogo("Tire a pessoa do jogo antes.", HTTPStatus.CONFLICT)
         sala["jogadores"].remove(jogador)
@@ -1043,7 +1155,10 @@ def acao_organizador(sala, dados):
         elif not dados.get("joga") and meu:
             sala["jogadores"].remove(meu)
     elif acao == "personagem":
-        escolher_personagem(sala, achar_jogador(sala, dados), dados.get("personagem"))
+        jogador = achar_jogador(sala, dados)
+        escolher_personagem(sala, jogador, dados.get("personagem"))
+        if jogador.get("robo"):
+            jogador["nome"] = nome_de_robo(jogador["personagem"])
     elif acao == "configurar":
         if fase == "jogando":
             raise ErroJogo("Mude as regras entre uma partida e outra.", HTTPStatus.CONFLICT)
@@ -1144,6 +1259,7 @@ def visao(sala, dispositivo, token):
         "jogadores": [
             {
                 "id": j["id"], "nome": j["nome"], "status": j["status"], "organizador": j.get("organizador", False),
+                "robo": j.get("robo", False),
                 "personagem": j.get("personagem"),
                 "cor": j["cor"] if jogando and j["id"] in ordem else None,
                 "dinheiro": j["dinheiro"] if jogando and j["id"] in ordem else None,
@@ -1221,6 +1337,12 @@ def manutencao():
         time.sleep(0.5)
         with condicao:
             agora = time.time()
+            for sala in list(salas.values()):
+                try:
+                    if robos_jogam(sala, agora):
+                        alterar(sala)
+                except Exception as erro:  # um robô com problema não derruba o servidor
+                    print(f"Robô na sala {sala.get('codigo')}: {erro!r}", flush=True)
             if agora - ultima_limpeza > 60:
                 ultima_limpeza = agora
                 for codigo in [c for c, s in salas.items() if agora - s["atualizada"] > VALIDADE_SALA]:

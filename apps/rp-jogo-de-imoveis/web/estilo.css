@@ -717,3 +717,7 @@ body.telao .camera{max-width:min(100%,88vh)}
   .cartao-noticia.com-figura .efeito{font-size:.75rem;line-height:1.2}
 }
 .especial-cartao.com-figura .figurinha{grid-column:2;justify-self:center;width:110px;height:auto;margin-top:4px;transform:rotate(-4deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+/* a vez é sua, mas a ficha anterior ainda anda */
+.sua-vez.esperando .botao-dados{animation:none;opacity:.45;cursor:wait;position:static}
+.sua-vez.esperando .nota{font-weight:700;font-size:1.05rem}
+.btn.adicionar-robo{margin-top:12px;width:100%;justify-content:center}

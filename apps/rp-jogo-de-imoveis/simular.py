@@ -46,6 +46,7 @@ def nova_sala(S, jogadores, rodadas):
 
 
 def partida(S, jogadores, rodadas, custo, recebido):
+    S.ESPERAR_CAMINHADA = False  # a simulação não tem tela: não espera a ficha andar
     sala = nova_sala(S, jogadores, rodadas)
     inicial = S.REGRAS["dinheiro_inicial"]
     reserva_compra, reserva_obra = inicial * 0.1, inicial * 0.3

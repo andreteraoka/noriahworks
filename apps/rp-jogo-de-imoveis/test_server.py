@@ -14,6 +14,7 @@ os.environ["RPI_DATA_DIR"] = _dados.name
 import cidade  # noqa: E402
 import server  # noqa: E402
 
+server.ESPERAR_CAMINHADA = False  # os testes jogam sem tela; a espera tem teste próprio
 INICIAL = server.REGRAS["dinheiro_inicial"]
 B = server.BAIRROS
 PEDIDOS = {"eco-village", "santa-regina", "vila-ideal", "jardim-tarraf"}
@@ -115,10 +116,14 @@ class TestRegras(unittest.TestCase):
         server.rolar = lambda: self.dados.pop(0)
         self.sala["baralho"] = []
         server.DUPLA_JOGA_DE_NOVO = False  # os testes usam dados iguais; a regra da dupla tem teste próprio
+        # As notícias que cobram do dono mexem no dinheiro; ficam fora do sorteio (têm teste próprio).
+        self.eventos = server.EVENTOS
+        server.EVENTOS = {k: e for k, e in self.eventos.items() if not e["efeito"].get("dono_paga")}
 
     def tearDown(self):
         server.rolar = self._rolar
         server.DUPLA_JOGA_DE_NOVO = True
+        server.EVENTOS = self.eventos
 
     def lance(self, jogador, d1, d2):
         self.dados.append((d1, d2))
@@ -216,13 +221,62 @@ class TestRegras(unittest.TestCase):
             server.mudar_valor(self.sala, "centro", -30)
         self.assertEqual(self.sala["valor"]["centro"], server.REGRAS["valorizacao_minima"])
 
+    def test_ninguem_joga_antes_da_ficha_chegar(self):
+        server.ESPERAR_CAMINHADA = True
+        try:
+            self.lance(self.ana, 2, 3)  # Eldorado, à venda
+            server.decidir(self.sala, self.ana, False)  # a vez passa para Bia na hora
+            self.assertIs(server.da_vez(self.sala), self.bia)
+            with self.assertRaises(server.ErroJogo) as erro:
+                self.lance(self.bia, 1, 2)  # a ficha de Ana ainda anda na tela
+            self.assertIn("Ana", str(erro.exception))
+            self.dados.clear()
+            self.sala["livre_em"] = 0  # chegou
+            self.lance(self.bia, 1, 2)
+            self.assertEqual(self.sala["lance"]["jogador"], self.bia["id"])
+        finally:
+            server.ESPERAR_CAMINHADA = False
+
+    def test_robo_joga_sozinho_e_responde_troca(self):
+        robo = server.adicionar_robo(self.sala, "citrico")
+        self.assertTrue(robo["robo"])
+        self.assertIn("🤖", robo["nome"])
+        self.assertIn(robo["id"], self.sala["ordem"])
+        self.assertIsNone(server.jogador_do_aparelho(self.sala, None))
+        server.rolar = self._rolar
+        self.sala["vez"] = self.sala["ordem"].index(robo["id"])
+        import time
+        agora = time.time()  # o mesmo relógio do servidor (livre_em)
+        self.sala["livre_em"] = 0
+        self.assertFalse(server.robos_jogam(self.sala, agora))  # primeiro ele "pensa"
+        self.assertIs(server.da_vez(self.sala), robo)
+        for _ in range(12):  # cada chamada avança o relógio; o robô termina a vez sem ajuda
+            agora += 30
+            server.robos_jogam(self.sala, agora)
+            if server.da_vez(self.sala) is not robo:
+                break
+        self.assertIsNot(server.da_vez(self.sala), robo)
+        self.assertEqual(self.sala["lance"]["jogador"], robo["id"])
+        # Troca: dá um bairro barato por um caro do robô? Recusa. Oferece muito mais? Aceita.
+        self.sala["imoveis"]["solo-sagrado"] = {"dono": robo["id"], "nivel": 0}
+        self.sala["imoveis"]["eco-village"] = {"dono": self.ana["id"], "nivel": 0}
+        server.propor(self.sala, self.ana, {"para": robo["id"], "dou_bairros": [], "quero_bairros": ["solo-sagrado"],
+                                            "dou_dinheiro": 10})
+        server.robos_jogam(self.sala, self.sala["propostas"][0]["t"] + 60)
+        self.assertEqual(self.sala["propostas"], [])
+        self.assertEqual(self.sala["imoveis"]["solo-sagrado"]["dono"], robo["id"])
+        server.propor(self.sala, self.ana, {"para": robo["id"], "dou_bairros": ["eco-village"], "quero_bairros": ["solo-sagrado"]})
+        server.robos_jogam(self.sala, self.sala["propostas"][0]["t"] + 60)
+        self.assertEqual(self.sala["imoveis"]["solo-sagrado"]["dono"], self.ana["id"])
+        self.assertEqual(self.sala["imoveis"]["eco-village"]["dono"], robo["id"])
+
     def test_noticia_cobra_do_dono(self):
         pote = self.sala.get("pote", 0)
-        server.aplicar_evento(self.sala, server.EVENTOS["e36"])  # capivara, sem nenhum bairro com dono
+        server.aplicar_evento(self.sala, self.eventos["e36"])  # capivara, sem nenhum bairro com dono
         self.assertIn("ninguém paga", self.sala["noticia"]["detalhe"])
         self.assertEqual(self.sala.get("pote", 0), pote)
         self.sala["imoveis"]["centro"] = {"dono": 2, "nivel": 0}
-        server.aplicar_evento(self.sala, server.EVENTOS["e36"])  # cai no único bairro com dono
+        server.aplicar_evento(self.sala, self.eventos["e36"])  # cai no único bairro com dono
         self.assertEqual(self.sala["noticia"]["bairros"], ["centro"])
         self.assertEqual(self.bia["dinheiro"], INICIAL - 100)
         self.assertEqual(self.sala["pote"], pote + 100)
@@ -232,7 +286,7 @@ class TestRegras(unittest.TestCase):
         grupo = B["centro"]["grupo"]
         do_grupo = [b for b in B if B[b]["grupo"] == grupo]
         self.sala["imoveis"][do_grupo[1] if do_grupo[0] == "centro" else do_grupo[0]] = {"dono": 2, "nivel": 0}
-        evento = dict(server.EVENTOS["e39"], alvo={"tipo": "grupo", "id": grupo})
+        evento = dict(self.eventos["e39"], alvo={"tipo": "grupo", "id": grupo})
         server.aplicar_evento(self.sala, evento)
         self.assertEqual(self.bia["dinheiro"], INICIAL - 200)
         self.assertEqual(self.sala["valor"]["centro"], 100)  # não muda o preço
