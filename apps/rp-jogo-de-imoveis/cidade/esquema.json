@@ -269,13 +269,22 @@
        "dinheiro_por_bairro": {
         "type": "integer",
         "description": "Dinheiro por bairro que o jogador tem."
+       },
+       "dono_paga": {
+        "type": "integer",
+        "description": "Nas notícias de bairro: cada dono de bairro atingido paga este valor, que vai para a Represa (0 a 200). Use 0 nas outras."
        }
       },
       "required": [
        "valorizacao",
        "dinheiro",
-       "dinheiro_por_bairro"
+       "dinheiro_por_bairro",
+       "dono_paga"
       ]
+     },
+     "figura": {
+      "type": "string",
+      "description": "Figurinha da notícia (web/noticias/<figura>.webp); vazio quando não tem."
      }
     },
     "required": [
@@ -283,7 +292,8 @@
      "titulo",
      "texto",
      "alvo",
-     "efeito"
+     "efeito",
+     "figura"
     ]
    }
   },

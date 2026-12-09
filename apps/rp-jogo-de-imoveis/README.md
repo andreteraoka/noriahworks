@@ -18,7 +18,7 @@ Jogo de compra e venda de bairros de São José do Rio Preto para a família. O 
 - **Celular.** Em cima, a vez, a rodada, o dinheiro e a fortuna. Logo abaixo, o tabuleiro ocupando a largura da tela e, embaixo dele, o que fazer agora: o botão grande "Jogar os dados" (as construções antes dos dados ficam recolhidas em "🔨 Construir antes de jogar"), o cartão de compra ou construção, a escolha do imposto ou, fora da vez, "Enquanto espera" (propor troca). Quando chega a vez, a tela rola só até o botão; depois de cada toque (dados, compra, construção, imposto), volta para o tabuleiro, para ver a ficha andar e a obra crescer. A compra mostra "Quem cair aqui te paga…" e as três construções possíveis. O organizador que também joga vê o mesmo painel embaixo do tabuleiro. Os textos evitam palavras difíceis: "fortuna" no lugar de patrimônio, "imposto da cidade" e "arriscar" no IPTU.
 - **Câmera.** O tabuleiro se aproxima (`ZOOM` 1,6 no `web/app.js`) e segue a ficha de quem anda, uma casa a cada 0,23 s (`PASSO_MS`); a casa de destino pisca com 📍 desde o primeiro passo, e o centro do tabuleiro some durante o zoom para não aparecer em pedaços. O celular de quem anda vibra a cada casa (Android; o iPhone não vibra pelo navegador). Um letreiro diz quantas casas faltam e de quem é a casa por onde passa; na chegada, também o preço ou o aluguel. Carta de Imprevisto que manda andar: o tabuleiro inteiro fica 5 s parado para ler a carta (`PAUSA_CARTA_MS`). A câmera fica na casa de chegada enquanto a pessoa decide. Na compra, o rosto do dono cai como um carimbo; na construção, a obra antiga some e a nova cresce com brilhos. A última jogada da partida também é mostrada antes do pódio. O botão "🔍 Zoom na ficha", embaixo do tabuleiro, desliga a câmera naquele aparelho; com "reduzir movimento" ligado no sistema, ela começa desligada.
 - **Dinheiro.** Toda vez que o dinheiro de alguém muda, o valor aparece ao lado do saldo, na mesma linha (vermelho com 💸 quando paga, verde com 🪙 quando recebe), no placar da TV e no topo do celular. No aluguel, notas voam de quem pagou para o dono no aviso do centro do tabuleiro; depois de uns segundos, o aviso vira uma faixa compacta que divide o centro com a notícia. Quem cai num bairro à venda sem dinheiro vê "😕 Faltou dinheiro".
-- **Notícias.** Cair numa casa de Notícia sorteia uma notícia que valoriza ou desvaloriza bairros, ou dá ou tira dinheiro de quem caiu. No começo de cada rodada sai também uma notícia de bairro. O valor de cada bairro fica entre 50% e 200% do preço de tabela e muda o preço de compra, o aluguel e o patrimônio.
+- **Notícias.** Cair numa casa de Notícia sorteia uma notícia que valoriza ou desvaloriza bairros, ou dá ou tira dinheiro de quem caiu. Algumas são piadas da cidade com figurinha (a capivara que invade um terreno, mais uma sorveteria italiana, a fumaça da churrascaria, mais uma dupla sertaneja, o carro da pamonha); nas da capivara e da dupla sertaneja, o dono do bairro (ou de cada bairro da região) paga e o dinheiro vai para a Represa. A figurinha cola no cartão da notícia e aparece no letreiro da TV quando a ficha chega na casa. No começo de cada rodada sai também uma notícia de bairro. O valor de cada bairro fica entre 50% e 200% do preço de tabela e muda o preço de compra, o aluguel e o patrimônio.
 - **Negociação.** A qualquer momento da partida, um jogador propõe uma troca: bairros dele, e dinheiro se quiser, por bairros de outro, com ou sem dinheiro. O outro aceita ou recusa no celular. As melhorias vão junto com o bairro.
 - **Sem eliminação.** Quem não consegue pagar vende ao banco, pela metade do valor, os bairros mais baratos até cobrir a conta. Se ainda faltar, paga o que tem e continua com zero.
 - **Fim.** A partida tem de 6 a 20 rodadas, à escolha do organizador (padrão: 12). Vence quem tiver o maior patrimônio: dinheiro, valor atual dos bairros e melhorias.
@@ -53,6 +53,8 @@ Cada notícia tem um alvo e um efeito:
 | `todos_bairros` | vazio | `valorizacao` |
 | `jogador` (quem caiu na casa) | vazio | `dinheiro` e/ou `dinheiro_por_bairro` |
 | `todos_jogadores` | vazio | `dinheiro` |
+
+Nas notícias de `bairro`, `grupo`, `bairro_sorteado` e `grupo_sorteado`, `efeito.dono_paga` (0 a 200) cobra esse valor de cada dono de bairro atingido, uma vez por dono, e põe o dinheiro na Represa; a notícia pode usar só `dono_paga`, sem `valorizacao`. Com `bairro_sorteado`, o sorteio escolhe um bairro que já tem dono, se houver. `figura` (opcional) é o id da figurinha em `web/noticias/<figura>.webp`; sem o arquivo, a notícia aparece sem figurinha.
 
 O servidor lê o arquivo ao iniciar. Se um bairro for incluído ou removido, as partidas em andamento voltam para a sala de espera na próxima reinicialização.
 
@@ -92,6 +94,16 @@ export OPENAI_API_KEY=...
 python3 gerar_construcoes.py --original /tmp/originais   # gera os tipos que faltam e guarda as imagens inteiras
 python3 gerar_construcoes.py hospital                    # refaz um tipo
 python3 gerar_construcoes.py --recortar /tmp/originais   # só refaz os recortes, sem chamar a API
+```
+
+### Figurinhas das notícias
+
+`gerar_figurinhas.py` pede à mesma API uma figurinha (adesivo com borda branca e fundo transparente) para cada notícia engraçada, com os personagens do jogo como referência, e grava `web/noticias/<id>.webp` (512 px). As cenas ficam em `FIGURAS` no próprio script.
+
+```sh
+export OPENAI_API_KEY=...
+python3 gerar_figurinhas.py              # gera as figurinhas que faltam
+python3 gerar_figurinhas.py capivara     # refaz uma
 ```
 
 ### Revisar ou ampliar com a API da OpenAI

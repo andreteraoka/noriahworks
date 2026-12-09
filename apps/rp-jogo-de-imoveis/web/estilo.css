@@ -695,3 +695,25 @@ body.telao .camera{max-width:min(100%,88vh)}
   .tabuleiro-exemplo{padding:14px 3px 6px}
   .tabuleiro-exemplo h2,.tabuleiro-exemplo .nota{padding:0 10px}
 }
+
+/* notícias engraçadas: a figurinha cola no cartão */
+.cartao-noticia.com-figura{display:flex;align-items:center;gap:clamp(6px,1.4vw,14px)}
+.cartao-noticia .noticia-textos{min-width:0;flex:1}
+.cartao-noticia .figurinha{flex:none;width:clamp(64px,13vw,150px);height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25));transform:rotate(-4deg)}
+.cartao-noticia.novo .figurinha{animation:cola-figurinha .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes cola-figurinha{0%{transform:scale(0) rotate(-30deg);opacity:0}70%{transform:scale(1.15) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.cartao-noticia.novo .figurinha{animation:none}}
+.letreiro .figurinha-letreiro{width:clamp(48px,9vw,96px);height:auto;margin:-14px -6px -14px 0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));animation:cola-figurinha .7s cubic-bezier(.3,1.6,.5,1) both}
+.letreiro:has(.figurinha-letreiro){border-radius:22px}
+/* o cartão com figurinha cabe no centro: texto em até 3 linhas, efeito sempre visível */
+.cartao-noticia.com-figura .noticia-textos p:not(.efeito):not(.etiqueta){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cartao-noticia.com-figura .figurinha{width:clamp(52px,10vw,120px)}
+@media (max-width:560px){
+  .centro-tab:has(.cartao-noticia.com-figura) .quem-jogou{display:none}
+  .centro-tab .cartao-noticia.com-figura .noticia-textos p:not(.efeito){display:none}
+  .cartao-noticia.com-figura{padding:6px 8px;gap:6px}
+  .cartao-noticia.com-figura .figurinha{width:52px}
+  .cartao-noticia.com-figura strong{font-size:.85rem}
+  .cartao-noticia.com-figura .efeito{font-size:.75rem;line-height:1.2}
+}
+.especial-cartao.com-figura .figurinha{grid-column:2;justify-self:center;width:110px;height:auto;margin-top:4px;transform:rotate(-4deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
