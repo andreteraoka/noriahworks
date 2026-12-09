@@ -941,11 +941,11 @@ function mostrarSorteio(anterior, estado) {
       l.lugar.textContent = `${i + 1}º`;
       l.li.classList.remove("empatou");
       l.li.classList.toggle("primeiro", i === 0);
-      if (i === 0) l.selo.textContent = "🍀 Sortudo!";
+      if (i === 0) l.selo.textContent = "🍀 Que sorte!";
     });
     tocar("grupo");
     if (primeiro === eu) vibrar([120, 60, 120]);
-    if (app.token && app.voz) falar(`${nome(primeiro)} tirou mais e começa. Sortudo!`);
+    if (app.token && app.voz) falar(`${nome(primeiro)} tirou mais e começa. Que sorte!`);
   }]);
   passos.push([total, fecharSorteio]);
   app.sorteio = { ate: Date.now() + total - ja, timers: passos.map(([quando, fn]) => setTimeout(fn, Math.max(0, quando - ja))) };
