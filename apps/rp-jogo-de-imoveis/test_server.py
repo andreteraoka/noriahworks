@@ -688,7 +688,7 @@ class TestHTTP(Base):
         self.assertEqual(status, 409)  # Bia ainda não foi liberada
         status, estado = self.org("liberar_todos")
         self.assertEqual(estado["em_jogo"], 2)
-        self.org("configurar", rodadas=6)
+        self.org("configurar", rodadas=12)
         status, estado = self.org("iniciar")
         self.assertEqual((status, estado["fase"], estado["rodada"]), (200, "jogando", 1))
         server.rolar = lambda: (1, 1)

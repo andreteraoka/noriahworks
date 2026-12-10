@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.6.0"
+VERSAO = "1.6.1"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -39,8 +39,8 @@ SALAS_POR_IP_HORA = 20
 VALIDADE_SALA = 12 * 3600
 ESPERA_MAXIMA = 25  # segundos de long polling
 MAX_ESPERANDO = 400
-RODADAS = (6, 8, 12, 15, 20)
-RODADAS_PADRAO = 12
+RODADAS = (12, 16, 24, 30, 40)
+RODADAS_PADRAO = 24
 MAX_PROPOSTAS = 12
 # Quem tem pelo menos 2 bairros do mesmo grupo pode, na vez dele e antes de jogar os dados,
 # fazer uma melhoria num deles (uma por vez), sem precisar cair no bairro.
