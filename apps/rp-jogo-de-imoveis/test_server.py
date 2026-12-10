@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 import urllib.error
 import urllib.request
@@ -730,6 +731,56 @@ class TestHTTP(Base):
         self.assertEqual(len(estado["ranking"]), 2)
         status, estado = self.org("nova_partida")
         self.assertEqual((estado["fase"], estado["imoveis"]), ("espera", {}))
+
+    def test_pedidos_estranhos_respondem_com_erro(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        url = f"/api/salas/{self.codigo}"
+        casos = [
+            (url + "/organizador", {"acao": "iniciar", "token": "çé🎲"}, 403),
+            (url + "/organizador", {"acao": "iniciar", "token": 12345}, 403),
+            (url + "/organizador", {"acao": "iniciar", "token": ["x"]}, 403),
+            (url + "/entrar", {"nome": "Cris", "dispositivo": aparelho(2), "personagem": {"a": 1}}, 200),
+            (url + "/entrar", {"nome": ["Cris"], "dispositivo": aparelho(3), "personagem": [1]}, 200),
+            (url + "/sair", {"dispositivo": aparelho(1), "token": "ãã"}, 200),
+        ]
+        for caminho, corpo, esperado in casos:
+            with self.subTest(corpo=corpo):
+                status, dados = self.chamar(caminho, corpo)
+                self.assertEqual(status, esperado, dados)
+        status, dados = self.chamar(f"{url}/estado?v=0&d=x", cabecalhos={"X-Organizador": "\xe9\xe9"})
+        self.assertEqual(status, 200)
+        # Uma falha inesperada vira resposta 500 com mensagem, sem derrubar a conexão.
+        original = server.acao_jogador
+        self.addCleanup(setattr, server, "acao_jogador", original)
+        server.acao_jogador = lambda *a: 1 / 0
+        self.addCleanup(setattr, server.traceback, "print_exc", server.traceback.print_exc)
+        server.traceback.print_exc = lambda: None
+        status, dados = self.jogar(2, "rolar")
+        self.assertEqual(status, 500)
+        self.assertIn("erro", dados)
+
+    def test_cliques_simultaneos_valem_uma_vez(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        self.org("liberar_todos")
+        status, estado = self.org("iniciar")
+        quem = {j["id"]: (0 if j["organizador"] else 1) for j in estado["jogadores"]}
+        primeiro = quem[estado["vez"]]
+        server.rolar = lambda: (1, 2)
+        with ThreadPoolExecutor(10) as pool:
+            respostas = list(pool.map(lambda _: self.jogar(primeiro, "rolar"), range(10)))
+        self.assertEqual(sum(s == 200 for s, _ in respostas), 1)
+        sala = server.salas[self.codigo]
+        eu = next(j for j in sala["jogadores"] if j["id"] == estado["vez"])
+        self.assertEqual((eu["posicao"], sala["etapa"]), (3, "comprar"))
+        antes = eu["dinheiro"]
+        with ThreadPoolExecutor(10) as pool:
+            respostas = list(pool.map(lambda _: self.jogar(primeiro, "comprar"), range(10)))
+        self.assertEqual(sum(s == 200 for s, _ in respostas), 1)
+        self.assertEqual(sala["imoveis"][server.TABULEIRO[3]]["dono"], eu["id"])
+        self.assertLess(eu["dinheiro"], antes)
+        self.assertGreater(eu["dinheiro"], antes - 2 * server.BAIRROS[server.TABULEIRO[3]]["preco"])
 
     def test_organizador_controla(self):
         self.criar(joga=False)

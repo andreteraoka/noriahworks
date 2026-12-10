@@ -13,6 +13,7 @@ import re
 import secrets
 import threading
 import time
+import traceback
 import unicodedata
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -134,6 +135,13 @@ def validar_dispositivo(valor):
     if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", valor):
         raise ErroJogo("Aparelho não identificado. Recarregue a página.")
     return valor
+
+
+def token_confere(token, certo):
+    """Compara o token do organizador sem quebrar com texto estranho (acentos, números, listas)."""
+    if not isinstance(token, str) or not token:
+        return False
+    return secrets.compare_digest(token.encode("utf-8", "replace"), certo.encode("utf-8"))
 
 
 def nomes(lista):
@@ -378,13 +386,13 @@ def personagens_ocupados(sala, exceto=None):
 def personagem_livre(sala, pedido=None, exceto=None):
     """O personagem pedido, se estiver livre; senão o primeiro livre (ou None, se todos tiverem dono)."""
     ocupados = personagens_ocupados(sala, exceto)
-    if pedido in PERSONAGENS and pedido not in ocupados:
+    if isinstance(pedido, str) and pedido in PERSONAGENS and pedido not in ocupados:
         return pedido
     return next((p for p in PERSONAGENS if p not in ocupados), None)
 
 
 def escolher_personagem(sala, jogador, pedido):
-    if pedido not in PERSONAGENS:
+    if not isinstance(pedido, str) or pedido not in PERSONAGENS:
         raise ErroJogo("Personagem inválido.")
     if sala["fase"] == "jogando" and jogador["id"] in sala["ordem"]:
         raise ErroJogo("Troque de personagem entre uma partida e outra.", HTTPStatus.CONFLICT)
@@ -1398,7 +1406,7 @@ def buscar_sala(codigo):
 
 
 def visao(sala, dispositivo, token):
-    organizador = bool(token) and secrets.compare_digest(str(token), sala["token_org"])
+    organizador = token_confere(token, sala["token_org"])
     eu = jogador_do_aparelho(sala, dispositivo) if dispositivo else None
     fase = sala["fase"]
     vez = da_vez(sala)
@@ -1632,6 +1640,11 @@ class Manipulador(BaseHTTPRequestHandler):
             return self.arquivo(caminho)
         except ErroJogo as erro:
             self.erro(str(erro), erro.status)
+        except ConnectionError:
+            pass  # o aparelho fechou a conexão antes da resposta
+        except Exception:  # um pedido estranho não derruba a conexão sem resposta
+            traceback.print_exc()
+            self.erro("Algo deu errado. Tente de novo.", HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_POST(self):
         caminho = self.caminho()
@@ -1663,8 +1676,7 @@ class Manipulador(BaseHTTPRequestHandler):
                         tirar(sala, jogador)
                         sala["jogadores"].remove(jogador)
                 else:
-                    token = str(dados.get("token") or "")
-                    if not secrets.compare_digest(token, sala["token_org"]):
+                    if not token_confere(dados.get("token"), sala["token_org"]):
                         raise ErroJogo("Somente o organizador pode fazer isso.", HTTPStatus.FORBIDDEN)
                     if dados.get("acao") == "fechar_sala":
                         fechar_sala(sala)
@@ -1674,6 +1686,11 @@ class Manipulador(BaseHTTPRequestHandler):
                 return self.responder_json(visao(sala, dados.get("dispositivo"), dados.get("token")))
         except ErroJogo as erro:
             self.erro(str(erro), erro.status)
+        except ConnectionError:
+            pass  # o aparelho fechou a conexão antes da resposta
+        except Exception:  # um pedido estranho não derruba a conexão sem resposta
+            traceback.print_exc()
+            self.erro("Algo deu errado. Tente de novo.", HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def estado(self, codigo):
         consulta = parse_qs(urlsplit(self.path).query)
