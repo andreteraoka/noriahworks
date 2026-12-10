@@ -89,7 +89,7 @@ python3 gerar_imagens.py catedral --qualidade high
 python3 gerar_imagens.py --foto biblioteca=fachada.jpg biblioteca   # foto real do prédio como referência
 ```
 
-Para incluir um lugar novo, acrescente-o a `cidade/lugares.json` e rode o script. Com `--foto`, uma foto real vai junto como referência, para o prédio ficar reconhecível; use foto com licença livre (por exemplo do Wikimedia Commons) e ponha o link dela em `fontes`. A foto não vai para o repositório. A Biblioteca usou a foto de "Fiscal de Posturas" (CC BY 3.0) do Wikimedia Commons.
+Para incluir um lugar novo, acrescente-o a `cidade/lugares.json` e rode o script. Com `--foto`, uma foto real vai junto como referência, para o prédio ficar reconhecível; use foto com licença livre (por exemplo do Wikimedia Commons) e ponha o link dela em `fontes`. A foto não vai para o repositório. A Biblioteca usou a foto de "Fiscal de Posturas" (CC BY 3.0) do Wikimedia Commons; a Catedral, uma foto da fachada enviada por quem cuida do jogo.
 
 ### Desenhos das construções
 
