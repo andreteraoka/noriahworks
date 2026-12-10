@@ -3,7 +3,7 @@
 Uso (no computador de quem cuida do conteúdo; não vai para a VPS):
 
     python3 simular.py                                  # cidade/rio-preto.json, 1000 partidas por cenário
-    python3 simular.py --cidade cidade/teste.json --partidas 300 --cenarios 4x12 6x20
+    python3 simular.py --cidade cidade/teste.json --partidas 300 --cenarios 4x24 6x40
 
 Os robôs usam as funções do server.py: compram sempre que sobra uma reserva, fazem a melhoria
 oferecida ao cair no próprio bairro e, antes de jogar os dados, a melhoria que mais aumenta o
@@ -145,7 +145,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cidade", default=Path(__file__).with_name("cidade") / "rio-preto.json")
     parser.add_argument("--partidas", type=int, default=1000)
-    parser.add_argument("--cenarios", nargs="*", default=["2x12", "4x12", "6x12", "4x6", "4x20"],
+    parser.add_argument("--cenarios", nargs="*", default=["2x24", "4x24", "6x24", "4x12", "4x40"],
                         help="jogadores x rodadas")
     args = parser.parse_args()
     S = carregar_servidor(args.cidade)
