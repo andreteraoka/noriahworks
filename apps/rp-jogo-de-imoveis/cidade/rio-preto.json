@@ -1184,6 +1184,54 @@
     "carta": "",
     "por_bairro": 0
    }
+  },
+  {
+   "id": "c19",
+   "titulo": "Herança de terreno",
+   "texto": "Um tio-avô de Bady Bassitt deixou um terreno para você na cidade.",
+   "acao": {
+    "tipo": "heranca",
+    "valor": 100,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c20",
+   "titulo": "Desabou!",
+   "texto": "A construção do seu bairro desabou. Ninguém se feriu, mas ela volta uma etapa.",
+   "acao": {
+    "tipo": "desaba",
+    "valor": 40,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c21",
+   "titulo": "Sorteio do consórcio",
+   "texto": "Sua cota do consórcio foi sorteada: você ganhou um terreno!",
+   "acao": {
+    "tipo": "heranca",
+    "valor": 80,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
+  },
+  {
+   "id": "c22",
+   "titulo": "Cupim no telhado",
+   "texto": "Os cupins comeram o telhado de um dos seus imóveis. A construção volta uma etapa.",
+   "acao": {
+    "tipo": "desaba",
+    "valor": 30,
+    "casa": "",
+    "carta": "",
+    "por_bairro": 0
+   }
   }
  ]
 }

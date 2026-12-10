@@ -5,8 +5,8 @@
   "local": "Centro, na Rua Siqueira Campos",
   "texto": "A igreja antiga, abençoada em 1914, deu lugar a uma catedral moderna: a obra começou nos anos 1970 e as primeiras missas foram em 1979. Em 2025 a diocese de Rio Preto virou arquidiocese.",
   "personagens": ["arlete"],
-  "cena": "A large modern 1970s concrete Catholic cathedral with clean geometric lines, a tall triangular front and a simple cross on top, on a leafy downtown square of a sunny Brazilian interior city, with benches, palm trees and pigeons. A tiny glamorous lady figurine walks on the square holding her fan.",
-  "fontes": ["https://ihggsjrp.blogspot.com/p/catedral.html", "https://www.migalhas.com.br/drpintassilgo/23503/sao-jose-do-rio-preto/historico-da-cidade", "https://en.wikipedia.org/wiki/Archdiocese_of_S%C3%A3o_Jos%C3%A9_do_Rio_Preto"]
+  "cena": "The modern Sé Catedral de São José of São José do Rio Preto, in daylight. The main body is a large truncated pyramid: its sloping walls are covered with a dark stained-glass mosaic in brown, ochre, deep green and blue tones showing large religious figures, divided into tall panels by slim white concrete ribs that run straight down the slope. At the top, along each side, a row of tall rounded white arches (like half-moon vaults) sits on top of the glass, and above them a thin, perfectly flat horizontal white roof slab, only a little wider than the top of the pyramid, with tiny spikes along its edge. At the base, a cream-white concrete ground floor with a row of round porthole windows, two wide staircases with metal railings and ramps leading up to the entrance, and a white statue of Saint Joseph on a pedestal in front. A sunny downtown street corner with palm trees and a blue sky. The attached glamorous lady figurine stands near the stairs admiring the cathedral, holding her fan.",
+  "fontes": ["https://ihggsjrp.blogspot.com/p/catedral.html", "https://www.migalhas.com.br/drpintassilgo/23503/sao-jose-do-rio-preto/historico-da-cidade", "https://en.wikipedia.org/wiki/Archdiocese_of_S%C3%A3o_Jos%C3%A9_do_Rio_Preto", "https://commons.wikimedia.org/wiki/File:RicardoBoni_S%C3%A9_Catedral_S.J.RioPreto-SP_(40827955362).jpg"]
  },
  {
   "id": "represa",
@@ -58,8 +58,26 @@
   "nome": "Teixeirão, estádio do América",
   "local": "Estádio Benedito Teixeira, casa do América Futebol Clube",
   "texto": "Inaugurado em 10 de fevereiro de 1996, com mais de 17 mil pagantes num jogo contra o São Paulo. Foi palco do título brasileiro do Santos em 2004 e, em 2026, viu a volta do América aos jogos profissionais.",
-  "personagens": ["citrico"],
-  "cena": "A big concrete football stadium seen from above with red and white stands, a bright green pitch with white lines, floodlight towers and fans waving red and white flags. A tiny orange-headed mascot figurine cheers on the edge of the pitch wearing a red and white scarf.",
+  "personagens": ["rafinha"],
+  "cena": "A big concrete football stadium seen from above with red and white stands, a bright green pitch with white lines, floodlight towers and fans waving red and white flags. The attached little gymnast girl figurine cheers on the edge of the pitch with her arms up in a Y, wearing a red and white scarf.",
   "fontes": ["https://en.wikipedia.org/wiki/Teixeir%C3%A3o", "https://trivela.com.br/brasil/teixeira-abandonado-america-rio-preto/", "https://en.wikipedia.org/wiki/Am%C3%A9rica_Futebol_Clube_(SP)"]
+ },
+ {
+  "id": "zoobotanico",
+  "nome": "Zoobotânico Municipal",
+  "local": "Antigo Bosque Municipal, numa mata de 14 hectares",
+  "texto": "Nasceu em 1973 como Bosque Municipal. Depois de 18 meses de reforma, virou Zoobotânico em 2024: cerca de 300 animais da região, como onça-pintada, tamanduá-bandeira e lobo-guará.",
+  "personagens": ["rafinha", "salim"],
+  "cena": "A lush little urban forest park with tall native trees, wooden walkways and three nature trails. A spotted jaguar resting on a log, a giant anteater sniffing the ground and a maned wolf behind a low natural fence. The attached little gymnast girl figurine and the attached grandpa figurine watch the animals from the wooden walkway, the girl pointing excitedly.",
+  "fontes": ["https://www.riopreto.sp.gov.br/zoobotanico", "https://hmlg.riopreto.sp.gov.br/8864/"]
+ },
+ {
+  "id": "biblioteca",
+  "nome": "Biblioteca Municipal",
+  "local": "Centro Cultural Prof. Daud Jorge Simão, na Praça Cívica",
+  "texto": "Abriu em 1943 com só 341 livros, numa casa da Rua Tiradentes. Desde 1980 fica no Centro Cultural, o prédio apelidado de \"aranha\" pelas pernas de concreto, e hoje tem mais de 50 mil títulos.",
+  "personagens": ["arlete", "enzo"],
+  "cena": "The Centro Cultural Prof. Daud Jorge Simão, a 1970s brutalist concrete building: a central block of four floors with long horizontal bands of glass windows, a thin vertical concrete pillar in the middle of the facade and a small concrete tower on top. On each side, a huge triangular sloping concrete wall leans against the block like the legs of a giant spider, with a triangular opening cut near the top. Beige raw concrete. In front, a wide square paved with large terracotta-colored stone slabs, green hedges, palm trees and tropical plants. The attached elegant lady figurine walks to the entrance with a book under her arm and the attached teenage boy figurine carries a tall stack of library books.",
+  "fontes": ["https://www.riopreto.sp.gov.br/secretarias/cultura", "https://rmriopreto.com.br/biblioteca-dr-fernando-costa/", "https://arquivo.arq.br/projetos/centro-cultural-professor-daud-jorge-simao", "https://commons.wikimedia.org/wiki/File:Biblioteca_P%C3%BAblica_Municipal,_Vista_do_Andar_T%C3%A9rreo_do_Predio_do_Centro_Cultural_Professor_Daud_Jorge_Sim%C3%A3o_-_S%C3%A3o_Jos%C3%A9_do_Rio_Preto-SP._-_panoramio.jpg"]
  }
 ]

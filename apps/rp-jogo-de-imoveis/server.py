@@ -13,6 +13,7 @@ import re
 import secrets
 import threading
 import time
+import traceback
 import unicodedata
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,7 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.5.0"
+VERSAO = "1.6.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -51,8 +52,10 @@ PERSONAGENS = {
     "manoel": {"nome": "Manoel Portuga", "cor": "#e63946"},
     "enzo": {"nome": "Enzo Z", "cor": "#ff7ab6"},
     "mortgage": {"nome": "Almofadinha", "cor": "#2a7de1"},
-    "citrico": {"nome": "Lavador Cítrico", "cor": "#2a9d5c"},
+    "rafinha": {"nome": "Rafinha", "cor": "#2a9d5c"},
 }
+# Personagens que saíram do jogo: quem estava com eles numa sala salva passa para o substituto.
+SUBSTITUTOS = {"citrico": ("rafinha", "Lavador Cítrico")}
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 CIDADE = modulo_cidade.carregar(ARQUIVO_CIDADE)
@@ -132,6 +135,13 @@ def validar_dispositivo(valor):
     if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", valor):
         raise ErroJogo("Aparelho não identificado. Recarregue a página.")
     return valor
+
+
+def token_confere(token, certo):
+    """Compara o token do organizador sem quebrar com texto estranho (acentos, números, listas)."""
+    if not isinstance(token, str) or not token:
+        return False
+    return secrets.compare_digest(token.encode("utf-8", "replace"), certo.encode("utf-8"))
 
 
 def nomes(lista):
@@ -376,13 +386,13 @@ def personagens_ocupados(sala, exceto=None):
 def personagem_livre(sala, pedido=None, exceto=None):
     """O personagem pedido, se estiver livre; senão o primeiro livre (ou None, se todos tiverem dono)."""
     ocupados = personagens_ocupados(sala, exceto)
-    if pedido in PERSONAGENS and pedido not in ocupados:
+    if isinstance(pedido, str) and pedido in PERSONAGENS and pedido not in ocupados:
         return pedido
     return next((p for p in PERSONAGENS if p not in ocupados), None)
 
 
 def escolher_personagem(sala, jogador, pedido):
-    if pedido not in PERSONAGENS:
+    if not isinstance(pedido, str) or pedido not in PERSONAGENS:
         raise ErroJogo("Personagem inválido.")
     if sala["fase"] == "jogando" and jogador["id"] in sala["ordem"]:
         raise ErroJogo("Troque de personagem entre uma partida e outra.", HTTPStatus.CONFLICT)
@@ -636,6 +646,7 @@ def aplicar_carta(sala, carta, jogador):
     """Aplica uma carta de Imprevisto. Devolve True se o jogador mudou de casa."""
     acao, valor = carta["acao"], carta["acao"].get("valor", 0)
     tipo, detalhe, bom, andou = acao["tipo"], "", True, False
+    afetados = []
     if tipo == "dinheiro":
         if valor >= 0:
             receber(jogador, valor)
@@ -677,6 +688,31 @@ def aplicar_carta(sala, carta, jogador):
         else:
             receber(jogador, valor)
             detalhe = f"{jogador['nome']} recebe {dinheiro(valor)}"
+    elif tipo == "heranca":
+        livres = [b for b in BAIRROS if b not in sala["imoveis"]]
+        if livres:
+            bid = sorte.choice(livres)
+            sala["imoveis"][bid] = {"dono": jogador["id"], "nivel": 0}
+            afetados = [bid]
+            detalhe = f"{jogador['nome']} ganhou {BAIRROS[bid]['nome']}!"
+        else:
+            receber(jogador, valor)
+            detalhe = f"Todos os bairros já têm dono: {jogador['nome']} recebe {dinheiro(valor)}"
+    elif tipo == "desaba":
+        construidos = [b for b in bairros_de(sala, jogador) if sala["imoveis"][b]["nivel"] > 0]
+        bom = False
+        if construidos:
+            bid = sorte.choice(construidos)
+            sala["imoveis"][bid]["nivel"] -= 1
+            afetados = [bid]
+            nivel = sala["imoveis"][bid]["nivel"]
+            detalhe = (f"Em {BAIRROS[bid]['nome']} a construção caiu um nível: aluguel agora {dinheiro(aluguel(sala, bid))}"
+                       if nivel else f"Em {BAIRROS[bid]['nome']} a construção caiu: sobrou o terreno")
+        elif bairros_de(sala, jogador):
+            pago = pagar(sala, jogador, valor)
+            detalhe = f"Ainda não há construção: {jogador['nome']} paga {dinheiro(pago)} para limpar o terreno"
+        else:
+            bom, detalhe = True, f"{jogador['nome']} ainda não tem imóveis: nada caiu, ufa!"
     elif tipo in ("andar", "ir_para"):
         origem = jogador["posicao"]
         if tipo == "ir_para":
@@ -698,7 +734,7 @@ def aplicar_carta(sala, carta, jogador):
     sala["noticia_n"] += 1
     sala["noticia"] = {
         "n": sala["noticia_n"], "titulo": carta["titulo"], "texto": carta["texto"], "detalhe": detalhe,
-        "bom": bom, "bairros": [], "rodada": sala["rodada"], "carta": True,
+        "bom": bom, "bairros": afetados, "rodada": sala["rodada"], "carta": True,
     }
     registrar(sala, f"🎴 {carta['titulo']}: {carta['texto']} ({detalhe}).", "bom" if bom else "ruim")
     return andou
@@ -1370,7 +1406,7 @@ def buscar_sala(codigo):
 
 
 def visao(sala, dispositivo, token):
-    organizador = bool(token) and secrets.compare_digest(str(token), sala["token_org"])
+    organizador = token_confere(token, sala["token_org"])
     eu = jogador_do_aparelho(sala, dispositivo) if dispositivo else None
     fase = sala["fase"]
     vez = da_vez(sala)
@@ -1463,6 +1499,12 @@ def carregar():
         if set(sala.get("valor", {})) != set(BAIRROS) or any(b not in BAIRROS for b in sala.get("imoveis", {})):
             sala.update(fase="espera", ordem=[], imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[],
                         lance=None, noticia=None, rodada=0, etapa="rolar", pendente=None)
+        for jogador in sala.get("jogadores", []):
+            if jogador.get("personagem") in SUBSTITUTOS:
+                novo, antigo = SUBSTITUTOS[jogador["personagem"]]
+                jogador["personagem"] = novo
+                if jogador.get("robo"):
+                    jogador["nome"] = jogador["nome"].replace(antigo, PERSONAGENS[novo]["nome"])
         salas[codigo] = sala
     print(f"{len(salas)} sala(s) retomada(s).", flush=True)
 
@@ -1598,6 +1640,11 @@ class Manipulador(BaseHTTPRequestHandler):
             return self.arquivo(caminho)
         except ErroJogo as erro:
             self.erro(str(erro), erro.status)
+        except ConnectionError:
+            pass  # o aparelho fechou a conexão antes da resposta
+        except Exception:  # um pedido estranho não derruba a conexão sem resposta
+            traceback.print_exc()
+            self.erro("Algo deu errado. Tente de novo.", HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_POST(self):
         caminho = self.caminho()
@@ -1629,8 +1676,7 @@ class Manipulador(BaseHTTPRequestHandler):
                         tirar(sala, jogador)
                         sala["jogadores"].remove(jogador)
                 else:
-                    token = str(dados.get("token") or "")
-                    if not secrets.compare_digest(token, sala["token_org"]):
+                    if not token_confere(dados.get("token"), sala["token_org"]):
                         raise ErroJogo("Somente o organizador pode fazer isso.", HTTPStatus.FORBIDDEN)
                     if dados.get("acao") == "fechar_sala":
                         fechar_sala(sala)
@@ -1640,6 +1686,11 @@ class Manipulador(BaseHTTPRequestHandler):
                 return self.responder_json(visao(sala, dados.get("dispositivo"), dados.get("token")))
         except ErroJogo as erro:
             self.erro(str(erro), erro.status)
+        except ConnectionError:
+            pass  # o aparelho fechou a conexão antes da resposta
+        except Exception:  # um pedido estranho não derruba a conexão sem resposta
+            traceback.print_exc()
+            self.erro("Algo deu errado. Tente de novo.", HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def estado(self, codigo):
         consulta = parse_qs(urlsplit(self.path).query)
@@ -1670,11 +1721,22 @@ class Manipulador(BaseHTTPRequestHandler):
         alvo = (WEB / caminho.lstrip("/")).resolve()
         if not alvo.is_relative_to(WEB) or not alvo.is_file() or alvo.suffix not in TIPOS:
             return self.erro("Página não encontrada.", HTTPStatus.NOT_FOUND)
+        # "no-cache" com ETag: o navegador confere a cada visita e só baixa de novo o que mudou.
+        info = alvo.stat()
+        etag = f'"{info.st_mtime_ns:x}-{info.st_size:x}"'
+        if etag in [e.strip() for e in self.headers.get("If-None-Match", "").split(",")]:
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
+            self.cabecalhos_comuns()
+            self.end_headers()
+            return
         conteudo = alvo.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", TIPOS[alvo.suffix])
         self.send_header("Content-Length", str(len(conteudo)))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("ETag", etag)
         self.cabecalhos_comuns()
         self.end_headers()
         if self.command != "HEAD":

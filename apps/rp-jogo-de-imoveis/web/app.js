@@ -1094,6 +1094,12 @@ function conteudoLetreiro(estado, alvo) {
   } else if (alvo.tipo === "obra") {
     texto = `🔨 ${nomeDaObra(casa, alvo.foco.nivel)}`;
     detalhe = `nova construção em ${casa.nome}`;
+  } else if (alvo.tipo === "desaba") {
+    texto = "💥 Desabou!";
+    detalhe = alvo.foco.nivel ? `${casa.nome}: voltou para ${nomeDaObra(casa, alvo.foco.nivel)}` : `${casa.nome}: sobrou só o terreno`;
+  } else if (alvo.tipo === "compra" && alvo.foco.carta) {
+    texto = "🎁 Ganhou um bairro!";
+    detalhe = `${casa.nome} · 🎴 ${alvo.foco.carta}`;
   } else if (alvo.tipo === "compra") {
     texto = "🔑 Comprou!";
     detalhe = casa.nome;
@@ -1129,10 +1135,13 @@ function detectarObras(antes, agora, atraso) {
     let tipo = null;
     if (!velho) tipo = "compra";
     else if (velho.dono === imovel.dono && imovel.nivel > velho.nivel) tipo = "obra";
+    else if (velho.dono === imovel.dono && imovel.nivel < velho.nivel) tipo = "desaba";
     if (!tipo) continue;
     if (app.passeio && app.passeio.chegaEm) atraso = Math.max(atraso, app.passeio.chegaEm - Date.now());
     const desde = Date.now() + atraso;
-    app.foco = { casa: app.cidade.tabuleiro.indexOf(id), tipo, nivel: imovel.nivel, anterior: velho ? velho.nivel : 0, jogador: imovel.dono, desde, ate: desde + FOCO_MS };
+    const n = agora.noticia;
+    const carta = n && n.carta && n.n !== (antes.noticia && antes.noticia.n) && n.bairros.includes(id) ? n.titulo : null;
+    app.foco = { casa: app.cidade.tabuleiro.indexOf(id), tipo, nivel: imovel.nivel, anterior: velho ? velho.nivel : 0, jogador: imovel.dono, desde, ate: desde + FOCO_MS, carta };
     clearTimeout(app.focoTimer);
     if (atraso) setTimeout(ajustarCamera, atraso);
     app.focoTimer = setTimeout(() => desenhar(), atraso + FOCO_MS + 20);
@@ -1256,9 +1265,13 @@ function resumoRegiao(r) {
 
 function painelRegioes(estado) {
   if (estado.fase !== "jogando") return null;
-  return h("section", { class: "painel donos-regioes" },
-    h("h2", {}, "Quem é dono de cada região"),
-    h("ul", { class: "lista-regioes" }, regioes(estado).map((r) =>
+  const lista = regioes(estado);
+  const completas = lista.filter((r) => r.completo).length;
+  return h("details", { class: "painel donos-regioes", open: app.regioesAbertas,
+    ontoggle: (ev) => { app.regioesAbertas = ev.currentTarget.open; } },
+    h("summary", {}, h("h2", {}, "Quem é dono de cada região"),
+      h("small", {}, completas ? `⭐ ${completas} completa${completas > 1 ? "s" : ""}` : `${lista.reduce((n, r) => n + r.vendidos, 0)} de ${app.cidade.bairros.length} vendidos`)),
+    h("ul", { class: "lista-regioes" }, lista.map((r) =>
       h("li", { class: r.completo ? "completa" : "", vars: { "--grupo": r.grupo.cor } },
         h("div", { class: "regiao-cab" },
           h("strong", {}, r.grupo.nome),
@@ -1323,8 +1336,10 @@ function tabuleiro(estado) {
         imovel ? h("span", { class: "preco-casa aluguel-casa", title: "aluguel" }, `💰${grana(imovel.aluguel)}`)
           : h("span", { class: "preco-casa", title: "preço" }, grana(valor.preco)),
         foco && foco.casa === i && foco.tipo === "obra" && foco.anterior ? desenhoObra(casa, foco.anterior, "obra-casa obra-antiga") : null,
+        foco && foco.casa === i && foco.tipo === "desaba" ? desenhoObra(casa, foco.anterior, "obra-casa obra-caindo") : null,
         imovel && imovel.nivel ? desenhoObra(casa, imovel.nivel, "obra-casa") : null,
-        foco && foco.casa === i ? h("span", { class: "brilhos", "aria-hidden": "true" }, (foco.tipo === "obra" ? ["✨", "🔨", "✨"] : ["🔑", "✨", "⭐"]).map((e) => h("i", {}, e))) : null,
+        foco && foco.casa === i ? h("span", { class: "brilhos", "aria-hidden": "true" },
+          ({ obra: ["✨", "🔨", "✨"], desaba: ["💥", "🧱", "💨"] }[foco.tipo] || ["🔑", "✨", "⭐"]).map((e) => h("i", {}, e))) : null,
         imovel && imovel.nivel ? h("span", { class: "niveis", "aria-label": `${nomeDaObra(casa, imovel.nivel)}, ${imovel.nivel} de 3` },
           [1, 2, 3].map((n) => h("i", { class: n <= imovel.nivel ? "feito" : "" }))) : null,
       ];
@@ -1333,7 +1348,7 @@ function tabuleiro(estado) {
         rotulo += `, ${nomeDaObra(casa, imovel.nivel)}`;
       }
       if (foco && foco.casa === i) {
-        classes.push(foco.tipo === "obra" ? "obra-nova" : "compra-nova");
+        classes.push({ obra: "obra-nova", desaba: "desabou" }[foco.tipo] || "compra-nova");
         vars["--ja"] = `${foco.desde - Date.now()}ms`;
       }
       if (noticiaNova && noticia.bairros.includes(casa.id) && noticia.bairros.length < cidade.bairros.length) classes.push("noticiada");
@@ -1751,7 +1766,7 @@ function comoJogar() {
     [[rosto("enzo"), h("span", { class: "passo-seta" }, "💵"), rosto("arlete")], ["Caiu no bairro de alguém? ", h("strong", {}, "Pague o aluguel"), " para o dono."]],
     [[img("construcoes/comercio-1.webp"), h("span", { class: "passo-seta" }, "→"), img("construcoes/comercio-3.webp")], ["Caiu no seu bairro? ", h("strong", {}, "Construa!"), " Cada construção faz o aluguel subir."]],
     [h("span", { class: "passo-emoji" }, "⭐🏠🏠🏠"), ["Junte os ", h("strong", {}, "3 bairros da mesma cor"), ": o aluguel vale o dobro."]],
-    [[h("span", { class: "passo-emoji" }, "🏆"), img("personagens/citrico.webp")], ["No fim das rodadas, ", h("strong", {}, "ganha quem tiver mais"), ": dinheiro + bairros + construções."]],
+    [[h("span", { class: "passo-emoji" }, "🏆"), img("personagens/rafinha.webp")], ["No fim das rodadas, ", h("strong", {}, "ganha quem tiver mais"), ": dinheiro + bairros + construções."]],
   ];
   return h("section", { class: "painel como" },
     h("h2", {}, "Como jogar"),
@@ -1797,7 +1812,7 @@ function casasEspeciais() {
 // Tabuleiro de exemplo com donos, construções, fichas e R$ 240 guardados na Represa.
 function estadoExemplo() {
   const mult = app.cidade.regras.multiplicador_aluguel;
-  const pessoas = [["salim", 1, 3], ["arlete", 2, null], ["citrico", 3, null]];
+  const pessoas = [["salim", 1, 3], ["arlete", 2, null], ["rafinha", 3, null]];
   const jogadores = pessoas.map(([pid, id, posicao]) => {
     const p = app.cidade.personagem[pid];
     return { id, nome: p.nome, personagem: pid, cor: p.cor, posicao, dinheiro: 1000, ordem: id };
@@ -1891,6 +1906,10 @@ function desenhar() {
   ajustarCamera();
 }
 
+// Até esta largura, o organizador que também joga usa a tela de celular.
+const telaEstreita = matchMedia("(max-width: 820px)");
+telaEstreita.addEventListener?.("change", () => desenhar());
+
 function trocarTela(nome, ...conteudo) {
   app.tela = nome;
   document.body.dataset.tela = nome;
@@ -1948,7 +1967,7 @@ function telaInicio() {
     h("small", {}, "O código aparece na TV de quem organiza (ou leia o QR Code com a câmera)."));
 
   const exemplo = h("div", { class: "tab-exemplo" });
-  const personagens = ["salim", "arlete", "citrico"].filter((id) => app.cidade.personagem[id]);
+  const personagens = ["salim", "arlete", "rafinha"].filter((id) => app.cidade.personagem[id]);
   trocarTela("inicio",
     h("div", { class: "pagina-inicial" },
       h("section", { class: "hero" },
@@ -2037,14 +2056,13 @@ function painelAcao(estado) {
   if (!eu || !eu.na_partida || estado.fase !== "jogando") return null;
   const vez = jogadorPorId(estado, estado.vez);
   if (!minhaVez(estado)) {
-    return h("p", { class: "vez-outro" }, vez ? `Vez de ${vez.nome}. Enquanto isso, dá para negociar.` : "");
+    return h("div", { class: "vez-outro" }, h("p", {}, vez ? `Agora é a vez de ${vez.nome}. Enquanto isso, dá para negociar.` : ""));
   }
   const espera = esperaDaVez(estado);
   if (espera) {
     // A vez já é sua, mas a jogada anterior ainda está na tela: o botão acende quando todos tiverem visto.
     const deNovo = estado.lance && estado.lance.jogador === eu.id && estado.lance.dupla;
     return h("section", { class: "sua-vez esperando" + (deNovo ? " de-novo" : "") },
-      avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, deNovo ? "🎲🎲 Você joga de novo!" : "Sua vez já vem!"),
       h("p", { class: "nota" }, espera),
       h("button", { class: "btn enorme botao-dados", disabled: true }, "🎲 Jogar os dados"));
@@ -2052,7 +2070,6 @@ function painelAcao(estado) {
   if (estado.etapa === "rolar") {
     const deNovo = estado.lance && estado.lance.jogador === eu.id && estado.lance.dupla;
     return h("section", { class: "sua-vez" + (deNovo ? " de-novo" : "") },
-      avatar(jogadorPorId(estado, eu.id).personagem, "grande"),
       h("h2", {}, deNovo ? "🎲🎲 Dados iguais! Jogue de novo" : "Sua vez!"),
       botaoDados(),
       obrasAntesDosDados(estado));
@@ -2145,15 +2162,14 @@ function descreverLado(bairros, valor) {
   return partes.length ? listaNomes(partes) : "nada";
 }
 
-function painelPropostas(estado, soLista = false) {
+function painelPropostas(estado) {
   const eu = estado.eu;
   if (!eu || !eu.na_partida || estado.fase !== "jogando") return null;
   const minhas = estado.propostas.filter((p) => p.de === eu.id || p.para === eu.id);
-  if (soLista && !minhas.length) return null;
-  return h("section", { class: "painel propostas" },
+  return h("section", { class: "painel propostas" + (minhas.length ? "" : " sem-propostas") },
     h("div", { class: "painel-cab" },
-      h("h2", {}, "Negociação"),
-      soLista ? null : h("button", { class: "btn pequeno primario", onclick: abrirNegociar }, "🤝 Propor troca")),
+      h("h2", {}, "🤝 Negociação"),
+      h("button", { class: "btn pequeno primario", onclick: () => abrirNegociar() }, "Propor troca")),
     minhas.length
       ? h("ul", { class: "lista" }, minhas.map((p) => {
         const de = jogadorPorId(estado, p.de);
@@ -2169,7 +2185,7 @@ function painelPropostas(estado, soLista = false) {
           h("span", { class: "texto" }, `Você ofereceu a ${para.nome} ${descreverLado(p.dou_bairros, p.dou_dinheiro)} por ${descreverLado(p.quero_bairros, p.quero_dinheiro)}. Aguardando…`),
           h("button", { class: "btn pequeno", onclick: () => jogar("proposta", { proposta: p.id, resposta: "cancelar" }) }, "Cancelar"));
       }))
-      : h("p", { class: "nota", style: "margin:8px 0 0" }, "Troque bairros com os outros jogadores, com ou sem dinheiro no meio. Dá para negociar fora da sua vez."));
+      : h("p", { class: "nota" }, "Troque bairros com dinheiro ou sem. Vale fora da sua vez."));
 }
 
 function bairrosDe(estado, id) {
@@ -2247,7 +2263,8 @@ function painelMeu(estado, compacto = false) {
       : h("p", { class: "nota" }, "Você ainda não tem bairros."));
 }
 
-function telaJogador(estado) {
+// extras: o que vai no fim da tela (o organizador que joga no celular põe ali os controles dele).
+function telaJogador(estado, extras = null) {
   const eu = estado.eu;
   $topo.replaceChildren(h("span", { class: "sala-tag" }, avatar(eu.personagem, "mini"), `Sala ${estado.codigo} · ${eu.nome}`), ...botoesSom());
   const trocarPersonagem = () => h("section", { class: "painel" },
@@ -2317,6 +2334,7 @@ function telaJogador(estado) {
       h("section", { class: "painel centro" }, h("h1", {}, "Partida em andamento"), h("p", {}, "Aguarde o organizador.")),
       tabuleiro(estado));
   }
+  const extrasCelular = extras || [botaoSair];
   // Celular: situação em uma linha, o tabuleiro e, logo abaixo dele, o que fazer agora
   // (jogar os dados, comprar, melhorar, pagar o IPTU). O resto fica mais para baixo.
   const decidindo = minhaVez(estado) && estado.etapa !== "rolar";
@@ -2326,12 +2344,12 @@ function telaJogador(estado) {
     h("div", { id: "o-que-fazer", class: "o-que-fazer" },
       minhaCaminhada(estado) ? h("p", { class: "andando-linha" }, `🎲 ${estado.lance.dados[0]} + ${estado.lance.dados[1]}: olhe sua ficha andando no tabuleiro!`)
         : decidindo ? painelAcao(estado) : nestaRodada(estado)),
-    painelPropostas(estado, true),
-    painelRegioes(estado),
+    painelPropostas(estado),
     painelMeu(estado, true),
+    painelRegioes(estado),
     h("div", { class: "duas-colunas" }, painelRanking(estado), painelFeed(estado)),
     h("p", { class: "nota centro" }, "Toque numa casa do tabuleiro para ver preço, aluguel, dono e construções."),
-    botaoSair);
+    ...extrasCelular);
 }
 
 // Quando chega a vez (ou a hora de decidir), o painel de ação aparece inteiro na tela.
@@ -2373,11 +2391,10 @@ function nestaRodada(estado) {
   if (!minha && (eu.melhoraveis || []).length) {
     dicas.push(`Na sua vez, antes dos dados, dá para melhorar ${listaNomes(eu.melhoraveis.map((b) => app.cidade.bairro[b].nome))}.`);
   }
-  return h("section", { class: minha ? "sua-vez nesta-rodada" : "painel nesta-rodada" },
-    minha ? null : h("h2", {}, "Enquanto espera"),
-    minha ? botaoDados() : null,
-    minha ? obrasAntesDosDados(estado) : null,
-    h("div", { class: "acoes" }, h("button", { class: "btn pequeno" + (minha ? "" : " primario"), onclick: () => abrirNegociar() }, "🤝 Propor troca")),
+  if (!minha) return dicas.length ? h("div", { class: "vez-outro" }, dicas.map((d) => h("p", {}, d))) : null;
+  return h("section", { class: "sua-vez nesta-rodada" },
+    botaoDados(),
+    obrasAntesDosDados(estado),
     dicas.map((d) => h("p", { class: "nota" }, d)));
 }
 
@@ -2584,22 +2601,29 @@ function telaOrganizador(estado) {
 
   const vez = jogadorPorId(estado, estado.vez);
   const souJogador = Boolean(estado.eu && estado.eu.na_partida);
+  const destravar = vez && !vez.robo && !(souJogador && vez.id === estado.eu.id)
+    ? h("p", { class: "acoes so-org" },
+      h("button", { class: "btn pequeno", onclick: () => confirm(`Jogar por ${vez.nome}? Os dados são jogados e ninguém compra nada.`) && acao("jogar_por") },
+        `Destravar a vez de ${vez.nome}`))
+    : null;
+  if (souJogador && telaEstreita.matches && !app.telao) {
+    // Organizador que joga pelo celular: a mesma tela de quem joga, com os controles da sala no fim.
+    telaJogador(estado, [painelParticipantes(estado, true), destravar, painelConvite(estado, true)]);
+    $topo.replaceChildren(...botoesTopoOrganizador());
+    return;
+  }
   trocarTela("org-jogo",
     h("div", { class: "org-grade imoveis" },
       h("div", { class: "principal-tab" },
         h("section", { class: "painel tab-celular" }, tabuleiro(estado)),
-        souJogador ? h("div", { id: "o-que-fazer", class: "o-que-fazer" }, painelAcao(estado)) : null),
+        souJogador ? h("div", { id: "o-que-fazer", class: "o-que-fazer" }, painelAcao(estado)) : null,
+        souJogador ? painelPropostas(estado) : null),
       h("div", { class: "lado" },
         painelRanking(estado, `Quem tem mais · Sala ${estado.codigo}`),
         painelRegioes(estado),
         painelParticipantes(estado, true),
-        souJogador ? painelPropostas(estado) : null,
         painelFeed(estado),
-        vez && !vez.robo && !(souJogador && vez.id === estado.eu.id)
-          ? h("p", { class: "acoes so-org" },
-            h("button", { class: "btn pequeno", onclick: () => confirm(`Jogar por ${vez.nome}? Os dados são jogados e ninguém compra nada.`) && acao("jogar_por") },
-              `Destravar a vez de ${vez.nome}`))
-          : null,
+        destravar,
         painelConvite(estado, true))));
 }
 

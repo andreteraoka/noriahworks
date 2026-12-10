@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 import urllib.error
 import urllib.request
@@ -279,7 +280,7 @@ class TestRegras(unittest.TestCase):
         self.assertEqual([v["tipo"] for v in visao["vendas"]], ["venda", "zerou"])
 
     def test_robo_propoe_compra_e_venda(self):
-        robo = server.adicionar_robo(self.sala, "citrico")
+        robo = server.adicionar_robo(self.sala, "rafinha")
         grupo = B["centro"]["grupo"]
         do_grupo = [b for b in B if B[b]["grupo"] == grupo]
         for b in do_grupo[:2]:
@@ -303,7 +304,7 @@ class TestRegras(unittest.TestCase):
         self.assertEqual((proposta["para"], proposta["dou_bairros"]), (self.bia["id"], [bairros[0]]))
 
     def test_robo_joga_sozinho_e_responde_troca(self):
-        robo = server.adicionar_robo(self.sala, "citrico")
+        robo = server.adicionar_robo(self.sala, "rafinha")
         self.assertTrue(robo["robo"])
         self.assertIn("🤖", robo["nome"])
         self.assertIn(robo["id"], self.sala["ordem"])
@@ -354,6 +355,47 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(server.tempo_de_aviso(self.sala, n, v), server.AVISO_DUPLA)
         self.sala["lance"] = {"dupla": False}
         self.assertEqual(server.tempo_de_aviso(self.sala, n, v), 0)
+
+    def test_carta_heranca_da_um_bairro_a_venda(self):
+        self.sala["fase"], self.sala["noticia_n"] = "jogando", 0
+        for b in list(server.BAIRROS)[1:]:
+            self.sala["imoveis"][b] = {"dono": self.bia["id"], "nivel": 0}
+        ultimo = list(server.BAIRROS)[0]
+        server.aplicar_carta(self.sala, server.CARTAS["c19"], self.ana)
+        self.assertEqual(self.sala["imoveis"][ultimo]["dono"], self.ana["id"])
+        self.assertEqual(self.sala["noticia"]["bairros"], [ultimo])
+        antes = self.ana["dinheiro"]
+        server.aplicar_carta(self.sala, server.CARTAS["c19"], self.ana)  # nada à venda: recebe dinheiro
+        self.assertEqual(self.ana["dinheiro"], antes + server.CARTAS["c19"]["acao"]["valor"])
+
+    def test_carta_desaba_derruba_uma_construcao(self):
+        self.sala["fase"], self.sala["noticia_n"] = "jogando", 0
+        antes = self.ana["dinheiro"]
+        server.aplicar_carta(self.sala, server.CARTAS["c20"], self.ana)  # sem imóveis: nada cai
+        self.assertEqual(self.ana["dinheiro"], antes)
+        b1, b2 = list(server.BAIRROS)[:2]
+        self.sala["imoveis"][b1] = {"dono": self.ana["id"], "nivel": 0}
+        server.aplicar_carta(self.sala, server.CARTAS["c20"], self.ana)  # só terreno: paga a limpeza
+        self.assertEqual(self.ana["dinheiro"], antes - server.CARTAS["c20"]["acao"]["valor"])
+        self.sala["imoveis"][b2] = {"dono": self.ana["id"], "nivel": 2}
+        server.aplicar_carta(self.sala, server.CARTAS["c20"], self.ana)
+        self.assertEqual(self.sala["imoveis"][b2]["nivel"], 1)
+        self.assertEqual(self.sala["imoveis"][b1]["nivel"], 0)
+        self.assertEqual(self.sala["noticia"]["bairros"], [b2])
+        self.assertFalse(self.sala["noticia"]["bom"])
+
+    def test_sala_salva_com_personagem_que_saiu(self):
+        robo = server.adicionar_robo(self.sala, "manoel")
+        self.bia["personagem"] = "citrico"
+        robo["personagem"], robo["nome"] = "citrico", "Lavador Cítrico 🤖"
+        self.sala["atualizada"] = server.time.time()
+        (server.DADOS / "salas.json").write_text(json.dumps({"salas": {"ZZZZ": self.sala}}), "utf-8")
+        server.salas.clear()
+        server.carregar()
+        jogadores = server.salas["ZZZZ"]["jogadores"]
+        por_nome = {j["nome"]: j["personagem"] for j in jogadores}
+        self.assertEqual((por_nome["Bia"], por_nome["Rafinha 🤖"]), ("rafinha", "rafinha"))
+        (server.DADOS / "salas.json").unlink()
 
     def test_partida_comeca_pelo_sorteio(self):
         self.dados[:] = [(1, 2), (6, 6)]  # Ana 3, Bia 12: Bia começa
@@ -620,7 +662,7 @@ class TestHTTP(Base):
         self.assertEqual(status, 200)
         self.assertNotIn("eventos", dados)  # o baralho não vai para os aparelhos
         self.assertEqual([lugar["id"] for lugar in dados["lugares"]],
-                         ["catedral", "represa", "cristo", "ponte", "estacao", "rodoviaria", "teixeirao"])
+                         ["catedral", "represa", "cristo", "ponte", "estacao", "rodoviaria", "teixeirao", "zoobotanico", "biblioteca"])
         self.assertTrue(all(lugar["nome"] and lugar["local"] and lugar["texto"] and lugar["fontes"] for lugar in dados["lugares"]))
         for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/sons/tema.mp3",
                         *(f"/sons/dados-{n}.mp3" for n in (1, 2, 3)), *(f"/sons/passo-{n}.mp3" for n in range(4)),
@@ -629,6 +671,12 @@ class TestHTTP(Base):
                         *(f"/personagens/{p}{sufixo}.webp" for p in server.PERSONAGENS for sufixo in ("", "-rosto"))):
             with urllib.request.urlopen(self.url + "/rp-jogo-de-imoveis" + caminho) as resposta:
                 self.assertEqual(resposta.status, 200)
+        # O navegador guarda os arquivos e só baixa de novo o que mudou.
+        with urllib.request.urlopen(self.url + "/app.js") as resposta:
+            etag = resposta.headers["ETag"]
+        with self.assertRaises(urllib.error.HTTPError) as nada_mudou:
+            urllib.request.urlopen(urllib.request.Request(self.url + "/app.js", headers={"If-None-Match": etag}))
+        self.assertEqual(nada_mudou.exception.code, 304)
         for caminho in ("/cidade/rio-preto.json", "/cidade/lugares.json", "/server.py", "/../server.py", "/dados/salas.json", "/gerar_construcoes.py"):
             with self.assertRaises(urllib.error.HTTPError):
                 urllib.request.urlopen(self.url + caminho)
@@ -684,6 +732,56 @@ class TestHTTP(Base):
         status, estado = self.org("nova_partida")
         self.assertEqual((estado["fase"], estado["imoveis"]), ("espera", {}))
 
+    def test_pedidos_estranhos_respondem_com_erro(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        url = f"/api/salas/{self.codigo}"
+        casos = [
+            (url + "/organizador", {"acao": "iniciar", "token": "çé🎲"}, 403),
+            (url + "/organizador", {"acao": "iniciar", "token": 12345}, 403),
+            (url + "/organizador", {"acao": "iniciar", "token": ["x"]}, 403),
+            (url + "/entrar", {"nome": "Cris", "dispositivo": aparelho(2), "personagem": {"a": 1}}, 200),
+            (url + "/entrar", {"nome": ["Cris"], "dispositivo": aparelho(3), "personagem": [1]}, 200),
+            (url + "/sair", {"dispositivo": aparelho(1), "token": "ãã"}, 200),
+        ]
+        for caminho, corpo, esperado in casos:
+            with self.subTest(corpo=corpo):
+                status, dados = self.chamar(caminho, corpo)
+                self.assertEqual(status, esperado, dados)
+        status, dados = self.chamar(f"{url}/estado?v=0&d=x", cabecalhos={"X-Organizador": "\xe9\xe9"})
+        self.assertEqual(status, 200)
+        # Uma falha inesperada vira resposta 500 com mensagem, sem derrubar a conexão.
+        original = server.acao_jogador
+        self.addCleanup(setattr, server, "acao_jogador", original)
+        server.acao_jogador = lambda *a: 1 / 0
+        self.addCleanup(setattr, server.traceback, "print_exc", server.traceback.print_exc)
+        server.traceback.print_exc = lambda: None
+        status, dados = self.jogar(2, "rolar")
+        self.assertEqual(status, 500)
+        self.assertIn("erro", dados)
+
+    def test_cliques_simultaneos_valem_uma_vez(self):
+        self.criar()
+        self.entrar(1, "Bia")
+        self.org("liberar_todos")
+        status, estado = self.org("iniciar")
+        quem = {j["id"]: (0 if j["organizador"] else 1) for j in estado["jogadores"]}
+        primeiro = quem[estado["vez"]]
+        server.rolar = lambda: (1, 2)
+        with ThreadPoolExecutor(10) as pool:
+            respostas = list(pool.map(lambda _: self.jogar(primeiro, "rolar"), range(10)))
+        self.assertEqual(sum(s == 200 for s, _ in respostas), 1)
+        sala = server.salas[self.codigo]
+        eu = next(j for j in sala["jogadores"] if j["id"] == estado["vez"])
+        self.assertEqual((eu["posicao"], sala["etapa"]), (3, "comprar"))
+        antes = eu["dinheiro"]
+        with ThreadPoolExecutor(10) as pool:
+            respostas = list(pool.map(lambda _: self.jogar(primeiro, "comprar"), range(10)))
+        self.assertEqual(sum(s == 200 for s, _ in respostas), 1)
+        self.assertEqual(sala["imoveis"][server.TABULEIRO[3]]["dono"], eu["id"])
+        self.assertLess(eu["dinheiro"], antes)
+        self.assertGreater(eu["dinheiro"], antes - 2 * server.BAIRROS[server.TABULEIRO[3]]["preco"])
+
     def test_organizador_controla(self):
         self.criar(joga=False)
         status, _ = self.chamar(f"/api/salas/{self.codigo}/organizador", {"acao": "iniciar", "token": "x" * 32})
@@ -705,10 +803,10 @@ class TestHTTP(Base):
         self.criar()  # Ana joga e fica com o primeiro personagem livre
         entrar = lambda n, nome, p: self.chamar(f"/api/salas/{self.codigo}/entrar",
                                                 {"nome": nome, "dispositivo": aparelho(n), "personagem": p})
-        status, estado = entrar(1, "Bia", "citrico")
-        self.assertEqual((status, estado["eu"]["personagem"]), (200, "citrico"))
-        status, estado = entrar(2, "Caio", "citrico")  # já tem dono: recebe outro livre
-        self.assertNotIn(estado["eu"]["personagem"], ("citrico", "salim"))
+        status, estado = entrar(1, "Bia", "rafinha")
+        self.assertEqual((status, estado["eu"]["personagem"]), (200, "rafinha"))
+        status, estado = entrar(2, "Caio", "rafinha")  # já tem dono: recebe outro livre
+        self.assertNotIn(estado["eu"]["personagem"], ("rafinha", "salim"))
         status, estado = entrar(1, "Bia", "enzo")  # troca antes da partida
         self.assertEqual(estado["eu"]["personagem"], "enzo")
         status, _ = entrar(2, "Caio", "salim")

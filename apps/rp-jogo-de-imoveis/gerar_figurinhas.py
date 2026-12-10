@@ -37,9 +37,9 @@ FIGURAS = {
     "sorveteria": (["arlete"], "A row of four tiny identical Italian gelato shops glued side by side, each with a green, "
                    "white and red striped awning and a giant gelato cone on the roof. The attached lady figurine in "
                    "front holds three huge dripping gelato cones, looking overwhelmed and fed up."),
-    "churrascaria": (["citrico"], "A Brazilian barbecue grill with skewers of picanha sending a huge cartoon cloud of "
-                     "smoke over a small house with laundry hanging on a clothesline. The attached orange-headed "
-                     "figurine pinches his nose while the smoke wraps around the clean clothes."),
+    "churrascaria": (["rafinha"], "A Brazilian barbecue grill with skewers of picanha sending a huge cartoon cloud of "
+                     "smoke over a small house with laundry hanging on a clothesline. The attached little gymnast "
+                     "girl figurine pinches her nose while the smoke wraps around the clean clothes."),
     "sertaneja": (["enzo", "manoel"], "The two attached figurines as a Brazilian country music duo (sertanejo) with "
                   "matching cowboy hats and fringed shirts, one playing an acoustic guitar and one an accordion, "
                   "singing with eyes closed on a tiny stage inside a house garage, with musical notes flying out. "
