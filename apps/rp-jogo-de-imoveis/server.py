@@ -1704,11 +1704,22 @@ class Manipulador(BaseHTTPRequestHandler):
         alvo = (WEB / caminho.lstrip("/")).resolve()
         if not alvo.is_relative_to(WEB) or not alvo.is_file() or alvo.suffix not in TIPOS:
             return self.erro("Página não encontrada.", HTTPStatus.NOT_FOUND)
+        # "no-cache" com ETag: o navegador confere a cada visita e só baixa de novo o que mudou.
+        info = alvo.stat()
+        etag = f'"{info.st_mtime_ns:x}-{info.st_size:x}"'
+        if etag in [e.strip() for e in self.headers.get("If-None-Match", "").split(",")]:
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
+            self.cabecalhos_comuns()
+            self.end_headers()
+            return
         conteudo = alvo.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", TIPOS[alvo.suffix])
         self.send_header("Content-Length", str(len(conteudo)))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("ETag", etag)
         self.cabecalhos_comuns()
         self.end_headers()
         if self.command != "HEAD":

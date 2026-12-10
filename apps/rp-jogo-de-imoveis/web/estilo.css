@@ -839,3 +839,4 @@ details.donos-regioes > summary h2::before{content:"▸";display:inline-block;ma
 details.donos-regioes[open] > summary h2::before{transform:rotate(90deg)}
 details.donos-regioes > summary small{color:var(--muted);font-weight:700;white-space:nowrap}
 details.donos-regioes[open] > summary{margin-bottom:10px}
+.btn-camera{min-height:40px}

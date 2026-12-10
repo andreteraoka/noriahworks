@@ -661,7 +661,7 @@ class TestHTTP(Base):
         self.assertEqual(status, 200)
         self.assertNotIn("eventos", dados)  # o baralho não vai para os aparelhos
         self.assertEqual([lugar["id"] for lugar in dados["lugares"]],
-                         ["catedral", "represa", "cristo", "ponte", "estacao", "rodoviaria", "teixeirao"])
+                         ["catedral", "represa", "cristo", "ponte", "estacao", "rodoviaria", "teixeirao", "zoobotanico", "biblioteca"])
         self.assertTrue(all(lugar["nome"] and lugar["local"] and lugar["texto"] and lugar["fontes"] for lugar in dados["lugares"]))
         for caminho in ("/", "/app.js", "/estilo.css", "/vendor/qrcode.js", "/sons/tema.mp3",
                         *(f"/sons/dados-{n}.mp3" for n in (1, 2, 3)), *(f"/sons/passo-{n}.mp3" for n in range(4)),
@@ -670,6 +670,12 @@ class TestHTTP(Base):
                         *(f"/personagens/{p}{sufixo}.webp" for p in server.PERSONAGENS for sufixo in ("", "-rosto"))):
             with urllib.request.urlopen(self.url + "/rp-jogo-de-imoveis" + caminho) as resposta:
                 self.assertEqual(resposta.status, 200)
+        # O navegador guarda os arquivos e só baixa de novo o que mudou.
+        with urllib.request.urlopen(self.url + "/app.js") as resposta:
+            etag = resposta.headers["ETag"]
+        with self.assertRaises(urllib.error.HTTPError) as nada_mudou:
+            urllib.request.urlopen(urllib.request.Request(self.url + "/app.js", headers={"If-None-Match": etag}))
+        self.assertEqual(nada_mudou.exception.code, 304)
         for caminho in ("/cidade/rio-preto.json", "/cidade/lugares.json", "/server.py", "/../server.py", "/dados/salas.json", "/gerar_construcoes.py"):
             with self.assertRaises(urllib.error.HTTPError):
                 urllib.request.urlopen(self.url + caminho)

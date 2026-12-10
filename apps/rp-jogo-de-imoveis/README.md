@@ -32,7 +32,7 @@ Jogo de compra e venda de bairros de São José do Rio Preto para a família. O 
 ## Visual, sons e música
 
 - **Página inicial para crianças.** Abre com os personagens, uma frase sobre o jogo e o campo do código da sala. Depois vêm o como jogar em seis passos com imagens, um tabuleiro de exemplo em que o Vovô Salim joga os dados, compra a Vila Itália e para na Represa (em loop; toque numa casa para ver o que ela faz), as casas especiais com a Represa explicada como o cofrinho da cidade, a abertura da sala na TV e o álbum.
-- **Álbum de Rio Preto.** Sete cartões-postais em estilo de maquete de brinquedo mostram lugares famosos da cidade: Catedral de São José, Represa Municipal, Cristo Redentor, Ponte Estaiada, Estação Ferroviária, Terminal Rodoviário e Teixeirão. Cada um tem nome, onde fica, um pouco da história e as fontes. Na capa, o álbum troca de foto a cada 8 s; no centro do tabuleiro, a cada 20 s, atrás da vez, dos dados e das notícias. Tocar na legenda abre o álbum completo. Os textos ficam em `cidade/lugares.json` e as imagens em `web/lugares/<id>.webp`; o servidor só mostra os lugares que têm imagem.
+- **Álbum de Rio Preto.** Nove cartões-postais em estilo de maquete de brinquedo mostram lugares famosos da cidade: Catedral de São José, Represa Municipal, Cristo Redentor, Ponte Estaiada, Estação Ferroviária, Terminal Rodoviário, Teixeirão, Zoobotânico e Biblioteca Municipal. Cada um tem nome, onde fica, um pouco da história e as fontes. Na capa, o álbum troca de foto a cada 8 s; no centro do tabuleiro, a cada 20 s, atrás da vez, dos dados e das notícias. Tocar na legenda abre o álbum completo. Os textos ficam em `cidade/lugares.json` e as imagens em `web/lugares/<id>.webp`; o servidor só mostra os lugares que têm imagem.
 - `web/personagens/<id>.webp` (figura, 480 px) e `<id>-rosto.webp` (ficha, 240 px) foram gerados por IA de imagem a partir de descrições originais (a figura do Vovô Salim foi refeita com a API de imagens da OpenAI), todos no mesmo estilo de boneco colecionável. Os ids ficam em `PERSONAGENS` no `server.py`.
 - `web/construcoes/<tipo>-<nível>.webp`: os 15 desenhos das construções (5 tipos × 3 etapas), gerados com a API de imagens da OpenAI no mesmo estilo dos personagens (`gerar_construcoes.py`, abaixo).
 - Os dados rolando (3 gravações diferentes, sorteadas a cada lance) e os passos da ficha (4 gravações alternadas) são sons gravados dos pacotes *Casino Audio* e *RPG Audio* de Kenney (kenney.nl), em domínio público (CC0), convertidos para `web/sons/dados-<n>.mp3` e `passo-<n>.mp3`. Os outros efeitos (compra, aluguel com caixa registradora, melhoria, notícia boa ou ruim, vez, proposta, negócio, rodada e vitória) são sintetizados no navegador com Web Audio; se um som gravado não carregar, toca o sintetizado. A TV toca o que acontece na mesa; o celular toca só o que é da própria pessoa.
@@ -86,9 +86,10 @@ Com 4 jogadores e 12 rodadas, o aluguel típico é de R$ 34 (1 em 10 passa de R$
 export OPENAI_API_KEY=...
 python3 gerar_imagens.py                        # gera os lugares que ainda não têm imagem
 python3 gerar_imagens.py catedral --qualidade high
+python3 gerar_imagens.py --foto biblioteca=fachada.jpg biblioteca   # foto real do prédio como referência
 ```
 
-Para incluir um lugar novo, acrescente-o a `cidade/lugares.json` e rode o script.
+Para incluir um lugar novo, acrescente-o a `cidade/lugares.json` e rode o script. Com `--foto`, uma foto real vai junto como referência, para o prédio ficar reconhecível; use foto com licença livre (por exemplo do Wikimedia Commons) e ponha o link dela em `fontes`. A foto não vai para o repositório. A Biblioteca usou a foto de "Fiscal de Posturas" (CC BY 3.0) do Wikimedia Commons.
 
 ### Desenhos das construções
 
