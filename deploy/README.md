@@ -17,7 +17,7 @@ Use checkouts Git na VPS. Dê à VPS acesso de leitura a cada repositório priva
 
 ## Preparar e testar na VPS
 
-Com as três chaves específicas em `/root/.ssh/noriahworks-deploy/`, execute `bash deploy/stage.sh` neste checkout. O script identifica o GitHub pela chave pública oficial, baixa as revisões, prepara os estáticos, sobe o ambiente interno e testa as rotas. Os arquivos de teste ficam em `/srv/noriahworks/staging`. Ao final, o script remove checkouts e releases de revisões anteriores, preservando as revisões publicadas, qualquer caminho montado por um contêiner em execução e os volumes do Docker. Se o Docker não responder, a limpeza é cancelada sem afetar a publicação.
+Com as três chaves específicas em `/root/.ssh/noriahworks-deploy/`, execute `bash deploy/stage.sh` neste checkout. O script identifica o GitHub pela chave pública oficial, baixa as revisões, prepara os estáticos, sobe o ambiente interno e testa as rotas. Os arquivos de teste ficam em `/srv/noriahworks/staging`. Ao final, o script remove checkouts e releases de revisões anteriores, preservando as revisões publicadas, qualquer caminho montado por um contêiner em execução e os volumes do Docker. Se o Docker não responder, a limpeza é cancelada sem afetar a publicação. O Santa Bruma é exportado como pasta comum, marcada com `.revisao-publicada`: o espelho Git dele só existe enquanto uma revisão nova é baixada e é apagado na limpeza, para a VPS não guardar duas cópias do jogo (cerca de 1,3 GB). Quando a revisão já está em disco, o script só consulta a branch com `git ls-remote`.
 
 Para executar manualmente, ajuste os caminhos aos checkouts existentes na VPS. Os valores de ambiente abaixo são caminhos locais.
 

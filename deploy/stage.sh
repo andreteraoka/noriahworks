@@ -57,10 +57,59 @@ checkout() {
   printf '%s\n' "$destination"
 }
 
+# Santa Bruma (1,4 GB, quase tudo imagens) é exportado como pasta comum, sem espelho Git.
+# O espelho só existe durante a publicação de uma revisão nova e é apagado na limpeza;
+# sem ele, a VPS não guarda duas cópias do jogo. ls-remote evita baixar de novo uma
+# revisão que já está em disco.
+export_santa() {
+  local repo=santa-bruma branch=$1 mirror="$work/git/santa-bruma.git" revision destination staging ssh_command url
+  url="ssh://git@ssh.github.com:443/andreteraoka/$repo.git"
+  ssh_command="ssh -i $keys/$repo -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known_hosts -o HostKeyAlgorithms=ssh-ed25519"
+  printf '\nBuscando %s (%s)...\n' "$repo" "$branch" >&2
+  revision=$(GIT_SSH_COMMAND="$ssh_command" git ls-remote "$url" "refs/heads/$branch" | cut -f1)
+  if ! [[ $revision =~ ^[0-9a-f]{40}$ ]]; then
+    printf 'Branch %s não encontrada em %s\n' "$branch" "$repo" >&2
+    exit 1
+  fi
+  destination="$work/checkouts/$repo/$revision"
+  if [ "$(cat -- "$destination/.revisao-publicada" 2>/dev/null)" = "$revision" ]; then
+    printf '%s\n' "$destination"
+    return
+  fi
+  if [ ! -f "$mirror/HEAD" ]; then
+    git init --quiet --bare "$mirror"
+  fi
+  # Pasta de uma versão anterior deste script (worktree do espelho): confere e converte.
+  if [ -e "$destination" ]; then
+    if [ "$(git -C "$destination" rev-parse HEAD 2>/dev/null)" != "$revision" ] \
+      && ! { git -C "$mirror" cat-file -e "$revision^{commit}" 2>/dev/null && same_content "$mirror" "$revision" "$destination"; }; then
+      printf 'Revisão inesperada em %s\n' "$destination" >&2
+      exit 1
+    fi
+    rm -f -- "$destination/.git"
+    printf '%s\n' "$revision" > "$destination/.revisao-publicada"
+    printf '%s\n' "$destination"
+    return
+  fi
+  git -C "$mirror" -c core.sshCommand="$ssh_command" fetch --depth=1 --no-tags "$url" "refs/heads/$branch"
+  if [ "$(git -C "$mirror" rev-parse FETCH_HEAD)" != "$revision" ]; then
+    printf 'A branch %s mudou durante a publicação; tente de novo.\n' "$branch" >&2
+    exit 1
+  fi
+  mkdir -p -- "$work/checkouts/$repo"
+  staging=$(mktemp -d "$work/checkouts/$repo/.staging.XXXXXX")
+  git -C "$mirror" archive --format=tar "$revision" | tar -x -C "$staging"
+  printf '%s\n' "$revision" > "$staging/.revisao-publicada"
+  chmod -R a+rX "$staging"
+  chmod 0755 "$staging"
+  mv -T -- "$staging" "$destination"
+  printf '%s\n' "$destination"
+}
+
 engineering=$(checkout engenharia-livre main)
 radar=$(checkout dados-bcb-radar-ifs main)
 export NORIAH_SANTA_SOURCE
-NORIAH_SANTA_SOURCE=$(checkout santa-bruma claude/eager-lovelace-ky5w7t)
+NORIAH_SANTA_SOURCE=$(export_santa claude/eager-lovelace-ky5w7t)
 export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 
@@ -154,12 +203,29 @@ cleanup() {
   mounted=$(docker ps -q | xargs -r docker inspect --format '{{range .Mounts}}{{.Source}}{{println}}{{end}}' | sed '/^$/d' | sort -u) \
     || { printf 'Docker indisponível; limpeza cancelada.\n' >&2; return 1; }
   printf '\nLimpeza (antes): %s\n' "$(df -h --output=used,avail / | tail -n 1)"
-  for repo in santa-bruma engenharia-livre dados-bcb-radar-ifs; do
+  for dir in "$work/checkouts/santa-bruma"/*/ "$work/checkouts/santa-bruma"/.staging.*/; do
+    dir=${dir%/}
+    [ -d "$dir" ] || continue
+    [ "$dir" != "$NORIAH_SANTA_SOURCE" ] || continue
+    if in_use "$dir"; then
+      printf 'Mantido (em uso): %s\n' "$dir"
+      continue
+    fi
+    rm -rf -- "$dir"
+    printf 'Removido: %s\n' "$dir"
+  done
+  # O espelho do Santa Bruma só serve para exportar uma revisão nova: a pasta publicada
+  # já não depende dele (cerca de 1,3 GB).
+  if [ -d "$work/git/santa-bruma.git" ] && [ -f "$NORIAH_SANTA_SOURCE/.revisao-publicada" ]; then
+    rm -rf -- "$work/git/santa-bruma.git"
+    printf 'Removido: %s\n' "$work/git/santa-bruma.git"
+  fi
+  for repo in engenharia-livre dados-bcb-radar-ifs; do
     mirror="$work/git/$repo.git"
     for dir in "$work/checkouts/$repo"/*/; do
       dir=${dir%/}
       [ -d "$dir" ] || continue
-      case "$dir" in "$engineering" | "$radar" | "$NORIAH_SANTA_SOURCE") continue ;; esac
+      case "$dir" in "$engineering" | "$radar") continue ;; esac
       if in_use "$dir"; then
         printf 'Mantido (em uso): %s\n' "$dir"
         continue
