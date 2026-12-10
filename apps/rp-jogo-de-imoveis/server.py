@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.5.0"
+VERSAO = "1.6.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -51,8 +51,10 @@ PERSONAGENS = {
     "manoel": {"nome": "Manoel Portuga", "cor": "#e63946"},
     "enzo": {"nome": "Enzo Z", "cor": "#ff7ab6"},
     "mortgage": {"nome": "Almofadinha", "cor": "#2a7de1"},
-    "citrico": {"nome": "Lavador Cítrico", "cor": "#2a9d5c"},
+    "rafinha": {"nome": "Rafinha", "cor": "#2a9d5c"},
 }
+# Personagens que saíram do jogo: quem estava com eles numa sala salva passa para o substituto.
+SUBSTITUTOS = {"citrico": ("rafinha", "Lavador Cítrico")}
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 CIDADE = modulo_cidade.carregar(ARQUIVO_CIDADE)
@@ -636,6 +638,7 @@ def aplicar_carta(sala, carta, jogador):
     """Aplica uma carta de Imprevisto. Devolve True se o jogador mudou de casa."""
     acao, valor = carta["acao"], carta["acao"].get("valor", 0)
     tipo, detalhe, bom, andou = acao["tipo"], "", True, False
+    afetados = []
     if tipo == "dinheiro":
         if valor >= 0:
             receber(jogador, valor)
@@ -677,6 +680,31 @@ def aplicar_carta(sala, carta, jogador):
         else:
             receber(jogador, valor)
             detalhe = f"{jogador['nome']} recebe {dinheiro(valor)}"
+    elif tipo == "heranca":
+        livres = [b for b in BAIRROS if b not in sala["imoveis"]]
+        if livres:
+            bid = sorte.choice(livres)
+            sala["imoveis"][bid] = {"dono": jogador["id"], "nivel": 0}
+            afetados = [bid]
+            detalhe = f"{jogador['nome']} ganhou {BAIRROS[bid]['nome']}!"
+        else:
+            receber(jogador, valor)
+            detalhe = f"Todos os bairros já têm dono: {jogador['nome']} recebe {dinheiro(valor)}"
+    elif tipo == "desaba":
+        construidos = [b for b in bairros_de(sala, jogador) if sala["imoveis"][b]["nivel"] > 0]
+        bom = False
+        if construidos:
+            bid = sorte.choice(construidos)
+            sala["imoveis"][bid]["nivel"] -= 1
+            afetados = [bid]
+            nivel = sala["imoveis"][bid]["nivel"]
+            detalhe = (f"Em {BAIRROS[bid]['nome']} a construção caiu um nível: aluguel agora {dinheiro(aluguel(sala, bid))}"
+                       if nivel else f"Em {BAIRROS[bid]['nome']} a construção caiu: sobrou o terreno")
+        elif bairros_de(sala, jogador):
+            pago = pagar(sala, jogador, valor)
+            detalhe = f"Ainda não há construção: {jogador['nome']} paga {dinheiro(pago)} para limpar o terreno"
+        else:
+            bom, detalhe = True, f"{jogador['nome']} ainda não tem imóveis: nada caiu, ufa!"
     elif tipo in ("andar", "ir_para"):
         origem = jogador["posicao"]
         if tipo == "ir_para":
@@ -698,7 +726,7 @@ def aplicar_carta(sala, carta, jogador):
     sala["noticia_n"] += 1
     sala["noticia"] = {
         "n": sala["noticia_n"], "titulo": carta["titulo"], "texto": carta["texto"], "detalhe": detalhe,
-        "bom": bom, "bairros": [], "rodada": sala["rodada"], "carta": True,
+        "bom": bom, "bairros": afetados, "rodada": sala["rodada"], "carta": True,
     }
     registrar(sala, f"🎴 {carta['titulo']}: {carta['texto']} ({detalhe}).", "bom" if bom else "ruim")
     return andou
@@ -1463,6 +1491,12 @@ def carregar():
         if set(sala.get("valor", {})) != set(BAIRROS) or any(b not in BAIRROS for b in sala.get("imoveis", {})):
             sala.update(fase="espera", ordem=[], imoveis={}, valor={b: 100 for b in BAIRROS}, propostas=[],
                         lance=None, noticia=None, rodada=0, etapa="rolar", pendente=None)
+        for jogador in sala.get("jogadores", []):
+            if jogador.get("personagem") in SUBSTITUTOS:
+                novo, antigo = SUBSTITUTOS[jogador["personagem"]]
+                jogador["personagem"] = novo
+                if jogador.get("robo"):
+                    jogador["nome"] = jogador["nome"].replace(antigo, PERSONAGENS[novo]["nome"])
         salas[codigo] = sala
     print(f"{len(salas)} sala(s) retomada(s).", flush=True)
 

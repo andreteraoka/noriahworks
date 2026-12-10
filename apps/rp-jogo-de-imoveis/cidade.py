@@ -25,6 +25,8 @@ ACOES_CARTA = {
     "reforma": "paga valor por melhoria e por_bairro por bairro que tem",
     "guardar": "guarda a carta para usar depois: vale_aluguel, isencao_iptu",
     "obra_gratis": "faz de graça a melhoria que mais aumenta o aluguel (sem bairro: recebe valor)",
+    "heranca": "ganha um bairro à venda, sorteado (sem bairro à venda: recebe valor)",
+    "desaba": "uma construção de um dos seus bairros, sorteada, cai um nível (sem construção: paga valor)",
 }
 GUARDAVEIS = {"vale_aluguel", "isencao_iptu"}
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
@@ -178,7 +180,7 @@ def validar(dados):
         tipo = acao.get("tipo")
         if tipo not in ACOES_CARTA:
             erros.append(f"carta {cid}: acao.tipo deve ser um de {sorted(ACOES_CARTA)}.")
-        elif tipo in ("dinheiro", "cada_jogador", "multa", "reforma", "obra_gratis") and not _inteiro(acao.get("valor"), -300, 300):
+        elif tipo in ("dinheiro", "cada_jogador", "multa", "reforma", "obra_gratis", "heranca", "desaba") and not _inteiro(acao.get("valor"), -300, 300):
             erros.append(f"carta {cid}: valor entre -300 e 300.")
         elif tipo == "andar" and not (_inteiro(acao.get("valor"), -6, 6) and acao["valor"]):
             erros.append(f"carta {cid}: andar de -6 a 6 casas.")

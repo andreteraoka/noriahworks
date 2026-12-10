@@ -279,7 +279,7 @@ class TestRegras(unittest.TestCase):
         self.assertEqual([v["tipo"] for v in visao["vendas"]], ["venda", "zerou"])
 
     def test_robo_propoe_compra_e_venda(self):
-        robo = server.adicionar_robo(self.sala, "citrico")
+        robo = server.adicionar_robo(self.sala, "rafinha")
         grupo = B["centro"]["grupo"]
         do_grupo = [b for b in B if B[b]["grupo"] == grupo]
         for b in do_grupo[:2]:
@@ -303,7 +303,7 @@ class TestRegras(unittest.TestCase):
         self.assertEqual((proposta["para"], proposta["dou_bairros"]), (self.bia["id"], [bairros[0]]))
 
     def test_robo_joga_sozinho_e_responde_troca(self):
-        robo = server.adicionar_robo(self.sala, "citrico")
+        robo = server.adicionar_robo(self.sala, "rafinha")
         self.assertTrue(robo["robo"])
         self.assertIn("🤖", robo["nome"])
         self.assertIn(robo["id"], self.sala["ordem"])
@@ -354,6 +354,47 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(server.tempo_de_aviso(self.sala, n, v), server.AVISO_DUPLA)
         self.sala["lance"] = {"dupla": False}
         self.assertEqual(server.tempo_de_aviso(self.sala, n, v), 0)
+
+    def test_carta_heranca_da_um_bairro_a_venda(self):
+        self.sala["fase"], self.sala["noticia_n"] = "jogando", 0
+        for b in list(server.BAIRROS)[1:]:
+            self.sala["imoveis"][b] = {"dono": self.bia["id"], "nivel": 0}
+        ultimo = list(server.BAIRROS)[0]
+        server.aplicar_carta(self.sala, server.CARTAS["c19"], self.ana)
+        self.assertEqual(self.sala["imoveis"][ultimo]["dono"], self.ana["id"])
+        self.assertEqual(self.sala["noticia"]["bairros"], [ultimo])
+        antes = self.ana["dinheiro"]
+        server.aplicar_carta(self.sala, server.CARTAS["c19"], self.ana)  # nada à venda: recebe dinheiro
+        self.assertEqual(self.ana["dinheiro"], antes + server.CARTAS["c19"]["acao"]["valor"])
+
+    def test_carta_desaba_derruba_uma_construcao(self):
+        self.sala["fase"], self.sala["noticia_n"] = "jogando", 0
+        antes = self.ana["dinheiro"]
+        server.aplicar_carta(self.sala, server.CARTAS["c20"], self.ana)  # sem imóveis: nada cai
+        self.assertEqual(self.ana["dinheiro"], antes)
+        b1, b2 = list(server.BAIRROS)[:2]
+        self.sala["imoveis"][b1] = {"dono": self.ana["id"], "nivel": 0}
+        server.aplicar_carta(self.sala, server.CARTAS["c20"], self.ana)  # só terreno: paga a limpeza
+        self.assertEqual(self.ana["dinheiro"], antes - server.CARTAS["c20"]["acao"]["valor"])
+        self.sala["imoveis"][b2] = {"dono": self.ana["id"], "nivel": 2}
+        server.aplicar_carta(self.sala, server.CARTAS["c20"], self.ana)
+        self.assertEqual(self.sala["imoveis"][b2]["nivel"], 1)
+        self.assertEqual(self.sala["imoveis"][b1]["nivel"], 0)
+        self.assertEqual(self.sala["noticia"]["bairros"], [b2])
+        self.assertFalse(self.sala["noticia"]["bom"])
+
+    def test_sala_salva_com_personagem_que_saiu(self):
+        robo = server.adicionar_robo(self.sala, "manoel")
+        self.bia["personagem"] = "citrico"
+        robo["personagem"], robo["nome"] = "citrico", "Lavador Cítrico 🤖"
+        self.sala["atualizada"] = server.time.time()
+        (server.DADOS / "salas.json").write_text(json.dumps({"salas": {"ZZZZ": self.sala}}), "utf-8")
+        server.salas.clear()
+        server.carregar()
+        jogadores = server.salas["ZZZZ"]["jogadores"]
+        por_nome = {j["nome"]: j["personagem"] for j in jogadores}
+        self.assertEqual((por_nome["Bia"], por_nome["Rafinha 🤖"]), ("rafinha", "rafinha"))
+        (server.DADOS / "salas.json").unlink()
 
     def test_partida_comeca_pelo_sorteio(self):
         self.dados[:] = [(1, 2), (6, 6)]  # Ana 3, Bia 12: Bia começa
@@ -705,10 +746,10 @@ class TestHTTP(Base):
         self.criar()  # Ana joga e fica com o primeiro personagem livre
         entrar = lambda n, nome, p: self.chamar(f"/api/salas/{self.codigo}/entrar",
                                                 {"nome": nome, "dispositivo": aparelho(n), "personagem": p})
-        status, estado = entrar(1, "Bia", "citrico")
-        self.assertEqual((status, estado["eu"]["personagem"]), (200, "citrico"))
-        status, estado = entrar(2, "Caio", "citrico")  # já tem dono: recebe outro livre
-        self.assertNotIn(estado["eu"]["personagem"], ("citrico", "salim"))
+        status, estado = entrar(1, "Bia", "rafinha")
+        self.assertEqual((status, estado["eu"]["personagem"]), (200, "rafinha"))
+        status, estado = entrar(2, "Caio", "rafinha")  # já tem dono: recebe outro livre
+        self.assertNotIn(estado["eu"]["personagem"], ("rafinha", "salim"))
         status, estado = entrar(1, "Bia", "enzo")  # troca antes da partida
         self.assertEqual(estado["eu"]["personagem"], "enzo")
         status, _ = entrar(2, "Caio", "salim")
