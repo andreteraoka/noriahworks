@@ -93,6 +93,7 @@ function vibrar(padrao) {
 const aparelho = idAparelho();
 const parametros = new URLSearchParams(location.search);
 const app = {
+  menuTopo: false, // menu ⚙️ do topo aberto no celular
   codigo: (parametros.get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4),
   token: null,
   cidade: null,
@@ -575,7 +576,7 @@ const BARRA_MS = 3500;
 const $cabecalho = document.querySelector(".topo");
 const barra = { ligada: false, timer: 0, y: 0 };
 const $alca = h("button", { class: "alca-topo", type: "button", "aria-label": "Mostrar os controles do jogo", title: "Controles do jogo",
-  onclick: () => mostrarBarra() }, "⚙️ ▾");
+  onclick: () => mostrarBarra() }, "▾ controles");
 document.body.append($alca);
 
 function mostrarBarra() {
@@ -588,8 +589,8 @@ function mostrarBarra() {
 function esconderBarra() {
   if (!barra.ligada) return;
   clearTimeout(barra.timer);
-  // Com o foco num botão da barra (teclado), ela espera a pessoa sair dali.
-  if ($cabecalho.matches(":focus-within") && document.activeElement !== document.body) {
+  // Com o menu ⚙️ aberto ou o foco num botão da barra (teclado), ela espera a pessoa sair dali.
+  if (app.menuTopo || ($cabecalho.matches(":focus-within") && document.activeElement !== document.body)) {
     barra.timer = setTimeout(esconderBarra, BARRA_MS);
     return;
   }
@@ -615,24 +616,64 @@ addEventListener("scroll", () => {
   barra.y = y;
 }, { passive: true });
 
-function botoesSom() {
+// Controles de som do topo. Cada controle vira botão na tela larga e linha do menu ⚙️ no celular.
+function controlesSom() {
   const musicaLigada = musica.ligada();
   return [
-    h("button", { class: "btn pequeno icone" + (musicaLigada ? " ativo" : " desligado"), "aria-pressed": String(musicaLigada),
-      title: musicaLigada ? "Desligar a música" : "Ligar a música", "aria-label": "Música ambiente", onclick: () => {
+    { icone: "🎵", rotulo: "Música", estado: musicaLigada ? "ligada" : "desligada", ligado: musicaLigada,
+      botao: h("button", { class: "btn pequeno icone" + (musicaLigada ? " ativo" : " desligado"), "aria-pressed": String(musicaLigada),
+        title: musicaLigada ? "Desligar a música" : "Ligar a música", "aria-label": "Música ambiente" }, "🎵"),
+      acao: () => {
         guardado.gravar("rpi:musica", musicaLigada ? "0" : "1");
         musica.atualizar();
         desenhar();
-      } }, "🎵"),
-    h("button", { class: "btn pequeno icone" + (som.ligado ? " ativo" : ""), "aria-pressed": String(som.ligado),
-      title: som.ligado ? "Desligar os efeitos sonoros" : "Ligar os efeitos sonoros", "aria-label": "Efeitos sonoros", onclick: () => {
+      } },
+    { icone: som.ligado ? "🔊" : "🔇", rotulo: "Efeitos sonoros", estado: som.ligado ? "ligados" : "desligados", ligado: som.ligado,
+      botao: h("button", { class: "btn pequeno icone" + (som.ligado ? " ativo" : ""), "aria-pressed": String(som.ligado),
+        title: som.ligado ? "Desligar os efeitos sonoros" : "Ligar os efeitos sonoros", "aria-label": "Efeitos sonoros" }, som.ligado ? "🔊" : "🔇"),
+      acao: () => {
         som.ligado = !som.ligado;
         guardado.gravar("rpi:sons", som.ligado ? "1" : "0");
         if (som.ligado) tocar("moeda");
         desenhar();
-      } }, som.ligado ? "🔊" : "🔇"),
+      } },
   ];
 }
+
+// Monta o topo: na tela larga, os botões de sempre; no celular (até 560 px), a sala e um botão ⚙️ que abre o menu.
+function montarTopo(controles, sala = null) {
+  const largo = h("span", { class: "topo-largo" }, sala && sala.completa,
+    controles.map((c) => { c.botao.addEventListener("click", c.acao); return c.botao; }));
+  const aberto = app.menuTopo === true;
+  const menu = aberto ? h("div", { class: "menu-topo", id: "menu-topo", role: "menu" },
+    controles.map((c) => h("button", { class: "item-menu" + (c.perigo ? " perigo" : ""), role: c.ligado == null ? "menuitem" : "menuitemcheckbox",
+      "aria-checked": c.ligado == null ? null : String(c.ligado), onclick: () => {
+        if (c.fecha) {
+          app.menuTopo = false;
+          document.getElementById("menu-topo")?.remove();
+        }
+        c.acao();
+      } }, h("span", { class: "icone-menu", "aria-hidden": "true" }, c.icone), c.rotulo, c.estado ? h("small", {}, c.estado) : null))) : null;
+  const compacto = h("span", { class: "topo-compacto" }, sala && sala.curta,
+    h("button", { class: "btn pequeno icone" + (aberto ? " ativo" : ""), "aria-label": "Ajustes", "aria-haspopup": "menu",
+      "aria-expanded": String(aberto), "aria-controls": aberto ? "menu-topo" : null, onclick: (ev) => {
+        ev.stopPropagation();
+        app.menuTopo = !aberto;
+        desenhar();
+      } }, "⚙️"),
+    menu);
+  $topo.replaceChildren(largo, compacto);
+}
+
+function fecharMenuTopo() {
+  if (!app.menuTopo) return;
+  app.menuTopo = false;
+  desenhar();
+}
+document.addEventListener("click", (ev) => {
+  if (app.menuTopo && !ev.target.closest?.(".topo-compacto")) fecharMenuTopo();
+});
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharMenuTopo(); });
 
 // ------------------------------------------------------------ personagens
 
@@ -2318,7 +2359,10 @@ function painelMeu(estado, compacto = false) {
 // extras: o que vai no fim da tela (o organizador que joga no celular põe ali os controles dele).
 function telaJogador(estado, extras = null) {
   const eu = estado.eu;
-  $topo.replaceChildren(h("span", { class: "sala-tag" }, avatar(eu.personagem, "mini"), `Sala ${estado.codigo} · ${eu.nome}`), ...botoesSom());
+  montarTopo(controlesSom(), {
+    completa: h("span", { class: "sala-tag" }, avatar(eu.personagem, "mini"), `Sala ${estado.codigo} · ${eu.nome}`),
+    curta: h("span", { class: "sala-tag", title: `Sala ${estado.codigo} · ${eu.nome}` }, avatar(eu.personagem, "mini"), estado.codigo),
+  });
   barraAuto(estado.fase === "jogando");
   const trocarPersonagem = () => h("section", { class: "painel" },
     h("h2", {}, "Seu personagem"),
@@ -2479,19 +2523,26 @@ async function sair() {
 
 // ------------------------------------------------------------ organizador
 
-function botoesTopoOrganizador() {
+function controlesOrganizador() {
   return [
-    ...botoesSom(),
-    h("button", { class: "btn pequeno" + (app.voz ? " ativo" : ""), "aria-pressed": String(app.voz), onclick: () => {
-      app.voz = !app.voz;
-      guardado.gravar("rpi:voz", app.voz ? "1" : "0");
-      if (app.voz) falar("Voz ligada");
-      else if ("speechSynthesis" in window) speechSynthesis.cancel();
-      desenhar();
-    }, "aria-label": app.voz ? "Voz ligada" : "Voz desligada" }, "🗣️", h("span", { class: "rotulo-topo" }, app.voz ? "Voz ligada" : "Voz desligada")),
-    h("button", { class: "btn pequeno" + (app.telao ? " ativo" : ""), "aria-pressed": String(app.telao), onclick: alternarTelao,
-      "aria-label": app.telao ? "Sair do telão" : "Modo telão" }, "📺", h("span", { class: "rotulo-topo" }, app.telao ? "Sair do telão" : "Modo telão")),
-    h("button", { class: "btn pequeno perigo", onclick: abrirEncerrar }, "Encerrar"),
+    ...controlesSom(),
+    { icone: "🗣️", rotulo: "Voz", estado: app.voz ? "ligada" : "desligada", ligado: app.voz,
+      botao: h("button", { class: "btn pequeno" + (app.voz ? " ativo" : ""), "aria-pressed": String(app.voz),
+        "aria-label": app.voz ? "Voz ligada" : "Voz desligada" }, "🗣️", h("span", { class: "rotulo-topo" }, app.voz ? "Voz ligada" : "Voz desligada")),
+      acao: () => {
+        app.voz = !app.voz;
+        guardado.gravar("rpi:voz", app.voz ? "1" : "0");
+        if (app.voz) falar("Voz ligada");
+        else if ("speechSynthesis" in window) speechSynthesis.cancel();
+        desenhar();
+      } },
+    { icone: "📺", rotulo: app.telao ? "Sair do telão" : "Modo telão", ligado: app.telao, fecha: true,
+      botao: h("button", { class: "btn pequeno" + (app.telao ? " ativo" : ""), "aria-pressed": String(app.telao),
+        "aria-label": app.telao ? "Sair do telão" : "Modo telão" }, "📺", h("span", { class: "rotulo-topo" }, app.telao ? "Sair do telão" : "Modo telão")),
+      acao: alternarTelao },
+    { icone: "⏻", rotulo: "Encerrar", perigo: true, fecha: true,
+      botao: h("button", { class: "btn pequeno perigo" }, "Encerrar"),
+      acao: abrirEncerrar },
   ];
 }
 
@@ -2628,7 +2679,7 @@ function painelRegras(estado) {
 }
 
 function telaOrganizador(estado) {
-  $topo.replaceChildren(...botoesTopoOrganizador());
+  montarTopo(controlesOrganizador());
   barraAuto(estado.fase === "jogando");
   manterTelaAcesa();
   guardado.gravar("rpi:ultima-sala", estado.codigo);
@@ -2663,7 +2714,7 @@ function telaOrganizador(estado) {
   if (souJogador && telaEstreita.matches && !app.telao) {
     // Organizador que joga pelo celular: a mesma tela de quem joga, com os controles da sala no fim.
     telaJogador(estado, [painelParticipantes(estado, true), destravar, painelConvite(estado, true)]);
-    $topo.replaceChildren(...botoesTopoOrganizador());
+    montarTopo(controlesOrganizador());
     return;
   }
   trocarTela("org-jogo",

@@ -842,6 +842,25 @@ details.donos-regioes > summary small{color:var(--muted);font-weight:700;white-s
 details.donos-regioes[open] > summary{margin-bottom:10px}
 .btn-camera{min-height:40px}
 
+/* topo: botões na tela larga; no celular, uma linha com a sala e o menu ⚙️ */
+.topo-largo{display:contents}
+.topo-compacto{display:none}
+@media (max-width:560px){
+  .topo{flex-wrap:nowrap;gap:8px}
+  .marca{font-size:1rem;white-space:nowrap}
+  .topo-acoes{flex-wrap:nowrap;min-width:0}
+  .topo-largo{display:none}
+  .topo-compacto{display:flex;align-items:center;gap:8px;position:relative;min-width:0}
+  .topo-compacto .sala-tag{font-size:.9rem;white-space:nowrap}
+  .topo-compacto>.btn.icone{min-height:40px;min-width:40px;padding:0}
+}
+@media (max-width:340px){.marca span{display:none}}
+.menu-topo{position:absolute;right:0;top:calc(100% + 8px);z-index:60;display:grid;gap:2px;min-width:240px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.item-menu{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;font-weight:700;font-size:.95rem;text-align:left;white-space:nowrap;cursor:pointer}
+.item-menu:hover,.item-menu:focus-visible{background:var(--line)}
+.item-menu .icone-menu{width:1.4em;text-align:center}
+.item-menu small{margin-left:auto;padding-left:12px;color:var(--muted);font-weight:600}
+.item-menu.perigo{color:var(--hot)}
 /* avisos grandes no celular: o texto da notícia fica em até 3 linhas para o efeito caber */
 @container (max-width:340px){
   .aviso-texto{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
