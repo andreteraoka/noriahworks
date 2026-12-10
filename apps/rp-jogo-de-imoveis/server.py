@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.6.0"
+VERSAO = "1.7.0"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -39,8 +39,8 @@ SALAS_POR_IP_HORA = 20
 VALIDADE_SALA = 12 * 3600
 ESPERA_MAXIMA = 25  # segundos de long polling
 MAX_ESPERANDO = 400
-RODADAS = (6, 8, 12, 15, 20)
-RODADAS_PADRAO = 12
+RODADAS = (12, 16, 24, 30, 40)
+RODADAS_PADRAO = 24
 MAX_PROPOSTAS = 12
 # Quem tem pelo menos 2 bairros do mesmo grupo pode, na vez dele e antes de jogar os dados,
 # fazer uma melhoria num deles (uma por vez), sem precisar cair no bairro.
@@ -326,12 +326,18 @@ def aplicar_evento(sala, evento, jogador=None):
     if afetados:
         for bid in afetados:
             mudar_valor(sala, bid, pontos)
-        onde = BAIRROS[afetados[0]]["nome"] if len(afetados) == 1 else (
-            "todos os bairros" if len(afetados) == len(BAIRROS) else ", ".join(BAIRROS[b]["nome"] for b in afetados))
+        # Frases curtas: o aviso precisa caber no centro do tabuleiro do celular.
+        if len(afetados) == 1:
+            onde = BAIRROS[afetados[0]]["nome"]
+        elif len(afetados) == len(BAIRROS):
+            onde = "Todos os bairros"
+        elif tipo in ("grupo", "grupo_sorteado"):
+            onde = GRUPOS[BAIRROS[afetados[0]]["grupo"]]["nome"]
+        else:
+            onde = ", ".join(BAIRROS[b]["nome"] for b in afetados)
         partes = []
         if pontos:
-            partes.append(f"▲ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {pontos}% mais caro{'' if len(afetados) == 1 else 's'}" if pontos > 0
-                          else f"▼ {onde} {'ficou' if len(afetados) == 1 else 'ficaram'} {-pontos}% mais barato{'' if len(afetados) == 1 else 's'}")
+            partes.append(f"▲ {onde}: preço sobe {pontos}%" if pontos > 0 else f"▼ {onde}: preço cai {-pontos}%")
         if dono_paga:
             # Cada dono de bairro atingido paga uma vez; o dinheiro vai para a Represa.
             donos = [por_id(sala, d) for d in dict.fromkeys(sala["imoveis"][b]["dono"] for b in afetados if b in sala["imoveis"])]
@@ -340,7 +346,7 @@ def aplicar_evento(sala, evento, jogador=None):
                 pago = para_o_pote(sala, d, dono_paga)
                 partes.append(f"{d['nome']} paga {dinheiro(pago)} 🌳")
             if not donos:
-                partes.append(f"{onde} ainda não tem dono: ninguém paga" if len(afetados) == 1 else "Ninguém tem bairro lá: ninguém paga")
+                partes.append("Sem dono: ninguém paga")
         detalhe = " · ".join(partes)
         bom = pontos > 0 and not dono_paga
     else:
@@ -655,23 +661,22 @@ def aplicar_carta(sala, carta, jogador):
         detalhe, bom = f"{jogador['nome']} {'recebe' if valor >= 0 else 'paga'} {dinheiro(abs(valor))}", valor >= 0
     elif tipo == "multa":
         pago = para_o_pote(sala, jogador, valor)
-        detalhe, bom = f"{jogador['nome']} paga {dinheiro(pago)}; o dinheiro fica na Represa", False
+        detalhe, bom = f"{jogador['nome']} paga {dinheiro(pago)} à Represa 🌳", False
     elif tipo == "cada_jogador":
         outros = [j for j in em_jogo(sala) if j is not jogador]
         total = 0
         for outro in outros:
             total += pagar(sala, outro, valor, jogador) if valor > 0 else pagar(sala, jogador, -valor, outro)
         bom = valor > 0
-        detalhe = (f"{jogador['nome']} recebe {dinheiro(total)} ({dinheiro(valor)} de cada)" if bom
-                   else f"{jogador['nome']} paga {dinheiro(total)} ({dinheiro(-valor)} a cada um)")
+        detalhe = f"{jogador['nome']} {'recebe' if bom else 'paga'} {dinheiro(total)}"
     elif tipo == "reforma":
         meus = bairros_de(sala, jogador)
         conta = valor * sum(sala["imoveis"][b]["nivel"] for b in meus) + acao.get("por_bairro", 0) * len(meus)
         pago = pagar(sala, jogador, conta) if conta else 0
-        detalhe, bom = (f"{jogador['nome']} paga {dinheiro(pago)}" if pago else f"{jogador['nome']} não tem imóveis: nada a pagar"), not pago
+        detalhe, bom = (f"{jogador['nome']} paga {dinheiro(pago)}" if pago else "Sem imóveis: nada a pagar"), not pago
     elif tipo == "guardar":
         jogador.setdefault("cartas", []).append(acao["carta"])
-        detalhe = f"{jogador['nome']} guardou um {GUARDADAS[acao['carta']]}"
+        detalhe = f"Guardou: {GUARDADAS[acao['carta']]}"
     elif tipo == "obra_gratis":
         opcoes = [b for b in bairros_de(sala, jogador) if sala["imoveis"][b]["nivel"] < REGRAS["max_melhorias"]]
         if opcoes:
@@ -684,7 +689,7 @@ def aplicar_carta(sala, carta, jogador):
                 return depois - antes, b
             bid = max(opcoes, key=ganho)
             sala["imoveis"][bid]["nivel"] += 1
-            detalhe = f"Melhoria grátis em {BAIRROS[bid]['nome']}: aluguel agora {dinheiro(aluguel(sala, bid))}"
+            detalhe = f"Obra grátis em {BAIRROS[bid]['nome']}"
         else:
             receber(jogador, valor)
             detalhe = f"{jogador['nome']} recebe {dinheiro(valor)}"
@@ -697,7 +702,7 @@ def aplicar_carta(sala, carta, jogador):
             detalhe = f"{jogador['nome']} ganhou {BAIRROS[bid]['nome']}!"
         else:
             receber(jogador, valor)
-            detalhe = f"Todos os bairros já têm dono: {jogador['nome']} recebe {dinheiro(valor)}"
+            detalhe = f"Sem bairro livre: recebe {dinheiro(valor)}"
     elif tipo == "desaba":
         construidos = [b for b in bairros_de(sala, jogador) if sala["imoveis"][b]["nivel"] > 0]
         bom = False
@@ -706,13 +711,12 @@ def aplicar_carta(sala, carta, jogador):
             sala["imoveis"][bid]["nivel"] -= 1
             afetados = [bid]
             nivel = sala["imoveis"][bid]["nivel"]
-            detalhe = (f"Em {BAIRROS[bid]['nome']} a construção caiu um nível: aluguel agora {dinheiro(aluguel(sala, bid))}"
-                       if nivel else f"Em {BAIRROS[bid]['nome']} a construção caiu: sobrou o terreno")
+            detalhe = (f"{BAIRROS[bid]['nome']}: a obra caiu um nível" if nivel else f"{BAIRROS[bid]['nome']}: sobrou o terreno")
         elif bairros_de(sala, jogador):
             pago = pagar(sala, jogador, valor)
-            detalhe = f"Ainda não há construção: {jogador['nome']} paga {dinheiro(pago)} para limpar o terreno"
+            detalhe = f"Sem obra: paga {dinheiro(pago)} da limpeza"
         else:
-            bom, detalhe = True, f"{jogador['nome']} ainda não tem imóveis: nada caiu, ufa!"
+            bom, detalhe = True, "Sem imóveis: nada caiu, ufa!"
     elif tipo in ("andar", "ir_para"):
         origem = jogador["posicao"]
         if tipo == "ir_para":

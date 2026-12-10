@@ -566,6 +566,55 @@ document.addEventListener("pointerdown", () => {
 }, { passive: true });
 document.addEventListener("visibilitychange", () => musica.atualizar());
 
+// ------------------------------------------------------------ barra do topo que se esconde
+
+// Durante a partida, a barra de cima (sala, música, efeitos e, para o organizador, voz, telão e
+// Encerrar) sobe sozinha depois de BARRA_MS e libera a tela para o tabuleiro. A alça no alto da
+// tela traz a barra de volta; tocar nela mantém a barra aberta; rolar para baixo esconde de novo.
+const BARRA_MS = 3500;
+const $cabecalho = document.querySelector(".topo");
+const barra = { ligada: false, timer: 0, y: 0 };
+const $alca = h("button", { class: "alca-topo", type: "button", "aria-label": "Mostrar os controles do jogo", title: "Controles do jogo",
+  onclick: () => mostrarBarra() }, "⚙️ ▾");
+document.body.append($alca);
+
+function mostrarBarra() {
+  if (!barra.ligada) return;
+  document.body.classList.remove("barra-escondida");
+  clearTimeout(barra.timer);
+  barra.timer = setTimeout(esconderBarra, BARRA_MS);
+}
+
+function esconderBarra() {
+  if (!barra.ligada) return;
+  clearTimeout(barra.timer);
+  // Com o foco num botão da barra (teclado), ela espera a pessoa sair dali.
+  if ($cabecalho.matches(":focus-within") && document.activeElement !== document.body) {
+    barra.timer = setTimeout(esconderBarra, BARRA_MS);
+    return;
+  }
+  document.body.classList.add("barra-escondida");
+}
+
+function barraAuto(ligar) {
+  if (ligar === barra.ligada) return;
+  barra.ligada = ligar;
+  document.body.classList.toggle("barra-auto", ligar);
+  if (ligar) mostrarBarra();
+  else {
+    clearTimeout(barra.timer);
+    document.body.classList.remove("barra-escondida");
+  }
+}
+
+$cabecalho.addEventListener("pointerdown", () => mostrarBarra());
+$cabecalho.addEventListener("focusin", () => mostrarBarra());
+addEventListener("scroll", () => {
+  const y = scrollY;
+  if (barra.ligada && y > barra.y + 8 && !document.body.classList.contains("barra-escondida")) esconderBarra();
+  barra.y = y;
+}, { passive: true });
+
 function botoesSom() {
   const musicaLigada = musica.ligada();
   return [
@@ -783,7 +832,7 @@ function centroAviso(estado, aviso) {
         h("p", { class: "aviso-etiqueta" }, "🎲🎲 Dados iguais!"),
         h("div", { class: "dupla-dados", "aria-hidden": "true" }, l.dados.map((d) => h("span", { class: "dado iguais" }, d))),
         h("strong", { class: "aviso-titulo" }, eu ? "Você joga de novo!" : `${nome} joga de novo!`),
-        h("p", { class: "aviso-efeito" }, "Quando os dois dados saem iguais, joga mais uma vez (uma vez só por vez)."),
+        h("p", { class: "aviso-efeito" }, "Mais uma jogada!"),
         tempo));
   }
   if (aviso.tipo === "noticia") {
@@ -808,8 +857,8 @@ function centroAviso(estado, aviso) {
         h("p", { class: "aviso-etiqueta" }, "😮 Ficou sem nada!"),
         h("div", { class: "aviso-topo" }, quem ? avatar(quem.personagem, "grande") : null,
           h("strong", { class: "aviso-titulo" }, `${nome} recomeça do zero`)),
-        h("p", { class: "aviso-texto" }, `Faltaram ${grana(v.falta)} e não havia mais bairros para vender.`),
-        h("p", { class: "aviso-efeito" }, "Ninguém sai do jogo: o salário da 🏁 Saída ajuda a virar!"),
+        h("p", { class: "aviso-texto" }, `Faltaram ${grana(v.falta)}.`),
+        h("p", { class: "aviso-efeito" }, "A 🏁 Saída ajuda a virar!"),
         tempo));
   }
   const total = v.bairros.reduce((soma, b) => soma + b.valor, 0);
@@ -829,9 +878,9 @@ function centroAviso(estado, aviso) {
         }),
         h("span", { class: "venda-seta" }, "→"),
         h("span", { class: "venda-banco" }, "🏦")),
-      h("strong", { class: "aviso-titulo" }, `${nome} precisava de ${grana(v.falta)}`),
-      h("p", { class: "aviso-texto" }, `O banco comprou ${listaNomes(nomes)} pela metade do preço: ${nome} recebeu ${grana(total)}.`),
-      h("p", { class: "aviso-efeito" }, "Sem dinheiro, os bairros vão para o banco. Ninguém sai do jogo!"),
+      h("strong", { class: "aviso-titulo" }, `${nome}: faltou ${grana(v.falta)}`),
+      h("p", { class: "aviso-texto" }, `O banco pagou ${grana(total)} por ${listaNomes(nomes)}.`),
+      h("p", { class: "aviso-efeito" }, "Ninguém sai do jogo!"),
       tempo));
 }
 
@@ -1432,13 +1481,13 @@ function resultadoDoLance(estado) {
         quem ? avatar(quem.personagem, "grande") : null,
         h("strong", { class: "resultado-valor" }, grana(r.valor), h("span", { "aria-hidden": "true" }, " →")),
         dono ? avatar(dono.personagem, "grande") : null),
-      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou a ${dono ? dono.nome : "?"} em ${bairro ? bairro.nome : ""}`));
+      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} → ${dono ? dono.nome : "?"} · ${bairro ? bairro.curto || bairro.nome : ""}`));
   }
   if (r.tipo === "iptu") {
     return h("div", { class: classe, vars, role: "status" },
       h("p", { class: "resultado-titulo" }, "🧾 Imposto da cidade"),
       h("div", { class: "resultado-troca" }, quem ? avatar(quem.personagem, "grande") : null, h("strong", { class: "resultado-valor" }, grana(r.valor))),
-      h("p", { class: "resultado-texto" }, `${quem ? quem.nome : "?"} pagou o imposto da cidade; o dinheiro fica na Represa 🌳`));
+      h("p", { class: "resultado-texto" }, "Vai para a Represa 🌳"));
   }
   const simples = (titulo, valor, texto, bom = true) => h("div", { class: classe + (bom ? " bom" : ""), vars, role: "status" },
     h("p", { class: "resultado-titulo" }, titulo),
@@ -1447,18 +1496,18 @@ function resultadoDoLance(estado) {
   const nome = quem ? quem.nome : "?";
   if (r.tipo === "vale") {
     const dono = jogadorPorId(estado, r.dono);
-    return simples("🎟️ Vale-aluguel!", grana(r.valor), `${nome} usou o vale e não pagou a ${dono ? dono.nome : "?"}`);
+    return simples("🎟️ Vale-aluguel!", grana(r.valor), `Não pagou a ${dono ? dono.nome : "?"}`);
   }
-  if (r.tipo === "isencao") return simples("🎟️ Isento do IPTU", grana(r.valor), `${nome} usou a carta de isenção`);
+  if (r.tipo === "isencao") return simples("🎟️ Isento do IPTU", grana(r.valor), "Usou a carta de isenção");
   if (r.tipo === "recurso") {
-    return r.ganhou ? simples("🎲 Deu sorte!", null, `${nome} arriscou e não pagou o imposto`)
-      : simples("🎲 Não deu", grana(r.valor), `${nome} arriscou e pagou o dobro do imposto`, false);
+    return r.ganhou ? simples("🎲 Deu sorte!", null, "Arriscou e não pagou")
+      : simples("🎲 Não deu", grana(r.valor), "Arriscou e pagou o dobro", false);
   }
   if (r.tipo === "sem_dinheiro") {
     const bairro = app.cidade.bairro[r.bairro];
-    return simples("😕 Faltou dinheiro", grana(r.valor), `${nome} não tinha dinheiro para comprar ${bairro ? bairro.nome : "o bairro"}`, false);
+    return simples("😕 Faltou dinheiro", grana(r.valor), `Não deu para ${bairro ? bairro.curto || bairro.nome : "o bairro"}`, false);
   }
-  if (r.tipo === "pote") return simples("💰 Bolada da Represa!", `+${grana(r.valor)}`, `${nome} levou o dinheiro do IPTU e das multas`);
+  if (r.tipo === "pote") return simples("💰 Bolada da Represa!", `+${grana(r.valor)}`, `${nome} levou tudo!`);
   return null;
 }
 
@@ -1920,6 +1969,7 @@ function trocarTela(nome, ...conteudo) {
 }
 
 function telaInicio() {
+  barraAuto(false);
   $topo.replaceChildren();
   const ultima = guardado.ler("rpi:ultima-sala");
   const nomeGuardado = guardado.ler("rpi:nome") || "";
@@ -2005,6 +2055,7 @@ function telaSalaInexistente(mensagem, titulo) {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   fecharModal();
   document.getElementById("toast")?.classList.remove("mostrar");
+  barraAuto(false);
   $topo.replaceChildren();
   const cabecalho = titulo || (mensagem && mensagem.includes("encerrada") ? "Sala encerrada" : "Sala não encontrada");
   trocarTela("inexistente",
@@ -2015,6 +2066,7 @@ function telaSalaInexistente(mensagem, titulo) {
 }
 
 function telaEntrar(estado) {
+  barraAuto(false);
   $topo.replaceChildren();
   const aberta = estado.fase !== "final";
   const ocupados = ocupadosNa(estado);
@@ -2267,6 +2319,7 @@ function painelMeu(estado, compacto = false) {
 function telaJogador(estado, extras = null) {
   const eu = estado.eu;
   $topo.replaceChildren(h("span", { class: "sala-tag" }, avatar(eu.personagem, "mini"), `Sala ${estado.codigo} · ${eu.nome}`), ...botoesSom());
+  barraAuto(estado.fase === "jogando");
   const trocarPersonagem = () => h("section", { class: "painel" },
     h("h2", {}, "Seu personagem"),
     seletorPersonagem(eu.personagem, ocupadosNa(estado, eu.id), async (id) => {
@@ -2576,6 +2629,7 @@ function painelRegras(estado) {
 
 function telaOrganizador(estado) {
   $topo.replaceChildren(...botoesTopoOrganizador());
+  barraAuto(estado.fase === "jogando");
   manterTelaAcesa();
   guardado.gravar("rpi:ultima-sala", estado.codigo);
 
