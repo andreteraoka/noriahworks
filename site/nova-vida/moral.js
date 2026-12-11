@@ -1,0 +1,225 @@
+// Nova Vida 0.4 · regras do julgamento, sem dependências
+const casas = [
+  {
+    "lado": "Céu",
+    "nome": "Jardim dos Pequenos",
+    "principal": "Humildade",
+    "afinidades": [
+      "Generosidade",
+      "Paciência"
+    ]
+  },
+  {
+    "lado": "Céu",
+    "nome": "Palácio das Mãos Abertas",
+    "principal": "Generosidade",
+    "afinidades": [
+      "Humildade",
+      "Bondade"
+    ]
+  },
+  {
+    "lado": "Céu",
+    "nome": "Lago dos Cristais",
+    "principal": "Castidade",
+    "afinidades": [
+      "Temperança",
+      "Humildade"
+    ]
+  },
+  {
+    "lado": "Céu",
+    "nome": "Pomar da Aurora",
+    "principal": "Bondade",
+    "afinidades": [
+      "Generosidade",
+      "Paciência"
+    ]
+  },
+  {
+    "lado": "Céu",
+    "nome": "Mosteiro da Serenidade",
+    "principal": "Temperança",
+    "afinidades": [
+      "Castidade",
+      "Diligência"
+    ]
+  },
+  {
+    "lado": "Céu",
+    "nome": "Vale do Silêncio",
+    "principal": "Paciência",
+    "afinidades": [
+      "Temperança",
+      "Bondade"
+    ]
+  },
+  {
+    "lado": "Céu",
+    "nome": "Oficina das Estrelas",
+    "principal": "Diligência",
+    "afinidades": [
+      "Paciência",
+      "Generosidade"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Torre dos Espelhos",
+    "principal": "Soberba",
+    "afinidades": [
+      "Inveja",
+      "Ira"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Cofre sem Fundo",
+    "principal": "Avareza",
+    "afinidades": [
+      "Soberba",
+      "Inveja"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Salão dos Desejos",
+    "principal": "Luxúria",
+    "afinidades": [
+      "Gula",
+      "Soberba"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Jardim dos Olhos",
+    "principal": "Inveja",
+    "afinidades": [
+      "Avareza",
+      "Ira"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Banquete Eterno",
+    "principal": "Gula",
+    "afinidades": [
+      "Luxúria",
+      "Preguiça"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Fornalha dos Gritos",
+    "principal": "Ira",
+    "afinidades": [
+      "Soberba",
+      "Inveja"
+    ]
+  },
+  {
+    "lado": "Inferno",
+    "nome": "Pântano do Amanhã",
+    "principal": "Preguiça",
+    "afinidades": [
+      "Gula",
+      "Avareza"
+    ]
+  }
+];
+
+const pares=casas.slice(0,7).map((c,i)=>[c.principal,casas[i+7].principal]);
+function ficha({id,nome,idade,grupo,historia,atributos}) {
+  return {id,nome,idade,grupo,historia,atributos:{...atributos}};
+}
+function julgar(alma,destino) {
+  const base={id:alma.id,destino};
+  if(destino==='Reencarnação')return {...base,moedas:0,faltas:0,pontos:80};
+  if(destino==='Extermínio')return {...base,moedas:0,faltas:2,pontos:0};
+  const casa=casas.find(c=>c.nome===destino);
+  if(!casa)throw Error('Destino desconhecido');
+  const a=alma.atributos;
+  const [p,q]=casa.afinidades;
+  const afinidade=(2*a[casa.principal]+a[p]+a[q])/4;
+  const moedas=afinidade>=4?3:afinidade>=3?2:afinidade>=2.5?1:0;
+  return {...base,lado:casa.lado,afinidade,moedas,faltas:moedas?0:1,pontos:[0,50,85,100][moedas]};
+}
+
+// As duas tramas têm posições próprias. A sequência recebida é reproduzível
+// quando o chamador fornece uma fonte aleatória com semente.
+function campanha(almas,total=45,aleatorio=Math.random){
+  if(!Number.isInteger(total)||total<40||total>45)throw Error('Duração inválida');
+  const sortear=lista=>{
+    const a=lista.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(aleatorio()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  };
+  const fila=Array(total).fill(null);
+  const principal=almas.filter(a=>a.tipo==='principal').sort((a,b)=>a.parte-b.parte);
+  const avulsas=sortear(almas.filter(a=>a.tipo==='avulsa'));
+  const memoria=sortear(almas.filter(a=>a.tipo==='memória'&&a.id!=='08.02'));
+  const mae=almas.find(a=>a.id==='08.02');
+  if(principal.length!==14||avulsas.length<total-17||memoria.length<2||!mae)throw Error('Elenco incompleto');
+  principal.forEach((a,i)=>{fila[1+Math.round(i*(total-5)/13)]=a});
+  fila[total-1]=mae;
+  for(const fracao of [0.48,0.76]){
+    let k=Math.floor(total*fracao);
+    while(fila[k]) k++;
+    fila[k]=memoria.pop();
+  }
+  return fila.map(a=>a||avulsas.pop());
+}
+
+// Números da economia. Alterar aqui e registrar a mudança em docs/sistemas.md.
+const ECONOMIA=Object.freeze({vagas:5,preco:8,vidas:3,prazo:30});
+function criarMesa(iniciais, total=45, economia=ECONOMIA) {
+  const E={...ECONOMIA,...economia};
+  if (!Number.isInteger(total) || (total!==15 && (total<40 || total>45))) throw Error('Duração inválida');
+  if (iniciais.length!==2 || new Set(iniciais).size!==2 ||
+      iniciais.some(n=>!casas.some(c=>c.nome===n)) ||
+      new Set(iniciais.map(n=>casas.find(c=>c.nome===n).lado)).size!==2) throw Error('Escolha uma casa celestial e uma infernal');
+  const vagas = Object.fromEntries(iniciais.map(n=>[n,E.vagas]));
+  const livro = [];
+  let moedas=0, vidas=E.vidas, faltas=0;
+  const estado=()=>({
+    vagas:{...vagas}, moedas, vidas, faltas, avisos:Math.floor(faltas/3),
+    derrota:faltas>=9 ? 'Terceiro aviso' :
+      livro.length<total && !Object.values(vagas).some(Boolean) && !vidas && (moedas<E.preco || Object.keys(vagas).length===14) ? 'Lotação' : null,
+    livro:livro.slice()
+  });
+  function comprar(nome) {
+    if (livro.length>=total || estado().derrota || moedas<E.preco || Object.hasOwn(vagas,nome) || !casas.some(c=>c.nome===nome))
+      throw Error('Compra indisponível');
+    moedas-=E.preco;
+    vagas[nome]=E.vagas;
+  }
+  function decidir(alma, destino, segundos=0) {
+    if (livro.length>=total || estado().derrota || livro.some(r=>r.id===alma.id)) throw Error('Julgamento indisponível');
+    if (!Number.isFinite(segundos) || segundos<0) throw Error('Tempo inválido');
+    if (segundos>=E.prazo) destino='Extermínio';
+    else if (destino==='Extermínio') throw Error('Ainda há tempo');
+    else if (destino==='Reencarnação' ? !vidas : !Object.hasOwn(vagas,destino) || !vagas[destino])
+      throw Error('Sem vaga ou reencarnação');
+    const r=Object.freeze(julgar(alma,destino));
+    if (r.lado) vagas[destino]--;
+    if (destino==='Reencarnação') vidas--;
+    moedas+=r.moedas;
+    faltas+=r.faltas;
+    livro.push(r);
+    return r;
+  }
+  function final() {
+    if (estado().derrota) return estado().derrota;
+    if (livro.length<total) return 'Em curso';
+    const media=k=>livro.reduce((s,r)=>s+r[k],0)/livro.length;
+    const mediaFit=media('pontos');
+    if (mediaFit>=88 && livro.every(r=>r.pontos>=50)) return 'Nova Vida';
+    return 'A sentença';
+  }
+  return {estado,comprar,decidir,final,ficha,economia:E};
+}
+if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,ECONOMIA};
+if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,ECONOMIA};
