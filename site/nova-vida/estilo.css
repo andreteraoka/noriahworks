@@ -519,3 +519,8 @@ a.btn{color:var(--tinta)}
 .rol li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;font-size:.9rem}
 .rol li small{opacity:.75}
 @media (prefers-reduced-motion:reduce){.historia .virada,.ficha .barras{animation:none;opacity:1}.ficha.balanca{animation:none}}
+/* 1.2.1: na troca de cadeira as sete casas de cada lado cabem sem rolagem (duas linhas). */
+.troca-cadeira .faixa .casas{flex-wrap:wrap;overflow:visible;gap:3px;min-height:0}
+.troca-cadeira .faixa .casa{width:calc(25% - 3px);min-height:44px;padding:1px 2px}
+.troca-cadeira .faixa .casa img{width:22px;height:22px}
+.troca-cadeira .palco{min-height:0;flex:0 0 auto;height:clamp(70px,14vh,120px)}

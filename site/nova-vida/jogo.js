@@ -1,4 +1,4 @@
-// Nova Vida · interface do jogo (versão 1.2). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.2.1). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
@@ -273,7 +273,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.2')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.2.1')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -558,7 +558,7 @@ function fichaAlma(alma, semVirada) {
   }
   return h('article', {class: 'ficha'},
     h('h2', {}, alma.nome),
-    h('p', {class: 'sub'}, `${alma.idade} anos · ${alma.grupo}`),
+    h('p', {class: 'sub'}, `${alma.idade == null ? 'Idade esquecida' : alma.idade + ' anos'} · ${alma.grupo}`),
     h('p', {class: 'historia'}, frases.join(' '), ultima ? h('span', {class: 'virada'}, ' ' + ultima) : null),
     h('div', {class: 'barras'}, barras),
     traco(alma));
@@ -901,8 +901,9 @@ function interludio(d) {
   const nCasas = Object.keys(s.vagas).length, livres = Object.values(s.vagas).reduce((t, v) => t + v, 0);
   const ceu = Object.keys(s.vagas).filter(n => casa(n).lado === 'Céu'), inf = Object.keys(s.vagas).filter(n => casa(n).lado === 'Inferno');
   const estrelas = media >= 88 ? 3 : media >= 70 ? 2 : media >= 50 ? 1 : 0;
-  const veredito = estrelas === 3 ? 'Dia limpo. O Senhor anotou seu nome a tinta.' : estrelas === 2 ? 'Bom dia de trabalho. Algumas almas saíram tortas.'
-    : estrelas === 1 ? 'Dia difícil. O Marechal contou as faltas duas vezes.' : 'Um dia ruim. O livro ficou manchado.';
+  const veredito = estrelas === 3 ? 'Dia limpo. O Marechal procurou o que anotar e não achou.' : estrelas === 2 ? 'Um bom dia de trabalho. Algumas almas saíram tortas, mas saíram.'
+    : estrelas === 1 ? (faltas ? 'Dia difícil. O Marechal contou as faltas duas vezes.' : 'Dia difícil. Ninguém errou de casa, mas quase ninguém se encaixou.')
+    : 'Um dia ruim. O livro ficou manchado, e o Marechal não usa borracha.';
   const quadro = (rotulo, valor, nota, cls = '') => h('div', {class: 'quadro ' + cls}, h('small', {}, rotulo), h('b', {}, valor), h('span', {}, nota));
   const botao = h('button', {class: 'btn grande', onclick: () => boletim(d)}, 'Ler o Boletim do Além ▸');
   tela('sala-noite', h('div', {class: 'conteudo final resumo-dia'},
@@ -1048,8 +1049,8 @@ function epilogo() {
   const mae = s.livro.find(r => r.id === '08.02');
   const maePesa = mae && (mae.lado === 'Inferno' || mae.destino === 'Extermínio');
   const conta = {ceu: s.livro.filter(r => r.lado === 'Céu').length, inferno: s.livro.filter(r => r.lado === 'Inferno').length,
-    nada: s.livro.filter(r => r.destino === 'Extermínio').length};
-  const contagem = E.contagem.replace('{ceu}', conta.ceu).replace('{inferno}', conta.inferno).replace('{nada}', conta.nada);
+    nada: s.livro.filter(r => r.destino === 'Extermínio').length, vida: s.livro.filter(r => r.destino === 'Reencarnação').length};
+  const contagem = E.contagem.replace('{ceu}', conta.ceu).replace('{inferno}', conta.inferno).replace('{vida}', conta.vida).replace('{nada}', conta.nada);
   dialogo([
     {quem: 'marechal', objeto: 'carimbo', fala: E.trocaCadeira},
     {quem: 'caronte', objeto: 'livro', fala: contagem},
@@ -1075,7 +1076,12 @@ function epilogo() {
     S.meuCarimbo = meu; salvar();
     if (meu.destino === 'Extermínio') return dialogo([{quem: 'senhor', fundo: 'o-nada', fala: R.autoJulgamento.nada}], () => fim('nada'), 'o-nada');
     dialogo([
-      {quem: 'demiurgo', fundo: 'cadeira-alma', fala: cond ? E.comCondenacao.replace('{nome}', cond.a.nome.split(' ')[0]).replace('{para_casa}', para(cond.r.destino)) : E.semCondenacao},
+      // 1.2.1: a fala segue o próprio carimbo. Quem se carimbou no céu não diz que merece o inferno.
+      {quem: 'demiurgo', fundo: 'cadeira-alma', fala: (() => {
+        const ceu = meu.lado === 'Céu' || meu.destino === 'Reencarnação';
+        if (!cond) return ceu ? E.semCondenacaoCeu : E.semCondenacao;
+        return (ceu ? E.comCondenacaoCeu : E.comCondenacao).replace('{nome}', cond.a.nome.split(' ')[0]).replace('{para_casa}', para(cond.r.destino));
+      })()},
       {quem: 'senhor', objeto: 'caco-azul', fundo: 'cozinha', fala: E.caco},
       {quem: 'demiurgo', objeto: 'prato-azul', fundo: 'cozinha', fala: E.epifania},
       {quem: '', objeto: 'ampulheta', fundo: 'cozinha', fala: E.ampulheta},
@@ -1153,8 +1159,8 @@ function fichaDemiurgo() {
   if (grupos) muda('Generosidade', 1);
   const mae = s.livro.find(r => r.id === '08.02');
   if (mae && (mae.lado === 'Inferno' || mae.destino === 'Extermínio')) { muda('Bondade', -1); muda('Ira', 1); }
-  const historia = `Fui ${R.monologoMarcadores.um_prof[S.passado.prof]}. Dizia: “${P.frase}” ${P[S.passado.falha]} ${P.morte.split('.')[0]}.`;
-  return {id: '00.00', nome: 'Você', idade: '?', grupo: S.passado.prof, tipo: 'demiurgo', historia, atributos: a, rapido: seg};
+  const historia = `Fui ${R.monologoMarcadores.um_prof[S.passado.prof]}. Eu dizia: “${P.frase}” ${P.eu[S.passado.falha]} ${P.morri}`;
+  return {id: '00.00', nome: 'Você', idade: null, grupo: S.passado.prof, tipo: 'demiurgo', historia, atributos: a, rapido: seg};
 }
 function autoJulgamento(fim) {
   const alma = fichaDemiurgo(), PRAZO = mesa.economia.prazo;
