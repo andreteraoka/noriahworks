@@ -1,4 +1,4 @@
-// Nova Vida 0.4 · regras do julgamento, sem dependências
+// Nova Vida 0.6 · regras do julgamento, sem dependências
 const casas = [
   {
     "lado": "Céu",
@@ -145,6 +145,28 @@ function julgar(alma,destino) {
   return {...base,lado:casa.lado,afinidade,moedas,faltas:moedas?0:1,pontos:[0,50,85,100][moedas]};
 }
 
+// Variação por partida (decisão do autor, 0.6): as avulsas mudam até três barras em ±1,
+// sorteadas uma única vez ao montar a fila. Âncoras nunca mudam: valores 1 e 5 e as três
+// barras mais distantes de 3. Nada vira 1 ou 5. Se a faixa de moedas da melhor casa mudar,
+// a variação é desfeita. Principais e memórias ficam fixas (o mistério depende delas).
+function melhorFaixa(alma){return Math.max(...casas.map(c=>julgar(alma,c.nome).moedas))}
+function variar(alma,aleatorio=Math.random){
+  if(alma.tipo!=='avulsa')return alma;
+  const at={...alma.atributos},ks=pares.flat();
+  const ancoras=new Set([...ks.filter(k=>at[k]===1||at[k]===5),
+    ...[...ks].sort((x,y)=>Math.abs(at[y]-3)-Math.abs(at[x]-3)).slice(0,3)]);
+  const livres=ks.filter(k=>!ancoras.has(k));
+  for(let i=livres.length-1;i>0;i--){const j=Math.floor(aleatorio()*(i+1));[livres[i],livres[j]]=[livres[j],livres[i]]}
+  let n=0;
+  for(const k of livres){
+    if(n===3)break;
+    const v=at[k]+(aleatorio()<.5?-1:1);
+    if(v>=2&&v<=4){at[k]=v;n++}
+  }
+  const nova={...alma,atributos:at,variada:n>0};
+  return melhorFaixa(nova)===melhorFaixa(alma)?nova:alma;
+}
+
 // As duas tramas têm posições próprias. A sequência recebida é reproduzível
 // quando o chamador fornece uma fonte aleatória com semente.
 function campanha(almas,total=45,aleatorio=Math.random){
@@ -170,11 +192,11 @@ function campanha(almas,total=45,aleatorio=Math.random){
     while(fila[k]) k++;
     fila[k]=memoria.pop();
   }
-  return fila.map(a=>a||avulsas.pop());
+  return fila.map(a=>a||avulsas.pop()).map(a=>variar(a,aleatorio));
 }
 
 // Números da economia. Alterar aqui e registrar a mudança em docs/sistemas.md.
-const ECONOMIA=Object.freeze({vagas:5,preco:8,vidas:3,prazo:30});
+const ECONOMIA=Object.freeze({vagas:6,preco:8,vidas:3,prazo:30});
 function criarMesa(iniciais, total=45, economia=ECONOMIA) {
   const E={...ECONOMIA,...economia};
   if (!Number.isInteger(total) || (total!==15 && (total<40 || total>45))) throw Error('Duração inválida');
@@ -221,5 +243,5 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
   }
   return {estado,comprar,decidir,final,ficha,economia:E};
 }
-if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,ECONOMIA};
-if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,ECONOMIA};
+if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA};
+if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA};

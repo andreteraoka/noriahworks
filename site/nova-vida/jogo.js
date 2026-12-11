@@ -1,11 +1,11 @@
-// Nova Vida · interface do jogo (versão 0.5). Sem dependências.
+// Nova Vida · interface do jogo (versão 0.6). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
 'use strict';
 const {casas, pares, julgar, criarMesa, campanha, ECONOMIA} = window.Moral;
 const ALMAS = window.ALMAS, R = window.ROTEIRO;
-const VERSAO = 5, CHAVE = 'nova-vida-partida', CHAVE_SOM = 'nova-vida-som';
+const VERSAO = 6, CHAVE = 'nova-vida-partida', CHAVE_SOM = 'nova-vida-som';
 const app = document.getElementById('app');
 
 // ---------- utilidades ----------
@@ -31,7 +31,62 @@ const NOMES_CURTOS = {'Jardim dos Pequenos':'Pequenos','Palácio das Mãos Abert
 const nomeCurto = n => NOMES_CURTOS[n] || n;
 const DESC = Object.fromEntries((window.DESCRICOES || []).map(d => [d.nome, d]));
 function gerador(s) { s = (s >>> 0) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
-function hash(t) { let x = 7; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; }
+function hash(t) { let x = 7; for (const c of String(t)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; }
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const virgula = n => String(Math.round(n * 100) / 100).replace('.', ',');
+
+// Artigos para frases como "no Pomar da Aurora" e "A Oficina das Estrelas".
+const FEMININAS = ['Oficina das Estrelas', 'Torre dos Espelhos', 'Fornalha dos Gritos'];
+const no = n => (FEMININAS.includes(n) ? 'na ' : 'no ') + n;
+const oa = n => (FEMININAS.includes(n) ? 'A ' : 'O ') + n;
+const ultimaFrase = {};
+function frase(tipo, alma, destino) {
+  const lista = R.resultados[tipo];
+  let k = (hash(alma.id) + (S ? S.semente : 0)) % lista.length;
+  if (ultimaFrase[tipo] === k) k = (k + 1) % lista.length;   // nunca a mesma duas vezes seguidas
+  ultimaFrase[tipo] = k;
+  const nome = alma.nome.split(' ')[0];
+  return lista[k].replaceAll('{nome}', nome).replaceAll('{no_casa}', destino ? no(destino) : '')
+    .replaceAll('{a_casa}', destino ? oa(destino) : '');
+}
+
+// ---------- a alma em camadas: corpo tingido, rosto, acessórios do grupo ----------
+// Oito cores escolhidas à mão (revisão de arte 0.6). Davi mantém o laranja da prancha original.
+const CORES = ['#f2a54a', '#9fc08f', '#8fb8d8', '#c4a6d8', '#eea0a8', '#ecd06a', '#7fb7ae', '#d88f6a'];
+const GRUPOS = ['Entregas de moto', 'Medicina', 'Advocacia', 'Pequenos negócios', 'Tecnologia da informação', 'Bancos',
+  'Ensino primário', 'Política', 'Dona de casa', 'Música', 'Serviço militar', 'Futebol profissional', 'Ensino universitário',
+  'Herdeiros de empresas'];
+const SLUG_GRUPO = ['moto', 'medicina', 'advocacia', 'negocios', 'ti', 'bancos', 'ensino-primario', 'politica', 'dona-de-casa',
+  'musica', 'militar', 'futebol', 'universitario', 'herdeiros'];
+// Proporção da peça e onde ficam o rosto e o alto da cabeça, em frações da largura e da altura.
+const CORPOS = {
+  padrao: {r: 340 / 374, cx: .60, cy: .25, fw: .50, topo: .03, cw: .62},
+  esguio: {r: 267 / 420, cx: .58, cy: .22, fw: .60, topo: .03, cw: .72},
+  baixo: {r: 343 / 324, cx: .57, cy: .28, fw: .50, topo: .04, cw: .60},
+};
+// Onde vai o acessório de cabeça: no alto (padrão), sobre os olhos, em arco sobre a cabeça ou ao lado dela.
+const CABECA = {advocacia: 'olhos', ti: 'arco', politica: 'lado'};
+const ALTOS = ['bancos', 'politica', 'musica', 'medicina', 'herdeiros'];   // peças estreitas e compridas
+function figuraAlma(alma) {
+  const x = Math.imul(hash(alma.id), 2654435761) >>> 0, tipo = Object.keys(CORPOS)[(x >>> 20) % 3], c = CORPOS[tipo];
+  const cor = alma.id === '01.01' ? CORES[0] : CORES[(x >>> 26) % CORES.length];
+  const g = SLUG_GRUPO[GRUPOS.indexOf(alma.grupo)];
+  const pos = (cx, w, extra) => `left:${(cx - w / 2) * 100}%;width:${w * 100}%;${extra}`;
+  const rosto = img('rosto-neutra', {class: 'rosto', alt: alma.nome, style: pos(c.cx, c.fw, `top:${(c.cy - c.fw * c.r * .36) * 100}%`)});
+  const corpo = img(`corpo-${tipo}`, {class: 'corpo'});
+  const tinta = h('div', {class: 'tinta', style: `background:${cor};-webkit-mask-image:url(arte/corpo-${tipo}.webp);mask-image:url(arte/corpo-${tipo}.webp)`});
+  const modo = CABECA[g];
+  const cabeca = modo === 'olhos' ? pos(c.cx, c.fw * .95, `top:${(c.cy - .06) * 100}%`)
+    : modo === 'arco' ? pos(c.cx, c.cw * 1.02, 'top:-4%')
+    : modo === 'lado' ? `left:${(c.cx + .2) * 100}%;top:2%;height:30%;width:auto`
+    : pos(c.cx, c.cw, `bottom:${(1 - c.topo - .1) * 100}%`);
+  const el = h('div', {class: 'alma-grupo', style: `aspect-ratio:${c.r}`, 'data-corpo': tipo},
+    corpo, tinta, rosto,
+    g ? img(`corpo-${g}`, {class: 'acessorio peito', style: `left:80%;top:${ALTOS.includes(g) ? 40 : 50}%;height:${ALTOS.includes(g) ? 52 : 38}%;width:auto;transform:translateX(-50%)`}) : null,
+    g ? img(`cabeca-${g}`, {class: 'acessorio cabeca', style: cabeca}) : null);
+  return {el, tipo, cor, rosto: n => { rosto.src = `arte/rosto-${n}.webp`; }};
+}
 
 // ---------- som ----------
 const som = {
@@ -59,7 +114,7 @@ function montar() {
   mesa = criarMesa(S.iniciais, S.total);
   for (const a of S.acoes) {
     if (a.t === 'c') mesa.comprar(a.casa);
-    else mesa.decidir(ALMAS.find(x => x.id === a.id), a.destino, a.seg);
+    else mesa.decidir(fila.find(x => x.id === a.id), a.destino, a.seg);   // a fila guarda as barras variadas da partida
   }
 }
 function novaPartida() {
@@ -67,7 +122,7 @@ function novaPartida() {
   const profs = Object.keys(R.passados), falhas = ['Rigidez', 'Vaidade', 'Indiferença'];
   S = {versao: VERSAO, semente: Math.floor(r() * 2e9) + 1, total: 40 + Math.floor(r() * 6), iniciais: null,
        acoes: [], passado: {prof: profs[Math.floor(r() * 3)], falha: falhas[Math.floor(r() * 3)]},
-       fase: 'abertura', emCurso: null, cenasVistas: 0, tutorial: false};
+       fase: 'abertura', emCurso: null, cenasVistas: 0, tutorial: false, lado: 'Céu', viuNada: false};
 }
 const estado = () => mesa.estado();
 const indice = () => estado().livro.length;
@@ -122,7 +177,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 0.5')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 0.6')));
 }
 
 function retomar() {
@@ -139,7 +194,7 @@ function escolhaInicial() {
       h('button', {class: 'item-casa', 'aria-pressed': String(escolha[lado] === c.nome), onclick: () => { rolar = app.querySelector('.painel').scrollTop; escolha[lado] = c.nome; som.tocar('papel', .4); desenhar(); }},
         img(slug(c.nome)),
         h('span', {class: 'txt'}, h('b', {}, c.nome), `Recebe quem tem ${c.principal.toLowerCase()} (vale dobrado), ${c.afinidades.map(a => a.toLowerCase()).join(' e ')}.`,
-          DESC[c.nome] ? h('span', {class: 'pequeno', style: 'display:block;font-style:italic;margin-top:2px'}, DESC[c.nome].loja) : null)));
+          escolha[lado] === c.nome && DESC[c.nome] ? h('span', {class: 'pequeno', style: 'display:block;font-style:italic;margin-top:2px'}, DESC[c.nome].loja) : null)));
     tela('mapa-ceu',
       h('div', {class: 'painel'},
         h('h2', {}, 'Escolha uma casa no céu'), h('div', {class: 'lista-casas'}, lista('Céu')),
@@ -170,22 +225,25 @@ function julgamento(alma) {
   const s = estado();
   const PRAZO = mesa.economia.prazo;
   const em = S.emCurso && S.emCurso.id === alma.id ? S.emCurso : (S.emCurso = {id: alma.id, gasto: 0});
-  let selecionado = null, aba = 'Céu', inicio = performance.now(), base = em.gasto, pausado = false, encerrado = false;
+  const ladoComVaga = l => Object.keys(s.vagas).some(n => casa(n).lado === l && s.vagas[n]);
+  let selecionado = null, inicio = performance.now(), base = em.gasto, pausado = false, encerrado = false;
+  let aba = ladoComVaga(S.lado) || !ladoComVaga(S.lado === 'Céu' ? 'Inferno' : 'Céu') ? S.lado : (S.lado === 'Céu' ? 'Inferno' : 'Céu');
   const gasto = () => pausado ? base : base + (performance.now() - inicio) / 1000;
   const parte = alma.tipo === 'principal' ? `Os onze segundos · ${alma.parte}/14` : null;
-  const matiz = alma.id === '01.01' ? 0 : hash(alma.id) % 360;
-  const acessorio = alma.grupo === 'Entregas de moto' ? img('capacete', {class: 'acessorio'}) : null;
-  const rosto = img('alma-neutra', {style: `filter:hue-rotate(${matiz}deg)`, alt: alma.nome});
-  const figura = h('div', {class: 'alma-grupo'}, rosto, acessorio);
+  const fig = figuraAlma(alma);
   const tempo = h('div', {class: 'relogio', role: 'timer', 'aria-label': 'Segundos restantes'}, String(PRAZO));
-  const minhas = lado => Object.keys(s.vagas).filter(n => casa(n).lado === lado);
+  const minhas = lado => Object.keys(s.vagas).filter(n => casa(n).lado === lado)
+    .sort((a, b) => (!s.vagas[a]) - (!s.vagas[b]));                 // casas com vaga primeiro
   const leitura = h('p', {class: 'leitura'});
   const confirmar = h('button', {class: 'btn', disabled: true, onclick: () => decidir(selecionado)}, 'Carimbar');
-  const reenc = h('button', {class: 'btn esc', disabled: !s.vidas, 'aria-pressed': 'false', onclick: () => escolher('Reencarnação')}, `Reencarnar · ${s.vidas}`);
+  const reenc = h('button', {class: 'btn esc', disabled: !s.vidas, 'aria-pressed': 'false', onclick: () => escolher('Reencarnação')},
+    img('portal-mini', {class: 'ico'}), `Reencarnar · ${s.vidas}`);
   const listaCasas = h('div', {class: 'casas', role: 'group', 'aria-label': 'Suas casas'});
   const abas = h('div', {class: 'abas', role: 'tablist'});
   const ficha = fichaAlma(alma);
   ficha.append(leitura);
+  const palco = h('div', {class: 'palco', style: 'background-image:url(arte/sala.webp)'}, fig.el, tempo,
+    parte ? h('div', {class: 'selo-parte'}, parte) : null);
 
   function desenharCasas() {
     abas.replaceChildren(...['Céu', 'Inferno'].map(l => h('button', {class: 'aba ' + (l === 'Céu' ? 'ceu' : 'inf'), role: 'tab',
@@ -193,23 +251,26 @@ function julgamento(alma) {
       `${l} · ${minhas(l).reduce((t, n) => t + s.vagas[n], 0)} vagas`)));
     const ns = minhas(aba);
     listaCasas.replaceChildren(...(ns.length ? ns.map(n => h('button', {class: 'casa', disabled: !s.vagas[n],
-      'aria-pressed': String(selecionado === n), onclick: () => escolher(n)},
-      img(slug(n)), h('b', {}, nomeCurto(n)), h('span', {class: 'vagas'}, s.vagas[n] ? `${s.vagas[n]} ${s.vagas[n] > 1 ? 'vagas' : 'vaga'}` : 'cheia')))
-      : [h('div', {class: 'vazio'}, `Você ainda não tem casa no ${aba.toLowerCase()}. Compre uma entre os casos.`)]));
+      'aria-pressed': String(selecionado === n), onclick: () => selecionado === n ? decidir(n) : escolher(n),
+      'aria-label': `${n}, ${s.vagas[n] ? s.vagas[n] + ' vagas' : 'cheia'}`},
+      img(s.vagas[n] ? `emblema-${slug(n)}` : 'cadeado'), h('b', {}, nomeCurto(n)),
+      h('span', {class: 'vagas'}, s.vagas[n] ? `${s.vagas[n]} ${s.vagas[n] > 1 ? 'vagas' : 'vaga'}` : 'cheia')))
+      : [h('div', {class: 'vazio'}, `Você ainda não tem casa no ${aba.toLowerCase()}. Caronte vende chaves depois de um carimbo.`)]));
   }
   function escolher(d) {
     if (encerrado) return;
     selecionado = selecionado === d ? null : d;
     som.tocar('papel', .35);
     reenc.setAttribute('aria-pressed', String(selecionado === 'Reencarnação'));
-    reenc.style.outline = selecionado === 'Reencarnação' ? '3px solid var(--marfim)' : '';
     confirmar.disabled = !selecionado;
     confirmar.textContent = selecionado === 'Reencarnação' ? 'Confirmar reencarnação' : selecionado ? `Carimbar ${nomeCurto(selecionado)}` : 'Carimbar';
-    ficha.querySelectorAll('.lida').forEach(e => e.classList.remove('lida'));
+    ficha.querySelectorAll('.lida,.dobro').forEach(e => e.classList.remove('lida', 'dobro'));
     if (selecionado && selecionado !== 'Reencarnação') {
       const c = casa(selecionado);
-      leitura.textContent = `${nomeCurto(c.nome)} olha ${c.principal} (dobro), ${c.afinidades.join(' e ')}.`;
-      [c.principal, ...c.afinidades].forEach(t => ficha.querySelector(`[data-t="${t}"]`)?.classList.add('lida'));
+      S.lado = c.lado;
+      leitura.textContent = `${nomeCurto(c.nome)} lê ${c.principal} (vale dobrado), ${c.afinidades.join(' e ')}.`;
+      [c.principal, ...c.afinidades].forEach(t => ficha.querySelectorAll(`[data-t="${t}"]`).forEach(e => e.classList.add('lida')));
+      ficha.querySelectorAll(`[data-t="${c.principal}"]`).forEach(e => e.classList.add('dobro'));
     } else leitura.textContent = selecionado ? 'A alma segue para uma vida nova. Não usa vaga nem rende moeda.' : '';
     desenharCasas();
   }
@@ -220,7 +281,7 @@ function julgamento(alma) {
     if (tempo.textContent !== String(n)) {
       tempo.textContent = n;
       if (n <= 5 && n > 0) som.tocar('relogio', .5);
-      if (n === 10) rosto.src = 'arte/alma-apreensiva.webp';
+      if (n === 10) fig.rosto('apreensiva');
       S.emCurso.gasto = gasto(); salvar();
     }
     tempo.classList.toggle('urgente', resta <= 10);
@@ -231,10 +292,12 @@ function julgamento(alma) {
     if (pausado || encerrado) return;
     base = gasto(); pausado = true; cancelAnimationFrame(relogio);
     S.emCurso.gasto = base; salvar();
+    const sair = () => { encerrado = true; document.removeEventListener('visibilitychange', aoOcultar); };
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'),
       h('p', {}, 'A ficha fica escondida. O relógio está parado.'),
       h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); tique(); }}, 'Voltar à mesa'),
-      h('button', {class: 'btn sec grande', onclick: () => { encerrado = true; menu(); }}, 'Sair para o menu')));
+      h('button', {class: 'btn sec grande', onclick: () => { sair(); loja(false); }}, 'Casas e loja'),
+      h('button', {class: 'btn sec grande', onclick: () => { sair(); menu(); }}, 'Sair para o menu')));
   }
   function decidir(destino, seg) {
     if (encerrado) return;
@@ -247,28 +310,27 @@ function julgamento(alma) {
     catch (e) { encerrado = false; leitura.textContent = 'Não foi possível: ' + e.message; tique(); return; }
     S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.round(segundos * 10) / 10});
     S.emCurso = null; salvar();
-    resultado(alma, r, antes, figura, rosto);
+    if (r.destino === 'Extermínio') tempo.textContent = '0';
+    resultado(alma, r, antes, fig, palco);
   }
   const aoOcultar = () => document.hidden && pausar();
   document.addEventListener('visibilitychange', aoOcultar);
 
   app.replaceChildren(h('section', {class: 'tela'},
-    barraTopo(s, pausar),
-    h('div', {class: 'palco', style: 'background-image:url(arte/sala.webp)'}, figura, tempo,
-      parte ? h('div', {class: 'selo-parte'}, parte) : null),
-    ficha,
+    barraTopo(s, pausar), palco, ficha,
     h('div', {class: 'destinos'}, abas, listaCasas, h('div', {class: 'acoes'}, reenc, confirmar))));
   desenharCasas();
   som.tocar('papel', .5);
   tique();
 }
 
-function barraTopo(s, pausar) {
+function barraTopo(s, pausar, decidida) {
   return h('header', {class: 'topo'},
-    h('span', {}, `Alma ${String(s.livro.length + 1).padStart(2, '0')}/${S.total}`),
-    h('span', {title: 'Moedas'}, `🪙 ${s.moedas}`),
-    h('span', {title: 'Faltas'}, `⚠ ${s.faltas} falta${s.faltas === 1 ? '' : 's'}`),
-    pausar ? h('button', {class: 'pausa', onclick: pausar, 'aria-label': 'Pausar'}, 'II') : h('span'));
+    h('span', {}, `Alma ${String(Math.min(s.livro.length + (decidida ? 0 : 1), S.total)).padStart(2, '0')}/${S.total}`),
+    h('span', {class: 'contador moedas', title: 'Moedas'}, img('moeda', {class: 'ico', alt: 'Moedas'}), h('b', {}, s.moedas)),
+    h('span', {class: 'contador faltas', title: 'Faltas'}, img('cartao-falta', {class: 'ico', alt: 'Faltas'}), h('b', {}, s.faltas)),
+    h('span', {class: 'contador vidas', title: 'Reencarnações'}, img(s.vidas ? 'vela-acesa' : 'vela-apagada', {class: 'ico', alt: 'Reencarnações'}), h('b', {}, s.vidas)),
+    pausar ? h('button', {class: 'pausa', onclick: pausar, 'aria-label': 'Pausar'}, 'II') : h('span', {class: 'pausa-vazia'}));
 }
 
 function fichaAlma(alma) {
@@ -277,8 +339,8 @@ function fichaAlma(alma) {
     const a = alma.atributos;
     const seg = (n, cls) => h('span', {class: 'seg ' + cls, 'aria-hidden': 'true'}, [1, 2, 3, 4, 5].map(k => h('i', {class: k <= n ? 'on' : ''})));
     barras.push(h('span', {class: 'v', 'data-t': v}, v),
-      h('span', {style: 'display:flex;gap:4px;align-items:center', 'aria-label': `${v} ${a[v]} de 5`}, h('span', {class: 'n'}, a[v]), seg(a[v], 'vi')),
-      h('span', {style: 'display:flex;gap:4px;align-items:center', 'aria-label': `${p} ${a[p]} de 5`}, seg(a[p], 'pe'), h('span', {class: 'n'}, a[p])),
+      h('span', {class: 'b', 'data-t': v, 'aria-label': `${v} ${a[v]} de 5`}, h('span', {class: 'n'}, a[v]), seg(a[v], 'vi')),
+      h('span', {class: 'b', 'data-t': p, 'aria-label': `${p} ${a[p]} de 5`}, seg(a[p], 'pe'), h('span', {class: 'n'}, a[p])),
       h('span', {class: 'p', 'data-t': p}, p));
   }
   return h('article', {class: 'ficha'},
@@ -288,106 +350,167 @@ function fichaAlma(alma) {
     h('div', {class: 'barras'}, barras));
 }
 
-// ---------- resultado de uma decisão ----------
-function resultado(alma, r, antes, figura, rosto) {
+// ---------- resultado: o ganho aparece na tela e o jogo segue sozinho ----------
+async function resultado(alma, r, antes, fig, palco) {
   const s = estado();
-  const msg = r.destino === 'Extermínio' ? ['O tempo acabou', 'A alma desapareceu de vez. O Marechal anotou duas faltas.', 'alma-medo']
-    : r.destino === 'Reencarnação' ? ['Uma nova vida', 'A alma seguiu pelo portal. Não usou vaga nem rendeu moedas.', 'alma-surpresa']
-    : r.pontos === 100 ? ['Combinou muito bem', `${alma.nome.split(' ')[0]} se sentiu em casa em ${r.destino}.`, 'alma-alegre']
-    : r.pontos === 85 ? ['Combinou bem', `${r.destino} tem lugar para ${alma.nome.split(' ')[0]}.`, 'alma-aliviada']
-    : r.pontos === 50 ? ['Combinou pouco', 'Serve, mas a casa combina pouco com a alma.', 'alma-neutra']
-    : ['Não combinou', 'Essa casa combina pouco com a alma. Você recebeu uma falta.', 'alma-medo'];
-  rosto.src = `arte/${msg[2]}.webp`;
-  if (r.destino === 'Extermínio') { som.tocar('desaparecimento'); figura.classList.add('sumiu'); }
-  else if (r.destino === 'Reencarnação') som.tocar('portal');
-  else { som.tocar('carimbo'); if (r.moedas) setTimeout(() => som.tocar('moeda', .6), 350); }
-  const marca = r.destino === 'Extermínio' ? 'Desaparecida' : r.destino === 'Reencarnação' ? 'Reencarnar' : nomeCurto(r.destino);
+  const tela_ = app.querySelector('.tela');
   const novoAviso = Math.floor(s.faltas / 3) > Math.floor(antes.faltas / 3);
-  app.querySelector('.destinos')?.remove();
-  app.querySelector('.tela').append(
-    h('div', {class: 'carimbo-marca'}, marca),
-    h('div', {class: 'resultado'}, h('div', {class: 'cartao'},
-      h('h3', {}, msg[0]), h('p', {style: 'margin:0'}, msg[1]),
-      h('div', {class: 'ganhos'},
-        h('span', {}, `+${r.moedas} moeda${r.moedas === 1 ? '' : 's'}`),
-        r.faltas ? h('span', {style: 'color:var(--vinho)'}, `+${r.faltas} falta${r.faltas > 1 ? 's' : ''}`) : null,
-        h('span', {}, `Saldo: ${s.moedas}`)),
-      h('button', {class: 'btn grande', onclick: () => depois(alma, r, novoAviso)}, 'Continuar'))));
+  const destinos = app.querySelector('.destinos');
+  let titulo, texto, selo, marca, rosto;
+  if (r.destino === 'Extermínio') {
+    [titulo, texto, selo, marca, rosto] = ['Deixou de existir', frase('exterminio', alma), '+2 faltas', 'Desaparecida', 'medo'];
+    await cenaNada(fig, palco);
+  } else if (r.destino === 'Reencarnação') {
+    [titulo, texto, selo, marca, rosto] = ['Uma nova vida', frase('reencarnacao', alma), '+80', 'Reencarnar', 'surpresa'];
+    som.tocar('portal');
+    palco.append(img('portal', {class: 'portal-palco'}));
+    fig.el.classList.add('parte');
+  } else {
+    const k = {100: ['Combinou muito bem', 'alegre'], 85: ['Combinou bem', 'aliviada'], 50: ['Combinou pouco', 'neutra'], 0: ['Não combinou', 'triste']}[r.pontos];
+    [titulo, texto, selo, marca, rosto] = [k[0], frase(String(r.pontos), alma, r.destino), r.pontos ? `+${r.pontos}` : '0', nomeCurto(r.destino), k[1]];
+    som.tocar('carimbo');
+    if (r.pontos === 100) palco.append(img('brilho', {class: 'brilho'}));
+  }
+  fig.rosto(rosto);
+  tela_.append(h('div', {class: 'carimbo-marca' + (r.destino === 'Extermínio' ? ' cinza' : '')}, marca));
+
+  // O cartão mostra o que a casa leu: principal ×2, as duas afinidades e a média.
+  let conta = null;
+  if (r.lado) {
+    const c = casa(r.destino), a = alma.atributos;
+    conta = h('div', {class: 'conta'},
+      h('span', {}, `${c.principal} ${a[c.principal]} ×2 · ${c.afinidades.map(t => `${t} ${a[t]}`).join(' · ')}`),
+      h('div', {class: 'medidor', 'aria-label': `Afinidade ${virgula(r.afinidade)} de 5`},
+        h('i', {style: `width:${r.afinidade / 5 * 100}%`, class: 'f' + r.moedas}),
+        [2.5, 3, 4].map(m => h('b', {style: `left:${m / 5 * 100}%`}))),
+      h('span', {class: 'af'}, `afinidade ${virgula(r.afinidade)}`));
+  }
+  const parar = r.pontos === 0 || novoAviso || s.derrota;   // momentos que pedem um toque
+  const podeComprar = !s.derrota && s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < casas.length;
+  let feito = false, auto = null;
+  const seguir = () => { if (feito) return; feito = true; clearTimeout(auto); depois(alma, r, novoAviso); };
+  const cartao = h('div', {class: 'cartao res-cartao'},
+    h('div', {class: 'res-topo'},
+      r.lado ? img(`emblema-${slug(r.destino)}`, {class: 'emblema'}) : img(r.destino === 'Reencarnação' ? 'portal-mini' : 'vela-apagada', {class: 'emblema'}),
+      h('div', {}, h('h3', {}, titulo), h('p', {class: 'frase'}, texto)),
+      h('span', {class: 'selo f' + (r.moedas ?? 0) + (r.faltas ? ' ruim' : '')}, selo)),
+    conta,
+    h('div', {class: 'ganhos'},
+      r.moedas ? h('span', {class: 'ganho'}, img('moeda', {class: 'ico'}), `+${r.moedas}`) : null,
+      r.faltas ? h('span', {class: 'ganho ruim'}, img('cartao-falta', {class: 'ico'}), `+${r.faltas} falta${r.faltas > 1 ? 's' : ''}`) : null,
+      r.destino === 'Reencarnação' ? h('span', {class: 'ganho'}, img('vela-apagada', {class: 'ico'}), `restam ${s.vidas}`) : null),
+    h('div', {class: 'linha'},
+      podeComprar ? h('button', {class: 'btn sec', onclick: e => { e.stopPropagation(); feito = true; clearTimeout(auto); depois(alma, r, novoAviso, true); }},
+        img('chave', {class: 'ico'}), 'Comprar casa') : null,
+      h('button', {class: 'btn', onclick: e => { e.stopPropagation(); seguir(); }}, parar ? 'Continuar' : 'Próxima ▸')),
+    parar ? null : h('div', {class: 'barra-auto'}));
+  destinos.replaceChildren(cartao);
+  destinos.classList.add('com-resultado');
+  // O toque que carimbou ainda está subindo pela página: só depois dele um toque em qualquer lugar avança.
+  if (!parar) setTimeout(() => tela_.addEventListener('click', seguir), 0);
+
+  // Moedas voam do carimbo até o contador; depois o topo mostra o saldo novo.
+  await voarMoedas(r.moedas, tela_);
+  const novoTopo = barraTopo(s, null, true);
+  tela_.querySelector('.topo').replaceWith(novoTopo);
+  if (r.faltas) novoTopo.querySelector('.faltas').classList.add('treme');
+  if (r.moedas) { som.tocar('moeda', .6); novoTopo.querySelector('.moedas').classList.add('pula'); }
+  if (!parar && !feito) {
+    const tempoAuto = podeComprar ? 3200 : 2000;
+    cartao.querySelector('.barra-auto').style.animationDuration = tempoAuto + 'ms';
+    auto = setTimeout(seguir, tempoAuto);
+  }
 }
 
-// Ordem: derrota, aviso, lembrança/cena, gestão.
-function depois(alma, r, novoAviso) {
+async function voarMoedas(n, tela_) {
+  if (!n || calmo) return;
+  const alvo = tela_.querySelector('.topo .moedas')?.getBoundingClientRect();
+  const de = tela_.querySelector('.carimbo-marca')?.getBoundingClientRect();
+  const raiz = app.getBoundingClientRect();
+  if (!alvo || !de) return;
+  for (let i = 0; i < n; i++) {
+    const m = img('moeda', {class: 'moeda-voa', style: `left:${de.left - raiz.left + de.width / 2 - 14 + i * 12}px;top:${de.top - raiz.top}px;` +
+      `--dx:${alvo.left - de.left - de.width / 2 - i * 12 + 10}px;--dy:${alvo.top - de.top}px;animation-delay:${i * 110}ms`});
+    app.append(m);
+    setTimeout(() => m.remove(), 900 + i * 110);
+  }
+  await espera(650 + n * 110);
+}
+
+// A alma perde a cor, vira pontos de luz e some. Fica o banco vazio. Nada sobe: ela não vai a lugar nenhum.
+async function cenaNada(fig, palco) {
+  som.tocar('desaparecimento');
+  const ficha = app.querySelector('.ficha');
+  palco.append(h('div', {class: 'nada-fundo'}));
+  fig.rosto('medo');
+  fig.el.classList.add('apagando');
+  ficha?.classList.add('apagada');
+  if (calmo) { fig.el.classList.add('sumida'); palco.append(img('banco', {class: 'banco-vazio'})); return; }
+  await espera(700);
+  const luz = img('luzes-1', {class: 'luzes'});
+  fig.el.after(luz);
+  fig.el.classList.add('sumida');
+  for (const k of [2, 3, 4]) { await espera(330); luz.src = `arte/luzes-${k}.webp`; }
+  await espera(330);
+  luz.classList.add('fim');
+  palco.append(img('banco', {class: 'banco-vazio'}));
+  await espera(350);
+}
+
+// Ordem: derrota, aviso, lembrança/cena; depois a próxima alma (ou a loja, se pedida).
+function depois(alma, r, novoAviso, abrirLoja) {
   const s = estado();
   if (s.derrota) {
     const falas = s.derrota === 'Terceiro aviso' ? [{quem: 'marechal', fala: R.avisos[3]}] : [];
     return dialogo(falas, () => derrota(s.derrota));
   }
   const cenas = [];
+  if (r.destino === 'Extermínio' && !S.viuNada) { S.viuNada = true; salvar(); cenas.push(R.primeiroExterminio); }
   if (novoAviso) { som.tocar('aviso'); cenas.push({quem: 'marechal', fala: R.avisos[s.avisos]}); }
   if (alma.tipo === 'principal' && R.partes[alma.parte]) cenas.push(R.partes[alma.parte]);
   if (alma.tipo === 'memória' && alma.id !== '08.02')
-    cenas.push({quem: 'demiurgo', fala: `${alma.nome}... você conhece esse rosto.`}, {quem: 'demiurgo', fala: R.memorias[alma.id]});
+    cenas.push({quem: 'demiurgo', fala: 'Esse rosto... eu conheço.'}, {quem: 'demiurgo', fala: R.memorias[alma.id]});
   if (alma.id === '08.02') {
+    cenas.push(...R.alzira);
     if (r.destino === 'Extermínio') cenas.push(R.alziraExterminada);
-    cenas.push(...R.alzira, {quem: 'senhor', fala: R.epilogo.senhorPergunta});
+    cenas.push({quem: 'senhor', fala: R.epilogo.senhorPergunta});
   }
-  const seguir = () => s.livro.length >= S.total ? epilogo() : entreCasos();
+  const seguir = () => s.livro.length >= S.total ? epilogo() : abrirLoja ? loja(false) : proximo();
   cenas.length ? dialogo(cenas, seguir) : seguir();
-}
-
-function entreCasos() {
-  const s = estado();
-  const comprar = s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < 14;
-  const vagas = Object.values(s.vagas).reduce((a, b) => a + b, 0);
-  tela('sala',
-    h('div', {class: 'conteudo dialogo'},
-      img('caronte', {class: 'falante', style: 'width:min(44vw,200px)'}),
-      h('div', {class: 'balao'},
-        h('span', {class: 'nome'}, 'Entre um caso e outro'),
-        `Vagas livres: ${vagas} · Moedas: ${s.moedas} · Reencarnações: ${s.vidas} · Faltas: ${s.faltas}`,
-        h('span', {class: 'pequeno', style: 'display:block;margin-top:4px'},
-          comprar ? 'Caronte tem chaves para vender. Uma casa nova custa 8 moedas.' :
-          vagas <= 2 ? 'Poucas vagas. Junte moedas para abrir outra casa.' : 'Próxima alma na fila.')),
-      h('div', {class: 'linha', style: 'margin-top:10px'},
-        h('button', {class: 'btn sec', onclick: () => loja(false)}, comprar ? 'Loja de casas ✦' : 'Ver casas'),
-        h('button', {class: 'btn', onclick: proximo}, 'Próxima alma'))));
 }
 
 // ---------- loja e mapa ----------
 function loja(obrigatoria) {
   const aVenda = l => casas.some(c => c.lado === l && !Object.hasOwn(estado().vagas, c.nome));
-  let lado = aVenda('Céu') || !aVenda('Inferno') ? 'Céu' : 'Inferno', escolhida = null, confirmando = false;
+  let lado = aVenda('Céu') || !aVenda('Inferno') ? 'Céu' : 'Inferno', escolhida = null;
   const desenhar = () => {
     const s = estado(), preco = mesa.economia.preco;
     const lista = casas.filter(c => c.lado === lado).map(c => {
       const tem = Object.hasOwn(s.vagas, c.nome);
-      return h('button', {class: 'item-casa', 'aria-pressed': String(escolhida === c.nome), onclick: () => { escolhida = c.nome; confirmando = false; som.tocar('papel', .4); desenhar(); app.querySelector('.painel').scrollTop = 0; }},
+      return h('button', {class: 'item-casa', 'aria-pressed': String(escolhida === c.nome), onclick: () => { escolhida = c.nome; som.tocar('papel', .4); desenhar(); app.querySelector('.painel').scrollTop = 0; }},
         img(slug(c.nome), {style: tem ? '' : 'filter:saturate(.35) brightness(.9)'}),
         h('span', {class: 'txt'}, h('b', {}, c.nome), `${c.principal} (dobro), ${c.afinidades.join(' e ')}`),
-        h('span', {class: 'estado'}, tem ? `${s.vagas[c.nome]} vaga${s.vagas[c.nome] === 1 ? '' : 's'}` : `🔒 ${preco}`));
+        h('span', {class: 'estado'}, tem ? `${s.vagas[c.nome]} vaga${s.vagas[c.nome] === 1 ? '' : 's'}` : `${preco} moedas`));
     });
     const c = escolhida && casa(escolhida), d = escolhida && DESC[escolhida];
     const tem = c && Object.hasOwn(s.vagas, c.nome);
     tela(lado === 'Céu' ? 'mapa-ceu' : 'mapa-inferno',
       h('div', {class: 'painel'},
         h('h2', {}, obrigatoria ? 'Sem vagas! Compre uma casa' : 'Casas da Terceira Pedra'),
-        h('p', {class: 'saldo'}, `🪙 ${s.moedas} moedas · uma casa nova custa ${preco} e abre ${mesa.economia.vagas} vagas`),
+        h('p', {class: 'saldo'}, img('moeda', {class: 'ico'}), ` ${s.moedas} moedas · uma casa nova custa ${preco} e abre ${mesa.economia.vagas} vagas`),
         h('div', {class: 'abas'}, ['Céu', 'Inferno'].map(l => h('button', {class: 'aba ' + (l === 'Céu' ? 'ceu' : 'inf'), role: 'tab',
-          'aria-selected': String(lado === l), onclick: () => { lado = l; escolhida = null; confirmando = false; desenhar(); }}, l))),
+          'aria-selected': String(lado === l), onclick: () => { lado = l; escolhida = null; desenhar(); }}, l))),
         c ? h('div', {class: 'cartao detalhe', style: 'margin:8px 0'},
           h('b', {}, c.nome), d ? h('p', {style: 'margin:4px 0'}, d.descricao) : null,
           d ? h('p', {class: 'fala', style: 'margin:4px 0'}, `Caronte: “${d.caronte}”`) : null,
           tem ? h('p', {style: 'margin:4px 0;font-weight:bold'}, 'Esta casa já é sua.') :
           h('button', {class: 'btn grande', disabled: s.moedas < preco, onclick: () => {
-            if (!confirmando) { confirmando = true; return desenhar(); }
-            confirmando = false;
-            mesa.comprar(c.nome); S.acoes.push({t: 'c', casa: c.nome}); salvar(); som.tocar('chave');
-            if (obrigatoria) return proximo();
-            desenhar();
-          }}, s.moedas < preco ? `Faltam ${preco - s.moedas} moedas` : confirmando ? `Confirmar: pagar ${preco} e ficar com ${s.moedas - preco}` : `Comprar por ${preco} moedas`),
-          confirmando ? h('button', {class: 'btn sec grande', style: 'margin-top:6px', onclick: () => { confirmando = false; desenhar(); }}, 'Desistir') : null) : h('p', {class: 'saldo pequeno'}, 'Toque numa casa para ver como é morar lá.'),
+            mesa.comprar(c.nome); S.acoes.push({t: 'c', casa: c.nome}); S.lado = c.lado; salvar(); som.tocar('chave');
+            if (obrigatoria || estado().moedas < preco) return proximo();
+            escolhida = null; desenhar();
+          }}, s.moedas < preco ? `Faltam ${preco - s.moedas} moedas` : `Pagar ${preco} · fica com ${s.moedas - preco}`)) : h('p', {class: 'saldo pequeno'}, 'Toque numa casa para ver como é morar lá.'),
         h('div', {class: 'lista-casas'}, lista),
-        obrigatoria ? null : h('div', {class: 'rodape'}, h('button', {class: 'btn grande', onclick: proximo}, 'Voltar e chamar a próxima alma'))));
+        obrigatoria ? null : h('div', {class: 'rodape'}, h('button', {class: 'btn grande', onclick: proximo}, 'Chamar a próxima alma'))));
   };
   som.tocar('gaveta', .5);
   desenhar();
@@ -396,13 +519,30 @@ function loja(obrigatoria) {
 // ---------- derrota ----------
 function derrota(causa) {
   S.fase = 'fim'; salvar();
-  const f = R.derrota[causa];
-  tela('sala', h('div', {class: 'conteudo final'},
-    img(f.quem, {class: 'falante'}),
-    h('div', {class: 'balao'}, h('span', {class: 'nome'}, causa === 'Lotação' ? 'Lotação' : 'Fim da partida'), f.fala),
-    h('p', {class: 'creditos'}, `Você julgou ${estado().livro.length} de ${S.total} almas.`),
+  const f = R.derrota[causa], s = estado();
+  const botoes = [
+    h('p', {class: 'creditos'}, `Você julgou ${s.livro.length} de ${S.total} almas.`),
     h('button', {class: 'btn grande', onclick: () => { apagar(); novaPartida(); salvar(); dialogo(R.abertura, escolhaInicial); }}, 'Tentar de novo'),
-    h('button', {class: 'btn sec grande', onclick: menu}, 'Menu')));
+    h('button', {class: 'btn sec grande', onclick: menu}, 'Menu')];
+  if (causa !== 'Lotação') {
+    return tela('sala', h('div', {class: 'conteudo final'},
+      img(f.quem, {class: 'falante'}),
+      h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Fim da partida'), f.fala), botoes));
+  }
+  // Lotação: as almas que ainda esperavam na fila não têm porta. Elas se apagam no corredor.
+  const espera_ = fila.slice(s.livro.length, s.livro.length + 3);
+  const figs = espera_.map(figuraAlma);
+  const corredor = h('div', {class: 'corredor'}, figs.map(fg => fg.el));
+  const balao = h('div', {class: 'balao', style: 'visibility:hidden'}, h('span', {class: 'nome'}, 'Lotação'),
+    espera_[0] ? frase('semVaga', espera_[0]) + ' ' : '', f.fala);
+  tela('o-nada', h('div', {class: 'conteudo final'}, corredor, img(f.quem, {class: 'falante pequeno-falante'}), balao, botoes));
+  som.tocar('desaparecimento');
+  figs.forEach((fg, k) => {
+    fg.rosto('medo');
+    setTimeout(() => fg.el.classList.add('apagando'), 300 + k * 500);
+    setTimeout(() => fg.el.classList.add('sumida'), (calmo ? 300 : 1000) + k * 500);
+  });
+  setTimeout(() => { balao.style.visibility = ''; }, calmo ? 400 : 1000 + figs.length * 500);
 }
 
 // ---------- epílogo ----------
@@ -456,6 +596,6 @@ function epilogo() {
 }
 
 // Ganchos para testes automatizados (não afetam o jogo).
-window.__novaVida = {estado: () => mesa && estado(), partida: () => S, fila: () => fila, julgar};
+window.__novaVida = {estado: () => mesa && estado(), partida: () => S, fila: () => fila, julgar, figura: figuraAlma, derrota};
 menu();
 })();
