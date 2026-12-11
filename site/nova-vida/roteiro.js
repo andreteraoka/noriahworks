@@ -8,15 +8,15 @@ window.ROTEIRO = {
     { quem: 'marechal', fala: 'Finalmente acordou. O senhor vai cuidar das almas da Terceira Pedra.' },
     { quem: 'demiurgo', fala: 'E se eu errar?' },
     { quem: 'marechal', fala: 'Vamos contar. É para isso que serve o livro.' },
-    { quem: 'marechal', objeto: 'caco', fala: 'A mesa balança. Calce o pé com este caco azul.' },
+    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança. Calce o pé com este caco azul.' },
     { quem: 'caronte', fala: 'Carta para o senhor! Duas chaves: uma casa no céu e uma no inferno. Pode escolher. Eu só entrego.' },
   ],
 
   tutorial: [
-    { quem: 'marechal', fala: 'Leia o relato e as barras. Toque numa casa com vaga e carimbe. Cada casa recebe seis almas.' },
+    { quem: 'marechal', fala: 'Leia o relato e as barras. Toque numa casa com vaga e carimbe. Cada casa recebe {vagas} almas.' },
     { quem: 'marechal', objeto: 'ampulheta', fala: 'O senhor tem 30 segundos. Se o tempo acabar, a alma deixa de existir e eu anoto duas faltas. Nove faltas e o senhor sai da mesa.' },
     { quem: 'caronte', fala: 'Cada casa lê três barras. A principal vale dobrado. Combinou, rende moedas. Não combinou, é falta.' },
-    { quem: 'caronte', objeto: 'chave', fala: 'Na dúvida, o portal manda a alma para outra vida. Três vezes por partida. Com seis moedas eu trago outra chave. Sem desconto.' },
+    { quem: 'caronte', objeto: 'chave', fala: 'Na dúvida, o portal manda a alma para outra vida. Três vezes por partida. Com {preco} moedas eu trago outra chave. Sem desconto.' },
   ],
 
   avisos: {
@@ -72,7 +72,7 @@ window.ROTEIRO = {
   },
 
   alzira: [
-    { quem: 'demiurgo', objeto: 'prato', fala: 'O caco... encaixa na borda deste prato.' },
+    { quem: 'demiurgo', objeto: 'prato-azul', fala: 'O caco... encaixa na borda deste prato.' },
     { quem: 'demiurgo', fala: 'Ela punha um prato para mim toda noite. Mãe.' },
   ],
   alziraExterminada: { quem: 'senhor', fala: 'A mesa voltou a balançar. Posso segurar com o pé?' },
@@ -84,6 +84,7 @@ window.ROTEIRO = {
     senhor: 'E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?',
     mediano: 'O livro fechou. Nem limpo, nem perdido.',
     excepcional: 'Raras vezes este livro chegou ao fim tão limpo.',
+    excepcionalMae: 'O livro chegou ao fim quase limpo. Uma página pesa mais que as outras.',
     maeNaFolha: { casa: 'Mandou a própria mãe {para_casa}, sem saber quem era.', reencarnacao: 'Deu à própria mãe uma vida nova, sem lembrança dele.', exterminio: 'Deixou a própria mãe esperar até o relógio acabar.' },
     mae: 'Deixou um prato esperando na mesa da mãe, noite após noite.',
   },
@@ -104,36 +105,63 @@ window.ROTEIRO = {
          '{nome} achou um canto seu {no_casa}.', 'Combina bem. {nome} ainda olha para trás, às vezes.'],
     50: ['{nome} ficou {no_casa}, mas não desfez a mala.', 'Serve. {nome} e a casa ainda não se entendem.',
          '{a_casa} aceitou {nome}. Os vizinhos estranharam.', 'Coube por pouco. {nome} dorme perto da porta.'],
-    0: ['{nome} bateu na porta errada. O Marechal anotou uma falta.', 'Ninguém {no_casa} entendeu por que {nome} chegou. Uma falta.',
-        'Carimbo torto. {nome} não combina com esta casa. Uma falta.', '{a_casa} recebeu {nome} de má vontade. Uma falta no livro.'],
+    0: ['{nome} bateu na porta errada.', 'Ninguém {no_casa} entendeu por que {nome} chegou.',
+        'Carimbo torto. {nome} não combina com esta casa.', '{a_casa} recebeu {nome} de má vontade.'],
     reencarnacao: ['{nome} atravessou o portal sem olhar para trás.', 'Outra vida para {nome}. Sem lembrança, sem ficha.',
                    'O portal piscou. Em algum lugar, alguém nasceu chorando.', '{nome} ganhou uma página em branco.'],
     exterminio: ['O relógio bateu. {nome} virou poeira antes do carimbo.', 'Ninguém escolheu. {nome} deixou de existir. O livro anotou.',
-                 '{nome} esperou uma palavra que não veio. A cadeira ficou vazia.', 'Trinta segundos. Duas faltas. Uma pessoa a menos.'],
+                 '{nome} esperou uma palavra que não veio. A cadeira ficou vazia.', 'O relógio não esperou. Uma pessoa a menos.'],
     semVaga: ['Não havia porta aberta para {nome}. Apagou-se no corredor.', 'Todas as casas cheias. {nome} se apagou na fila.'],
   },
   // 0.8 · reação logo depois do carimbo: quem fala diz a qualidade da decisão e o ganho em moedas.
   reacoes: {
-    100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Assim eu fico mal acostumado.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
-    85: { quem: 'senhor', falas: ['Boa escolha. Duas moedas.', 'Duas moedas. Faltou pouco para três.', 'Combinou bem: duas moedas.', 'Duas moedas. A barra dobrada pedia um pouco mais.'] },
-    50: { quem: 'senhor', falas: ['Coube. Caber não é o mesmo que combinar. Uma moeda.', 'Uma moeda. A barra que vale o dobro estava fraca.', 'Uma moeda só. Não havia casa melhor?', 'Passou raspando. Uma moeda.'] },
-    0: { quem: 'marechal', falas: ['Erro. Nenhuma moeda e uma falta.', 'Essa casa não lê essa alma. Falta anotada.', 'Falta. Olhe a barra que vale o dobro antes de carimbar.', 'Carimbo errado. Uma falta no livro.'] },
-    reencarnacao: { quem: 'caronte', falas: ['Portal usado. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma vida nova. Não rende moeda, mas não gasta vaga.', 'Portal aberto. Sem moeda e sem falta.'] },
+    100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Vou ter que preencher o recibo em três vias.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
+    85: { quem: 'caronte', falas: ['Duas moedas. Bom encaixe, sem papelada extra.', 'Duas moedas para a bolsa. Combinou bem.', 'Duas moedas. Para três, a casa precisava combinar mais.', 'Duas moedas. O formulário de reclamação fica na gaveta.'] },
+    50: { quem: 'senhor', falas: ['Coube. Mas caber é o mesmo que combinar?', 'Uma moeda. O que dizia a barra que vale o dobro?', 'Uma moeda só. Não havia casa melhor?', 'Passou raspando. Você leu a história até o fim?'] },
+    0: { quem: 'marechal', falas: ['Erro. Nenhuma moeda e uma falta.', 'Casa errada para esta alma. Falta anotada.', 'Falta. Olhe a barra que vale o dobro antes de carimbar.', 'Carimbo errado. Uma falta no livro.'] },
+    reencarnacao: { quem: 'caronte', falas: ['Portal usado. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma vida nova. Não rende moeda, mas não gasta vaga.', 'Portal aberto. Sem moeda, sem falta e com uma reencarnação a menos.'] },
     exterminio: { quem: 'marechal', falas: ['Tempo esgotado. Duas faltas.', 'O relógio decidiu pelo senhor. Duas faltas.', 'Trinta segundos não esperam. Duas faltas.'] },
   },
   // Uma vez por partida cada, no lugar da reação comum (nunca depois de erro). No máximo uma a cada cinco almas.
   especiais: {
     primeiraCheia: { quem: 'caronte', fala: 'Casa lotada. Tenho outras chaves. Por {preco} moedas, claro.' },
-    tresSeguidas: { quem: 'marechal', fala: 'Três seguidas com três moedas. Não se acostume.' },
-    rapida: { quem: 'senhor', fala: 'Quatro segundos. Deu tempo de ler o nome?' },
+    tresSeguidas: { quem: 'marechal', fala: 'Três carimbos perfeitos seguidos. Não se acostume.' },
+    rapida: { quem: 'senhor', fala: 'Menos de quatro segundos. Deu tempo de ler o nome?' },
     ultimoSegundo: { quem: 'marechal', fala: 'No limite. A ampulheta reparou.' },
     metade: { quem: 'caronte', fala: 'Metade do livro. O correio do além não fecha para almoço.' },
-    mesmoGrupo: { quem: 'caronte', fala: 'Outra da mesma profissão. Devem ter combinado a viagem.' },
+    mesmoGrupo: { quem: 'caronte', fala: 'Outra alma da mesma profissão. Devem ter combinado a viagem.' },
   },
   // Quando as moedas chegam ao preço de uma casa.
-  compra: ['Já tem {preco} moedas: dá para abrir outra casa. Toque em “Comprar casa”.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'Juntou {preco} moedas. Minhas chaves estão esperando.'],
+  compra: ['Uma casa nova custa {preco} moedas, e o senhor já tem. Toque em “Comprar casa”.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'O saldo já paga outra chave de {preco} moedas. Recibo por minha conta.'],
   // Caronte abre a gaveta da loja.
-  loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre {vagas} quartos. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
+  loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
+
+  // 0.9 · o Senhor comenta quando a casa combina, mas a história pesa no outro lado (proposta).
+  moral: {
+    ceu: ['{nome} tinha {traco} em 5 e foi para o céu. A casa combinou. E a história?', '{traco} em 5, e a porta do céu abriu. A conta fecha. Você fecharia?', 'O carimbo diz céu. A barra de {traco} diz outra coisa. Quem você ouviu?'],
+    inferno: ['{nome} tinha {traco} em 5 e foi para o inferno. O carimbo não pergunta. Eu pergunto.', '{traco} em 5, e mesmo assim, inferno. Foi pela história ou pela barra?', 'Inferno com {traco} em 5. A casa combinou. Você leu até o fim?'],
+  },
+  // 0.9 · para quem já terminou uma partida (proposta)
+  aberturaDeNovo: [
+    { quem: 'marechal', fala: 'De volta. O senhor não lembra, mas o livro lembra.' },
+    { quem: 'demiurgo', fala: 'Eu já estive aqui?' },
+    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança de novo. Calce o pé com este caco azul. Dessa vez, repare na cor.' },
+    { quem: 'caronte', fala: 'Carta para o senhor! As mesmas duas chaves de sempre. Pode escolher outras. Eu só entrego.' },
+  ],
+  // 0.9 · o que fica na tela de derrota: um pedaço do passado e o caco (proposta)
+  derrotaPista: 'Debaixo da mesa, o caco azul continua calçando o pé. De onde ele veio? Talvez numa próxima vez você descubra.',
+  // 0.9 · caderno dos onze segundos: uma pergunta antes da folha final. Não rende ponto (proposta).
+  caderno: {
+    pergunta: 'Antes de virar a folha: o que derrubou Bia naquela noite?',
+    opcoes: [
+      ['contramao', 'Ela vinha na contramão.'],
+      ['semaforo', 'Um semáforo apagado e um entregador com pressa.'],
+      ['entrega', 'Ela fazia entregas escondida e se distraiu.'],
+    ],
+    certa: 'semaforo',
+    acertou: 'Você juntou os onze segundos. Davi não mentiu sozinho: muita gente ajudou a contar a versão errada.',
+    errou: 'O boletim corrigido diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado.',
+  },
 
   // proposta: dita uma única vez, no primeiro extermínio da partida
   primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para o céu nem para o inferno. Não foi para lugar nenhum. Isso é o nada.' },

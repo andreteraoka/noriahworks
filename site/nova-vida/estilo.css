@@ -287,5 +287,48 @@ a.btn{color:var(--tinta)}
 .btn.chama{animation:chama 1.2s ease-in-out infinite;background:var(--dourado)}
 .caronte-loja{margin:0 0 8px}
 .previa{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;font-size:.9rem}
+/* (0.9: regra compacta movida para o fim) */
 @media (max-height:600px){.faixa .casas{min-height:50px}.faixa .casa{min-height:50px}.faixa .casa img{width:22px;height:22px}.cabeca-falante{width:32px;height:32px}}
-.faixa .casas{min-height:52px}.faixa .casa{min-height:52px;width:68px}.faixa .casa img{width:24px;height:24px}
+
+/* 0.9 · revisão dos agentes (UX, arte) */
+.faixa .casas{min-height:52px}
+.faixa .casa{min-height:52px;width:calc((100% - 15px)/4);min-width:64px}
+.faixa .casa img{width:28px;height:28px}
+.faixa .casa b{font-size:.78rem;white-space:nowrap}
+.faixa .casa .vagas{font-size:.72rem}
+.faixa .casas.transborda{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.destinos .leitura{color:var(--marfim);margin:3px 0 0;min-height:1.2em;font-size:.82rem}
+.palco{height:clamp(72px,calc(100dvh - 610px),240px)}
+.barras{gap:0 3px;line-height:1.05}
+.seg i{height:10px}
+.ficha{background:
+  linear-gradient(var(--papel) 30%,transparent) top/100% 14px no-repeat local,
+  linear-gradient(transparent,var(--papel) 70%) bottom/100% 14px no-repeat local,
+  radial-gradient(farthest-side at 50% 100%,rgba(59,38,24,.35),transparent) bottom/100% 10px no-repeat scroll,
+  var(--papel)}
+.topo .pausa-vazia{width:48px;height:48px;flex:none}
+.res-cartao.curto .res-topo .frase,.res-cartao.curto .medidor b em{display:none}
+.res-cartao.curto .conta{margin:4px 0 0}
+.res-cartao.curto .medidor{margin-bottom:2px}
+.res-cartao .btn:disabled{opacity:1;cursor:default}
+.res-cartao .linha .btn{white-space:nowrap;font-size:.98rem}
+.btn.chama{background:var(--marfim);border-color:var(--dourado-esc);color:var(--vinho)}
+.barra-auto{height:6px}
+.res-cartao.curto:not(.segurado)::after{content:'toque para seguir';position:absolute;right:12px;bottom:8px;font-size:.72rem;opacity:.6}
+.palco .carimbo-marca{top:auto;bottom:8%;font-size:1.25rem}
+.cabeca-falante{object-fit:cover;object-position:50% 22%}
+.q-marechal .falante{height:min(42dvh,340px);max-width:none}
+.q-caronte .falante{height:min(28dvh,235px)}
+.objeto-cena{top:auto;bottom:calc(min(28dvh,235px) + 110px)}
+.tela.fundo-cozinha .fundo{filter:sepia(.25) saturate(.85) brightness(.95)}
+.tela.fundo-cozinha .fundo::after{background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(59,38,24,.55))}
+@media (max-height:680px){.palco .alma-grupo .peito{display:none}}
+.alma-grupo.alzira .corpo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.balao.esconde{opacity:0}
+.final .balao{transition:opacity .4s}
+.pista{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.3}
+.pista p{margin:0}
+.ico-pista{width:40px;height:auto;flex:none}
+.opcao{text-align:left;font-size:1rem}
+@media (max-height:600px){.faixa .casas{min-height:46px}.faixa .casa{min-height:46px}.faixa .casa img{width:22px;height:22px}.cabeca-falante{width:32px;height:32px}}
+@media (max-height:700px){.historia{font-size:.94rem;line-height:1.28;margin-bottom:4px}.faixa .casas,.faixa .casa{min-height:48px}.faixa .casa img{width:24px;height:24px}.ficha h2{font-size:1.18rem}}
