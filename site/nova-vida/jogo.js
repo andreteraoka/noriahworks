@@ -1,4 +1,4 @@
-// Nova Vida · interface do jogo (versão 1.0). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.1). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
@@ -108,11 +108,14 @@ function figuraAlma(alma) {
 const som = {
   ligado: (() => { try { return localStorage.getItem(CHAVE_SOM) !== 'off'; } catch { return true; } })(),
   cache: {},
+  // 1.1: nível de cada arquivo, medido para todos soarem parecidos (ferramentas/sons.py e audio/README.md).
+  nivel: {aviso: .5, carta: .5, ceu: .65, compra: .45, fimdia: .45, gaveta: .55, inferno: .5, moeda: .55, papel: .6,
+    fornalha: .65, 'tema-mesa': .6},
   tocar(n, vol = 0.7) {
     if (!this.ligado) return;
     try {
       const a = (this.cache[n] ||= new Audio(`audio/${n}.mp3`)).cloneNode();
-      a.volume = vol; a.play().catch(() => {});
+      a.volume = Math.min(1, vol * (this.nivel[n] ?? 1)); a.play().catch(() => {});
     } catch {}
   },
   alternar() { this.ligado = !this.ligado; try { localStorage.setItem(CHAVE_SOM, this.ligado ? 'on' : 'off'); } catch {} musica.aplicar(); },
@@ -270,7 +273,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.0')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.1')));
 }
 
 function retomar() {
@@ -551,6 +554,8 @@ async function resultado(alma, r, antes, fig, palco, segundos = 15) {
     const k = {100: ['Combinou muito bem', 'alegre'], 85: ['Combinou bem', 'aliviada'], 50: ['Combinou pouco', 'neutra'], 0: ['Não combinou', 'triste']}[r.pontos];
     [titulo, texto, selo, marca, rosto] = [k[0], frase(String(r.pontos), alma, r.destino), r.pontos ? `+${r.pontos}` : '0', nomeCurto(r.destino), k[1]];
     som.tocar('carimbo');
+    // A alma sobe com harpa ou desce com brasas, conforme o lado.
+    if (r.pontos) setTimeout(() => som.tocar(r.lado === 'Céu' ? 'ceu' : 'inferno', .4 + r.pontos / 250), 320);
     if (r.pontos === 100) palco.append(img('brilho', {class: 'brilho'}));
   }
   fig.rosto(rosto);
@@ -799,7 +804,7 @@ function loja(obrigatoria, ladoPedido) {
 }
 // A compra merece uma cena: a casa aparece, a chave gira, as vagas novas contam na tela.
 function celebrar(nome, fim) {
-  som.tocar('chave', .8);
+  som.tocar('compra', .9);
   let feito = false;
   const seguir = () => { if (feito) return; feito = true; fim(); };
   tela('loja-balcao', h('div', {class: 'conteudo final celebra', onclick: seguir},
@@ -815,7 +820,7 @@ const ORDINAIS = ['primeiro', 'segundo', 'terceiro', 'quarto', 'último'];
 function abrirDia(d) {
   musica.querer('caixa');
   const fins = fimDosDias(), de = d ? fins[d - 1] + 1 : 1;
-  som.tocar('relogio', .4);
+  som.tocar('ampulheta', .6);
   tela('abertura', h('div', {class: 'conteudo final dia-titulo'},
     h('p', {class: 'dia-num'}, `Dia ${d + 1} de 5`),
     h('h1', {}, R.dias.titulos[d]),
@@ -842,7 +847,7 @@ function interludio(d) {
       h('dt', {}, 'Suas casas'), h('dd', {}, `${nCasas} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`),
       h('dd', {class: 'casinhas'}, [...ceu, ...inf].map(n => img(`mini-${slug(n)}`, {title: n, class: s.vagas[n] ? '' : 'cheia'})))),
     h('button', {class: 'btn grande', onclick: () => boletim(d)}, 'Ler o Boletim do Além ▸')));
-  som.tocar('papel', .5);
+  som.tocar('fimdia', .9);
 }
 function boletim(d) {
   const b = R.dias.boletins[d];
@@ -851,7 +856,7 @@ function boletim(d) {
       h('p', {class: 'jornal-cab'}, `BOLETIM DO ALÉM · edição ${d + 1}`),
       h('h2', {}, b.manchete), h('p', {}, b.texto)),
     h('button', {class: 'btn grande', onclick: () => (S.cartasFeitas || 0) > d ? abrirDia(d + 1) : carta(d)}, 'Seguir ▸')));
-  som.tocar('papel', .6);
+  som.tocar('boletim', 1);
 }
 // Quatro cartas por partida, sorteadas entre seis. Três grupos chegam juntos: sempre sai pelo menos um.
 function baralho() {
@@ -898,7 +903,7 @@ function carta(d) {
     h('div', {class: 'carta-verso'}, img('ampulheta'), h('b', {}, 'Carta surpresa'), h('small', {}, 'Toque para virar')), face);
   function virar() {
     if (virada) return; virada = true;
-    cartao.classList.add('virada'); som.tocar('papel', .7);
+    cartao.classList.add('virada'); som.tocar('carta', .9);
     setTimeout(() => {
       opcoes.replaceChildren(...opcoesCarta(k).map(o => h('button', {class: 'btn grande opcao-carta' + (o.sec ? ' sec' : ''), onclick: () => escolher(o)},
         h('b', {}, o.rotulo), h('small', {}, o.nota))));
