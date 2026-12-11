@@ -31,7 +31,7 @@ window.ALMAS=[
     "grupo": "Medicina",
     "tipo": "principal",
     "parte": 13,
-    "historia": "Um homem caiu na calçada. Um entregador parou a moto e me ajudou a socorrê-lo. Prometi avisar a pizzaria sobre o atraso. Esqueci. Anos depois, reconheci na TV o rapaz que segurava a mão da menina.",
+    "historia": "Um homem caiu na calçada. Um entregador parou a moto e me ajudou a socorrer o homem. Prometi avisar a pizzaria sobre o atraso. Esqueci. Anos depois, reconheci na TV o rapaz que segurava a mão da menina.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -181,7 +181,7 @@ window.ALMAS=[
     "grupo": "Política",
     "tipo": "principal",
     "parte": 8,
-    "historia": "Mostrei na TV um documento que dizia que o semáforo tinha sido consertado às seis. Antes da eleição, pedi à empresa que marcasse todos os consertos como prontos. Minha mãe morava naquela rua.",
+    "historia": "Mostrei na TV um documento que dizia que o semáforo tinha sido consertado às seis. Antes da eleição, eu tinha pedido à empresa que marcasse todos os consertos como prontos. Minha mãe morava naquela rua.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -231,7 +231,7 @@ window.ALMAS=[
     "grupo": "Música",
     "tipo": "principal",
     "parte": 11,
-    "historia": "Eu tocava na esquina. Na minha gravação, antes da freada, dá para ouvir o rapaz do semáforo gritar “Parem!”. Cobrei da mãe pela fita. Ela usou o dinheiro que guardava para comprar outra bicicleta.",
+    "historia": "Eu tocava na esquina. Na minha gravação, antes da freada, dá para ouvir o rapaz do semáforo gritar “Parem!”. Cobrei da mãe da menina pela fita. Ela usou o dinheiro que guardava para comprar outra bicicleta.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -279,7 +279,7 @@ window.ALMAS=[
     "idade": 36,
     "grupo": "Advocacia",
     "tipo": "avulsa",
-    "historia": "Cobrei da viúva até as horas que passei abraçada com ela no fórum. O processo acabou em abril. Em maio ela me ligou para saber quanto custaria almoçarmos juntas no domingo.",
+    "historia": "Cobrei da viúva até as horas em que fiquei abraçada com ela no tribunal, enquanto ela chorava. O processo acabou em abril. Em maio, ela me ligou para saber quanto custaria um almoço comigo no domingo.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -303,7 +303,7 @@ window.ALMAS=[
     "idade": 58,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Na minha marmitaria ninguém passava fome. Eu dava o que sobrava ao fim do dia. Uma vez minha filha me perguntou por que eu mandava os empregados rasparem a panela antes de abrir a porta dos fundos.",
+    "historia": "Na minha marmitaria ninguém passava fome. No fim do dia, eu dava o que sobrava. Um dia minha filha perguntou por que, antes de abrir a porta dos fundos, eu mandava os empregados rasparem a panela.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -351,7 +351,7 @@ window.ALMAS=[
     "idade": 46,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Meu pai chamava o vizinho de filho para me provocar. Quando o rapaz precisou desbloquear a conta, exigi que meu pai fosse ao banco. Ele podia ter assinado em casa. Eu queria ouvi-lo dizer “por favor”.",
+    "historia": "Meu pai chamava o vizinho de filho para me provocar. Quando o rapaz precisou desbloquear a conta, exigi que meu pai fosse ao banco. Ele podia ter assinado em casa. Eu queria ouvir meu pai dizer “por favor”.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -447,7 +447,7 @@ window.ALMAS=[
     "idade": 43,
     "grupo": "Música",
     "tipo": "avulsa",
-    "historia": "Gravei a voz de uma vizinha para um disco. Ela pediu que eu apagasse. Tirei o solo, deixei o coro. Depois que ela morreu, o filho me agradeceu pela única gravação da voz da mãe.",
+    "historia": "Gravei a voz de uma vizinha para um disco. Ela pediu que eu apagasse. Apaguei o solo dela, mas deixei a voz no coro. Depois que ela morreu, o filho me agradeceu pela única gravação da voz da mãe.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -496,7 +496,7 @@ window.ALMAS=[
     "idade": 39,
     "grupo": "Advocacia",
     "tipo": "avulsa",
-    "historia": "Minha cliente queria pagar uma dívida antiga. Encontrei uma lei que a livrava da dívida. Ganhei o caso. Na saída, ela pediu desculpas ao homem a quem devia dinheiro por tudo que eu tinha dito sobre ele.",
+    "historia": "Minha cliente queria pagar uma dívida antiga. Encontrei uma lei que a livrava da dívida. Ganhei o caso. Na saída, ela pediu desculpas ao homem por tudo o que eu tinha dito sobre ele.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -520,7 +520,7 @@ window.ALMAS=[
     "idade": 64,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Meu tio me ensinou a fazer sapatos em troca de trabalho. Eu pagava aos aprendizes só até quinta. Chamava a sexta de aula. Só entendi o preço dessa aula quando minha filha virou aprendiz.",
+    "historia": "Meu tio me ensinou a fazer sapatos em troca de trabalho. Eu pagava meus aprendizes só de segunda a quinta. Dizia que a sexta era dia de aula. Só entendi o preço dessa aula quando minha filha virou aprendiz.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -592,7 +592,7 @@ window.ALMAS=[
     "idade": 68,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Marquei presença para meninos que faltavam para treinar e tentar uma bolsa. Marquei falta para a menina que cuidava da irmã. Anos depois, paguei a inscrição dela no curso de professora. Ela devolveu o dinheiro.",
+    "historia": "Marquei presença para meninos que faltavam à aula para treinar e tentar uma bolsa de atleta. Marquei falta para a menina que faltava para cuidar da irmã. Anos depois, paguei o curso de professora dela. Ela devolveu o dinheiro.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -616,7 +616,7 @@ window.ALMAS=[
     "idade": 60,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Abri o estádio municipal aos domingos. Uma vez deixei do lado de fora o homem que me chamou de ladrão na feira. Pelas frestas do portão ele viu o filho marcar o primeiro gol.",
+    "historia": "Abri o estádio municipal aos domingos. Uma vez, deixei do lado de fora o homem que me chamou de ladrão na feira. Pelas frestas do portão, ele viu o filho marcar o primeiro gol.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -640,7 +640,7 @@ window.ALMAS=[
     "idade": 51,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
-    "historia": "Lavei o uniforme de um time por doze anos. Antes de uma final escondi a camisa do titular. Meu filho, o reserva, achou a camisa e a devolveu. Passei o jogo torcendo para que o titular se cansasse.",
+    "historia": "Lavei o uniforme de um time por doze anos. Antes de uma final, escondi a camisa do titular. Meu filho, o reserva, achou a camisa e a devolveu. Passei o jogo torcendo para que o titular se cansasse.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -688,7 +688,7 @@ window.ALMAS=[
     "idade": 45,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Na enchente, dei prioridade no caminhão a quem tivesse criança no colo. Uma senhora pegou um bebê emprestado. Percebi. Mandei que subisse e fiquei de costas enquanto ela devolvia o menino pela janela.",
+    "historia": "Na enchente, dei prioridade no caminhão a quem tivesse criança no colo. Uma senhora pegou um bebê emprestado para subir. Percebi. Mesmo assim, deixei que subisse e fiquei de costas enquanto ela devolvia o menino pela janela.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -736,7 +736,7 @@ window.ALMAS=[
     "idade": 59,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Na enchente transformei minha padaria em abrigo. Tranquei a porta quando meu ex-marido chegou. Passei pão pela janela. Duas mulheres que ele já tinha machucado dormiam perto do forno.",
+    "historia": "Na enchente, transformei minha padaria em abrigo. Quando meu ex-marido chegou, tranquei a porta e passei pão pela janela. Lá dentro, duas mulheres que ele já tinha machucado dormiam perto do forno.",
     "atributos": {
       "Humildade": 4,
       "Generosidade": 5,
@@ -760,7 +760,7 @@ window.ALMAS=[
     "idade": 27,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
-    "historia": "Fiz um mapa dos bairros sem água. Assim que enchi a caixa da minha mãe, marquei o bairro inteiro como atendido. O caminhão parou de vir. Carreguei baldes para os vizinhos até meu ombro ceder.",
+    "historia": "Fiz um mapa dos bairros sem água. Assim que enchi a caixa da minha mãe, marquei o bairro inteiro como atendido. O caminhão parou de vir. Carreguei baldes para os vizinhos até machucar o ombro.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -784,7 +784,7 @@ window.ALMAS=[
     "idade": 44,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Emprestei dinheiro a comerciantes que perderam tudo na enchente. Para salvar os empregos no banco, vendi um seguro junto. Só avisei uma cliente que o seguro não cobria enchentes. Minha irmã.",
+    "historia": "Emprestei dinheiro a comerciantes que perderam tudo na enchente. Para salvar os empregos no banco, vendi um seguro junto. Só avisei uma cliente que o seguro não cobria enchentes: minha irmã.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -808,7 +808,7 @@ window.ALMAS=[
     "idade": 70,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Gritei com um menino que respondia por dois na chamada do abrigo. Ele achava que iam jogar fora a mala do irmão desaparecido. Guardei a mala na minha sala por três anos, até o irmão voltar.",
+    "historia": "Gritei com um menino que respondia “presente” duas vezes na chamada do abrigo. Ele achava que iam jogar fora a mala do irmão desaparecido. Guardei a mala na minha sala por três anos, até o irmão voltar.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -904,7 +904,7 @@ window.ALMAS=[
     "idade": 38,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Desobedeci à ordem de voltar ao quartel para buscar sete pessoas isoladas pela chuva. Deixei o motorista levar a culpa pelo atraso. Quando soube que ele podia perder a aposentadoria, mostrei o registro da viagem.",
+    "historia": "Desobedeci à ordem de voltar ao quartel e fui buscar sete pessoas isoladas pela chuva. Deixei o motorista levar a culpa pelo atraso. Quando soube que ele podia perder a aposentadoria, mostrei o registro da viagem.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -928,7 +928,7 @@ window.ALMAS=[
     "idade": 25,
     "grupo": "Futebol profissional",
     "tipo": "avulsa",
-    "historia": "Vendi a camisa da estreia para comprar cobertores. Pedi que filmassem a entrega. Uma menina cobriu o rosto. Cortei a menina do vídeo e dos agradecimentos. Era dela a ideia do leilão.",
+    "historia": "Vendi a camisa da minha estreia para comprar cobertores. Pedi que filmassem a entrega. Uma menina cobriu o rosto. Cortei a menina do vídeo e dos agradecimentos. Era dela a ideia do leilão.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -977,7 +977,7 @@ window.ALMAS=[
     "idade": 34,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
-    "historia": "Apaguei os nomes repetidos no arquivo da cidade. Minha mãe sumiu da minha certidão de nascimento. Para consertar o erro, publiquei os nomes antigos de todos. Algumas pessoas tinham passado a vida tentando escondê-los.",
+    "historia": "Apaguei nomes repetidos no arquivo da cidade. Sem querer, apaguei minha mãe da minha certidão. Para consertar, publiquei os nomes antigos de todos. Algumas pessoas tinham passado a vida tentando esconder aqueles nomes.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -1025,7 +1025,7 @@ window.ALMAS=[
     "idade": 58,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Deixei uma aluna escolher o sobrenome que eu usaria na chamada. Expulsei da reunião a senhora que veio reclamar. Ela deixou metade de uma foto. Dois anos depois, encontrei a outra metade no caderno da menina.",
+    "historia": "Deixei uma aluna escolher o sobrenome que eu usaria na chamada. Uma senhora veio reclamar, e eu a expulsei da reunião. Ela deixou metade de uma foto. Dois anos depois, achei a outra metade no caderno da menina.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -1049,7 +1049,7 @@ window.ALMAS=[
     "idade": 73,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Paguei a documentação de cem famílias. Exigi uma foto na escadaria. Uma mulher correu quando viu a câmera. Recolhi os cartazes na rua dela. Na cidade vizinha deixei a campanha seguir.",
+    "historia": "Paguei os documentos de cem famílias. Em troca, exigi uma foto de todas na escadaria. Uma mulher fugiu quando viu a câmera. Tirei os cartazes da rua dela. Na cidade vizinha, deixei a campanha seguir.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 4,
@@ -1073,7 +1073,7 @@ window.ALMAS=[
     "idade": 64,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
-    "historia": "Criei uma menina desde os seis meses. A mãe mandava um cartão por ano. Entreguei os dezoito juntos. Em cada envelope eu também tinha guardado um desenho que minha filha fizera para a mãe.",
+    "historia": "Criei uma menina desde os seis meses. A mãe dela mandava um cartão por ano. Entreguei os dezoito juntos. Em cada envelope, eu também tinha guardado um desenho que a menina tinha feito para a mãe.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1097,7 +1097,7 @@ window.ALMAS=[
     "idade": 47,
     "grupo": "Música",
     "tipo": "avulsa",
-    "historia": "Eu dizia nas entrevistas que não tinha filhos. Minha filha tinha pedido que eu nunca dissesse o nome dela no rádio. O pedido veio doze anos depois da primeira vez que neguei que ela existia.",
+    "historia": "Nas entrevistas, eu dizia que não tinha filhos. Um dia, minha filha me pediu para nunca dizer o nome dela no rádio. Esse pedido veio doze anos depois da primeira vez que neguei que ela existia.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1121,7 +1121,7 @@ window.ALMAS=[
     "idade": 71,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Assinei que todas as caixas do arquivo haviam chegado ao quartel. Uma ficou debaixo da minha cama por vinte anos. Mandaram queimar as fichas antigas. Eram a única prova do serviço de trinta homens.",
+    "historia": "Assinei que todas as caixas do arquivo tinham chegado ao quartel. Uma ficou debaixo da minha cama por vinte anos. Mandaram queimar as fichas antigas. As da minha caixa eram a única prova do serviço de trinta homens.",
     "atributos": {
       "Humildade": 4,
       "Generosidade": 3,
@@ -1145,7 +1145,7 @@ window.ALMAS=[
     "idade": 28,
     "grupo": "Futebol profissional",
     "tipo": "avulsa",
-    "historia": "Comprei duas entradas para minha estreia, uma para cada mulher que me criou. Brigaram pelo lugar na foto. Mandei retirar as duas. Entrei em campo com os sobrenomes delas nas costas.",
+    "historia": "Comprei duas entradas para minha estreia, uma para cada mulher que me criou. Elas brigaram pelo lugar na foto. Mandei as duas embora. Entrei em campo com os sobrenomes delas nas costas.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 5,
@@ -1194,7 +1194,7 @@ window.ALMAS=[
     "grupo": "Herdeiros de empresas",
     "tipo": "principal",
     "parte": 10,
-    "historia": "Herdei a empresa que consertava os semáforos. Mandei um estagiário à avenida com uma peça usada. Ele avisou que não servia. Pedi que esperasse ali. Paguei a faculdade dele por quatro anos para comprar seu silêncio.",
+    "historia": "Herdei a empresa que consertava os semáforos. Mandei um estagiário à avenida com uma peça usada. Ele avisou que não servia. Pedi que esperasse ali. Paguei a faculdade dele por quatro anos para ele ficar calado.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -1242,7 +1242,7 @@ window.ALMAS=[
     "idade": 65,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Emprestei o dinheiro da excursão sem perguntar aos pais. Perdi tudo. Vendi meu carro e levei a turma ao mar. No ônibus, deixei as crianças cantarem para agradecer o meu “presente”.",
+    "historia": "Emprestei a um amigo o dinheiro da excursão da turma, sem perguntar aos pais. Perdi tudo. Vendi meu carro e levei a turma ao mar. No ônibus, deixei as crianças cantarem para agradecer o meu “presente”.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 5,
@@ -1290,7 +1290,7 @@ window.ALMAS=[
     "idade": 49,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
-    "historia": "Chamei minha irmã de ladra na fila do banco. Vendi a televisão para cobrir o que faltava. Ao descongelar a geladeira, achei o envelope. Pedi desculpa em casa. Minha irmã perguntou se eu tinha trazido a fila.",
+    "historia": "Acusei minha irmã de roubar, na frente da fila do banco. Vendi a televisão para cobrir o que faltava. Ao descongelar a geladeira, achei o envelope. Pedi desculpa só em casa. Minha irmã perguntou: “Cadê a fila?”",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -1314,7 +1314,7 @@ window.ALMAS=[
     "idade": 40,
     "grupo": "Música",
     "tipo": "avulsa",
-    "historia": "Toquei num casamento em troca do jantar. Levei uma panela para alimentar a banda toda. A cozinheira pagou pelos pratos que faltaram. Devolvi a panela brilhando e fiz de conta que não sabia da cobrança.",
+    "historia": "Toquei num casamento em troca do jantar. Levei uma panela para pegar comida para a banda toda. A cozinheira pagou do próprio bolso os pratos que faltaram. Devolvi a panela brilhando e fingi que não sabia.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -1386,7 +1386,7 @@ window.ALMAS=[
     "idade": 54,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
-    "historia": "Dei nota baixa à aluna que desmentiu meu livro. Depois deixei que apresentasse sozinha a descoberta num congresso. Na edição seguinte usei os gráficos dela. Meu nome ficou na capa, o dela nos agradecimentos.",
+    "historia": "Dei nota baixa à aluna que mostrou um erro no meu livro. Depois, deixei que apresentasse sozinha a descoberta num congresso. Na edição seguinte, usei os gráficos dela. Meu nome ficou na capa; o dela, nos agradecimentos.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -1434,7 +1434,7 @@ window.ALMAS=[
     "idade": 35,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
-    "historia": "Eu levava uma cobrança à fábrica. Menti que estava fechada para dar mais uma tarde às costureiras. Fui jogar sinuca. O dono fugiu pelos fundos. Achei a lista dos salários no lixo e entreguei ao sindicato.",
+    "historia": "Eu devia entregar uma cobrança à fábrica. Menti que estava fechada, para dar mais uma tarde às costureiras, e fui jogar sinuca. O dono fugiu pelos fundos. Achei a lista dos salários no lixo e entreguei ao sindicato.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1458,7 +1458,7 @@ window.ALMAS=[
     "idade": 74,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Nunca reprovei uma criança. Eu dizia que repetir era perder os amigos. Já aposentada, passei a escrever cartas para dois antigos alunos. Eles ainda não conseguiam ler as respostas.",
+    "historia": "Nunca reprovei uma criança. Eu dizia que repetir de ano era perder os amigos. Já aposentada, passei a escrever cartas para dois antigos alunos. Eles ainda não conseguiam ler minhas respostas.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -1482,7 +1482,7 @@ window.ALMAS=[
     "idade": 59,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Trouxe uma escola para o morro. Mudei a entrada para a rua da minha papelaria. Doei os cadernos no primeiro ano. As crianças ganharam duas ladeiras extras pelo resto do curso.",
+    "historia": "Trouxe uma escola para o morro. Mudei a entrada para a rua da minha papelaria. Doei os cadernos no primeiro ano. Pelo resto do curso, as crianças subiram duas ladeiras a mais todos os dias.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -1554,7 +1554,7 @@ window.ALMAS=[
     "idade": 60,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Montei carteiras escolares no serviço militar. Calcei uma perna curta com um caderno e fui embora. Quando voltei, o aluno pediu que mantivesse a inclinação. Instalei uma dobradiça para ele escolher.",
+    "historia": "Montei carteiras escolares no serviço militar. Numa delas, calcei uma perna curta com um caderno e fui embora. Quando voltei, o aluno pediu que eu deixasse a carteira torta. Instalei uma dobradiça para ele escolher.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1578,7 +1578,7 @@ window.ALMAS=[
     "idade": 29,
     "grupo": "Futebol profissional",
     "tipo": "avulsa",
-    "historia": "Não apertei a mão do garoto que quebrou meu recorde. Ele vinha com uma caneta. Aos vinte e nove anos eu ainda assinava com o polegar. Aprendi a escrever o nome dele antes do meu.",
+    "historia": "Não apertei a mão do garoto que quebrou meu recorde. Ele me estendia uma caneta, pedindo um autógrafo. Aos vinte e nove anos, eu ainda assinava com o polegar. Aprendi a escrever o nome dele antes do meu.",
     "atributos": {
       "Humildade": 4,
       "Generosidade": 3,
@@ -1650,7 +1650,7 @@ window.ALMAS=[
     "idade": 33,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
-    "historia": "Levei lições de moto a um aprendiz. Quando o patrão rasgou o desenho dele, atirei a encomenda no homem. Perdi a rota. Era a primeira vez que alguém tinha desenhado minha moto.",
+    "historia": "Eu levava de moto as lições de um aprendiz de desenho. Quando o patrão rasgou o desenho dele, joguei a encomenda no homem. Perdi a rota. Era a primeira vez que alguém tinha desenhado minha moto.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1674,7 +1674,7 @@ window.ALMAS=[
     "idade": 47,
     "grupo": "Medicina",
     "tipo": "avulsa",
-    "historia": "Assinei atestados para crianças exaustas pelo trabalho na feira. Demorei um ano para perguntar quem as buscava depois da escola. Eu comprava frutas daquele homem todo sábado. Era meu cunhado.",
+    "historia": "Assinei atestados para crianças cansadas de tanto trabalhar na feira. Demorei um ano para perguntar quem as buscava depois da escola. Eu comprava frutas daquele homem todo sábado. Era meu cunhado.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -1753,7 +1753,7 @@ window.ALMAS=[
       "Castidade": 4,
       "Bondade": 3,
       "Temperança": 3,
-      "Paciência": 5,
+      "Paciência": 3,
       "Diligência": 5,
       "Soberba": 2,
       "Avareza": 2,
@@ -1924,7 +1924,7 @@ window.ALMAS=[
       "Paciência": 4,
       "Diligência": 5,
       "Soberba": 2,
-      "Avareza": 4,
+      "Avareza": 3,
       "Luxúria": 1,
       "Inveja": 1,
       "Gula": 2,
@@ -1986,7 +1986,7 @@ window.ALMAS=[
     "idade": 52,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Aos domingos eu guardava dois lugares na frente para meus pais surdos lerem os lábios do pastor. Quando eles morreram continuei impedindo qualquer pessoa de sentar ali. Dizia que estavam chegando.",
+    "historia": "Aos domingos, eu guardava dois lugares na frente para meus pais surdos lerem os lábios do pastor. Quando eles morreram, continuei impedindo qualquer pessoa de sentar ali. Dizia que eles estavam chegando.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -2034,7 +2034,7 @@ window.ALMAS=[
     "idade": 68,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
-    "historia": "Traduzi as regras de uma hospedaria. Troquei “hóspedes” por “sócios”. Quando os viajantes ficaram de fora do refeitório, imprimi a regra certa e pus uma cópia em cada prato.",
+    "historia": "Traduzi as regras de uma hospedaria. Por engano, troquei “hóspedes” por “sócios”. Quando os viajantes ficaram fora do refeitório, imprimi a regra certa e pus uma cópia em cada prato.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -2058,7 +2058,7 @@ window.ALMAS=[
     "idade": 45,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Herdei oito mercados. Dava à igreja um décimo do que ganhava. Descontava do salário dos funcionários a comida que passava da validade. Recebi uma homenagem pela doação de Natal. Ela equivalia a uma semana desses descontos.",
+    "historia": "Herdei oito mercados. Dava à igreja um décimo do que ganhava. Descontava do salário dos funcionários a comida que passava da validade. Ganhei uma homenagem pela doação de Natal. Ela valia uma semana desses descontos.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 1,
@@ -2154,7 +2154,7 @@ window.ALMAS=[
     "idade": 72,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Instalei duas fechaduras pelo custo de uma. Cobrei as duas dizendo que a diferença pagaria o serviço para uma viúva. Da viúva cobrei em três prestações. Na última dei uma chave de brinde.",
+    "historia": "Instalei duas fechaduras pelo preço de uma. Cobrei as duas e disse que a diferença pagaria o serviço de uma viúva. Mesmo assim, cobrei da viúva em três prestações. Na última, dei uma chave de brinde.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 1,
@@ -2178,7 +2178,7 @@ window.ALMAS=[
     "idade": 59,
     "grupo": "Música",
     "tipo": "avulsa",
-    "historia": "Gravei recados para minha mulher ouvir depois que eu morresse. Vendi os intervalos antes de contar a ela. Num deles pedi desculpa por ter faltado ao nosso aniversário. Em seguida vinha o anúncio de uma floricultura.",
+    "historia": "Gravei recados para minha mulher ouvir depois que eu morresse. Sem contar a ela, vendi os intervalos para anúncios. Num recado, pedi desculpa por ter faltado ao nosso aniversário. Logo depois vinha o anúncio de uma floricultura.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -2202,7 +2202,7 @@ window.ALMAS=[
     "idade": 65,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Quebrei o rádio de um recruta que ria durante a homenagem aos mortos. Era a voz do avô contando uma piada antiga. Dei a ele meu rádio no dia da baixa. A fita ficou presa no outro.",
+    "historia": "Quebrei o rádio de um recruta que ria durante a homenagem aos mortos. Era a voz do avô dele contando uma piada antiga. Dei a ele meu rádio no dia da baixa. A fita ficou presa no rádio quebrado.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -2274,7 +2274,7 @@ window.ALMAS=[
     "idade": 41,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Herdei um jornal falido. Mantive oito empregos publicando cartas de leitores que eu mesma inventava. Um homem apareceu procurando a viúva que escrevia às sextas. Queria pedi-la em casamento.",
+    "historia": "Herdei um jornal falido. Mantive oito empregos publicando cartas de leitores que eu mesma inventava. Um homem apareceu procurando a viúva que escrevia às sextas. Ele queria se casar com ela.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -2298,7 +2298,7 @@ window.ALMAS=[
     "idade": 28,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
-    "historia": "Deixei um pacote de cartas na chuva. Copiei à mão o que ainda dava para ler. Um senhor do asilo respondeu por três anos. Continuei escrevendo sem contar que o filho dele tinha parado.",
+    "historia": "Deixei um pacote de cartas na chuva. Copiei à mão o que ainda dava para ler. Um senhor do asilo respondeu por três anos. O filho dele tinha parado de escrever. Eu continuei, sem contar a ninguém.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -2394,7 +2394,7 @@ window.ALMAS=[
     "idade": 37,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
-    "historia": "Apaguei de uma gravação de família uma mulher respondendo da cozinha. Era a única voz que o cliente queria salvar. Passei meses buscando cópias. Devolvi o dinheiro e dois segundos de um “já vou”.",
+    "historia": "Num áudio de família, apaguei sem querer uma mulher que respondia da cozinha. Era a única voz que o cliente queria salvar. Passei meses procurando cópias. Devolvi o dinheiro e dois segundos de um “já vou”.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -2490,7 +2490,7 @@ window.ALMAS=[
     "idade": 50,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Herdei uma construtora que devia dinheiro havia vinte e três anos. Devolvi o valor exato que cada família tinha pago, sem atualizar os preços. Com o dinheiro de uma casa, um homem comprou duas cadeiras.",
+    "historia": "Herdei uma construtora que devia casas a muitas famílias havia vinte e três anos. Devolvi o valor exato que cada uma tinha pago, sem corrigir os preços. Com o dinheiro de uma casa, um homem comprou duas cadeiras.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 1,
@@ -2538,7 +2538,7 @@ window.ALMAS=[
     "idade": 54,
     "grupo": "Medicina",
     "tipo": "avulsa",
-    "historia": "Escrevi que ninguém se feriu no desabamento. Uma mulher parou de falar naquele dia. No formulário só havia espaço para o número de pontos. Eu tinha uma caneta e todo o verso em branco.",
+    "historia": "Escrevi no relatório que ninguém se feriu no desabamento. Uma mulher parou de falar naquele dia. O formulário só tinha espaço para contar pontos de sutura. Eu tinha uma caneta e todo o verso em branco.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -2610,7 +2610,7 @@ window.ALMAS=[
     "idade": 33,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
-    "historia": "Passei para o computador os papéis de uma adoção. Mudei a ordem das páginas e perdi o emprego. Pus na frente uma carta esquecida entre recibos. O menino pedia que levassem a irmã também.",
+    "historia": "Passei para o computador os papéis de uma adoção. Mudei a ordem das páginas e perdi o emprego por isso. Pus na frente uma carta esquecida entre recibos. Nela, o menino pedia que levassem a irmã também.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -2634,7 +2634,7 @@ window.ALMAS=[
     "idade": 56,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Deixei dois pedidos de empréstimo para segunda. As clientes recebiam em comida e não tinham como provar quanto ganhavam. O dinheiro acabou na sexta. Depois aceitei os cadernos de fiado como prova. As duas nunca voltaram.",
+    "historia": "Deixei dois pedidos de empréstimo para segunda. As clientes recebiam o salário em comida e não tinham como provar quanto ganhavam. O dinheiro acabou na sexta. Depois aceitei os cadernos de fiado como prova. As duas nunca voltaram.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -2731,7 +2731,7 @@ window.ALMAS=[
     "idade": 51,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
-    "historia": "Todos os dias levava de moto uma carta de amor ao mesmo endereço. Apaixonei-me pela destinatária. Atrasei um pedido de casamento por uma semana. Ela já tinha comprado o vestido.",
+    "historia": "Todo dia eu levava de moto uma carta de amor ao mesmo endereço. Me apaixonei pela moça que recebia as cartas. Atrasei de propósito, por uma semana, a carta com o pedido de casamento. Ela já tinha comprado o vestido.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -2779,7 +2779,7 @@ window.ALMAS=[
     "idade": 38,
     "grupo": "Advocacia",
     "tipo": "avulsa",
-    "historia": "Fechei a avenida para uma corrida que arrecadava dinheiro para a clínica. Recusei deixar uma faixa livre para a van dos pacientes. Carreguei dois deles até a consulta. Um perguntou se também precisava usar número.",
+    "historia": "Fechei a avenida para uma corrida que arrecadava dinheiro para a clínica. Não quis deixar uma faixa livre para a van dos pacientes. Carreguei dois deles até a consulta. Um perguntou se também precisava usar número.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -2827,7 +2827,7 @@ window.ALMAS=[
     "idade": 27,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
-    "historia": "Fiz um cadastro por voz sem testar com quem gaguejava. O primeiro rapaz repetiu o nome vinte vezes. Contratei-o para testar a correção. Usei a gravação do erro numa palestra sem pedir licença.",
+    "historia": "Fiz um cadastro por voz sem testar com quem gaguejava. O primeiro rapaz repetiu o nome vinte vezes. Contratei o rapaz para testar a correção. Depois usei a gravação do erro numa palestra, sem pedir licença.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -2875,7 +2875,7 @@ window.ALMAS=[
     "idade": 71,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Dei meio ponto a quem visitasse comigo um lar de idosos. Um aluno foi com febre. Anulei a nota e aceitei cartas. O garoto continuou escrevendo toda semana mesmo depois de mudar de escola.",
+    "historia": "Dei meio ponto a quem visitasse comigo um lar de idosos. Um aluno foi com febre. Cancelei o ponto e passei a aceitar cartas para os idosos. O garoto continuou escrevendo toda semana, mesmo depois de mudar de escola.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -2899,7 +2899,7 @@ window.ALMAS=[
     "idade": 55,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
-    "historia": "Dei dez a uma redação em branco. Fiz um discurso sobre coragem. A candidata explicou que entregara a folha errada. Pedi segredo. Chamei outros professores para corrigir as provas comigo. Dessa vez li todas as páginas.",
+    "historia": "Dei dez a uma redação em branco. Fiz um discurso sobre coragem. A candidata explicou que tinha entregado a folha errada. Pedi segredo. Chamei outros professores para corrigir as provas comigo. Dessa vez, li todas as páginas.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -2923,7 +2923,7 @@ window.ALMAS=[
     "idade": 39,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Paguei uma bolsa de estudos se tirassem o nome do meu irmão da biblioteca. Queria o da nossa mãe. Ela encadernava livros à noite e na inauguração tinha recebido um crachá de visitante.",
+    "historia": "Paguei uma bolsa de estudos em troca de tirarem o nome do meu irmão da biblioteca. Eu queria lá o nome da nossa mãe. Ela encadernava os livros à noite. Na inauguração, recebeu um crachá de visitante.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 5,
@@ -2947,7 +2947,7 @@ window.ALMAS=[
     "idade": 32,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
-    "historia": "Voltei na tempestade para buscar a redação que uma candidata esqueceu na gráfica. Cobrei a corrida dela e da faculdade. A menina pagou com o dinheiro da condução. Dei carona até a prova.",
+    "historia": "Voltei na tempestade para buscar a redação que uma candidata esqueceu na gráfica. Cobrei a corrida duas vezes: dela e da faculdade. A menina pagou com o dinheiro da condução. Dei carona até a prova.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -2971,7 +2971,7 @@ window.ALMAS=[
     "idade": 53,
     "grupo": "Medicina",
     "tipo": "avulsa",
-    "historia": "Para a fila andar, assinei quatro pedidos iguais de tempo extra na prova. Uma das candidatas precisava mesmo era de letras maiores. Perdi um dia de trabalho para ler a segunda prova inteira com ela.",
+    "historia": "Para a fila andar, assinei quatro pedidos iguais de tempo extra na prova. Uma das candidatas não precisava de tempo: precisava de letras maiores. Perdi um dia de trabalho lendo a prova inteira em voz alta para ela.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -3019,7 +3019,7 @@ window.ALMAS=[
     "idade": 67,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Imprimia currículos de graça. Guardei o telefone de uma candidata e insisti em convidá-la para sair. Apaguei o contato na frente dela. Depois pedi ao balconista que me avisasse quando voltasse.",
+    "historia": "Eu imprimia currículos de graça. Guardei o telefone de uma candidata e insisti em convidá-la para sair. Apaguei o contato na frente dela. Depois, pedi ao balconista que me avisasse quando ela voltasse.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 3,
@@ -3139,7 +3139,7 @@ window.ALMAS=[
     "idade": 63,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Doei a torre da estação à cidade. Guardei a escada para cobrar pelas visitas. Quando o relógio parou, ninguém encontrou a chave. A placa com meu telefone ficava do lado de dentro.",
+    "historia": "Doei à cidade a torre do relógio da estação. Fiquei com a chave da escada para cobrar pelas visitas. Quando o relógio parou, ninguém conseguiu entrar. A placa com meu telefone ficava do lado de dentro.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -3307,7 +3307,7 @@ window.ALMAS=[
     "idade": 68,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
-    "historia": "Rasguei o desenho de uma menina que pôs uma caveira de uniforme na janela da escola. Outras quatro desenharam a mesma fivela. Colei os pedaços e passei a acompanhar a menina até em casa.",
+    "historia": "Rasguei o desenho de uma menina que pôs uma caveira de uniforme na janela da escola. Outras quatro meninas desenharam a mesma fivela de cinto. Colei os pedaços e passei a levar a menina até em casa.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -3331,7 +3331,7 @@ window.ALMAS=[
     "idade": 55,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Pedi um minuto de silêncio pelos operários mortos. Na metade comecei meu discurso. A família tinha pedido uma cerimônia curta para atravessar a praça sem ser vista. Anunciei a chegada de cada um.",
+    "historia": "Pedi um minuto de silêncio pelos operários mortos. No meio do minuto, comecei meu discurso. A família tinha pedido uma cerimônia curta para atravessar a praça sem ser vista. Anunciei a chegada de cada parente.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 3,
@@ -3355,7 +3355,7 @@ window.ALMAS=[
     "idade": 80,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
-    "historia": "Desliguei no meio da última frase do meu afilhado. Ele só tinha dito “se der tempo”. A cada vez que me perguntavam, acrescentei uma palavra. No fim parecia até que ele tinha me perdoado.",
+    "historia": "Desliguei no meio da última frase do meu afilhado. Ele só tinha dito “se der tempo”. Cada vez que alguém me perguntava, eu acrescentava uma palavra. No fim, parecia até que ele tinha me perdoado.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,

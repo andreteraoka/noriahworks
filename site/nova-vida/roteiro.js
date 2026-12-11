@@ -1,4 +1,4 @@
-// Nova Vida · textos de cena da versão 0.6 (revisão editorial de 11/12/2026).
+// Nova Vida · textos de cena da versão 0.8 (revisões editoriais de 11/12/2026).
 // Fonte: docs/narrativa.md e docs/almas/campanha.md. Frases marcadas com "proposta"
 // foram escritas para a v1 e devem ser revistas pelo autor.
 window.ROTEIRO = {
@@ -112,6 +112,29 @@ window.ROTEIRO = {
                  '{nome} esperou uma palavra que não veio. A cadeira ficou vazia.', 'Trinta segundos. Duas faltas. Uma pessoa a menos.'],
     semVaga: ['Não havia porta aberta para {nome}. Apagou-se no corredor.', 'Todas as casas cheias. {nome} se apagou na fila.'],
   },
+  // 0.8 · reação logo depois do carimbo: quem fala diz a qualidade da decisão e o ganho em moedas.
+  reacoes: {
+    100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Assim eu fico mal acostumado.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
+    85: { quem: 'senhor', falas: ['Boa escolha. Duas moedas.', 'Duas moedas. Faltou pouco para três.', 'Combinou bem: duas moedas.', 'Duas moedas. A barra dobrada pedia um pouco mais.'] },
+    50: { quem: 'senhor', falas: ['Coube. Caber não é o mesmo que combinar. Uma moeda.', 'Uma moeda. A barra que vale o dobro estava fraca.', 'Uma moeda só. Não havia casa melhor?', 'Passou raspando. Uma moeda.'] },
+    0: { quem: 'marechal', falas: ['Erro. Nenhuma moeda e uma falta.', 'Essa casa não lê essa alma. Falta anotada.', 'Falta. Olhe a barra que vale o dobro antes de carimbar.', 'Carimbo errado. Uma falta no livro.'] },
+    reencarnacao: { quem: 'caronte', falas: ['Portal usado. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma vida nova. Não rende moeda, mas não gasta vaga.', 'Portal aberto. Sem moeda e sem falta.'] },
+    exterminio: { quem: 'marechal', falas: ['Tempo esgotado. Duas faltas.', 'O relógio decidiu pelo senhor. Duas faltas.', 'Trinta segundos não esperam. Duas faltas.'] },
+  },
+  // Uma vez por partida cada, no lugar da reação comum (nunca depois de erro). No máximo uma a cada cinco almas.
+  especiais: {
+    primeiraCheia: { quem: 'caronte', fala: 'Casa lotada. Tenho outras chaves. Por {preco} moedas, claro.' },
+    tresSeguidas: { quem: 'marechal', fala: 'Três seguidas com três moedas. Não se acostume.' },
+    rapida: { quem: 'senhor', fala: 'Quatro segundos. Deu tempo de ler o nome?' },
+    ultimoSegundo: { quem: 'marechal', fala: 'No limite. A ampulheta reparou.' },
+    metade: { quem: 'caronte', fala: 'Metade do livro. O correio do além não fecha para almoço.' },
+    mesmoGrupo: { quem: 'caronte', fala: 'Outra da mesma profissão. Devem ter combinado a viagem.' },
+  },
+  // Quando as moedas chegam ao preço de uma casa.
+  compra: ['Já tem {preco} moedas: dá para abrir outra casa. Toque em “Comprar casa”.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'Juntou {preco} moedas. Minhas chaves estão esperando.'],
+  // Caronte abre a gaveta da loja.
+  loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre {vagas} quartos. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
+
   // proposta: dita uma única vez, no primeiro extermínio da partida
   primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para o céu nem para o inferno. Não foi para lugar nenhum. Isso é o nada.' },
   // Frase de traço sob as barras (revisão editorial 0.7): só para a barra principal da casa que mais combina, quando vale 5.
