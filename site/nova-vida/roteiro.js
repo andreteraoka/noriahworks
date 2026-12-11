@@ -4,12 +4,53 @@
 window.ROTEIRO = {
   aviso: 'Esta história fala de morte, perda e escolhas difíceis. Você pode fazer uma pausa entre os casos.',
 
+  // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   abertura: [
-    { quem: 'marechal', fala: 'Finalmente acordou. O senhor vai cuidar das almas da Terceira Pedra.' },
-    { quem: 'demiurgo', fala: 'E se eu errar?' },
-    { quem: 'marechal', fala: 'Vamos contar. É para isso que serve o livro.' },
-    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança. Calce o pé com este caco azul.' },
-    { quem: 'caronte', fala: 'Carta para o senhor! Duas chaves: uma casa no céu e uma no inferno. Pode escolher. Eu só entrego.' },
+    {
+      "quem": "",
+      "fundo": "cozinha",
+      "fala": "Escuro. Cheiro de feijão no fogo. Uma voz de mulher, de longe: “O prato está na mesa. Você vem?”"
+    },
+    {
+      "quem": "marechal",
+      "fundo": "sala",
+      "fala": "Finalmente acordou. O senhor vai cuidar das almas da Terceira Pedra."
+    },
+    {
+      "quem": "demiurgo",
+      "fala": "Alguém estava me chamando. Uma mulher. Quem era?"
+    },
+    {
+      "quem": "marechal",
+      "fala": "Aqui, ninguém chama o senhor. O senhor é que chama. Uma alma por vez, trinta segundos cada."
+    },
+    {
+      "quem": "marechal",
+      "objeto": "caco-azul",
+      "fala": "A mesa balança. Calce o pé com isto. Estava no seu bolso quando o senhor chegou."
+    },
+    {
+      "quem": "demiurgo",
+      "objeto": "caco-azul",
+      "fala": "Um caco de louça azul. Por que eu guardaria um prato quebrado?"
+    },
+    {
+      "quem": "marechal",
+      "objeto": "livro",
+      "fala": "Na gaveta há uma ficha com o seu nome. Ela abre depois da última alma. A régua que o senhor usar nesta mesa vai medir o senhor."
+    },
+    {
+      "quem": "demiurgo",
+      "fala": "E se eu errar?"
+    },
+    {
+      "quem": "marechal",
+      "fala": "Vamos contar. É para isso que serve o livro."
+    },
+    {
+      "quem": "caronte",
+      "fala": "Carta para o senhor! Duas chaves: uma casa no céu e uma no inferno. Pode escolher. Eu só entrego. A gaveta, eu não entrego."
+    }
   ],
 
   tutorial: [
@@ -71,28 +112,68 @@ window.ROTEIRO = {
       Indiferença: 'Deixou o reserva de fora da foto oficial e lhe entregou a câmera.' },
   },
 
+  // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   alzira: [
-    { quem: 'demiurgo', objeto: 'prato-azul', fala: 'O caco... encaixa na borda deste prato.' },
-    { quem: 'demiurgo', fala: 'Ela punha um prato para mim toda noite. Mãe.' },
+    {
+      "quem": "demiurgo",
+      "objeto": "prato-azul",
+      "fala": "Atrás dela, por um segundo, vejo uma cozinha. Um prato azul na mesa. Falta um pedaço da borda."
+    },
+    {
+      "quem": "demiurgo",
+      "objeto": "caco-azul",
+      "fala": "Tiro o caco do pé da mesa. Encaixa. A mesa volta a balançar."
+    },
+    {
+      "quem": "demiurgo",
+      "fala": "Era a voz do começo. “O prato está na mesa.” Era a minha mãe."
+    }
   ],
   alziraExterminada: { quem: 'senhor', fala: 'A mesa voltou a balançar. Posso segurar com o pé?' },
 
+  // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   epilogo: {
-    senhorPergunta: 'Se soubesse que era ela, o que você teria perguntado antes de decidir?',
-    comCondenacao: 'Mandei {nome} {para_casa} por menos que isso. Se a medida é a mesma, eu mereço o inferno.',
-    semCondenacao: 'Passei a vida achando que só os outros falhavam.',
-    senhor: 'E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?',
-    mediano: 'O livro fechou. Nem limpo, nem perdido.',
-    excepcional: 'Raras vezes este livro chegou ao fim tão limpo.',
-    excepcionalMae: 'O livro chegou ao fim quase limpo. Uma página pesa mais que as outras.',
-    maeNaFolha: { casa: 'Mandou a própria mãe {para_casa}, sem saber quem era.', reencarnacao: 'Deu à própria mãe uma vida nova, sem lembrança dele.', exterminio: 'Deixou a própria mãe esperar até o relógio acabar.' },
-    mae: 'Deixou um prato esperando na mesa da mãe, noite após noite.',
+    "trocaCadeira": "O livro está completo. Agora troque de cadeira. Hoje, a alma da fila é o senhor.",
+    "contagem": "Para o protocolo: {ceu} no céu, {inferno} no inferno, {nada} no nada. Todos com o seu carimbo. Nenhum recurso. Não havia formulário.",
+    "mediano": "O livro fechou. Nem limpo, nem perdido. Como quase todo mundo que passou por esta mesa.",
+    "excepcional": "Raras vezes este livro chegou ao fim tão limpo. Por isso mesmo, vamos ler a última ficha com cuidado.",
+    "excepcionalMae": "O livro chegou ao fim quase limpo. Uma página pesa mais que as outras. O senhor sabe qual.",
+    "bicicleta": "A cidade olhou uma foto e decidiu em onze segundos. Desfazer levou catorze pessoas. Você olhou sete barras e decidiu em trinta.",
+    "relogio": "Regra da casa: trinta segundos, três barras, a principal vale o dobro. Foi o senhor que carimbou com ela. O relógio começa agora.",
+    "comCondenacao": "Mandei {nome} {para_casa} por menos que isso. Pela minha própria régua, eu mereço o inferno.",
+    "semCondenacao": "Não mandei ninguém para o inferno por isso. Mas passei a vida achando que só os outros falhavam.",
+    "caco": "Falta contar o caco. Ela quebrou o prato na noite em que você foi embora. Você voltou de madrugada, pegou um pedaço na calçada e não bateu.",
+    "epifania": "Eu passei a vida julgando do lado de fora da porta.",
+    "ampulheta": "O Senhor põe a mão sobre a ampulheta. A areia para no meio.",
+    "senhor": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?",
+    "escolha": "Não há verso. O carimbo está na sua mão. O que você escolhe?",
+    "senhorPergunta": "Se soubesse que era ela, o que você teria perguntado antes de decidir?",
+    "maeNaFolha": {
+      "casa": "Mandou a própria mãe {para_casa} em menos de trinta segundos. Ela esperou por ele muito mais que isso.",
+      "reencarnacao": "Deu à própria mãe uma vida nova. Nessa vida, ninguém fica esperando por ele.",
+      "exterminio": "Deixou a própria mãe esperar até o relógio acabar. De novo."
+    },
+    "mae": "Deixou a mãe esperar com um prato na mesa, noite após noite. Bateu uma vez, com a mala. Ouviu um não e nunca mais bateu."
   },
 
+  // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   finais: {
-    aceitar: { titulo: 'O julgamento', texto: 'O demiurgo carimba a própria ficha. O carimbo pesa o mesmo de sempre. Para onde ele vai, e por quanto tempo, o livro não diz.' },
-    reencarnar: { titulo: 'Nova vida', texto: 'O portal se abre. Uma vida nova, sem lembrança. Talvez, desta vez, ele pergunte antes de decidir.' },
-    todos: { titulo: 'Justiça para todos', texto: 'O Marechal tira o quepe e pergunta: “Todos?”. Põe na mesa uma segunda ficha. É a dele, ainda em branco.' },
+    "aceitar": {
+      "titulo": "O julgamento",
+      "texto": "Ele mesmo põe a ficha sob o carimbo. Sem recurso, sem mais tempo. Para onde vai, o livro não diz. A régua era a mesma. Desta vez, ele ficou até o fim."
+    },
+    "reencarnar": {
+      "titulo": "Nova vida",
+      "texto": "O portal se abre. Ele esquece o nome, a mesa e o carimbo. Numa cozinha qualquer, alguém põe um prato azul a mais. Desta vez, ele chega para o jantar."
+    },
+    "todos": {
+      "titulo": "Justiça para todos",
+      "texto": "O Marechal tira o quepe: “Todos?” Põe na mesa a própria ficha, em branco. O demiurgo afasta o carimbo: “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes."
+    },
+    "nada": {
+      "titulo": "O nada",
+      "texto": "Ele não esperou por si mesmo. O relógio chegou ao zero, e ninguém carimbou. A cadeira ficou vazia. Na cozinha, o prato continua na mesa."
+    }
   },
 
   // Frases do resultado (revisão editorial 0.6). {nome}, {no_casa} = "no Pomar da Aurora", {a_casa} = "O Pomar da Aurora".
@@ -173,21 +254,44 @@ window.ROTEIRO = {
   ],
 
   // 1.0 · a partida tem cinco dias. Entre eles, o Boletim do Além e uma carta surpresa (proposta).
+  // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   dias: {
-    titulos: ['Primeiro dia', 'Segundo dia', 'Terceiro dia', 'Quarto dia', 'Último dia'],
-    aberturas: [
-      'A fila começa na porta e some na neblina. Hoje é o seu primeiro dia.',
-      'O café do além é frio, mas é pontual. A fila já está maior que ontem.',
-      'Caronte chegou com a bolsa pesada. Diz que é correspondência atrasada.',
-      'O Marechal mandou trocar a lâmpada da mesa. Ninguém lembra quando ela queimou.',
-      'Último dia. O livro tem poucas páginas em branco.',
+    "titulos": [
+      "A bicicleta",
+      "A caixa na cesta",
+      "O semáforo apagado",
+      "Nove minutos",
+      "Um prato a mais"
     ],
-    boletins: [
-      { manchete: 'SEMÁFORO DA AVENIDA CONTINUA APAGADO', texto: 'A prefeitura insiste que o conserto foi feito às seis. Os moradores contam outra coisa.' },
-      { manchete: 'PIZZARIA FECHA AS PORTAS', texto: 'Ex-entregadores dizem que o prazo de onze segundos por esquina era impossível. O dono não quis falar.' },
-      { manchete: 'MENINA DA BICICLETA VOLTA A TREINAR', texto: 'Bia ainda manca, mas já corre. Diz que um dia vai contar a história inteira.' },
-      { manchete: 'PENSÃO DA RUA DAS LOUÇAS É VENDIDA', texto: 'Os móveis foram para o depósito. Entre eles, uma mesa de cozinha com um pé mais curto.' },
+    "aberturas": [
+      "A fila começa na porta e some na neblina. Em algum lugar, uma bicicleta amassada espera alguém contar a verdade.",
+      "Caronte chegou com uma foto molhada de chuva. Na cesta da bicicleta, uma caixa de pizza. Hoje, alguém explica como ela foi parar ali.",
+      "A lâmpada da mesa pisca como um semáforo com defeito. O Marechal diz que é coincidência. O Marechal não acredita em coincidência.",
+      "Hoje a fila tem cheiro de pizza fria. Alguém fez um pedido que nunca devia ter saído do forno.",
+      "Último dia. A gaveta com a sua ficha já está destrancada. No fim da fila, uma senhora espera sentada, com as mãos no colo."
     ],
+    "boletins": [
+      {
+        "manchete": "QUEM PÔS A PIZZA NA BICICLETA?",
+        "texto": "A seguradora viu a caixa na foto e já decidiu: a menina trabalhava escondida. Ninguém perguntou quem passou pela avenida antes da ambulância.",
+        "nota": "Classificados · Pensão na Rua das Louças tem dois quartos vagos. Jantar às sete. Tratar com dona Alzira."
+      },
+      {
+        "manchete": "SOLDADO CONFESSA: A CAIXA NÃO ERA DA MENINA",
+        "texto": "Ele achou a caixa no chão e pôs na cesta. No depoimento, contou também que o semáforo estava apagado. Essa parte sumiu antes do julgamento.",
+        "nota": "Achados e perdidos · Prato azul, colado com cuidado. Falta um pedaço da borda. A dona ainda põe o prato na mesa todas as noites."
+      },
+      {
+        "manchete": "FITA MOSTRA RAPAZ MEXENDO NO SEMÁFORO",
+        "texto": "Para a cidade, o culpado agora tem rosto: um estudante nos fios, na noite da batida. Ninguém quis ouvir o que ele gritou.",
+        "nota": "Plantão · Na Rua das Louças, uma senhora passou a noite chamando um dos filhos. A enfermeira ligou para ele. Ninguém atendeu."
+      },
+      {
+        "manchete": "O RAPAZ DOS FIOS GRITOU “PAREM!”",
+        "texto": "Era o estagiário com a peça usada, mandado esperar ali. Falta explicar os nove minutos em que a moto ficou parada, numa noite em que a pizza era de mentira.",
+        "nota": "Pensão da Rua das Louças é vendida. No inventário falta uma peça: a mesa da cozinha, a que balança."
+      }
+    ]
   },
   cartas: {
     galochas: { titulo: 'Quatro pares de galochas', quem: 'caronte', grupo: 4, lado: 'Céu', vale: 8,
@@ -206,6 +310,170 @@ window.ROTEIRO = {
   grupoAcolhido: 'O grupo ficou junto. As famílias mandaram um agradecimento: +2 moedas. O que sobrou do vale voltou para o arquivo.',
   grupoAdiado: 'O grupo vai esperar no corredor de cima. Nenhuma falta. Mas elas não voltam nesta partida.',
 
+  // 1.2 · abertura fria, monólogos de cada dia, ganchos do fim do dia e cenas do final
+  prologo: {
+    "texto": "Onze segundos. Catorze pessoas. Nenhuma contou a verdade inteira."
+  },
+  monologos: [
+    [
+      {
+        "quem": "demiurgo",
+        "fala": "Quem sou eu? Não lembro meu nome. Mas lembro como se segura um carimbo. Isso é estranho."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "De onde eu vim? Fecho os olhos e só vejo uma cozinha. E alguém dizendo que o prato está na mesa."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Trinta segundos por alma. Parece pouco. Parece também que eu já fiz isso antes."
+      }
+    ],
+    [
+      {
+        "quem": "demiurgo",
+        "fala": "Sonhei com uma sala cheia de gente. Todos em silêncio, esperando eu falar. Eu gostava daquele silêncio."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Acordei com uma frase na boca: “{frase}”. Não sei de quem é. Tenho medo de que seja minha."
+      }
+    ],
+    [
+      {
+        "quem": "demiurgo",
+        "fala": "Minha mão procura {instrumento}, que não está aqui. A mão lembra antes da cabeça."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Eu fui {um_prof}. Decidia sobre a vida dos outros, e chamavam isso de trabalho. Aqui também chamam."
+      },
+      {
+        "quem": "demiurgo",
+        "objeto": "caco-azul",
+        "fala": "O caco azul está frio. Toda vez que encosto nele, sinto cheiro de feijão."
+      }
+    ],
+    [
+      {
+        "quem": "demiurgo",
+        "fala": "{eco_falha}"
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Lembrei de uma pensão. Corredor comprido, dois quartos vazios. Uma mesa de cozinha com um pé mais curto."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Esta mesa balança do mesmo jeito. Eu trouxe a mesa até aqui, ou foi ela que me trouxe?"
+      }
+    ],
+    [
+      {
+        "quem": "demiurgo",
+        "fala": "Lembrei de uma mala. Eu bati numa porta com ela. Alguém disse que a casa estava cheia."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Fui embora rápido. Decidir rápido sempre foi o meu talento."
+      },
+      {
+        "quem": "demiurgo",
+        "fala": "Desde o primeiro dia, uma voz me chama para jantar. Hoje eu quase sei o nome dela. Quase."
+      }
+    ]
+  ],
+  monologoMarcadores: {
+    "instrumento": {
+      "Pastor": "a Bíblia do púlpito",
+      "Juiz": "o martelo",
+      "Árbitro": "o apito"
+    },
+    "um_prof": {
+      "Pastor": "pastor",
+      "Juiz": "juiz",
+      "Árbitro": "árbitro"
+    },
+    "eco_falha": {
+      "Rigidez": "Alguém me pediu mais um minuto. Eu disse não. Regra é regra. Por que isso dói agora?",
+      "Vaidade": "Havia gente olhando enquanto alguém chorava. Eu ajeitei a postura. Eu gostava quando olhavam para mim.",
+      "Indiferença": "Lembrei de uma fila. Eu passava por ela sem olhar para o fim. Quem estava no fim?"
+    }
+  },
+  ganchosDia: [
+    {
+      "quem": "caronte",
+      "fala": "Resumo do dia: uma mentira, uma foto e um pedido que ia da pizzaria para a pizzaria. Alguém pôs aquela caixa na cesta. Amanhã, a fila sabe quem."
+    },
+    {
+      "quem": "marechal",
+      "objeto": "caco-azul",
+      "fala": "O caco escorregou hoje. O senhor o pôs de volta sem olhar. É louça de prato de jantar. De que mesa o senhor saiu sem jantar?"
+    },
+    {
+      "quem": "senhor",
+      "fala": "A cidade já achou o culpado: um rapaz nos fios do semáforo. Você também achou? Amanhã ele ganha voz."
+    },
+    {
+      "quem": "demiurgo",
+      "fala": "Hoje reconheci rostos na fila. Amanhã ela acaba. E eu sei, sem saber como, quem está esperando no fim."
+    }
+  ],
+  autoJulgamento: {
+    "caronte": "Para o senhor, todas as portas estão abertas. Cortesia da casa.",
+    "ajuda": "Esta é a sua ficha. As 14 casas estão abertas. Toque duas vezes na casa que a sua régua manda.",
+    "resultado": "Combinou {af} de 5. Pela sua régua, {pontos} pontos.",
+    "moedas": "{n} moedas. Não tenho onde guardar.",
+    "nada": "Nem o senhor esperou por si mesmo."
+  },
+  quadros: {
+    "aceitar": [
+      {
+        "quem": "",
+        "fundo": "cadeira-alma",
+        "objeto": "carimbo",
+        "fala": "O carimbo desce devagar. Faz o mesmo barulho de sempre."
+      },
+      {
+        "quem": "",
+        "fundo": "final-porta",
+        "fala": "A porta {da_casa} se abre. Ninguém empurra."
+      }
+    ],
+    "reencarnar": [
+      {
+        "quem": "",
+        "fundo": "abertura",
+        "objeto": "portal",
+        "fala": "O portal se abre. O nome, a mesa e o carimbo ficam do lado de cá."
+      },
+      {
+        "quem": "",
+        "fundo": "final-cozinha",
+        "fala": "Numa cozinha qualquer, a mesa está posta. Dois pratos azuis, inteiros."
+      }
+    ],
+    "todos": [
+      {
+        "quem": "marechal",
+        "fundo": "sala",
+        "objeto": "ficha-branca",
+        "fala": "Todos? Então comece por mim."
+      },
+      {
+        "quem": "",
+        "fundo": "final-mesa-longa",
+        "fala": "A mesa cresce. Cabem todos. Ninguém fica do lado de fora da porta."
+      }
+    ],
+    "nada": [
+      {
+        "quem": "",
+        "fundo": "o-nada",
+        "fala": "O relógio chega ao zero. Ninguém carimba. Ninguém chama."
+      }
+    ]
+  },
   // proposta: dita uma única vez, no primeiro extermínio da partida
   primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para o céu nem para o inferno. Não foi para lugar nenhum. Isso é o nada.' },
   // Frase de traço sob as barras (revisão editorial 0.7): só para a barra principal da casa que mais combina, quando vale 5.

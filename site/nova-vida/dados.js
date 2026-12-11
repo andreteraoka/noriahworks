@@ -327,7 +327,7 @@ window.ALMAS=[
     "idade": 29,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
-    "historia": "Criei um programa para lembrar meu avô dos remédios. Gravei minha voz dizendo que ligaria mais tarde. Nunca liguei. Durante um ano, ele respondeu ao aparelho contando como tinha sido o dia. Ouvi tudo depois do enterro.",
+    "historia": "Durante um ano, meu avô contou o dia dele para um aparelho. Eu programei o aparelho: lembrava os remédios e dizia, com a minha voz, que eu ligaria mais tarde. Nunca liguei. Ouvi tudo depois do enterro.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -399,7 +399,7 @@ window.ALMAS=[
     "idade": 62,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Consegui uma ambulância para cada distrito. Pintei meu nome nas portas. Perdi a eleição e mandei apagar as letras. Durante três dias, todas as ambulâncias ficaram na oficina ao mesmo tempo.",
+    "historia": "Durante três dias, a cidade ficou sem nenhuma ambulância. Culpa minha. Eu tinha dado uma a cada distrito, com meu nome pintado nas portas. Perdi a eleição. Mandei apagar as letras. De todas ao mesmo tempo.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 3,
@@ -568,7 +568,7 @@ window.ALMAS=[
     "idade": 57,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Atrasei o pagamento de uma excursão para o banco bater a meta do mês. Uma mãe precisou pedir dinheiro emprestado. Paguei os juros dela do meu bolso. As outras famílias não vieram reclamar.",
+    "historia": "Paguei do meu bolso os juros de uma mãe. Fui eu que atrasei o dinheiro da excursão, para o banco bater a meta do mês. Ela precisou pedir emprestado. Paguei só os dela. As outras famílias não vieram reclamar.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 1,
@@ -832,7 +832,7 @@ window.ALMAS=[
     "idade": 48,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Esperei a televisão chegar antes de mandar sair o primeiro barco de resgate. Foram nove minutos. Meu filho viu a reportagem e perguntou qual barco eu tinha pilotado. Deixei que escolhesse um.",
+    "historia": "Meu filho viu a reportagem e perguntou qual barco eu tinha pilotado. Deixei que ele escolhesse um. Eu não pilotei nenhum. Só segurei o primeiro barco de resgate por nove minutos, até a televisão chegar.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -1121,7 +1121,7 @@ window.ALMAS=[
     "idade": 71,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Assinei que todas as caixas do arquivo tinham chegado ao quartel. Uma ficou debaixo da minha cama por vinte anos. Mandaram queimar as fichas antigas. As da minha caixa eram a única prova do serviço de trinta homens.",
+    "historia": "Trinta homens só conseguiram provar que serviram ao quartel graças a mim. Graças à minha preguiça. Assinei que todas as caixas do arquivo tinham chegado. Uma ficou vinte anos debaixo da minha cama. Queimaram as outras.",
     "atributos": {
       "Humildade": 4,
       "Generosidade": 3,
@@ -1986,7 +1986,7 @@ window.ALMAS=[
     "idade": 52,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Aos domingos, eu guardava dois lugares na frente para meus pais surdos lerem os lábios do pastor. Quando eles morreram, continuei impedindo qualquer pessoa de sentar ali. Dizia que eles estavam chegando.",
+    "historia": "“Estão ocupados. Eles já estão chegando.” Eu dizia isso todo domingo, na igreja, sobre os dois lugares da frente. Eram dos meus pais surdos, para lerem os lábios do pastor. Eles já tinham morrido.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,

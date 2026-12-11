@@ -193,7 +193,8 @@ function campanha(almas,total=45,aleatorio=Math.random){
   const memoria=sortear(almas.filter(a=>a.tipo==='memória'&&a.id!=='08.02'));
   const mae=almas.find(a=>a.id==='08.02');
   if(principal.length!==14||avulsas.length<total-17||memoria.length<2||!mae)throw Error('Elenco incompleto');
-  principal.forEach((a,i)=>{fila[1+Math.round(i*(total-5)/13)]=a});
+  // 1.2: Davi (parte 1) abre a fila, e o guia da primeira alma acontece sobre "Faltavam onze segundos".
+  principal.forEach((a,i)=>{fila[Math.round(i*(total-5)/13)]=a});
   fila[total-1]=mae;
   for(const fracao of [0.48,0.76]){
     let k=Math.floor(total*fracao);
