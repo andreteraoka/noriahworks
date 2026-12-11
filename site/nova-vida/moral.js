@@ -1,4 +1,4 @@
-// Nova Vida 0.6 · regras do julgamento, sem dependências
+// Nova Vida 0.7 · regras do julgamento, sem dependências
 const casas = [
   {
     "lado": "Céu",
@@ -149,7 +149,13 @@ function julgar(alma,destino) {
 // sorteadas uma única vez ao montar a fila. Âncoras nunca mudam: valores 1 e 5 e as três
 // barras mais distantes de 3. Nada vira 1 ou 5. Se a faixa de moedas da melhor casa mudar,
 // a variação é desfeita. Principais e memórias ficam fixas (o mistério depende delas).
+// 0.7 (revisão editorial): virtude e pecado do mesmo par nunca ficam ambos em 4 ou mais, e a
+// variação também é desfeita se a melhor casa mudar de lado (céu ↔ inferno).
 function melhorFaixa(alma){return Math.max(...casas.map(c=>julgar(alma,c.nome).moedas))}
+function ladosMelhores(alma){
+  const r=casas.map(c=>[c.lado,julgar(alma,c.nome).afinidade]),m=Math.max(...r.map(x=>x[1]));
+  return new Set(r.filter(x=>x[1]===m).map(x=>x[0]));
+}
 function variar(alma,aleatorio=Math.random){
   if(alma.tipo!=='avulsa')return alma;
   const at={...alma.atributos},ks=pares.flat();
@@ -161,10 +167,12 @@ function variar(alma,aleatorio=Math.random){
   for(const k of livres){
     if(n===3)break;
     const v=at[k]+(aleatorio()<.5?-1:1);
-    if(v>=2&&v<=4){at[k]=v;n++}
+    const par=pares.find(q=>q.includes(k)),outro=par[0]===k?par[1]:par[0];
+    if(v>=2&&v<=4&&!(v>=4&&at[outro]>=4)){at[k]=v;n++}
   }
   const nova={...alma,atributos:at,variada:n>0};
-  return melhorFaixa(nova)===melhorFaixa(alma)?nova:alma;
+  const antes=ladosMelhores(alma);
+  return melhorFaixa(nova)===melhorFaixa(alma)&&[...ladosMelhores(nova)].some(l=>antes.has(l))?nova:alma;
 }
 
 // As duas tramas têm posições próprias. A sequência recebida é reproduzível
@@ -196,7 +204,7 @@ function campanha(almas,total=45,aleatorio=Math.random){
 }
 
 // Números da economia. Alterar aqui e registrar a mudança em docs/sistemas.md.
-const ECONOMIA=Object.freeze({vagas:6,preco:8,vidas:3,prazo:30});
+const ECONOMIA=Object.freeze({vagas:6,preco:6,vidas:3,prazo:30});   // 0.7: preço 8 → 6 depois das fichas revistas (docs/balanceamento.md)
 function criarMesa(iniciais, total=45, economia=ECONOMIA) {
   const E={...ECONOMIA,...economia};
   if (!Number.isInteger(total) || (total!==15 && (total<40 || total>45))) throw Error('Duração inválida');
