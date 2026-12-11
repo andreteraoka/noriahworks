@@ -1,11 +1,11 @@
-// Nova Vida · interface do jogo (versão 0.7). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.0). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
 'use strict';
 const {casas, pares, julgar, criarMesa, campanha, ECONOMIA} = window.Moral;
 const ALMAS = window.ALMAS, R = window.ROTEIRO;
-const VERSAO = 9, CHAVE = 'nova-vida-partida', CHAVE_SOM = 'nova-vida-som';
+const VERSAO = 10, CHAVE = 'nova-vida-partida', CHAVE_SOM = 'nova-vida-som';
 const app = document.getElementById('app');
 
 // ---------- utilidades ----------
@@ -115,8 +115,65 @@ const som = {
       a.volume = vol; a.play().catch(() => {});
     } catch {}
   },
-  alternar() { this.ligado = !this.ligado; try { localStorage.setItem(CHAVE_SOM, this.ligado ? 'on' : 'off'); } catch {} },
+  alternar() { this.ligado = !this.ligado; try { localStorage.setItem(CHAVE_SOM, this.ligado ? 'on' : 'off'); } catch {} musica.aplicar(); },
 };
+
+// ---------- música ----------
+// 'mesa': faixa gravada, em laço, baixa, durante julgamento e loja.
+// 'caixa': caixinha de música sintetizada (WebAudio) entre os dias, na abertura e no fim.
+// null: silêncio (o nada, derrota). O navegador só toca depois do primeiro toque.
+const musica = {
+  modo: null, faixa: null, ctx: null, ganho: null, timer: null, passo: 0,
+  querer(m) { if (this.modo === m) return; this.modo = m; this.aplicar(); },
+  aplicar() {
+    const m = som.ligado && !document.hidden ? this.modo : null;
+    this.mesa(m === 'mesa'); this.caixa(m === 'caixa');
+  },
+  mesa(on) {
+    if (on) {
+      if (!this.faixa) { this.faixa = new Audio('audio/tema-mesa.mp3'); this.faixa.loop = true; this.faixa.volume = 0; }
+      const f = this.faixa;
+      if (!f.paused && f.volume >= 0.22) return;
+      clearInterval(f._fade);
+      f.play().catch(() => {});
+      f._fade = setInterval(() => { f.volume = Math.min(0.22, f.volume + 0.02); if (f.volume >= 0.22) clearInterval(f._fade); }, 80);
+    } else if (this.faixa && !this.faixa.paused) {
+      const f = this.faixa; clearInterval(f._fade);
+      f._fade = setInterval(() => { f.volume = Math.max(0, f.volume - 0.03); if (!f.volume) { clearInterval(f._fade); f.pause(); } }, 60);
+    }
+  },
+  // Ré menor e fá maior, valsa lenta: arpejos de caixinha com um baixo macio.
+  caixa(on) {
+    if (!on) { clearInterval(this.timer); this.timer = null; if (this.ganho) this.ganho.gain.setTargetAtTime(0, this.ctx.currentTime, .3); return; }
+    if (this.timer) return;
+    try {
+      this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+      this.ctx.resume?.();
+      if (!this.ganho) { this.ganho = this.ctx.createGain(); this.ganho.connect(this.ctx.destination); }
+      this.ganho.gain.setTargetAtTime(0.16, this.ctx.currentTime, .5);
+    } catch { return; }
+    const nota = (midi, t, dur, vol, tipo = 'triangle') => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = tipo; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+      o.connect(g); g.connect(this.ganho); o.start(t); o.stop(t + dur + .05);
+    };
+    const acordes = [[50, 62, 65, 69], [46, 58, 62, 65], [53, 60, 65, 69], [45, 61, 64, 69]];   // Dm, Bb, F, A
+    const seq = [0, 1, 2, 3, 2, 1];
+    const batida = 60 / 76;
+    const tocar = () => {
+      if (!this.ctx) return;
+      const t0 = this.ctx.currentTime + .05, a = acordes[seq[this.passo % seq.length]], k = this.passo++;
+      nota(a[0], t0, batida * 3, .5, 'sine');
+      [1, 2, 3, 2, 1, 3].forEach((n, i) => nota(a[n] + 12, t0 + i * batida / 2, 1.6, i ? .22 : .3));
+      if (k % 2) nota(a[3] + 24, t0 + batida * 2.5, 2, .1, 'sine');
+    };
+    tocar(); this.timer = setInterval(tocar, batida * 3 * 1000);
+  },
+};
+document.addEventListener('visibilitychange', () => musica.aplicar());
+// O primeiro toque libera o áudio no celular.
+addEventListener('pointerdown', () => { if (!musica.modo) return; musica.ctx?.resume?.(); if (musica.modo === 'mesa' && musica.faixa?.paused) musica.aplicar(); }, {capture: true});
 
 // ---------- estado e salvamento ----------
 let S = null, mesa = null, fila = null;
@@ -133,6 +190,7 @@ function montar() {
   mesa = criarMesa(S.iniciais, S.total);
   for (const a of S.acoes) {
     if (a.t === 'c') mesa.comprar(a.casa);
+    else if (a.t === 'k') mesa.carta(a.op, a.arg);
     else mesa.decidir(fila.find(x => x.id === a.id), a.destino, a.seg);   // a fila guarda as barras variadas da partida
   }
 }
@@ -191,6 +249,7 @@ function dialogo(falas, fim, fundo = 'sala') {
 
 // ---------- menu ----------
 function menu() {
+  musica.querer('caixa');
   const salvo = carregar();
   tela('abertura',
     h('div', {class: 'titulo'}, h('h1', {}, 'Nova Vida'),
@@ -211,12 +270,11 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 0.9')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.0')));
 }
 
 function retomar() {
   if (S.fase === 'abertura' || !S.iniciais) return escolhaInicial();
-  if (!S.tutorial) return dialogo(R.tutorial, () => { S.tutorial = true; salvar(); proximo(); });
   // Recarregou no meio de um resultado: as cenas daquela alma (parte, memória, aviso, Alzira) não se perdem.
   if (S.pendente) {
     const alma = fila.find(x => x.id === S.pendente.id), r = estado().livro.find(x => x.id === S.pendente.id);
@@ -242,7 +300,7 @@ function escolhaInicial() {
         h('h2', {style: 'margin-top:18px'}, 'E uma no inferno'), h('div', {class: 'lista-casas'}, lista('Inferno')),
         h('div', {class: 'rodape'}, h('button', {class: 'btn grande', disabled: !(escolha.Céu && escolha.Inferno), onclick: () => {
           S.iniciais = [escolha.Céu, escolha.Inferno]; S.fase = 'jogo'; montar(); salvar(); som.tocar('chave');
-          dialogo(R.tutorial, () => { S.tutorial = true; salvar(); proximo(); });
+          proximo();
         }}, escolha.Céu && escolha.Inferno ? `Abrir ${nomeCurto(escolha.Céu)} e ${nomeCurto(escolha.Inferno)}` : 'Escolha as duas casas'))));
     app.querySelector('.painel').scrollTop = rolar;
   };
@@ -251,10 +309,15 @@ function escolhaInicial() {
 }
 
 // ---------- fluxo principal ----------
+// Cinco dias de oito ou nove almas. Entre eles: resumo, Boletim do Além e uma carta surpresa.
+const fimDosDias = () => [1, 2, 3, 4, 5].map(k => Math.round(S.total * k / 5));
+const diaAtual = n => fimDosDias().findIndex(f => n < f);
 function proximo() {
   const s = estado();
   if (s.derrota) return derrota(s.derrota);
   if (s.livro.length >= S.total) return epilogo();
+  if (S.dia == null) return abrirDia(0);
+  if (S.dia < 4 && s.livro.length >= fimDosDias()[S.dia]) return interludio(S.dia);
   const semVaga = !Object.values(s.vagas).some(Boolean);
   if (semVaga && !s.vidas && s.moedas >= mesa.economia.preco) return loja(true);
   julgamento(fila[s.livro.length]);
@@ -267,6 +330,9 @@ function julgamento(alma) {
   const PRAZO = mesa.economia.prazo;
   const em = S.emCurso && S.emCurso.id === alma.id ? S.emCurso : (S.emCurso = {id: alma.id, gasto: 0});
   let selecionado = null, inicio = performance.now(), base = em.gasto, pausado = false, encerrado = false;
+  // Primeira alma da partida: o Marechal e Caronte explicam a mesa apontando cada parte. O relógio espera.
+  let passoGuia = S.tutorial ? -1 : 0, balaoGuia = null, tela_ = null;
+  musica.querer('mesa');
   const gasto = () => pausado ? base : base + (performance.now() - inicio) / 1000;
   const parte = alma.tipo === 'principal' ? `Os onze segundos · ${alma.parte}/14` : null;
   const fig = figuraAlma(alma);
@@ -312,6 +378,38 @@ function julgamento(alma) {
     encerrado = true; document.removeEventListener('visibilitychange', aoOcultar);
     loja(false, lado);
   }
+  function mostrarGuia() {
+    app.querySelectorAll('.guia-alvo').forEach(e => e.classList.remove('guia-alvo'));
+    balaoGuia?.remove(); balaoGuia = null;
+    if (passoGuia < 0 || passoGuia >= R.guia.length || encerrado) return;
+    const g = R.guia[passoGuia], alvo = tela_.querySelector(g.alvo);
+    if (!alvo) { passoGuia++; return passoGuia >= R.guia.length ? fimGuia() : mostrarGuia(); }
+    alvo.classList.add('guia-alvo');
+    const ult = passoGuia === R.guia.length - 1;
+    balaoGuia = h('div', {class: 'guia q-' + g.quem, role: 'dialog', 'aria-live': 'polite'},
+      img('busto-' + g.quem, {class: 'cabeca-falante', alt: ''}),
+      h('p', {}, h('b', {}, NOMES[g.quem] + ': '), troca(g.fala)),
+      h('div', {class: 'guia-pe'}, h('span', {class: 'pequeno'}, `${passoGuia + 1} de ${R.guia.length}`),
+        g.espera ? h('span', {class: 'espera'}, 'Toque numa casa ▸')
+          : h('button', {class: 'btn', onclick: avancarGuia}, ult ? 'Começar ▸' : 'Entendi ▸')));
+    tela_.append(balaoGuia);
+    if (g.quem === 'caronte') som.tocar('caronte', .4);
+    // O balão fica do lado do alvo que tem espaço, sem cobrir o que ele aponta quando possível.
+    const r = alvo.getBoundingClientRect(), t = tela_.getBoundingClientRect(), b = balaoGuia.getBoundingClientRect();
+    const embaixo = r.bottom + b.height + 8 <= t.bottom, emcima = r.top - b.height - 8 >= t.top;
+    let top = (embaixo && (!emcima || r.top - t.top < t.bottom - r.bottom)) ? r.bottom + 8 : r.top - b.height - 8;
+    top = Math.max(t.top + 4, Math.min(top, t.bottom - b.height - 4));
+    balaoGuia.style.top = (top - t.top) + 'px';
+  }
+  function avancarGuia() {
+    som.tocar('papel', .3);
+    if (++passoGuia >= R.guia.length) return fimGuia();
+    mostrarGuia();
+  }
+  function fimGuia() {
+    passoGuia = -1; mostrarGuia(); S.tutorial = true; salvar();
+    if (!encerrado && !pausado) { inicio = performance.now(); tique(); }
+  }
   function escolher(d) {
     if (encerrado) return;
     selecionado = selecionado === d ? null : d;
@@ -329,6 +427,7 @@ function julgamento(alma) {
     } else leitura.textContent = selecionado ? 'A alma segue para uma vida nova. Não usa vaga nem rende moeda.' : semVaga();
     ficha.classList.toggle('escolhendo', !!selecionado);
     desenharCasas();
+    if (passoGuia >= 0 && R.guia[passoGuia].espera === 'casa' && selecionado && selecionado !== 'Reencarnação') avancarGuia();
   }
   function semVaga() {
     if (Object.values(s.vagas).some(Boolean)) return '';
@@ -355,13 +454,14 @@ function julgamento(alma) {
     const sair = () => { encerrado = true; document.removeEventListener('visibilitychange', aoOcultar); };
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'),
       h('p', {}, 'A ficha fica escondida. O relógio está parado.'),
-      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); tique(); }}, 'Voltar à mesa'),
+      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (passoGuia < 0) tique(); }}, 'Voltar à mesa'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); loja(false); }}, 'Casas e loja'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); menu(); }}, 'Sair para o menu')));
   }
   function decidir(destino, seg) {
     if (encerrado) return;
     encerrado = true; cancelAnimationFrame(relogio);
+    if (passoGuia >= 0) { passoGuia = -1; mostrarGuia(); S.tutorial = true; }
     document.removeEventListener('visibilitychange', aoOcultar);
     const segundos = seg ?? Math.min(gasto(), PRAZO - 0.001);
     const antes = estado();
@@ -388,13 +488,19 @@ function julgamento(alma) {
   som.tocar('papel', .5);
   faixas.addEventListener('scroll', e => e.target.classList?.toggle('transborda', e.target.scrollLeft + e.target.clientWidth < e.target.scrollWidth - 2), true);
   // O relógio só começa depois que a alma termina de entrar.
-  setTimeout(() => { if (!encerrado) { inicio = performance.now(); tique(); } }, calmo ? 0 : 550);
+  tela_ = app.querySelector('.tela');
+  if (passoGuia >= 0) setTimeout(mostrarGuia, calmo ? 0 : 600);
+  else setTimeout(() => { if (!encerrado && !pausado) { inicio = performance.now(); tique(); } }, calmo ? 0 : 550);
 }
 
 function barraTopo(s, pausar, decidida) {
+  const preco = mesa.economia.preco, n = Math.min(s.livro.length + (decidida ? 0 : 1), S.total);
+  // As moedas mostram quanto falta para a próxima chave: uma barrinha enche até o preço.
   return h('header', {class: 'topo'},
-    h('span', {}, `Alma ${String(Math.min(s.livro.length + (decidida ? 0 : 1), S.total)).padStart(2, '0')}/${S.total}`),
-    h('span', {class: 'contador moedas', title: 'Moedas'}, img('moeda', {class: 'ico', alt: 'Moedas'}), h('b', {}, s.moedas)),
+    h('span', {class: 'dia-alma'}, h('small', {}, `Dia ${(S.dia ?? 0) + 1}`), `${String(n).padStart(2, '0')}/${S.total}`),
+    h('span', {class: 'contador moedas' + (s.moedas >= preco ? ' cheia' : ''), title: `Moedas: ${s.moedas} de ${preco} para uma chave`},
+      img('moeda', {class: 'ico', alt: 'Moedas'}), h('b', {}, s.moedas),
+      h('i', {class: 'progresso', 'aria-hidden': 'true'}, h('i', {style: `width:${Math.min(1, s.moedas / preco) * 100}%`}))),
     h('span', {class: 'contador faltas', title: 'Faltas'}, img('cartao-falta', {class: 'ico', alt: 'Faltas'}), h('b', {}, s.faltas)),
     h('span', {class: 'contador vidas', title: 'Reencarnações'}, img(s.vidas ? 'vela-acesa' : 'vela-apagada', {class: 'ico', alt: 'Reencarnações'}), h('b', {}, s.vidas)),
     pausar ? h('button', {class: 'pausa', onclick: pausar, 'aria-label': 'Pausar'}, 'II') : h('span', {class: 'pausa-vazia'}));
@@ -590,6 +696,7 @@ async function voarMoedas(n, tela_) {
 
 // A alma perde a cor, vira pontos de luz e some. Fica o banco vazio. Nada sobe: ela não vai a lugar nenhum.
 async function cenaNada(fig, palco) {
+  musica.querer(null);
   som.tocar('desaparecimento');
   const ficha = app.querySelector('.ficha');
   palco.prepend(h('div', {class: 'nada-fundo'}));   // atrás da alma: ela precisa ser vista sumindo
@@ -632,13 +739,16 @@ function depois(alma, r, novoAviso, abrirLoja) {
 }
 
 // ---------- loja e mapa ----------
+// 1.0: sem abas. Cada chave oferecida é um cartão com o próprio botão de compra.
+// Em cima, o cofre e quanto falta; embaixo, as casas que já são suas.
 function loja(obrigatoria, ladoPedido) {
-  const aVenda = l => casas.some(c => c.lado === l && !Object.hasOwn(estado().vagas, c.nome));
-  let lado = null, escolhida = null;
+  musica.querer('mesa');
   const falaCaronte = troca(R.loja[((S.visitasLoja = (S.visitasLoja || 0) + 1) - 1) % R.loja.length]);
   // Caronte traz só três chaves por visita (sorteadas pela partida); a lista muda a cada compra.
   const sorteio = gerador(S.semente + 7919 * ((S.compras || 0) + 1));
-  const ofertas = new Set(casas.filter(c => !Object.hasOwn(estado().vagas, c.nome)).map(c => [sorteio(), c.nome]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]));
+  const ofertas = casas.filter(c => !Object.hasOwn(estado().vagas, c.nome)).map(c => [sorteio(), c.nome])
+    .sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1])
+    .sort((a, b) => (casa(b).lado === ladoPedido) - (casa(a).lado === ladoPedido));
   // A próxima alma aparece na loja só quando o relógio dela ainda não começou.
   const s0 = estado(), seguinte = !S.emCurso && s0.livro.length < S.total ? fila[s0.livro.length] : null;
   const previa = () => {
@@ -648,51 +758,168 @@ function loja(obrigatoria, ladoPedido) {
       h('b', {}, `${seguinte.nome} · ${seguinte.grupo}`),
       h('span', {class: 'pequeno'}, 'Barras mais altas: ' + top.map(([k, v]) => `${k} ${v}`).join(' · ')));
   };
-  const temOferta = l => casas.some(c => c.lado === l && ofertas.has(c.nome));
-  lado = ladoPedido && temOferta(ladoPedido) ? ladoPedido : temOferta('Céu') || !temOferta('Inferno') ? 'Céu' : 'Inferno';
-  const desenhar = () => {
-    const s = estado(), preco = mesa.economia.preco;
-    const lista = casas.filter(c => c.lado === lado && (ofertas.has(c.nome) || Object.hasOwn(s.vagas, c.nome))).map(c => {
-      const tem = Object.hasOwn(s.vagas, c.nome);
-      return h('button', {class: 'item-casa', 'aria-pressed': String(escolhida === c.nome), onclick: () => { escolhida = c.nome; som.tocar('papel', .4); desenhar(); app.querySelector('.painel').scrollTop = 0; }},
-        img(slug(c.nome), {style: tem || s.moedas >= preco ? '' : 'filter:saturate(.6)'}),
-        h('span', {class: 'txt'}, h('b', {}, c.nome), `${c.principal} (dobro), ${c.afinidades.join(' e ')}`),
-        h('span', {class: 'estado'}, tem ? `${s.vagas[c.nome]} vaga${s.vagas[c.nome] === 1 ? '' : 's'}` : `${preco} moedas`));
-    });
-    const c = escolhida && casa(escolhida), d = escolhida && DESC[escolhida];
-    const tem = c && Object.hasOwn(s.vagas, c.nome);
-    const comprar = c && !tem ? () => {
-      mesa.comprar(c.nome); S.acoes.push({t: 'c', casa: c.nome}); S.lado = c.lado;
-      S.compras = (S.compras || 0) + 1; S.avisouCompra = false; salvar(); som.tocar('chave');
-      if (obrigatoria || estado().moedas < preco) return proximo();
-      loja(false, lado);
-    } : null;
-    tela('loja-balcao',
-      h('div', {class: 'painel'},
-        h('h2', {}, obrigatoria ? 'Sem vagas! Compre uma casa' : 'Casas da Terceira Pedra'),
-        h('div', {class: 'caronte-loja'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}), h('p', {}, h('b', {}, 'Caronte: '), falaCaronte)),
-        previa(),
-        h('p', {class: 'saldo'}, img('moeda', {class: 'ico'}), ` ${plural(s.moedas, 'moeda', 'moedas')} · uma casa nova custa ${preco} e abre ${mesa.economia.vagas} vagas`),
-        h('div', {class: 'abas'}, ['Céu', 'Inferno'].map(l => h('button', {class: 'aba ' + (l === 'Céu' ? 'ceu' : 'inf'), role: 'tab',
-          'aria-selected': String(lado === l), onclick: () => { lado = l; escolhida = null; desenhar(); }}, l))),
-        c ? h('div', {class: 'cartao detalhe', style: 'margin:8px 0'},
-          h('b', {}, c.nome), d ? h('p', {style: 'margin:4px 0'}, d.descricao) : null,
-          d ? h('p', {class: 'fala', style: 'margin:4px 0'}, `Caronte: “${d.caronte}”`) : null,
-          tem ? h('p', {style: 'margin:4px 0;font-weight:bold'}, 'Esta casa já é sua.') : null) : h('p', {class: 'saldo pequeno'}, 'Toque numa casa para ver como é morar lá.'),
-        h('div', {class: 'lista-casas'}, lista),
-        h('p', {class: 'saldo pequeno'}, `Caronte trouxe ${plural(ofertas.size, 'chave', 'chaves')} desta vez. Depois de uma compra, ele busca outras.`),
-        (comprar || !obrigatoria) ? h('div', {class: 'rodape'},
-          comprar ? h('button', {class: 'btn grande', disabled: s.moedas < preco, onclick: comprar},
-            s.moedas < preco ? (preco - s.moedas === 1 ? 'Falta 1 moeda' : `Faltam ${preco - s.moedas} moedas`) : `Pagar ${preco} · sobram ${s.moedas - preco}`) : null,
-          obrigatoria ? null : h('button', {class: 'btn grande' + (comprar ? ' sec' : ''), onclick: proximo}, comprar ? 'Próxima alma' : 'Chamar a próxima alma')) : null));
+  const s = estado(), preco = mesa.economia.preco, falta = Math.max(0, preco - s.moedas);
+  const comprar = nome => {
+    const c = casa(nome);
+    mesa.comprar(nome); S.acoes.push({t: 'c', casa: nome}); S.lado = c.lado;
+    S.compras = (S.compras || 0) + 1; S.avisouCompra = false; salvar();
+    celebrar(nome, () => (obrigatoria || estado().moedas < preco) ? proximo() : loja(false, c.lado));
   };
+  const cartaoOferta = nome => {
+    const c = casa(nome), d = DESC[nome];
+    return h('article', {class: 'oferta ' + (c.lado === 'Céu' ? 'ceu' : 'inf')},
+      h('div', {class: 'oferta-img'}, img(slug(nome)), h('span', {class: 'lado'}, c.lado)),
+      h('div', {class: 'oferta-txt'},
+        h('h3', {}, nome),
+        h('p', {class: 'le'}, `Lê ${c.principal} (dobro), ${c.afinidades.join(' e ')}`),
+        d ? h('p', {class: 'fala'}, `“${d.caronte}”`) : null,
+        h('button', {class: 'btn comprar', disabled: !!falta, onclick: () => comprar(nome)},
+          img('chave', {class: 'ico'}), falta ? `Faltam ${falta}` : `Comprar · ${preco}`)));
+  };
+  const minhas = Object.keys(s.vagas).sort((a, b) => (casa(a).lado === 'Inferno') - (casa(b).lado === 'Inferno'));
+  const livres = Object.values(s.vagas).reduce((t, v) => t + v, 0);
+  tela('loja-balcao',
+    h('div', {class: 'painel loja'},
+      h('h2', {}, obrigatoria ? 'Sem vagas! Compre uma casa' : 'Casas da Terceira Pedra'),
+      h('div', {class: 'caronte-loja'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}), h('p', {}, h('b', {}, 'Caronte: '), falaCaronte)),
+      h('div', {class: 'cofre' + (falta ? '' : ' cheia')},
+        img('moeda', {class: 'ico'}), h('b', {}, plural(s.moedas, 'moeda', 'moedas')),
+        h('i', {class: 'progresso'}, h('i', {style: `width:${Math.min(1, s.moedas / preco) * 100}%`})),
+        h('small', {}, falta ? `faltam ${falta} para uma chave` : `dá para ${plural(Math.floor(s.moedas / preco), 'chave', 'chaves')} · cada uma abre ${mesa.economia.vagas} vagas`)),
+      previa(),
+      h('h3', {class: 'sec-titulo'}, `Chaves desta visita · ${ofertas.length}`),
+      ofertas.length ? h('div', {class: 'ofertas'}, ofertas.map(cartaoOferta)) : h('p', {class: 'saldo'}, 'Você já tem todas as casas.'),
+      h('p', {class: 'saldo pequeno'}, 'Depois de cada compra, Caronte busca outras chaves.'),
+      h('h3', {class: 'sec-titulo'}, `Suas casas · ${minhas.length} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`),
+      h('div', {class: 'minhas'}, minhas.map(n => h('div', {class: 'minha ' + (casa(n).lado === 'Céu' ? 'ceu' : 'inf') + (s.vagas[n] ? '' : ' cheia')},
+        img(`mini-${slug(n)}`), h('b', {}, nomeCurto(n)), h('small', {}, s.vagas[n] ? plural(s.vagas[n], 'vaga', 'vagas') : 'cheia'),
+        mesa.foiAmpliada(n) ? h('em', {}, 'ampliada') : null))),
+      obrigatoria ? null : h('div', {class: 'rodape'}, h('button', {class: 'btn grande' + (falta ? '' : ' sec'), onclick: proximo}, 'Chamar a próxima alma'))));
   som.tocar('gaveta', .5);
-  desenhar();
+}
+// A compra merece uma cena: a casa aparece, a chave gira, as vagas novas contam na tela.
+function celebrar(nome, fim) {
+  som.tocar('chave', .8);
+  let feito = false;
+  const seguir = () => { if (feito) return; feito = true; fim(); };
+  tela('loja-balcao', h('div', {class: 'conteudo final celebra', onclick: seguir},
+    h('div', {class: 'celebra-img'}, img('brilho', {class: 'brilho'}), img(slug(nome))),
+    h('h2', {}, `${oa(nome)} é sua!`),
+    h('p', {class: 'vagas-novas'}, `+${mesa.economia.vagas} vagas`),
+    h('p', {class: 'creditos'}, `Agora são ${Object.keys(estado().vagas).length} casas. Toque para seguir.`)));
+  setTimeout(seguir, calmo ? 1200 : 2200);
+}
+
+// ---------- dias ----------
+const ORDINAIS = ['primeiro', 'segundo', 'terceiro', 'quarto', 'último'];
+function abrirDia(d) {
+  musica.querer('caixa');
+  const fins = fimDosDias(), de = d ? fins[d - 1] + 1 : 1;
+  som.tocar('relogio', .4);
+  tela('abertura', h('div', {class: 'conteudo final dia-titulo'},
+    h('p', {class: 'dia-num'}, `Dia ${d + 1} de 5`),
+    h('h1', {}, R.dias.titulos[d]),
+    h('p', {class: 'dia-texto'}, R.dias.aberturas[d]),
+    h('p', {class: 'creditos'}, `Almas ${de} a ${fins[d]} · ${plural(fins[d] - de + 1, 'alma', 'almas')} na fila`),
+    h('button', {class: 'btn grande', onclick: () => { S.dia = d; salvar(); som.tocar('gaveta', .5); proximo(); }}, 'Abrir a porta ▸')));
+}
+// Fim do dia: o que mudou na mesa, o jornal da cidade e a carta surpresa.
+function interludio(d) {
+  musica.querer('caixa');
+  const s = estado(), fins = fimDosDias(), dia = s.livro.slice(d ? fins[d - 1] : 0, fins[d]);
+  const soma = k => dia.reduce((t, r) => t + r[k], 0), media = dia.length ? soma('pontos') / dia.length : 0;
+  const ganhas = soma('moedas'), faltas = soma('faltas');
+  const nCasas = Object.keys(s.vagas).length, livres = Object.values(s.vagas).reduce((t, v) => t + v, 0);
+  const ceu = Object.keys(s.vagas).filter(n => casa(n).lado === 'Céu'), inf = Object.keys(s.vagas).filter(n => casa(n).lado === 'Inferno');
+  const estrelas = media >= 88 ? 3 : media >= 70 ? 2 : media >= 50 ? 1 : 0;
+  tela('sala-noite', h('div', {class: 'conteudo final resumo-dia'},
+    h('p', {class: 'dia-num'}, `Fim do ${ORDINAIS[d]} dia`),
+    h('div', {class: 'estrelas', 'aria-label': `${estrelas} de 3`}, [0, 1, 2].map(k => h('span', {class: k < estrelas ? 'on' : ''}, '★'))),
+    h('dl', {class: 'folha resumo'},
+      h('dt', {}, 'Almas julgadas'), h('dd', {}, `${dia.length} · média ${Math.round(media)} pontos`),
+      h('dt', {}, 'Moedas'), h('dd', {}, `+${ganhas} no dia · ${s.moedas} no cofre (chave: ${mesa.economia.preco})`),
+      h('dt', {}, 'Faltas'), h('dd', {}, faltas ? `+${faltas} no dia · ${s.faltas} no total` : `nenhuma hoje · ${s.faltas} no total`),
+      h('dt', {}, 'Suas casas'), h('dd', {}, `${nCasas} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`),
+      h('dd', {class: 'casinhas'}, [...ceu, ...inf].map(n => img(`mini-${slug(n)}`, {title: n, class: s.vagas[n] ? '' : 'cheia'})))),
+    h('button', {class: 'btn grande', onclick: () => boletim(d)}, 'Ler o Boletim do Além ▸')));
+  som.tocar('papel', .5);
+}
+function boletim(d) {
+  const b = R.dias.boletins[d];
+  tela('sala-noite', h('div', {class: 'conteudo final'},
+    h('article', {class: 'jornal'},
+      h('p', {class: 'jornal-cab'}, `BOLETIM DO ALÉM · edição ${d + 1}`),
+      h('h2', {}, b.manchete), h('p', {}, b.texto)),
+    h('button', {class: 'btn grande', onclick: () => (S.cartasFeitas || 0) > d ? abrirDia(d + 1) : carta(d)}, 'Seguir ▸')));
+  som.tocar('papel', .6);
+}
+// Quatro cartas por partida, sorteadas entre seis. Três grupos chegam juntos: sempre sai pelo menos um.
+function baralho() {
+  const r = gerador(S.semente + 31337);
+  return Object.keys(R.cartas).map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 4);
+}
+const CARTA_ARTE = {galochas: 'envelope', foto: 'foto', chave: 'chave', obra: 'quadro-chaves', senhor: 'vela-acesa', bolso: 'moedas'};
+function opcoesCarta(k) {
+  const C = R.cartas[k], s = estado(), ops = [];
+  const agradece = [['moedas', {n: 2}]];
+  if (C.grupo) {
+    const n = C.grupo, cabe = l => !C.lado || l === C.lado;
+    Object.keys(s.vagas).filter(x => cabe(casa(x).lado) && s.vagas[x] >= n).slice(0, 3).forEach(x => ops.push({
+      rotulo: `Acolher ${no(x)}`, nota: `usa ${n} das ${s.vagas[x]} vagas · +2 moedas`,
+      acoes: [['acolher', {casa: x, n}], ...agradece], resposta: R.grupoAcolhido}));
+    if (C.vale >= mesa.economia.preco) {
+      const r = gerador(S.semente + 17 * C.vale);
+      const nova = casas.filter(c => cabe(c.lado) && !Object.hasOwn(s.vagas, c.nome)).map(c => [r(), c.nome]).sort((a, b) => a[0] - b[0])[0]?.[1];
+      if (nova) ops.push({rotulo: `Abrir ${nova} com o vale`, nota: `casa nova de graça · o grupo ocupa ${n} de ${mesa.economia.vagas} vagas · +2 moedas`,
+        acoes: [['casa', {casa: nova}], ['acolher', {casa: nova, n}], ...agradece], resposta: R.grupoAcolhido, nova});
+    }
+    ops.push({rotulo: 'Deixar o grupo esperar', nota: 'nada muda na mesa', acoes: [], resposta: R.grupoAdiado, sec: true});
+  } else if (k === 'obra') {
+    Object.keys(s.vagas).filter(x => !mesa.foiAmpliada(x)).forEach(x => ops.push({rotulo: `Ampliar ${nomeCurto(x)}`,
+      nota: `${s.vagas[x]} → ${s.vagas[x] + 2} vagas`, acoes: [['ampliar', {casa: x}]], resposta: `Obra feita. ${oa(x)} ganhou duas vagas.`}));
+  } else if (k === 'senhor') {
+    ops.push({rotulo: 'Mais uma reencarnação', nota: `${s.vidas} → ${s.vidas + 1}`, acoes: [['vida']], resposta: 'Uma vela nova. Use com cuidado.'});
+    if (s.faltas % 3) ops.push({rotulo: 'Perdão de uma falta', nota: `${s.faltas} → ${s.faltas - 1} faltas`, acoes: [['perdao']], resposta: 'Uma falta a menos. O Marechal não gostou, mas anotou.'});
+    ops.push({rotulo: 'Três moedas', nota: `${s.moedas} → ${s.moedas + 3}`, acoes: [['moedas', {n: 3}]], resposta: 'Três moedas, quentes como se tivessem saído do forno.'});
+  } else ops.push({rotulo: 'Guardar as moedas', nota: `+${C.moedas} moedas`, acoes: [['moedas', {n: C.moedas}]], resposta: 'Arquivado. Quer dizer: no seu bolso.'});
+  return ops;
+}
+function carta(d) {
+  const k = baralho()[d], C = R.cartas[k];
+  let virada = false;
+  const face = h('div', {class: 'carta-face'},
+    h('div', {class: 'carta-topo'}, img('busto-' + C.quem, {class: 'cabeca-falante', alt: ''}), h('h2', {}, C.titulo)),
+    img(CARTA_ARTE[k], {class: 'carta-arte'}),
+    h('p', {}, C.texto),
+    C.vale ? h('p', {class: 'vale'}, img('moeda', {class: 'ico'}), ` Vale de ${C.vale} moedas para acomodar o grupo · ${plural(C.grupo, 'alma', 'almas')}`) : null);
+  const opcoes = h('div', {class: 'carta-opcoes'});
+  const cartao = h('div', {class: 'carta-surpresa', role: 'button', tabindex: '0', 'aria-label': 'Virar a carta surpresa', onclick: virar,
+    onkeydown: e => (e.key === 'Enter' || e.key === ' ') && virar()},
+    h('div', {class: 'carta-verso'}, img('ampulheta'), h('b', {}, 'Carta surpresa'), h('small', {}, 'Toque para virar')), face);
+  function virar() {
+    if (virada) return; virada = true;
+    cartao.classList.add('virada'); som.tocar('papel', .7);
+    setTimeout(() => {
+      opcoes.replaceChildren(...opcoesCarta(k).map(o => h('button', {class: 'btn grande opcao-carta' + (o.sec ? ' sec' : ''), onclick: () => escolher(o)},
+        h('b', {}, o.rotulo), h('small', {}, o.nota))));
+      opcoes.classList.add('mostra');
+    }, calmo ? 0 : 450);
+  }
+  function escolher(o) {
+    if (opcoes.dataset.feito) return; opcoes.dataset.feito = '1';
+    for (const [op, arg] of o.acoes) { mesa.carta(op, arg); S.acoes.push({t: 'k', op, arg}); }
+    S.cartasFeitas = d + 1; salvar();
+    if (o.acoes.some(([op]) => op === 'moedas')) som.tocar('moeda', .6);
+    if (o.nova) som.tocar('chave', .7);
+    dialogo([{quem: C.quem, fala: o.resposta}], () => abrirDia(d + 1), 'sala-noite');
+  }
+  tela('sala-noite', h('div', {class: 'conteudo final'}, h('p', {class: 'dia-num'}, `Entre o ${ORDINAIS[d]} e o ${ORDINAIS[d + 1]} dia`), cartao, opcoes));
+  som.tocar('gaveta', .5);
 }
 
 // ---------- derrota ----------
 function derrota(causa) {
-  S.fase = 'fim'; salvar(); contarFim();
+  S.fase = 'fim'; salvar(); contarFim(); musica.querer(null);
   const f = R.derrota[causa], s = estado(), P = R.passados[S.passado.prof];
   const pista = h('div', {class: 'cartao pista'}, img('caco-azul', {class: 'ico-pista', alt: ''}),
     h('p', {}, h('b', {}, `Você foi ${S.passado.prof.toLowerCase()}. `), `Dizia: “${P.frase}” `, R.derrotaPista));
@@ -728,6 +955,7 @@ function derrota(causa) {
 // ---------- epílogo ----------
 function epilogo() {
   const s = estado(), cat = mesa.final();
+  musica.querer('caixa');
   if (cat !== 'Nova Vida' && cat !== 'A sentença') return derrota(cat);
   const P = R.passados[S.passado.prof];
   const infernais = s.livro.filter(r => r.lado === 'Inferno').map(r => ({r, a: ALMAS.find(x => x.id === r.id)}))

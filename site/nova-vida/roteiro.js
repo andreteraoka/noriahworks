@@ -163,6 +163,49 @@ window.ROTEIRO = {
     errou: 'O boletim corrigido diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado.',
   },
 
+  // 1.0 · tutorial dentro da mesa: cada passo aponta uma parte da tela. O relógio só começa no fim (proposta).
+  guia: [
+    { quem: 'marechal', alvo: '.historia', fala: 'Cada alma conta um pedaço da vida. Leia primeiro. Hoje o relógio espera; amanhã, não.' },
+    { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem.' },
+    { quem: 'marechal', alvo: '.faixas', fala: 'Céu em cima, inferno embaixo. Toque numa casa para ver o que ela lê.', espera: 'casa' },
+    { quem: 'caronte', alvo: '.ficha', fala: 'As barras douradas são as que essa casa lê. A do ×2 vale dobrado. Combinou, rende moedas. Não combinou, é falta.' },
+    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe para decidir. Na dúvida, o portal manda a alma para outra vida: três vezes por partida. O relógio começa agora.' },
+  ],
+
+  // 1.0 · a partida tem cinco dias. Entre eles, o Boletim do Além e uma carta surpresa (proposta).
+  dias: {
+    titulos: ['Primeiro dia', 'Segundo dia', 'Terceiro dia', 'Quarto dia', 'Último dia'],
+    aberturas: [
+      'A fila começa na porta e some na neblina. Hoje é o seu primeiro dia.',
+      'O café do além é frio, mas é pontual. A fila já está maior que ontem.',
+      'Caronte chegou com a bolsa pesada. Diz que é correspondência atrasada.',
+      'O Marechal mandou trocar a lâmpada da mesa. Ninguém lembra quando ela queimou.',
+      'Último dia. O livro tem poucas páginas em branco.',
+    ],
+    boletins: [
+      { manchete: 'SEMÁFORO DA AVENIDA CONTINUA APAGADO', texto: 'A prefeitura insiste que o conserto foi feito às seis. Os moradores contam outra coisa.' },
+      { manchete: 'PIZZARIA FECHA AS PORTAS', texto: 'Ex-entregadores dizem que o prazo de onze segundos por esquina era impossível. O dono não quis falar.' },
+      { manchete: 'MENINA DA BICICLETA VOLTA A TREINAR', texto: 'Bia ainda manca, mas já corre. Diz que um dia vai contar a história inteira.' },
+      { manchete: 'PENSÃO DA RUA DAS LOUÇAS É VENDIDA', texto: 'Os móveis foram para o depósito. Entre eles, uma mesa de cozinha com um pé mais curto.' },
+    ],
+  },
+  cartas: {
+    galochas: { titulo: 'Quatro pares de galochas', quem: 'caronte', grupo: 4, lado: 'Céu', vale: 8,
+      texto: 'Quatro crianças chegaram juntas, cada uma com as botas de outra, para ninguém ir embora sozinho. Elas querem ficar na mesma casa do céu.' },
+    foto: { titulo: 'A fotografia dobrada', quem: 'marechal', grupo: 3, lado: null, vale: 8,
+      texto: 'Três soldados trazem uma foto dobrada ao meio. Pedem para ficar juntos. O terceiro pergunta se, desta vez, pode aparecer inteiro.' },
+    chave: { titulo: 'A chave reserva', quem: 'caronte', grupo: 5, lado: 'Céu', vale: 13,
+      texto: 'Cinco vizinhas cuidavam juntas das crianças do prédio. Todas tinham a mesma chave. Querem continuar no mesmo endereço.' },
+    obra: { titulo: 'Obra no fim de semana', quem: 'caronte',
+      texto: 'Sobrou tijolo da última reforma. Escolha uma casa sua para ganhar duas vagas. Uma obra por casa.' },
+    senhor: { titulo: 'Visita do Senhor', quem: 'senhor',
+      texto: 'O Senhor sentou na beira da mesa. “Você trabalhou bastante. Escolha um presente. Só um.”' },
+    bolso: { titulo: 'O bolso do casaco', quem: 'caronte',
+      texto: 'Caronte achou moedas no forro do casaco de uma alma. “Achado não é roubado. É arquivado. Fica com o senhor.”', moedas: 3 },
+  },
+  grupoAcolhido: 'O grupo ficou junto. As famílias mandaram um agradecimento: +2 moedas. O que sobrou do vale voltou para o arquivo.',
+  grupoAdiado: 'O grupo vai esperar no corredor de cima. Nenhuma falta. Mas elas não voltam nesta partida.',
+
   // proposta: dita uma única vez, no primeiro extermínio da partida
   primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para o céu nem para o inferno. Não foi para lugar nenhum. Isso é o nada.' },
   // Frase de traço sob as barras (revisão editorial 0.7): só para a barra principal da casa que mais combina, quando vale 5.

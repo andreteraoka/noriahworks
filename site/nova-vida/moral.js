@@ -241,6 +241,28 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
     livro.push(r);
     return r;
   }
+  // 1.0 · cartas surpresa entre os dias. Nenhuma mexe na fórmula da afinidade nem nas faixas de moedas.
+  const ampliadas=new Set();
+  function carta(op, arg={}) {
+    if (livro.length>=total || estado().derrota) throw Error('Carta indisponível');
+    if (op==='moedas') { moedas+=arg.n; return; }
+    if (op==='vida') { vidas+=1; return; }
+    if (op==='perdao') { if (!faltas) throw Error('Sem faltas'); faltas-=1; return; }
+    if (op==='ampliar') {          // +2 vagas, uma vez por casa
+      if (!Object.hasOwn(vagas,arg.casa) || ampliadas.has(arg.casa)) throw Error('Obra indisponível');
+      ampliadas.add(arg.casa); vagas[arg.casa]+=2; return;
+    }
+    if (op==='casa') {             // casa paga pelo vale do grupo (o vale não entra no saldo)
+      if (Object.hasOwn(vagas,arg.casa) || !casas.some(c=>c.nome===arg.casa)) throw Error('Casa indisponível');
+      vagas[arg.casa]=E.vagas; return;
+    }
+    if (op==='acolher') {          // um grupo ocupa vagas sem passar pelo livro: sem pontos, moedas ou faltas
+      if (!Object.hasOwn(vagas,arg.casa) || vagas[arg.casa]<arg.n) throw Error('Sem vagas para o grupo');
+      vagas[arg.casa]-=arg.n; return;
+    }
+    throw Error('Carta desconhecida');
+  }
+  const foiAmpliada=nome=>ampliadas.has(nome);
   function final() {
     if (estado().derrota) return estado().derrota;
     if (livro.length<total) return 'Em curso';
@@ -249,7 +271,7 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
     if (mediaFit>=88 && livro.every(r=>r.pontos>=50)) return 'Nova Vida';
     return 'A sentença';
   }
-  return {estado,comprar,decidir,final,ficha,economia:E};
+  return {estado,comprar,decidir,final,ficha,carta,foiAmpliada,economia:E};
 }
 if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA};
 if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA};
