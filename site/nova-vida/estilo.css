@@ -576,3 +576,28 @@ a.btn{color:var(--tinta)}
 .ficha.revela .barras{animation:aparece-barras .45s both}
 @media (prefers-reduced-motion:reduce){.espera-barras b i{animation:none;width:100%}.ficha.revela .barras{animation:none}}
 .relogio.espera{opacity:.45;filter:grayscale(.6);transition:opacity .4s}
+.ficha.pausada .espera-barras b i,.ficha.pausada .historia .virada{animation-play-state:paused}
+.ficha.lendo:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
+
+/* ===== 1.4.1: QA do Designer e do UX (tela 360x640, cena das almas, contraste) ===== */
+.palco{height:clamp(112px,calc(100dvh - 528px),240px)}
+@media (max-height:600px){.palco{height:104px}}
+.palco .alma-grupo{height:82%}
+.palco .alma-grupo.alzira{height:92%}
+@media (max-height:680px){.palco .alma-grupo .peito{display:block}}
+.palco .carimbo-marca{left:74%}
+@media (max-height:700px){.barras{line-height:1.05}.traco{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.creditos-final>*{flex-shrink:0}
+@media (max-height:700px){.creditos-final .cena-almas .janela{height:120px}}
+@media (max-height:700px){.troca-cadeira .palco{display:none}.troca-cadeira .faixa .casa{min-height:38px}.troca-cadeira .faixa .casa img{width:20px;height:20px}}
+.barras .v.dobro{white-space:nowrap}
+.barras .v.dobro::before{font-size:.8em}
+.janela-mais{position:absolute;right:6px;top:6px;z-index:9;background:rgba(20,52,58,.75);color:#fff;border-radius:10px;padding:1px 7px;font-size:.75rem;font-weight:bold}
+.mora small{font-size:.68rem;background:rgba(246,236,214,.88);border-radius:6px;padding:0 3px;text-shadow:none;color:var(--tinta);overflow:visible}
+.janela.inf .mora small{color:var(--tinta);text-shadow:none}
+.janela.ceu .mora::before{border-color:#f2b632;box-shadow:0 0 0 1px #7a5a10,0 0 8px #ffe9a3;top:-18%}
+.cena-almas.compacta .janela{height:120px}
+.dia-num{text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6)}
+/* botão que espera a leitura: aparência travada clara, com o texto “Lendo…” */
+.btn.lendo{opacity:.6;filter:saturate(.5)}
+.btn.lendo::after{height:100%;opacity:.25}

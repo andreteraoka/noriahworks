@@ -1,4 +1,4 @@
-// Nova Vida · interface do jogo (versão 1.4). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.4.1). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
@@ -24,6 +24,8 @@ const h = (tag, attrs = {}, ...filhos) => {
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-');
 const img = (nome, attrs = {}) => h('img', {src: `arte/${nome}.webp`, alt: '', draggable: 'false', ...attrs});
 const casa = nome => casas.find(c => c.nome === nome);
+// 1.4.1: pré-carga das imagens do próximo bloco de telas (Designer B1).
+const precarregar = nomes => nomes.forEach(n => { const i = new Image(); i.src = `arte/${n}.webp`; });
 const NOMES_CURTOS = {'Jardim dos Pequenos':'Pequenos','Palácio das Mãos Abertas':'Palácio','Lago dos Cristais':'Cristais',
   'Pomar da Aurora':'Pomar','Mosteiro da Serenidade':'Mosteiro','Vale do Silêncio':'Vale','Oficina das Estrelas':'Oficina',
   'Torre dos Espelhos':'Torre','Cofre sem Fundo':'Cofre','Salão dos Desejos':'Salão','Jardim dos Olhos':'Olhos',
@@ -109,23 +111,24 @@ function figuraAlma(alma) {
 // Recebe registros do livro ({id, lado, destino}); mostra até `max` almas por lado, com o total no rótulo.
 function cenaAlmas(registros, {max = 12, compacta = false} = {}) {
   const lado = (l, fundo, cls, rotulo) => {
-    const todos = registros.filter(r => r.lado === l), mostrar = todos.slice(-max);
+    // 1.4.1: no máximo 8 por janela (duas fileiras de 4), com “+N” para o resto (Designer A4).
+    const todos = registros.filter(r => r.lado === l), mostrar = todos.slice(-Math.min(max, 8)), extra = todos.length - mostrar.length;
     const fig = mostrar.map((r, i) => {
       const a = ALMAS.find(x => x.id === r.id) || {id: r.id, grupo: '', nome: ''};
       const f = figuraAlma(a);
       f.rosto(l === 'Céu' ? (i % 3 ? 'serena' : 'alegre') : (i % 2 ? 'neutra' : 'apreensiva'));
       // Até cinco por fileira; as fileiras de trás ficam mais altas e um pouco menores.
-      const n = mostrar.length, linhas = Math.max(1, Math.ceil(n / 5)), porLinha = Math.ceil(n / linhas);
+      const n = mostrar.length, linhas = Math.max(1, Math.ceil(n / 4)), porLinha = Math.ceil(n / linhas);
       const lin = Math.floor(i / porLinha), col = i % porLinha, nl = Math.min(porLinha, n - lin * porLinha);
       const x = (col + .5) / nl, passo = (compacta ? 52 : 66) / linhas;
       return h('div', {class: 'mora', title: a.nome,
         style: `left:${(8 + x * 84).toFixed(1)}%;bottom:${(6 + (linhas - 1 - lin) * passo).toFixed(1)}%;z-index:${2 + lin};--esc:${(1 - (linhas - 1 - lin) * .1).toFixed(2)};--d:${(-(i * .73) % 4).toFixed(2)}s;--t:${(3.2 + (i % 4) * .45).toFixed(2)}s`},
-        f.el, h('small', {}, a.nome.split(' ')[0]));
+        f.el, compacta ? null : h('small', {}, a.nome.split(' ')[0]));
     });
     const brilhos = Array.from({length: compacta ? 6 : 10}, (_, i) => h('i', {style: `left:${(i * 37 + 11) % 97}%;--d:${(-(i * .9) % 5).toFixed(2)}s;--t:${(3 + (i % 3)).toFixed(1)}s`}));
     return h('div', {class: 'janela ' + cls, style: `background-image:url(arte/${fundo}.webp)`},
       h('div', {class: 'particulas'}, brilhos), fig,
-      h('span', {class: 'janela-rotulo'}, `${rotulo} · ${todos.length}`));
+      h('span', {class: 'janela-rotulo'}, `${rotulo} · ${todos.length}`), extra > 0 ? h('span', {class: 'janela-mais'}, `+${extra}`) : null);
   };
   return h('div', {class: 'cena-almas' + (compacta ? ' compacta' : '')},
     lado('Céu', 'mapa-ceu', 'ceu', '☁ No céu'), lado('Inferno', 'mapa-inferno', 'inf', '🔥 No inferno'));
@@ -274,7 +277,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.4')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.4.1')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -318,6 +321,7 @@ function retomar() {
 
 // ---------- escolha das duas primeiras casas ----------
 function escolhaInicial() {
+  precarregar(casas.map(c => `mini-${slug(c.nome)}`));
   const escolha = {Céu: null, Inferno: null};
   const desenhar = () => {
     const lista = lado => casas.filter(c => c.lado === lado).map(c =>
@@ -381,13 +385,34 @@ function julgamento(alma) {
     img('portal-mini', {class: 'ico'}), h('span', {class: 'reenc-txt'}, `Reencarnar · ${s.vidas}`));
   const faixas = h('div', {class: 'faixas'});
   const ficha = fichaAlma(alma, false, atraso);
+  // 1.4.1: a espera de leitura também congela na pausa e no bloqueio do celular (UX A2), e conta os segundos.
+  let leituraResta = atraso, leituraIni = 0, timerLeitura = null, contagem = null, lido = 0;
+  const avisoLeitura = () => ficha.querySelector('.espera-barras small');
+  function iniciarLeitura() {
+    if (!lendo || timerLeitura) return;
+    leituraIni = performance.now(); ficha.classList.remove('pausada');
+    timerLeitura = setTimeout(revelar, leituraResta);
+    const mostra = () => { const n = Math.ceil((leituraResta - (performance.now() - leituraIni)) / 1000); const el = avisoLeitura(); if (el && n > 0) el.textContent = `Toque para ver agora · ${n} s`; };
+    mostra(); contagem = setInterval(mostra, 250);
+  }
+  function pararLeitura() {
+    if (!timerLeitura) return;
+    clearTimeout(timerLeitura); clearInterval(contagem); timerLeitura = null;
+    const t = performance.now() - leituraIni; leituraResta = Math.max(0, leituraResta - t); lido += t;
+    ficha.classList.add('pausada');
+  }
   function revelar() {
     if (!lendo) return;
-    lendo = false; ficha.classList.remove('lendo'); ficha.classList.add('revela');
+    pararLeitura(); ficha.classList.remove('pausada');
+    lendo = false; ficha.classList.remove('lendo'); ficha.classList.add('revela'); ficha.removeAttribute('tabindex');
     tempo.classList.remove('espera');
     if (!encerrado && !pausado && passoGuia < 0) { inicio = performance.now(); tique(); }
   }
-  if (lendo) { ficha.classList.add('lendo'); tempo.classList.add('espera'); ficha.addEventListener('click', revelar); }
+  if (lendo) {
+    ficha.classList.add('lendo'); tempo.classList.add('espera'); ficha.addEventListener('click', revelar);
+    ficha.setAttribute('tabindex', '0'); ficha.setAttribute('aria-label', 'A história primeiro. As barras aparecem em seguida; Enter mostra agora.');
+    ficha.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revelar(); } });
+  }
   const palco = h('div', {class: 'palco', style: 'background-image:url(arte/sala.webp)'}, fig.el, tempo,
     parte ? h('div', {class: 'selo-parte'}, parte) : null);
 
@@ -455,7 +480,8 @@ function julgamento(alma) {
   }
   function escolher(d) {
     if (encerrado) return;
-    revelar();
+    // 1.4.1: durante a leitura, tocar numa casa só mostra as barras. Escolher fica para o toque seguinte (UX B2).
+    if (lendo) { revelar(); return; }
     selecionado = selecionado === d ? null : d;
     som.tocar('papel', .35);
     reenc.setAttribute('aria-pressed', String(selecionado === 'Reencarnação'));
@@ -494,12 +520,12 @@ function julgamento(alma) {
   }
   function pausar() {
     if (pausado || encerrado) return;
-    base = gasto(); pausado = true; cancelAnimationFrame(relogio);
+    base = gasto(); pausado = true; cancelAnimationFrame(relogio); pararLeitura();
     S.emCurso.gasto = base; salvar();
     const sair = () => { encerrado = true; document.removeEventListener('visibilitychange', aoOcultar); };
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'),
       h('p', {}, 'A ficha fica escondida. O relógio está parado.'),
-      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (passoGuia < 0 && !lendo) tique(); }}, 'Voltar à mesa'),
+      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (lendo) iniciarLeitura(); else if (passoGuia < 0) tique(); }}, 'Voltar à mesa'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); loja(false); }}, 'Casas e loja'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); menu(); }}, 'Sair para o menu')));
   }
@@ -513,7 +539,9 @@ function julgamento(alma) {
     let r;
     try { r = mesa.decidir(alma, destino, segundos); }
     catch (e) { encerrado = false; leitura.textContent = 'Não foi possível: ' + e.message; tique(); return; }
-    S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.round(segundos * 10) / 10});
+    pararLeitura();
+    // 1.4.1: 'ler' guarda a espera de leitura, para a ficha do demiurgo não contar quem leu com calma como apressado.
+    S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.round(segundos * 10) / 10, ...(lido ? {ler: Math.round(lido / 100) / 10} : {})});
     S.emCurso = null;
     S.pendente = {id: alma.id, aviso: Math.floor(estado().faltas / 3) > Math.floor(antes.faltas / 3)};
     salvar();
@@ -535,7 +563,7 @@ function julgamento(alma) {
   // O relógio só começa depois que a alma termina de entrar.
   tela_ = app.querySelector('.tela');
   if (passoGuia >= 0) setTimeout(mostrarGuia, calmo ? 0 : 600);
-  else if (lendo) setTimeout(revelar, atraso);
+  else if (lendo) iniciarLeitura();
   else setTimeout(() => { if (!encerrado && !pausado) { inicio = performance.now(); tique(); } }, calmo ? 0 : 900);
   // 1.2: a mesa balança de vez em quando (e depois de uma falta). O caco azul calça o pé dela.
   const ultimo = s.livro.at(-1);
@@ -588,6 +616,7 @@ function fichaAlma(alma, semVirada, atraso = 0) {
 }
 // Uma frase curta quando a melhor casa lê uma barra em 5. As barras variadas nunca criam 5.
 function traco(alma) {
+  if (alma.id === '08.02') return null;   // 1.4.1: Alzira e Bia tinham a mesma frase de traço
   const melhor = casas.map(c => julgar(alma, c.nome)).sort((x, y) => y.afinidade - x.afinidade)[0];
   const t = casa(melhor.destino).principal;
   if (alma.atributos[t] !== 5 || !R.tracos[t]) return null;
@@ -804,12 +833,12 @@ function depois(alma, r, novoAviso, abrirLoja) {
   // 1.4: o demiurgo reage no meio da fila; os dois fios se cruzam.
   if (alma.tipo === 'principal' && R.ecos?.[alma.parte]) cenas.push({quem: 'demiurgo', fala: R.ecos[alma.parte]});
   if (alma.tipo === 'memória' && alma.id !== '08.02')
-    cenas.push({quem: 'demiurgo', fala: (S.memoriasVistas = (S.memoriasVistas || 0) + 1) > 1 ? R.segundaMemoria : 'Esse rosto... eu conheço.', fundo: 'cozinha'},
+    cenas.push({quem: 'demiurgo', fala: (S.memoriasVistas = (S.memoriasVistas || 0) + 1) > 1 ? R.segundaMemoria : R.primeiraMemoria, fundo: 'cozinha'},
       {quem: 'demiurgo', fala: R.memorias[alma.id], fundo: 'cozinha'});
   if (alma.id === '08.02') {
     cenas.push(...R.alzira.map(f => ({...f, fundo: 'cozinha'})));
     if (r.destino === 'Extermínio') cenas.push(R.alziraExterminada);
-    cenas.push({quem: 'senhor', fala: R.epilogo.senhorPergunta});
+    cenas.push({quem: 'senhor', fala: r.destino === 'Extermínio' && R.epilogo.senhorPerguntaNada || R.epilogo.senhorPergunta});
   }
   S.pendente = null; salvar();
   const seguir = () => s.livro.length >= S.total ? epilogo() : abrirLoja ? loja(false) : proximo();
@@ -909,11 +938,15 @@ function celebrar(nome, fim) {
 // Telas de leitura: o botão nasce travado e enche como uma barra. Um toque apressado (ou o toque da tela anterior) não pula o texto.
 function segurar(btn, ms) {
   if (!btn || calmo && ms < 1000) return;
+  // 1.4.1: travado de um jeito que se vê (UX B4): o rótulo vira “Lendo…” até liberar.
+  const rotulo = btn.textContent;
   btn.disabled = true; btn.classList.add('lendo'); btn.style.setProperty('--ler', ms + 'ms');
-  setTimeout(() => { btn.disabled = false; btn.classList.remove('lendo'); }, ms);
+  if (ms >= 2500) btn.textContent = 'Lendo…';
+  setTimeout(() => { btn.disabled = false; btn.classList.remove('lendo'); btn.textContent = rotulo; }, ms);
 }
 const ORDINAIS = ['primeiro', 'segundo', 'terceiro', 'quarto', 'último'];
 function abrirDia(d) {
+  precarregar(['sala', 'sala-noite', 'foto', 'cozinha', 'caco-azul']);
   musica.querer('noite');
   const fins = fimDosDias(), de = d ? fins[d - 1] + 1 : 1;
   som.tocar('ampulheta', .6);
@@ -978,7 +1011,7 @@ function boletim(d) {
       b.nota ? h('p', {class: 'jornal-nota'}, b.nota) : null),
     botao));
   // A notícia se monta aos poucos e o botão só libera depois do tempo de leitura (cerca de 3 palavras por segundo).
-  segurar(botao, Math.max(2500, (b.manchete + ' ' + b.texto + ' ' + (b.nota || '')).split(' ').length * 300));
+  segurar(botao, Math.min(8000, Math.max(2500, (b.manchete + ' ' + b.texto + ' ' + (b.nota || '')).split(' ').length * 200)));
   som.tocar('boletim', 1);
 }
 // Quatro cartas por partida, sorteadas entre seis. Três grupos chegam juntos: sempre sai pelo menos um.
@@ -998,8 +1031,8 @@ function opcoesCarta(k) {
     if (C.vale >= mesa.economia.preco) {
       const r = gerador(S.semente + 17 * C.vale);
       const nova = casas.filter(c => cabe(c.lado) && !Object.hasOwn(s.vagas, c.nome)).map(c => [r(), c.nome]).sort((a, b) => a[0] - b[0])[0]?.[1];
-      if (nova) ops.push({rotulo: `Abrir ${nova} com o vale`, lado: casa(nova).lado, nota: `${casa(nova).lado === 'Céu' ? '☁ céu' : '🔥 inferno'} · casa nova de graça · o grupo ocupa ${n} de ${mesa.economia.vagas} vagas · +2 moedas`,
-        acoes: [['casa', {casa: nova}], ['acolher', {casa: nova, n}], ...agradece], resposta: R.grupoAcolhido, nova});
+      if (nova) ops.push({rotulo: `Abrir ${oa(nova).replace(/^./, c => c.toLowerCase())} com o vale`, lado: casa(nova).lado, nota: `${casa(nova).lado === 'Céu' ? '☁ céu' : '🔥 inferno'} · casa nova de graça · o grupo ocupa ${n} de ${mesa.economia.vagas} vagas · +2 moedas`,
+        acoes: [['casa', {casa: nova}], ['acolher', {casa: nova, n}], ...agradece], resposta: R.grupoAcolhidoVale || R.grupoAcolhido, nova});
     }
     ops.push({rotulo: 'Deixar o grupo esperar', nota: 'nada muda na mesa', acoes: [], resposta: R.grupoAdiado, sec: true});
   } else if (k === 'obra') {
@@ -1083,6 +1116,7 @@ function derrota(causa) {
 
 // ---------- epílogo ----------
 function epilogo() {
+  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada']);
   const s = estado(), cat = mesa.final();
   musica.querer('epilogo');
   if (cat !== 'Nova Vida' && cat !== 'A sentença') return derrota(cat);
@@ -1200,7 +1234,7 @@ function fichaDemiurgo() {
   ({Rigidez: () => { muda('Ira', 2); muda('Paciência', -1); }, Vaidade: () => { muda('Soberba', 2); muda('Humildade', -1); },
     Indiferença: () => { muda('Preguiça', 2); muda('Bondade', -1); }})[S.passado.falha]();
   muda('Soberba', 1);                                             // achou-se melhor que os outros
-  const decisoes = S.acoes.filter(x => x.t === 'd'), seg = decisoes.reduce((t, x) => t + x.seg, 0) / Math.max(1, decisoes.length);
+  const decisoes = S.acoes.filter(x => x.t === 'd'), seg = decisoes.reduce((t, x) => t + x.seg + (x.ler || 0), 0) / Math.max(1, decisoes.length);
   if (seg < 8) { muda('Ira', 1); muda('Paciência', -1); } else if (seg > 18) muda('Paciência', 1);
   if (s.livro.filter(r => r.destino === 'Extermínio').length >= 2) muda('Preguiça', 1);
   if (s.livro.reduce((t, r) => t + r.pontos, 0) / Math.max(1, s.livro.length) >= 88) muda('Diligência', 1);

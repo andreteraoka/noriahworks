@@ -231,7 +231,7 @@ window.ALMAS=[
     "grupo": "Música",
     "tipo": "principal",
     "parte": 11,
-    "historia": "Eu tocava na esquina. Na minha gravação, antes da freada, dá para ouvir o rapaz do semáforo gritar “Parem!”. Cobrei da mãe da menina pela fita. Ela usou o dinheiro que guardava para comprar outra bicicleta.",
+    "historia": "Eu tocava na esquina. Na minha gravação, antes da freada, dá para ouvir o rapaz do semáforo gritar “Parem!”. Cobrei da mãe da menina pela fita. Ela pagou com o dinheiro que guardava para outra bicicleta.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -832,7 +832,7 @@ window.ALMAS=[
     "idade": 48,
     "grupo": "Política",
     "tipo": "avulsa",
-    "historia": "Meu filho viu a reportagem e perguntou qual barco eu tinha pilotado. Deixei que ele escolhesse um. Eu não pilotei nenhum. Só segurei o primeiro barco de resgate por nove minutos, até a televisão chegar.",
+    "historia": "Meu filho viu a reportagem e perguntou qual barco eu tinha pilotado. Deixei que ele escolhesse um. Eu não pilotei nenhum. Só segurei o primeiro barco de resgate por meia hora, até a televisão chegar.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -924,7 +924,7 @@ window.ALMAS=[
   },
   {
     "id": "04.09",
-    "nome": "Gil Rosa",
+    "nome": "Gil Mascarenhas",
     "idade": 25,
     "grupo": "Futebol profissional",
     "tipo": "avulsa",
@@ -1001,7 +1001,7 @@ window.ALMAS=[
     "idade": 66,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Ajudei um avô a guardar dinheiro para a neta. A cada Natal eu confirmava para ele o endereço da menina. A mãe tinha trocado de cidade três vezes. Nunca perguntei de quem ela fugia.",
+    "historia": "Ajudei um avô a guardar uma nota por mês para a neta, sem sacar antes da hora. A cada Natal, eu confirmava o endereço da menina. A mãe tinha trocado de cidade três vezes. Nunca perguntei de quem ela fugia.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 2,
@@ -1021,7 +1021,7 @@ window.ALMAS=[
   },
   {
     "id": "05.03",
-    "nome": "Bete Reis",
+    "nome": "Bete Aguiar",
     "idade": 58,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
@@ -1093,7 +1093,7 @@ window.ALMAS=[
   },
   {
     "id": "05.06",
-    "nome": "Célia Vaz",
+    "nome": "Célia Medeiros",
     "idade": 47,
     "grupo": "Música",
     "tipo": "avulsa",
@@ -1165,7 +1165,7 @@ window.ALMAS=[
   },
   {
     "id": "05.09",
-    "nome": "Leda Melo",
+    "nome": "Leda Uchoa",
     "idade": 42,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
@@ -1286,7 +1286,7 @@ window.ALMAS=[
   },
   {
     "id": "06.04",
-    "nome": "Tânia Pina",
+    "nome": "Tânia Calado",
     "idade": 49,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
@@ -1430,7 +1430,7 @@ window.ALMAS=[
   },
   {
     "id": "06.10",
-    "nome": "Pablo Sales",
+    "nome": "Pablo Quintana",
     "idade": 35,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
@@ -1454,7 +1454,7 @@ window.ALMAS=[
   },
   {
     "id": "07.01",
-    "nome": "Helena Foz",
+    "nome": "Helena Feitosa",
     "idade": 74,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
@@ -1550,7 +1550,7 @@ window.ALMAS=[
   },
   {
     "id": "07.05",
-    "nome": "Lauro Gama",
+    "nome": "Lauro Albuquerque",
     "idade": 60,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
@@ -1646,7 +1646,7 @@ window.ALMAS=[
   },
   {
     "id": "07.09",
-    "nome": "Samuel Vaz",
+    "nome": "Samuel Moreira",
     "idade": 33,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
@@ -1670,7 +1670,7 @@ window.ALMAS=[
   },
   {
     "id": "07.10",
-    "nome": "Miriam Lopes",
+    "nome": "Miriam Magalhães",
     "idade": 47,
     "grupo": "Medicina",
     "tipo": "avulsa",
@@ -1722,7 +1722,7 @@ window.ALMAS=[
     "idade": 77,
     "grupo": "Dona de casa",
     "tipo": "memória",
-    "historia": "Pus um prato para o meu filho toda noite. Quando ele finalmente apareceu com a mala, disse que a casa estava cheia. Havia dois quartos vazios.",
+    "historia": "Pus um prato para o meu filho toda noite. Quando ele finalmente apareceu com a mala, eu disse que a casa estava cheia. Havia dois quartos vazios.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1934,7 +1934,7 @@ window.ALMAS=[
   },
   {
     "id": "09.01",
-    "nome": "Noêmia Reis",
+    "nome": "Noêmia Cardoso",
     "idade": 56,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
@@ -1958,7 +1958,7 @@ window.ALMAS=[
   },
   {
     "id": "09.02",
-    "nome": "Ícaro Dias",
+    "nome": "Ícaro Varela",
     "idade": 30,
     "grupo": "Música",
     "tipo": "avulsa",
@@ -1982,7 +1982,7 @@ window.ALMAS=[
   },
   {
     "id": "09.03",
-    "nome": "Saulo Rosa",
+    "nome": "Saulo Pacheco",
     "idade": 52,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
@@ -2054,7 +2054,7 @@ window.ALMAS=[
   },
   {
     "id": "09.06",
-    "nome": "Gustavo Freire",
+    "nome": "Gustavo Vasconcelos",
     "idade": 45,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
@@ -2078,7 +2078,7 @@ window.ALMAS=[
   },
   {
     "id": "09.07",
-    "nome": "Jana Lima",
+    "nome": "Jana Junqueira",
     "idade": 32,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
@@ -2150,7 +2150,7 @@ window.ALMAS=[
   },
   {
     "id": "09.10",
-    "nome": "Adão Lins",
+    "nome": "Adão Teixeira",
     "idade": 72,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
@@ -2202,7 +2202,7 @@ window.ALMAS=[
     "idade": 65,
     "grupo": "Serviço militar",
     "tipo": "avulsa",
-    "historia": "Quebrei o rádio de um recruta que ria durante a homenagem aos mortos. Era a voz do avô dele contando uma piada antiga. Dei a ele meu rádio no dia da baixa. A fita ficou presa no rádio quebrado.",
+    "historia": "Quebrei o rádio de um recruta que ria durante a homenagem aos mortos. Era a voz do avô dele contando uma piada antiga. Dei a ele meu gravador no último dia do quartel. A fita ficou presa no aparelho quebrado.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -2222,7 +2222,7 @@ window.ALMAS=[
   },
   {
     "id": "10.03",
-    "nome": "Alex Mota",
+    "nome": "Alex Quadros",
     "idade": 34,
     "grupo": "Futebol profissional",
     "tipo": "avulsa",
@@ -2246,7 +2246,7 @@ window.ALMAS=[
   },
   {
     "id": "10.04",
-    "nome": "Paula Brito",
+    "nome": "Paula Godoy",
     "idade": 53,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
@@ -2270,7 +2270,7 @@ window.ALMAS=[
   },
   {
     "id": "10.05",
-    "nome": "Olívia Góis",
+    "nome": "Olívia Zanetti",
     "idade": 41,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
@@ -2294,7 +2294,7 @@ window.ALMAS=[
   },
   {
     "id": "10.06",
-    "nome": "Joca Lara",
+    "nome": "Joca Fontes",
     "idade": 28,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
@@ -2366,7 +2366,7 @@ window.ALMAS=[
   },
   {
     "id": "10.09",
-    "nome": "Mila Borges",
+    "nome": "Mila Lustosa",
     "idade": 39,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
@@ -2390,7 +2390,7 @@ window.ALMAS=[
   },
   {
     "id": "10.10",
-    "nome": "Cássio Cruz",
+    "nome": "Cássio Lobato",
     "idade": 37,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
@@ -2438,7 +2438,7 @@ window.ALMAS=[
   },
   {
     "id": "11.02",
-    "nome": "Rafael Pina",
+    "nome": "Rafael Tenório",
     "idade": 36,
     "grupo": "Futebol profissional",
     "tipo": "avulsa",
@@ -2462,7 +2462,7 @@ window.ALMAS=[
   },
   {
     "id": "11.03",
-    "nome": "Iara Leal",
+    "nome": "Iara Barreto",
     "idade": 57,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
@@ -2486,7 +2486,7 @@ window.ALMAS=[
   },
   {
     "id": "11.04",
-    "nome": "Vicente Assis",
+    "nome": "Vicente Leitão",
     "idade": 50,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
@@ -2510,7 +2510,7 @@ window.ALMAS=[
   },
   {
     "id": "11.05",
-    "nome": "Lucas Muniz",
+    "nome": "Lucas Rocha",
     "idade": 26,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
@@ -2534,7 +2534,7 @@ window.ALMAS=[
   },
   {
     "id": "11.06",
-    "nome": "Sônia Paes",
+    "nome": "Sônia Rangel",
     "idade": 54,
     "grupo": "Medicina",
     "tipo": "avulsa",
@@ -2558,7 +2558,7 @@ window.ALMAS=[
   },
   {
     "id": "11.07",
-    "nome": "Miguel Vale",
+    "nome": "Miguel Ramalho",
     "idade": 47,
     "grupo": "Advocacia",
     "tipo": "avulsa",
@@ -2606,7 +2606,7 @@ window.ALMAS=[
   },
   {
     "id": "11.09",
-    "nome": "Danilo Esteves",
+    "nome": "Danilo Vidigal",
     "idade": 33,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
@@ -2630,7 +2630,7 @@ window.ALMAS=[
   },
   {
     "id": "11.10",
-    "nome": "Fátima Torres",
+    "nome": "Fátima Bragança",
     "idade": 56,
     "grupo": "Bancos",
     "tipo": "avulsa",
@@ -2679,7 +2679,7 @@ window.ALMAS=[
   },
   {
     "id": "12.02",
-    "nome": "Tadeu Viana",
+    "nome": "Tadeu Lacerda",
     "idade": 62,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
@@ -2731,7 +2731,7 @@ window.ALMAS=[
     "idade": 51,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
-    "historia": "Todo dia eu levava de moto uma carta de amor ao mesmo endereço. Me apaixonei pela moça que recebia as cartas. Atrasei de propósito, por uma semana, a carta com o pedido de casamento. Ela já tinha comprado o vestido.",
+    "historia": "Todo dia eu levava de moto uma carta de amor ao mesmo endereço. Acabei apaixonado pela moça que recebia as cartas. Atrasei de propósito, por uma semana, a carta com o pedido de casamento. Ela já tinha comprado o vestido.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -2775,7 +2775,7 @@ window.ALMAS=[
   },
   {
     "id": "12.06",
-    "nome": "Ciro Diniz",
+    "nome": "Ciro Valente",
     "idade": 38,
     "grupo": "Advocacia",
     "tipo": "avulsa",
@@ -2823,7 +2823,7 @@ window.ALMAS=[
   },
   {
     "id": "12.08",
-    "nome": "Hugo Vaz",
+    "nome": "Hugo Prates",
     "idade": 27,
     "grupo": "Tecnologia da informação",
     "tipo": "avulsa",
@@ -2847,7 +2847,7 @@ window.ALMAS=[
   },
   {
     "id": "12.09",
-    "nome": "Laís Cruz",
+    "nome": "Laís Marinho",
     "idade": 48,
     "grupo": "Bancos",
     "tipo": "avulsa",
@@ -2871,7 +2871,7 @@ window.ALMAS=[
   },
   {
     "id": "12.10",
-    "nome": "Dulce Pardo",
+    "nome": "Dulce Bueno",
     "idade": 71,
     "grupo": "Ensino primário",
     "tipo": "avulsa",
@@ -2899,7 +2899,7 @@ window.ALMAS=[
     "idade": 55,
     "grupo": "Ensino universitário",
     "tipo": "avulsa",
-    "historia": "Dei dez a uma redação em branco. Fiz um discurso sobre coragem. A candidata explicou que tinha entregado a folha errada. Pedi segredo. Chamei outros professores para corrigir as provas comigo. Dessa vez, li todas as páginas.",
+    "historia": "Dei dez a uma redação em branco. Fiz um discurso sobre coragem. A candidata explicou que tinha entregado a folha errada. Pedi segredo. Chamei outros professores para corrigir as provas comigo. Desta vez, li todas as páginas.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 4,
@@ -2919,7 +2919,7 @@ window.ALMAS=[
   },
   {
     "id": "13.02",
-    "nome": "Filipe Gama",
+    "nome": "Filipe Bezerra",
     "idade": 39,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
@@ -2943,7 +2943,7 @@ window.ALMAS=[
   },
   {
     "id": "13.03",
-    "nome": "Elias Foz",
+    "nome": "Elias Gusmão",
     "idade": 32,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",
@@ -2967,7 +2967,7 @@ window.ALMAS=[
   },
   {
     "id": "13.04",
-    "nome": "Joana Torres",
+    "nome": "Joana Castilho",
     "idade": 53,
     "grupo": "Medicina",
     "tipo": "avulsa",
@@ -2991,7 +2991,7 @@ window.ALMAS=[
   },
   {
     "id": "13.05",
-    "nome": "Cecília Paiva",
+    "nome": "Cecília Pimentel",
     "idade": 43,
     "grupo": "Advocacia",
     "tipo": "avulsa",
@@ -3015,7 +3015,7 @@ window.ALMAS=[
   },
   {
     "id": "13.06",
-    "nome": "Nelson Pardo",
+    "nome": "Nelson Nóbrega",
     "idade": 67,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
@@ -3111,7 +3111,7 @@ window.ALMAS=[
   },
   {
     "id": "13.10",
-    "nome": "Vânia Moraes",
+    "nome": "Vânia Saraiva",
     "idade": 58,
     "grupo": "Política",
     "tipo": "avulsa",
@@ -3135,7 +3135,7 @@ window.ALMAS=[
   },
   {
     "id": "14.01",
-    "nome": "Henrique Guerra",
+    "nome": "Henrique Ibiapina",
     "idade": 63,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
@@ -3183,7 +3183,7 @@ window.ALMAS=[
   },
   {
     "id": "14.03",
-    "nome": "Amélia Rios",
+    "nome": "Amélia Jordão",
     "idade": 59,
     "grupo": "Medicina",
     "tipo": "avulsa",
@@ -3207,7 +3207,7 @@ window.ALMAS=[
   },
   {
     "id": "14.04",
-    "nome": "Jairo Matos",
+    "nome": "Jairo Dantas",
     "idade": 46,
     "grupo": "Advocacia",
     "tipo": "avulsa",
@@ -3231,11 +3231,11 @@ window.ALMAS=[
   },
   {
     "id": "14.05",
-    "nome": "Damião Torres",
+    "nome": "Damião Aragão",
     "idade": 75,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Continuei cobrando pelo conserto dos relógios das igrejas quando já não conseguia subir as escadas. Pagava minha neta para fazer o serviço. Só descobriram quando ela começou a assinar as peças por dentro.",
+    "historia": "Consertei os relógios das igrejas por cinquenta anos. Quando já não subia as escadas, ensinei minha neta, degrau por degrau, sem pressa. Continuei cobrando como se fosse eu. Só descobriram quando ela começou a assinar as peças por dentro.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 3,
@@ -3279,7 +3279,7 @@ window.ALMAS=[
   },
   {
     "id": "14.07",
-    "nome": "Augusto Leal",
+    "nome": "Augusto Holanda",
     "idade": 64,
     "grupo": "Bancos",
     "tipo": "avulsa",
@@ -3327,7 +3327,7 @@ window.ALMAS=[
   },
   {
     "id": "14.09",
-    "nome": "Murilo Reis",
+    "nome": "Murilo Coelho",
     "idade": 55,
     "grupo": "Política",
     "tipo": "avulsa",
@@ -3355,7 +3355,7 @@ window.ALMAS=[
     "idade": 80,
     "grupo": "Dona de casa",
     "tipo": "avulsa",
-    "historia": "Desliguei no meio da última frase do meu afilhado. Ele só tinha dito “se der tempo”. Cada vez que alguém me perguntava, eu acrescentava uma palavra. No fim, parecia até que ele tinha me perdoado.",
+    "historia": "Desliguei no meio da última frase do meu afilhado. Ele só tinha dito “eu ligo depois”. Cada vez que alguém me perguntava, eu acrescentava uma palavra. No fim, parecia até que ele tinha me perdoado.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -3386,7 +3386,7 @@ window.DESCRICOES=[
     "nome": "Palácio das Mãos Abertas",
     "loja": "Aqui chegam de volta as coisas que você deu e já tinha esquecido.",
     "descricao": "Uma mulher encontrou no salão um casaco que havia doado quarenta anos antes. No forro, alguém bordara os nomes de todas as pessoas que o vestiram depois dela. Eram onze. Na manhã seguinte, o casaco sumiu do cabide. Pela primeira vez no palácio, um recém-chegado tinha sentido frio.",
-    "caronte": "O senhor pode ficar com a chave. Aliás, já fez duas cópias para os vizinhos."
+    "caronte": "Pode ficar com a chave. Os moradores já fizeram duas cópias para os vizinhos."
   },
   {
     "nome": "Lago dos Cristais",
@@ -3416,7 +3416,7 @@ window.DESCRICOES=[
     "nome": "Oficina das Estrelas",
     "loja": "Projetos interrompidos pela morte ganham uma mesa de trabalho, ferramentas e todo o tempo do mundo.",
     "descricao": "Um marceneiro terminou o berço que havia deixado pela metade. A filha já era avó quando ele chegou à oficina. Sem saber a quem entregá-lo, deixou o berço perto da janela. Naquela noite, uma estrela recém-nascida adormeceu ali. Desde então, a oficina recebe encomendas do céu inteiro.",
-    "caronte": "Temos uma vaga para aprendiz. Exige-se experiência em começar de novo."
+    "caronte": "Temos uma vaga para aprendiz. Precisa ter experiência em começar de novo."
   },
   {
     "nome": "Torre dos Espelhos",
