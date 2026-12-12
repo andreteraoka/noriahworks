@@ -73,27 +73,27 @@ window.ROTEIRO = {
 
   // Depois da decisão de cada parte de "Os onze segundos"
   partes: {
-    2: { quem: 'caronte', objeto: 'foto', fala: 'Rosa deixou uma foto. Bicicleta amassada. Na cesta, uma caixa de pizza.' },
+    2: { quem: 'caronte', objeto: 'foto', fala: 'Arquivei a foto. Ela não diz nada, e a cidade inteira já falou por ela.' },
     3: { quem: 'caronte', fala: 'Pedido rasgado. Da pizzaria para a pizzaria. Arquivei mesmo assim.' },
-    6: { quem: 'senhor', objeto: 'foto', fala: 'Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?' },
+    6: { quem: 'senhor', objeto: 'foto', fala: 'Um soldado pôs a caixa na cesta, e a cidade viu uma entregadora. E você, o que viu naquela foto?' },
     9: { quem: 'caronte', fala: 'Na filmagem completa, um rapaz mexe nos fios do semáforo. Ninguém viu isso no jornal.' },
     10: { quem: 'caronte', fala: 'O estagiário pediu a peça certa por escrito. Arquivaram o pedido.' },
     11: { quem: 'caronte', fala: 'Na fita da esquina, antes da freada, alguém grita “Parem!”. O semáforo estava apagado.' },
-    12: { quem: 'caronte', fala: 'Pedido de teste. A pizza era de mentira. A pressa do Davi, não.' },
+    12: { quem: 'caronte', fala: 'Pedido de teste. O cliente era de mentira. A pressa do Davi, não.' },
     13: { quem: 'senhor', fala: 'Nove minutos parado. A ficha de Davi mostrava isso?' },
-    14: { quem: 'caronte', tira: true, fala: 'Boletim corrigido. Quem assinou foi o próprio Davi, com Bia ao lado.' },
+    14: { quem: 'caronte', tira: true, fala: 'Boletim de ocorrência corrigido. Quem assinou foi o próprio Davi, com Bia ao lado.' },
   },
 
   memorias: {
-    '08.01': 'O menino escondido na foto da cozinha... era eu.',
+    '08.01': 'Um dos meninos no quintal era eu. Vi o flash pela janela.',
     '08.03': 'Ela errava sempre a mesma nota. Eu marcava o compasso com a colher.',
     '08.04': 'Ele levou dois guarda-chuvas quando foi me buscar.',
-    '08.05': 'A piada sobre o aluguel foi contada no meu casamento.',
+    '08.05': 'Todo mundo riu. Eu também. Na mesa da família, uma cadeira ficou vazia. Eu não mandei o convite.',
     '08.06': 'Ela pôs duas passagens no bolso da mala. Eu não perguntei pela segunda.',
     '08.07': 'Meu primo ainda guarda uma cama livre na pensão.',
-    '08.08': 'A costura no forro daquele casaco fui eu que fiz.',
-    '08.09': 'Foi ela quem me ligou naquela noite. Eu não atendi.',
-    '08.10': 'Meu irmão mandou encurtar as pernas da mesa para me dar.',
+    '08.08': 'Aquela mala era minha. A costura torta no forro fui eu que fiz, na primeira noite fora de casa.',
+    '08.09': 'A enfermeira me ligou naquela noite. Eu vi o nome na tela e não atendi.',
+    '08.10': 'Meu irmão serrou as pernas da mesa para caber na minha cozinha. Uma ficou mais curta.',
   },
 
   // proposta: profissão, frase dita em vida, morte. Ver docs/almas/campanha.md
@@ -147,16 +147,20 @@ window.ROTEIRO = {
     "excepcionalMae": "O livro chegou ao fim quase limpo. Uma página pesa mais que as outras. O senhor sabe qual.",
     "bicicleta": "Desfazer onze segundos levou catorze pessoas. Agora sobrou uma ficha na mesa. A sua.",
     "relogio": "Regra da casa: três barras, e a principal vale o dobro. Foi o senhor que carimbou com ela. Quando sentar, o relógio começa.",
-    "comCondenacao": "Mandei {nome} {para_casa} por algo parecido. Hoje carimbei o inferno para mim. Pelo menos a régua foi a mesma.",
+    "comCondenacao": "Mandei {nome} {para_casa} com esta mesma régua. Hoje ela desceu em mim.",
     "comCondenacaoOutra": "Mandei {nome} {para_casa} sem perguntar nada. Hoje pus a minha ficha no mesmo relógio. Foi a primeira vez.",
     "semCondenacao": "Não mandei nenhum desconhecido para o inferno. Mesmo assim, passei a vida achando que só os outros falhavam.",
-    "comCondenacaoCeu": "Eu me carimbei no céu. Mandei {nome} {para_casa} por algo parecido. A régua lê barras. Ela não pergunta nada.",
+    "comCondenacaoCeu": "Eu me carimbei no céu. Mandei {nome} {para_casa} com esta mesma régua. Ela lê barras. Não pergunta nada.",
     "semCondenacaoCeu": "Eu me carimbei no céu. Mas passei a vida achando que só os outros falhavam.",
     "caco": "O caco já voltou para o prato. Falta a noite em que ele quebrou. Desta vez, quem conta é você.",
     "lembro": "Ela quebrou o prato na noite em que eu saí de casa. Voltei de madrugada, peguei um caco na calçada e não bati.",
     "mala": "Anos depois, voltei com a mala. Ela disse que a casa estava cheia. Fui embora em um segundo. Não perguntei por quê.",
     "epifania": "A cidade julgou Bia por uma foto. Eu julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
+    "epifaniaSemCaderno": "A cidade julgou Bia por uma foto. Eu também. E julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
+    "epifaniaMediano": "Ela disse uma frase, e eu fui embora. Ainda não sei o que isso tem a ver com esta mesa.",
     "ampulheta": "O Senhor põe a mão sobre a ampulheta. A areia para no meio.",
+    "ampulhetaMediano": "O Senhor olha a ampulheta. A areia continua caindo.",
+    "senhorMediano": "A régua é a mesma de sempre. Talvez da próxima vez você leia antes de medir.",
     "senhor": "Agora você sabe quanto pesa essa régua. Quer continuar medindo todo mundo só com ela?",
     "escolha": "Não há verso. O carimbo está na sua mão. O que você escolhe?",
     "senhorPergunta": "Se soubesse que era ela, o que você teria perguntado antes de decidir?",
@@ -248,18 +252,34 @@ window.ROTEIRO = {
   depoisDoCaderno: { quem: 'marechal', objeto: 'livro', fala: 'Caso da avenida arquivado. Faltam poucas almas. No fim da fila, a senhora ainda não tirou as mãos do colo.' },
   segundaMemoria: 'Outro rosto conhecido. Este eu não queria ver.',
   carimboRapido: 'Menos de quatro segundos para a própria ficha. Para os outros, o senhor levava mais.',
-  derrotaPista: 'Debaixo da mesa, o caco azul continua calçando o pé. De onde ele veio? Talvez numa próxima vez você descubra.',
+  // 1.4 · Escritor: a pista muda conforme o dia da derrota (uma peça do acidente e uma do protagonista).
+  derrotaPista: [
+    'Alguém pôs uma caixa na cesta de uma bicicleta. Debaixo da mesa, um caco azul calça o pé. Nenhum dos dois chegou aqui por acaso.',
+    'Um semáforo estava apagado naquela noite. O caco azul é de um prato de jantar. Alguém ainda põe esse prato na mesa.',
+    'Antes da freada, alguém gritou “Parem!”. Numa pensão da Rua das Louças, uma mesa balança do mesmo jeito que esta.',
+    'Uma moto ficou parada nove minutos para ajudar alguém. No fim da fila, uma senhora esperava com um prato a mais.',
+    'Bia voltou para contar a verdade. No fim da fila, sua mãe ainda esperava. Talvez numa próxima vez você chegue até ela.',
+  ],
+  // 1.4 · Escritor: o fio do protagonista cruza o do acidente no meio da fila (depois das partes 2, 5 e 11 e do caderno).
+  ecos: {
+    2: 'Uma foto na mesa, e todo mundo já sabe o fim. Por que isso me parece tão conhecido?',
+    5: 'Ela viu uma bicicleta num portão e contou uma vida inteira. Eu já contei a vida de alguém com menos que isso.',
+    11: 'Alguém gritou “Parem!”, e ninguém parou. Acho que alguém também me chamou assim, uma noite inteira. Eu segui andando.',
+  },
+  ecoCaderno: 'Bia levou uma bicicleta até a porta de quem a derrubou. Eu bati numa porta uma vez só.',
+  // 1.4 · dia 4, quando Renato (a mesa) já passou na fila: a dúvida vira outra.
+  monologoMesaConhecida: 'Esta mesa balança do mesmo jeito. Agora eu sei de onde ela veio. Não sei por que veio comigo.',
   // 0.9 · caderno dos onze segundos: uma pergunta antes da folha final. Não rende ponto (proposta).
   caderno: {
-    pergunta: 'Antes de arquivar o boletim: o que derrubou Bia naquela noite?',
+    pergunta: 'Antes de arquivar o caso: o que derrubou Bia naquela noite?',
     opcoes: [
       ['contramao', 'Ela vinha na contramão.'],
       ['semaforo', 'Um semáforo apagado e um entregador com pressa.'],
       ['entrega', 'Ela fazia entregas escondida e se distraiu.'],
     ],
     certa: 'semaforo',
-    acertou: 'Você juntou os onze segundos. Davi não mentiu sozinho: muita gente ajudou a contar a versão errada.',
-    errou: 'O boletim corrigido diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado.',
+    acertou: 'Você juntou os onze segundos. Davi não mentiu sozinho: muita gente ajudou a contar a versão errada. E quem gritou “Parem!” nunca foi ouvido.',
+    errou: 'A ocorrência corrigida diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado.',
   },
 
   // 1.0 · tutorial dentro da mesa: cada passo aponta uma parte da tela. O relógio só começa no fim (proposta).
@@ -285,13 +305,13 @@ window.ROTEIRO = {
       "A fila começa na porta e some na neblina. Em algum lugar, uma bicicleta amassada espera alguém contar a verdade.",
       "Caronte chegou com uma foto molhada de chuva. Todo mundo que olhou essa foto achou que entendeu. Hoje, alguém que estava lá vai contar.",
       "A lâmpada da mesa pisca como um semáforo com defeito. O Marechal diz que é coincidência. O Marechal não acredita em coincidência.",
-      "Hoje a fila tem cheiro de pizza fria. Em algum mapa, uma moto ficou parada nove minutos. Ninguém perguntou por quê.",
-      "Último dia. A gaveta com a sua ficha já está destrancada. No fim da fila, uma senhora espera sentada, com as mãos no colo."
+      "Hoje a fila tem cheiro de pizza fria. Em algum lugar, um mapa guardou o caminho de uma moto. Ninguém olhou.",
+      "Último dia. A gaveta com a sua ficha estalou durante a noite. No fim da fila, uma senhora espera sentada, com as mãos no colo."
     ],
     "boletins": [
       {
-        "manchete": "SEGURADORA JÁ DECIDIU: A MENINA TRABALHAVA",
-        "texto": "A seguradora viu a caixa na foto e já decidiu: a menina trabalhava escondida. Ninguém perguntou quem passou pela avenida antes da ambulância.",
+        "manchete": "FOTO DA BICICLETA RODA A CIDADE",
+        "texto": "Na cesta, uma caixa de pizza. A cidade já decidiu: a menina trabalhava escondida. Ninguém perguntou quem passou pela avenida antes da ambulância.",
         "nota": "Classificados · Pensão na Rua das Louças tem dois quartos vagos. Jantar às sete. Tratar com dona Alzira."
       },
       {
@@ -389,11 +409,11 @@ window.ROTEIRO = {
     [
       {
         "quem": "demiurgo",
-        "fala": "Lembrei de uma mala. Eu bati numa porta com ela. Alguém disse que a casa estava cheia."
+        "fala": "Lembrei de uma mala. Bati numa porta com ela. Não lembro o que me disseram. Lembro que fui embora rápido."
       },
       {
         "quem": "demiurgo",
-        "fala": "Fui embora rápido. Decidir rápido sempre foi o meu talento."
+        "fala": "Decidir rápido sempre foi o meu talento."
       },
       {
         "quem": "demiurgo",
@@ -421,7 +441,7 @@ window.ROTEIRO = {
   ganchosDia: [
     {
       "quem": "caronte",
-      "fala": "Resumo do dia: uma mentira, uma foto e um pedido que ia da pizzaria para a pizzaria. Alguém pôs aquela caixa na cesta. Amanhã, a fila sabe quem."
+      "fala": "Resumo do dia: uma mentira, uma foto e um pedido rasgado. Alguém pôs aquela caixa na cesta. Amanhã, a fila sabe quem."
     },
     {
       "quem": "marechal",
@@ -430,7 +450,7 @@ window.ROTEIRO = {
     },
     {
       "quem": "senhor",
-      "fala": "Uma fita escondida, e você já tem um culpado: um rapaz nos fios do semáforo. Tão rápido quanto a cidade. Amanhã ele ganha voz."
+      "fala": "Uma fita escondida, e você já tem um culpado: um rapaz nos fios do semáforo. Tão rápido quanto a cidade foi com a foto. Amanhã ele ganha voz."
     },
     {
       "quem": "demiurgo",

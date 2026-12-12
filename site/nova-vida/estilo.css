@@ -560,3 +560,19 @@ a.btn{color:var(--tinta)}
 .carta-arte.trio .alma-grupo{height:96px;width:auto;flex:none}
 .mora{width:calc(17% * var(--esc,1))}
 .cena-almas.compacta .mora{width:calc(15% * var(--esc,1))}
+
+/* ===== 1.4: a história sozinha de 5 a 8 segundos; as barras esperam ===== */
+.barras{position:relative}
+.espera-barras{display:none}
+.ficha.lendo{cursor:pointer}
+.ficha.lendo .barras>span{visibility:hidden}
+.ficha.lendo .barras{animation:none}
+.ficha.lendo .traco{visibility:hidden}
+.ficha.lendo .espera-barras{display:flex;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-style:italic;border:1px dashed rgba(60,40,20,.3);border-radius:8px}
+.espera-barras small{opacity:.7;font-style:normal;font-size:.75rem}
+.espera-barras b{display:block;width:60%;height:4px;border-radius:2px;background:rgba(60,40,20,.15);overflow:hidden}
+.espera-barras b i{display:block;height:100%;width:0;background:var(--dourado);animation:enche-leitura linear forwards}
+@keyframes enche-leitura{to{width:100%}}
+.ficha.revela .barras{animation:aparece-barras .45s both}
+@media (prefers-reduced-motion:reduce){.espera-barras b i{animation:none;width:100%}.ficha.revela .barras{animation:none}}
+.relogio.espera{opacity:.45;filter:grayscale(.6);transition:opacity .4s}

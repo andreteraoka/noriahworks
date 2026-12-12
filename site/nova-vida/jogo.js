@@ -1,4 +1,4 @@
-// Nova Vida · interface do jogo (versão 1.3.1). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.4). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
@@ -274,7 +274,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.3.1')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.4')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -362,10 +362,14 @@ function julgamento(alma) {
   const PRAZO = mesa.economia.prazo;
   const em = S.emCurso && S.emCurso.id === alma.id ? S.emCurso : (S.emCurso = {id: alma.id, gasto: 0});
   let selecionado = null, inicio = performance.now(), base = em.gasto, pausado = false, encerrado = false;
+  // 1.4: a história fica sozinha na mesa de 5 a 8 segundos. As barras e o relógio vêm depois.
+  // Na primeira alma (guia) e numa alma retomada, as barras aparecem logo. Tocar na ficha ou numa casa também mostra.
+  let lendo = !S.tutorial || em.gasto > 0 ? false : true;
+  const atraso = lendo ? tempoLeitura(alma) : 0;
   // Primeira alma da partida: o Marechal e Caronte explicam a mesa apontando cada parte. O relógio espera.
   let passoGuia = S.tutorial ? -1 : 0, balaoGuia = null, tela_ = null;
   musica.querer('mesa');
-  const gasto = () => pausado ? base : base + (performance.now() - inicio) / 1000;
+  const gasto = () => pausado || lendo ? base : base + (performance.now() - inicio) / 1000;
   const parte = alma.tipo === 'principal' ? `Os onze segundos · ${alma.parte}/14` : null;
   const fig = figuraAlma(alma);
   const tempo = h('div', {class: 'relogio', role: 'timer', 'aria-label': 'Segundos restantes'}, String(Math.ceil(PRAZO - em.gasto)));
@@ -376,7 +380,14 @@ function julgamento(alma) {
   const reenc = h('button', {class: 'btn esc', disabled: !s.vidas, 'aria-pressed': 'false', onclick: () => selecionado === 'Reencarnação' ? decidir('Reencarnação') : escolher('Reencarnação')},
     img('portal-mini', {class: 'ico'}), h('span', {class: 'reenc-txt'}, `Reencarnar · ${s.vidas}`));
   const faixas = h('div', {class: 'faixas'});
-  const ficha = fichaAlma(alma);
+  const ficha = fichaAlma(alma, false, atraso);
+  function revelar() {
+    if (!lendo) return;
+    lendo = false; ficha.classList.remove('lendo'); ficha.classList.add('revela');
+    tempo.classList.remove('espera');
+    if (!encerrado && !pausado && passoGuia < 0) { inicio = performance.now(); tique(); }
+  }
+  if (lendo) { ficha.classList.add('lendo'); tempo.classList.add('espera'); ficha.addEventListener('click', revelar); }
   const palco = h('div', {class: 'palco', style: 'background-image:url(arte/sala.webp)'}, fig.el, tempo,
     parte ? h('div', {class: 'selo-parte'}, parte) : null);
 
@@ -444,6 +455,7 @@ function julgamento(alma) {
   }
   function escolher(d) {
     if (encerrado) return;
+    revelar();
     selecionado = selecionado === d ? null : d;
     som.tocar('papel', .35);
     reenc.setAttribute('aria-pressed', String(selecionado === 'Reencarnação'));
@@ -487,7 +499,7 @@ function julgamento(alma) {
     const sair = () => { encerrado = true; document.removeEventListener('visibilitychange', aoOcultar); };
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'),
       h('p', {}, 'A ficha fica escondida. O relógio está parado.'),
-      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (passoGuia < 0) tique(); }}, 'Voltar à mesa'),
+      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (passoGuia < 0 && !lendo) tique(); }}, 'Voltar à mesa'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); loja(false); }}, 'Casas e loja'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); menu(); }}, 'Sair para o menu')));
   }
@@ -523,6 +535,7 @@ function julgamento(alma) {
   // O relógio só começa depois que a alma termina de entrar.
   tela_ = app.querySelector('.tela');
   if (passoGuia >= 0) setTimeout(mostrarGuia, calmo ? 0 : 600);
+  else if (lendo) setTimeout(revelar, atraso);
   else setTimeout(() => { if (!encerrado && !pausado) { inicio = performance.now(); tique(); } }, calmo ? 0 : 900);
   // 1.2: a mesa balança de vez em quando (e depois de uma falta). O caco azul calça o pé dela.
   const ultimo = s.livro.at(-1);
@@ -544,8 +557,14 @@ function barraTopo(s, pausar, decidida) {
     pausar ? h('button', {class: 'pausa', onclick: pausar, 'aria-label': 'Pausar'}, 'II') : h('span', {class: 'pausa-vazia'}));
 }
 
+// 1.4: de 5 a 8 segundos, conforme o tamanho da história (cerca de 40 palavras = 8 s).
+function tempoLeitura(alma) {
+  const palavras = alma.historia.split(/\s+/).length;
+  return Math.round(Math.max(5000, Math.min(8000, 3000 + palavras * 125)));
+}
 // 1.2: a última frase (a virada) aparece um instante depois, e as barras por último: história antes dos números.
-function fichaAlma(alma, semVirada) {
+// 1.4: com atraso, a virada chega na metade da leitura e as barras esperam numa linha que enche.
+function fichaAlma(alma, semVirada, atraso = 0) {
   const frases = alma.historia.split(/(?<=[.!?”])\s+/);
   const ultima = frases.length > 2 && !semVirada ? frases.pop() : null;
   const barras = [];
@@ -560,8 +579,11 @@ function fichaAlma(alma, semVirada) {
   return h('article', {class: 'ficha'},
     h('h2', {}, alma.nome),
     h('p', {class: 'sub'}, `${alma.idade == null ? 'Idade esquecida' : alma.idade + ' anos'} · ${alma.grupo}`),
-    h('p', {class: 'historia'}, frases.join(' '), ultima ? h('span', {class: 'virada', onanimationstart: () => alma.tipo !== 'avulsa' && alma.tipo !== 'demiurgo' && som.tocar('virada', .35)}, ' ' + ultima) : null),
-    h('div', {class: 'barras'}, barras),
+    h('p', {class: 'historia'}, frases.join(' '), ultima ? h('span', {class: 'virada', style: atraso ? `animation-delay:${(atraso * .45 / 1000).toFixed(2)}s` : null, onanimationstart: () => alma.tipo !== 'avulsa' && alma.tipo !== 'demiurgo' && som.tocar('virada', .35)}, ' ' + ultima) : null),
+    h('div', {class: 'barras'}, barras,
+      atraso ? h('div', {class: 'espera-barras', 'aria-hidden': 'true'},
+        h('span', {}, 'Leia com calma. As barras já vêm.'), h('small', {}, 'Toque para ver agora'),
+        h('b', {}, h('i', {style: `animation-duration:${atraso}ms`}))) : null),
     traco(alma));
 }
 // Uma frase curta quando a melhor casa lê uma barra em 5. As barras variadas nunca criam 5.
@@ -779,6 +801,8 @@ function depois(alma, r, novoAviso, abrirLoja) {
   if (r.destino === 'Extermínio' && !S.viuNada) { S.viuNada = true; salvar(); cenas.push({...R.primeiroExterminio, fundo: 'o-nada'}); }
   if (novoAviso) { som.tocar('aviso'); cenas.push({quem: 'marechal', fala: R.avisos[s.avisos]}); }
   if (alma.tipo === 'principal' && R.partes[alma.parte]) cenas.push(R.partes[alma.parte]);
+  // 1.4: o demiurgo reage no meio da fila; os dois fios se cruzam.
+  if (alma.tipo === 'principal' && R.ecos?.[alma.parte]) cenas.push({quem: 'demiurgo', fala: R.ecos[alma.parte]});
   if (alma.tipo === 'memória' && alma.id !== '08.02')
     cenas.push({quem: 'demiurgo', fala: (S.memoriasVistas = (S.memoriasVistas || 0) + 1) > 1 ? R.segundaMemoria : 'Esse rosto... eu conheço.', fundo: 'cozinha'},
       {quem: 'demiurgo', fala: R.memorias[alma.id], fundo: 'cozinha'});
@@ -803,7 +827,8 @@ function cadernoBia(seguir) {
     C.opcoes.map(([k, txt]) => h('button', {class: 'btn sec grande opcao', onclick: () => {
       S.caderno = k; salvar(); som.tocar('pena', .7);
       const ponte = estado().livro.length >= S.total ? [] : [R.depoisDoCaderno];
-      dialogo([{quem: 'senhor', fala: k === C.certa ? C.acertou : C.errou}, ...ponte], seguir, 'sala-noite');
+      dialogo([{quem: 'senhor', fala: k === C.certa ? C.acertou : C.errou},
+        ...(R.ecoCaderno ? [{quem: 'demiurgo', fala: R.ecoCaderno}] : []), ...ponte], seguir, 'sala-noite');
     }}, txt))));
 }
 
@@ -905,7 +930,9 @@ function monologo(d, fim) {
   const M = R.monologoMarcadores, P = R.passados[S.passado.prof];
   const troca_ = t => t.replaceAll('{frase}', P.frase).replaceAll('{instrumento}', M.instrumento[S.passado.prof])
     .replaceAll('{um_prof}', M.um_prof[S.passado.prof]).replaceAll('{eco_falha}', M.eco_falha[S.passado.falha]);
-  dialogo((R.monologos[d] || []).map(f => ({...f, fala: troca_(f.fala)})), fim, 'sala');
+  // 1.4: no dia 4, se Renato (a mesa) já passou, o demiurgo já sabe de onde a mesa veio.
+  const mesaConhecida = d === 3 && estado().livro.some(r => r.id === '08.10') && R.monologoMesaConhecida;
+  dialogo((R.monologos[d] || []).map(f => ({...f, fala: mesaConhecida && f.fala.startsWith('Esta mesa balança') ? R.monologoMesaConhecida : troca_(f.fala)})), fim, 'sala');
 }
 // Fim do dia: primeiro a história (o gancho), depois os números, o jornal e a carta surpresa.
 function interludio(d) {
@@ -1024,7 +1051,7 @@ function derrota(causa) {
   S.fase = 'fim'; salvar(); contarFim(); musica.querer(null);
   const f = R.derrota[causa], s = estado(), P = R.passados[S.passado.prof];
   const pista = h('div', {class: 'cartao pista'}, img('caco-azul', {class: 'ico-pista', alt: ''}),
-    h('p', {}, h('b', {}, `Você foi ${S.passado.prof.toLowerCase()}. `), `Dizia: “${P.frase}” `, R.derrotaPista));
+    h('p', {}, h('b', {}, `Você foi ${S.passado.prof.toLowerCase()}. `), `Dizia: “${P.frase}” `, [].concat(R.derrotaPista).at(Math.min(S.dia ?? 0, [].concat(R.derrotaPista).length - 1))));
   const botoes = [
     h('p', {class: 'creditos'}, `Você julgou ${s.livro.length} de ${S.total} almas.`),
     h('button', {class: 'btn grande', disabled: true, onclick: () => { apagar(); novaPartida(); salvar(); comecar(); }}, 'Tentar de novo'),
@@ -1102,9 +1129,11 @@ function epilogo() {
       // 1.3: a última peça vem da boca dele e liga a mãe a Bia.
       {quem: 'demiurgo', objeto: 'caco-azul', fundo: 'cozinha', fala: E.lembro},
       {quem: 'demiurgo', objeto: 'prato-azul', fundo: 'cozinha', fala: E.mala},
-      {quem: 'demiurgo', fundo: 'cozinha', fala: E.epifania},
-      {quem: '', objeto: 'ampulheta', fundo: 'cozinha', fala: E.ampulheta},
-      {quem: 'senhor', fundo: 'cozinha', fala: E.senhor},
+      // 1.4: a frase que liga Bia à mãe é só do bom jogador. O mediano fica com os fatos e sente a peça que falta.
+      {quem: 'demiurgo', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.epifaniaMediano
+        : S.caderno && S.caderno !== R.caderno.certa ? E.epifaniaSemCaderno : E.epifania},
+      {quem: '', objeto: 'ampulheta', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.ampulhetaMediano : E.ampulheta},
+      {quem: 'senhor', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.senhorMediano : E.senhor},
     ], folhaFinal, 'cadeira-alma');
   }
   const folha = () => h('dl', {class: 'folha'},
