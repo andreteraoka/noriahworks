@@ -81,7 +81,7 @@ window.ROTEIRO = {
     11: { quem: 'caronte', fala: 'Na fita da esquina, antes da freada, alguém grita “Parem!”. O semáforo estava apagado.' },
     12: { quem: 'caronte', fala: 'Pedido de teste. A pizza era de mentira. A pressa do Davi, não.' },
     13: { quem: 'senhor', fala: 'Nove minutos parado. A ficha de Davi mostrava isso?' },
-    14: { quem: 'caronte', tira: true, fala: 'Boletim corrigido. Bia vinha na mão certa. E foi o próprio Davi quem contou.' },
+    14: { quem: 'caronte', tira: true, fala: 'Boletim corrigido. Quem assinou foi o próprio Davi, com Bia ao lado.' },
   },
 
   memorias: {
@@ -145,19 +145,19 @@ window.ROTEIRO = {
     "mediano": "O livro fechou. Nem limpo, nem perdido. Como quase todo mundo que passou por esta mesa.",
     "excepcional": "Raras vezes este livro chegou ao fim tão limpo. Por isso mesmo, vamos ler a última ficha com cuidado.",
     "excepcionalMae": "O livro chegou ao fim quase limpo. Uma página pesa mais que as outras. O senhor sabe qual.",
-    "bicicleta": "A cidade olhou uma foto e decidiu em onze segundos. Desfazer levou catorze pessoas. Você olhou três barras e decidiu em trinta.",
+    "bicicleta": "Desfazer onze segundos levou catorze pessoas. Agora sobrou uma ficha na mesa. A sua.",
     "relogio": "Regra da casa: três barras, e a principal vale o dobro. Foi o senhor que carimbou com ela. Quando sentar, o relógio começa.",
     "comCondenacao": "Mandei {nome} {para_casa} por algo parecido. Hoje carimbei o inferno para mim. Pelo menos a régua foi a mesma.",
-    "comCondenacaoOutra": "Mandei {nome} {para_casa} em menos de trinta segundos. Eu nunca dei trinta segundos a mim mesmo.",
-    "semCondenacao": "Não mandei ninguém para o inferno por isso. Mas passei a vida achando que só os outros falhavam.",
+    "comCondenacaoOutra": "Mandei {nome} {para_casa} sem perguntar nada. Hoje pus a minha ficha no mesmo relógio. Foi a primeira vez.",
+    "semCondenacao": "Não mandei nenhum desconhecido para o inferno. Mesmo assim, passei a vida achando que só os outros falhavam.",
     "comCondenacaoCeu": "Eu me carimbei no céu. Mandei {nome} {para_casa} por algo parecido. A régua lê barras. Ela não pergunta nada.",
     "semCondenacaoCeu": "Eu me carimbei no céu. Mas passei a vida achando que só os outros falhavam.",
-    "caco": "Falta o caco. Desta vez, quem conta é você.",
+    "caco": "O caco já voltou para o prato. Falta a noite em que ele quebrou. Desta vez, quem conta é você.",
     "lembro": "Ela quebrou o prato na noite em que eu saí de casa. Voltei de madrugada, peguei um caco na calçada e não bati.",
     "mala": "Anos depois, voltei com a mala. Ela disse que a casa estava cheia. Fui embora em um segundo. Não perguntei por quê.",
     "epifania": "A cidade julgou Bia por uma foto. Eu julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "ampulheta": "O Senhor põe a mão sobre a ampulheta. A areia para no meio.",
-    "senhor": "E agora que sabe quanto pesa essa medida, ainda quer usar essa medida com todos?",
+    "senhor": "Agora você sabe quanto pesa essa régua. Quer continuar medindo todo mundo só com ela?",
     "escolha": "Não há verso. O carimbo está na sua mão. O que você escolhe?",
     "senhorPergunta": "Se soubesse que era ela, o que você teria perguntado antes de decidir?",
     "maeNaFolha": {
@@ -172,15 +172,15 @@ window.ROTEIRO = {
   finais: {
     "aceitar": {
       "titulo": "O julgamento",
-      "texto": "Ele mesmo põe a ficha sob o carimbo. Sem recurso, sem mais tempo. O carimbo dele está na folha. Se o Senhor confirma, o livro não diz. A régua era a mesma. Desta vez, ele ficou até o fim."
+      "texto": "O Marechal fecha o livro com uma ficha a mais. O carimbo é dele. Se o Senhor confirma, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço. Desta vez, ele não foi embora em um segundo. Ficou até o fim."
     },
     "reencarnar": {
       "titulo": "Nova vida",
-      "texto": "O portal se abre. Ele esquece o nome, a mesa e o carimbo. Numa cozinha qualquer, alguém põe um prato azul a mais. Desta vez, ele chega para o jantar."
+      "texto": "Ninguém nessa casa sabe quem ele foi. Nem ele. Da cozinha, uma voz chama: “O prato está na mesa. Você vem?” Desta vez, ele vem na primeira chamada."
     },
     "todos": {
       "titulo": "Justiça para todos",
-      "texto": "O Marechal deixou na mesa a própria ficha, em branco. O demiurgo afastou o carimbo: “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes."
+      "texto": "O demiurgo empurrou o carimbo para o canto e puxou uma cadeira para o Marechal. “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes. Lá fora, a fila continua, agora mais devagar. Caronte já pediu mais formulários."
     },
     "nada": {
       "titulo": "O nada",
@@ -225,23 +225,29 @@ window.ROTEIRO = {
     mesmoGrupo: { quem: 'caronte', fala: 'Outra alma da mesma profissão. Vou abrir uma pasta só para eles.' },
   },
   // Quando as moedas chegam ao preço de uma casa.
-  compra: ['Uma casa nova custa {preco} moedas, e o senhor já tem. Toque em “+ Casa”.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'O saldo já paga outra chave de {preco} moedas. Recibo por minha conta.'],
+  compra: ['Uma casa nova custa {preco} moedas, e o senhor já tem. Toque em “Comprar”, aqui no cartão.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'O saldo já paga outra chave de {preco} moedas. Recibo por minha conta.'],
   // Caronte abre a gaveta da loja.
   loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
 
   // 0.9 · o Senhor comenta quando a casa combina, mas a história pesa no outro lado (proposta).
   moral: {
     ceu: ['{nome} tinha {traco} em 5 e foi para o céu. A casa combinou. E a história?', '{traco} em 5, e a porta do céu abriu. A conta fecha. Você fecharia?', 'O carimbo diz céu. A barra de {traco} diz outra coisa. Quem você ouviu?'],
-    inferno: ['{nome} tinha {traco} em 5 e foi para o inferno. O carimbo não pergunta. Eu pergunto.', '{traco} em 5, e mesmo assim, inferno. Foi pela história ou pela barra?', 'Inferno com {traco} em 5. A casa combinou. Você leu até o fim?'],
+    inferno: ['{nome} tinha {traco} em 5 e foi para o inferno. O carimbo não pergunta. Eu pergunto.', '{traco} em 5, e mesmo assim, inferno. Foi pela história ou pela barra?', 'Inferno com {traco} em 5. A casa combinou. Que parte da história ficou do lado de fora?'],
   },
   // 0.9 · para quem já terminou uma partida (proposta)
   aberturaDeNovo: [
-    { quem: 'marechal', fala: 'De volta. O senhor não lembra, mas o livro lembra.' },
-    { quem: 'demiurgo', fala: 'Eu já estive aqui?' },
-    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança de novo. O caco estava no seu bolso, como da outra vez. Desta vez, repare na cor.' },
-    { quem: 'caronte', fala: 'Carta para o senhor! Duas chaves de novo, uma de cada lado. Pode trocar as da outra vez. Eu só entrego.' },
+    { quem: '', fundo: 'cozinha', fala: 'Escuro. Cheiro de feijão. A mesma voz, um pouco mais perto: “O prato está na mesa. Você vem?”' },
+    { quem: 'marechal', fundo: 'sala', fala: 'De volta. O senhor não lembra. O livro lembra.' },
+    { quem: 'demiurgo', fala: 'Eu já estive aqui? Essa voz… eu já ouvi antes.' },
+    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança, como da outra vez. O caco estava no seu bolso, como da outra vez. Desta vez, repare na cor.' },
+    { quem: 'marechal', objeto: 'livro', fala: 'A gaveta continua trancada até a última alma. A régua também não mudou.' },
+    { quem: 'caronte', fala: 'Carta para o senhor! Duas chaves de novo, uma de cada lado. Pode trocar as da outra vez. Eu só entrego. Lembrança, eu não entrego.' },
   ],
   // 0.9 · o que fica na tela de derrota: um pedaço do passado e o caco (proposta)
+  // 1.3.1 · Escritor: ponte entre o caderno e Alzira; segunda memória; carimbo de si mesmo rápido demais (Nerd).
+  depoisDoCaderno: { quem: 'marechal', objeto: 'livro', fala: 'Caso da avenida arquivado. Faltam poucas almas. No fim da fila, a senhora ainda não tirou as mãos do colo.' },
+  segundaMemoria: 'Outro rosto conhecido. Este eu não queria ver.',
+  carimboRapido: 'Menos de quatro segundos para a própria ficha. Para os outros, o senhor levava mais.',
   derrotaPista: 'Debaixo da mesa, o caco azul continua calçando o pé. De onde ele veio? Talvez numa próxima vez você descubra.',
   // 0.9 · caderno dos onze segundos: uma pergunta antes da folha final. Não rende ponto (proposta).
   caderno: {
@@ -277,9 +283,9 @@ window.ROTEIRO = {
     ],
     "aberturas": [
       "A fila começa na porta e some na neblina. Em algum lugar, uma bicicleta amassada espera alguém contar a verdade.",
-      "Caronte chegou com uma foto molhada de chuva. Na cesta da bicicleta, uma caixa de pizza. Hoje, alguém explica como ela foi parar ali.",
+      "Caronte chegou com uma foto molhada de chuva. Todo mundo que olhou essa foto achou que entendeu. Hoje, alguém que estava lá vai contar.",
       "A lâmpada da mesa pisca como um semáforo com defeito. O Marechal diz que é coincidência. O Marechal não acredita em coincidência.",
-      "Hoje a fila tem cheiro de pizza fria. Alguém fez um pedido que nunca devia ter saído do forno.",
+      "Hoje a fila tem cheiro de pizza fria. Em algum mapa, uma moto ficou parada nove minutos. Ninguém perguntou por quê.",
       "Último dia. A gaveta com a sua ficha já está destrancada. No fim da fila, uma senhora espera sentada, com as mãos no colo."
     ],
     "boletins": [
@@ -344,7 +350,7 @@ window.ROTEIRO = {
     [
       {
         "quem": "demiurgo",
-        "fala": "Sonhei com uma sala cheia de gente. Todos em silêncio, esperando eu falar. Eu gostava daquele silêncio."
+        "fala": "Sonhei com muita gente em silêncio, esperando o meu sinal. Eu gostava daquele silêncio."
       },
       {
         "quem": "demiurgo",
@@ -420,7 +426,7 @@ window.ROTEIRO = {
     {
       "quem": "marechal",
       "objeto": "caco-azul",
-      "fala": "O caco escorregou hoje. O senhor o pôs de volta sem olhar. É louça de prato de jantar. De que mesa o senhor saiu sem jantar?"
+      "fala": "O caco escorregou hoje. O senhor pôs de volta sem olhar. É louça de prato de jantar. De que mesa o senhor saiu sem jantar?"
     },
     {
       "quem": "senhor",
@@ -428,7 +434,7 @@ window.ROTEIRO = {
     },
     {
       "quem": "demiurgo",
-      "fala": "Já são dois rostos conhecidos na fila. Gente da pensão. Amanhã a fila acaba. E eu sei, sem saber como, quem está esperando no fim."
+      "fala": "Já reconheci dois rostos na fila. Gente da minha vida, não da avenida. Amanhã a fila acaba. E eu sei, sem saber como, quem está esperando no fim."
     }
   ],
   autoJulgamento: {
@@ -439,7 +445,7 @@ window.ROTEIRO = {
     "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo.",
     "nadaCaco": [
       "O relógio parou. A história, não. Ela quebrou o prato na noite em que você saiu. Você voltou de madrugada, pegou um caco na calçada e não bateu.",
-      "Anos depois, ela disse uma frase, e você decidiu em um segundo. Hoje, nem isso."
+      "Anos depois, você voltou com a mala. Ela disse que a casa estava cheia, e você decidiu em um segundo. Hoje, nem isso."
     ]
   },
   quadros: {
@@ -486,7 +492,7 @@ window.ROTEIRO = {
       {
         "quem": "",
         "fundo": "o-nada",
-        "fala": "O relógio chega ao zero. Ninguém carimba. Ninguém chama."
+        "fala": "A cadeira fica vazia. Ninguém carimba. Ninguém chama."
       }
     ]
   },

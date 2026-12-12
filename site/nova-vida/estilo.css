@@ -524,3 +524,39 @@ a.btn{color:var(--tinta)}
 .troca-cadeira .faixa .casa{width:calc(25% - 3px);min-height:44px;padding:1px 2px}
 .troca-cadeira .faixa .casa img{width:22px;height:22px}
 .troca-cadeira .palco{min-height:0;flex:0 0 auto;height:clamp(70px,14vh,120px)}
+
+/* ===== 1.3.1: almas animadas no céu e no inferno ===== */
+.cena-almas{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.janela{position:relative;height:150px;border-radius:12px;overflow:hidden;background-size:cover;background-position:center;border:2px solid var(--tinta);box-shadow:inset 0 0 18px rgba(0,0,0,.25)}
+.cena-almas.compacta .janela{height:104px}
+.janela.inf{background-position:center 70%}
+.janela.inf::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(255,120,40,.45),transparent 60%);animation:brasa-pulsa 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes brasa-pulsa{50%{opacity:.55}}
+.janela-rotulo{position:absolute;left:6px;top:5px;z-index:3;font-size:.72rem;font-weight:bold;padding:2px 7px;border-radius:9px;background:rgba(246,236,214,.9);color:var(--tinta)}
+.janela.inf .janela-rotulo{background:rgba(40,12,16,.78);color:#ffd9a8}
+.mora{position:absolute;width:15%;max-width:44px;transform:translateX(-50%);z-index:2;animation:flutua var(--t,3.6s) ease-in-out var(--d,0s) infinite;text-align:center}
+.cena-almas.compacta .mora{width:13%}
+.mora .alma-grupo{width:100%;height:auto}
+.mora small{display:block;font-size:.55rem;line-height:1;margin-top:1px;color:var(--tinta);text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;overflow:hidden}
+.janela.inf .mora small{color:#ffe3c2;text-shadow:0 0 3px #000,0 0 3px #000}
+.janela.ceu .mora::before{content:'';position:absolute;left:22%;right:22%;top:-9%;height:9%;border:2px solid #ffd970;border-radius:50%;box-shadow:0 0 6px #ffe9a3;animation:aureola 2.4s ease-in-out infinite}
+@keyframes aureola{50%{opacity:.55;transform:scaleX(.88)}}
+@keyframes flutua{0%,100%{transform:translate(-50%,0) rotate(-2deg)}50%{transform:translate(-50%,-9px) rotate(2deg)}}
+.janela.inf .mora{animation-name:balanca-inf}
+@keyframes balanca-inf{0%,100%{transform:translate(-50%,0) rotate(-4deg);filter:brightness(.92) sepia(.25)}50%{transform:translate(-50%,-3px) rotate(4deg);filter:brightness(1.05) sepia(.1)}}
+.particulas{position:absolute;inset:0;z-index:1;pointer-events:none}
+.particulas i{position:absolute;bottom:-6px;width:5px;height:5px;border-radius:50%;animation:sobe-part var(--t,4s) linear var(--d,0s) infinite}
+.janela.ceu .particulas i{background:#fff6c8;box-shadow:0 0 6px #ffe98a;width:4px;height:4px}
+.janela.inf .particulas i{background:#ffb347;box-shadow:0 0 6px #ff6a00}
+@keyframes sobe-part{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-170px) translateX(10px);opacity:0}}
+.creditos-final .cena-almas .janela{height:170px}
+.carta-arte.trio{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:110px}
+.carta-arte.trio .alma-grupo{height:100%;width:auto}
+.opcao-carta.lado-ceu{border-left:6px solid var(--salvia)}
+.opcao-carta.lado-inf{border-left:6px solid #b04a55}
+@media (prefers-reduced-motion:reduce){.mora,.particulas i,.janela.inf::after,.janela.ceu .mora::before{animation:none}}
+.mora .alma-grupo,.carta-arte.trio .alma-grupo{position:relative;left:auto;bottom:auto;transform:none;animation:none}
+.carta-arte.trio{height:96px;margin:4px auto}
+.carta-arte.trio .alma-grupo{height:96px;width:auto;flex:none}
+.mora{width:calc(17% * var(--esc,1))}
+.cena-almas.compacta .mora{width:calc(15% * var(--esc,1))}
