@@ -601,3 +601,23 @@ a.btn{color:var(--tinta)}
 /* botão que espera a leitura: aparência travada clara, com o texto “Lendo…” */
 .btn.lendo{opacity:.6;filter:saturate(.5)}
 .btn.lendo::after{height:100%;opacity:.25}
+
+/* 1.5 · ampulheta de Caronte, trilhas, arquivo e selo do livro */
+.amp-btn{position:absolute;right:6px;top:72px;display:flex;align-items:center;gap:4px;padding:4px 8px 4px 4px;border-radius:999px;
+  border:2px solid #6b4a2b;background:#fff8e8;color:#3b2a1a;font:700 .74rem/1 inherit;box-shadow:0 2px 0 #6b4a2b;cursor:pointer;z-index:3}
+.amp-btn .ico{width:22px;height:22px}
+.amp-btn:active{transform:translateY(2px);box-shadow:none}
+.relogio.ganhou{animation:ganhou .8s ease-out}
+@keyframes ganhou{0%{transform:scale(1)}40%{transform:scale(1.25);background:#dff3d8}100%{transform:scale(1)}}
+.oferta .explica{margin:2px 0 4px;font-size:.86rem;line-height:1.3}
+.oferta .le{font-weight:700}
+.oferta .passo{margin:0 0 6px;opacity:.75}
+.celebra-fala{max-width:min(92vw,420px);margin:10px auto;text-align:left;font-size:.95rem}
+.selo-livro{margin:4px 0 8px;padding:6px 10px;border-radius:10px;font-size:.85rem;line-height:1.3;text-align:center}
+.selo-livro.limpo{background:#e6f4dd;border:1px solid #7aa865}
+.selo-livro.manchado{background:#f6e1da;border:1px solid #b9705a}
+.arquivo .caronte-loja{max-width:min(92vw,440px)}
+.cartao.envelope{display:grid;justify-items:center;gap:6px;text-align:center;max-width:min(92vw,420px);margin:10px auto}
+.cartao.envelope .carta-arte{width:96px;height:auto}
+.envelope-aberto h2{margin-top:4px}
+.celebra .celebra-fala{color:var(--tinta);cursor:pointer}

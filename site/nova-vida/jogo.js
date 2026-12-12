@@ -1,9 +1,9 @@
-// Nova Vida · interface do jogo (versão 1.4.1). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.5). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
 'use strict';
-const {casas, pares, julgar, criarMesa, campanha, ECONOMIA} = window.Moral;
+const {casas, pares, julgar, criarMesa, campanha, ECONOMIA, TRILHAS} = window.Moral;
 const ALMAS = window.ALMAS, R = window.ROTEIRO;
 const VERSAO = 10, CHAVE = 'nova-vida-partida', CHAVE_SOM = 'nova-vida-som';
 const app = document.getElementById('app');
@@ -194,11 +194,14 @@ function contarFim() { try { localStorage.setItem(CHAVE_FINS, String((+localStor
 function apagar() { try { localStorage.removeItem(CHAVE); } catch {} }
 function montar() {
   fila = campanha(ALMAS, S.total, gerador(S.semente));
-  mesa = criarMesa(S.iniciais, S.total);
+  // 1.5: cada partida guarda a própria economia. Partidas antigas (sem S.economia) seguem com a chave a 6.
+  mesa = criarMesa(S.iniciais, S.total, S.economia || {preco: 6});
   for (const a of S.acoes) {
     if (a.t === 'c') mesa.comprar(a.casa);
     else if (a.t === 'k') mesa.carta(a.op, a.arg);
-    else mesa.decidir(fila.find(x => x.id === a.id), a.destino, a.seg);   // a fila guarda as barras variadas da partida
+    else if (a.t === 'a') mesa.ampulheta();
+    else if (a.t === 'g') mesa.gastar(a.n);
+    else mesa.decidir(fila.find(x => x.id === a.id), a.destino, a.seg, a.extra || 0);   // a fila guarda as barras variadas da partida
   }
 }
 function novaPartida() {
@@ -206,7 +209,7 @@ function novaPartida() {
   const profs = Object.keys(R.passados), falhas = ['Rigidez', 'Vaidade', 'Indiferença'];
   S = {versao: VERSAO, semente: Math.floor(r() * 2e9) + 1, total: 40 + Math.floor(r() * 6), iniciais: null,
        acoes: [], passado: {prof: profs[Math.floor(r() * 3)], falha: falhas[Math.floor(r() * 3)]},
-       fase: 'abertura', emCurso: null, cenasVistas: 0, tutorial: false, lado: 'Céu', viuNada: false};
+       fase: 'abertura', emCurso: null, economia: {preco: ECONOMIA.preco}, cenasVistas: 0, tutorial: false, lado: 'Céu', viuNada: false};
 }
 const estado = () => mesa.estado();
 const indice = () => estado().livro.length;
@@ -277,7 +280,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.4.1')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.5')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -329,7 +332,7 @@ function escolhaInicial() {
           if (lado === 'Céu' && !escolha.Inferno) app.querySelectorAll('.painel h2')[1]?.scrollIntoView({behavior: calmo ? 'auto' : 'smooth'}); }},
         img(slug(c.nome)),
         h('span', {class: 'txt'}, h('b', {}, c.nome), `Recebe quem tem ${c.principal.toLowerCase()} (vale o dobro), ${c.afinidades.map(a => a.toLowerCase()).join(' e ')}.`,
-          escolha[lado] === c.nome && DESC[c.nome] ? h('span', {class: 'pequeno', style: 'display:block;font-style:italic;margin-top:2px'}, DESC[c.nome].loja) : null)));
+          escolha[lado] === c.nome && DESC[c.nome] ? h('span', {class: 'pequeno', style: 'display:block;font-style:italic;margin-top:2px'}, DESC[c.nome].explica || DESC[c.nome].loja) : null)));
     tela('mapa-ceu',
       h('div', {class: 'painel'},
         h('h2', {}, 'Escolha uma casa no céu'), h('div', {class: 'lista-casas'}, lista('Céu')),
@@ -362,9 +365,11 @@ function proximo() {
 // ---------- julgamento ----------
 let relogio = null;
 function julgamento(alma) {
-  const s = estado();
+  let s = estado();
   const PRAZO = mesa.economia.prazo;
   const em = S.emCurso && S.emCurso.id === alma.id ? S.emCurso : (S.emCurso = {id: alma.id, gasto: 0});
+  // 1.5: a Ampulheta de Caronte soma segundos ao prazo desta alma (uma por dia).
+  const prazo = () => PRAZO + (em.extra || 0);
   let selecionado = null, inicio = performance.now(), base = em.gasto, pausado = false, encerrado = false;
   // 1.4: a história fica sozinha na mesa de 5 a 8 segundos. As barras e o relógio vêm depois.
   // Na primeira alma (guia) e numa alma retomada, as barras aparecem logo. Tocar na ficha ou numa casa também mostra.
@@ -376,7 +381,26 @@ function julgamento(alma) {
   const gasto = () => pausado || lendo ? base : base + (performance.now() - inicio) / 1000;
   const parte = alma.tipo === 'principal' ? `Os onze segundos · ${alma.parte}/14` : null;
   const fig = figuraAlma(alma);
-  const tempo = h('div', {class: 'relogio', role: 'timer', 'aria-label': 'Segundos restantes'}, String(Math.ceil(PRAZO - em.gasto)));
+  const tempo = h('div', {class: 'relogio', role: 'timer', 'aria-label': 'Segundos restantes'}, String(Math.ceil(prazo() - em.gasto)));
+  const E5 = mesa.economia;
+  // Com poucas vagas livres, a ampulheta só aparece se sobrar o preço de uma chave (não empurra para a lotação).
+  const livresAgora = Object.values(s.vagas).reduce((t, v) => t + v, 0);
+  const reservaChave = livresAgora <= 3 && Object.keys(s.vagas).length < casas.length ? E5.preco : 0;
+  const ampulhetaBtn = E5.ampulheta && !em.extra && S.ampDia !== (S.dia ?? 0) && s.moedas >= E5.ampulheta + reservaChave
+    ? h('button', {class: 'amp-btn', onclick: () => usarAmpulheta(), 'aria-label': `Ampulheta de Caronte: mais ${E5.extra} segundos por ${E5.ampulheta} moedas`},
+      img('ampulheta', {class: 'ico', alt: ''}), h('span', {}, `+${E5.extra} s · ${E5.ampulheta}`)) : null;
+  function usarAmpulheta() {
+    if (encerrado || em.extra) return;
+    try { mesa.ampulheta(); } catch { return; }
+    S.acoes.push({t: 'a'}); em.extra = E5.extra; S.ampDia = S.dia ?? 0;
+    em.gasto = gasto(); salvar();
+    ampulhetaBtn.remove(); som.tocar('ampulheta', .7);
+    tempo.textContent = Math.ceil(prazo() - gasto()); tempo.classList.add('ganhou');
+    const m = app.querySelector('.topo .moedas b'); if (m) m.textContent = estado().moedas;
+    app.querySelector('.topo .moedas')?.classList.remove('da-compra', 'cheia');
+    s = estado(); desenharCasas();
+    leitura.textContent = troca(R.ampulhetaUsada || '');
+  }
   const minhas = lado => Object.keys(s.vagas).filter(n => casa(n).lado === lado)
     .sort((a, b) => (!s.vagas[a]) - (!s.vagas[b]));                 // casas com vaga primeiro
   const leitura = h('p', {class: 'leitura'});
@@ -413,7 +437,7 @@ function julgamento(alma) {
     ficha.setAttribute('tabindex', '0'); ficha.setAttribute('aria-label', 'A história primeiro. As barras aparecem em seguida; Enter mostra agora.');
     ficha.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revelar(); } });
   }
-  const palco = h('div', {class: 'palco', style: 'background-image:url(arte/sala.webp)'}, fig.el, tempo,
+  const palco = h('div', {class: 'palco', style: 'background-image:url(arte/sala.webp)'}, fig.el, tempo, ampulhetaBtn,
     parte ? h('div', {class: 'selo-parte'}, parte) : null);
 
   // Céu em cima, inferno embaixo: duas faixas fixas. Escolher e carimbar são dois toques, sem trocar de aba.
@@ -507,7 +531,7 @@ function julgamento(alma) {
   }
   function tique() {
     if (encerrado) return;
-    const resta = Math.max(0, PRAZO - gasto());
+    const resta = Math.max(0, prazo() - gasto());
     const n = Math.ceil(resta);
     if (tempo.textContent !== String(n)) {
       tempo.textContent = n;
@@ -515,7 +539,7 @@ function julgamento(alma) {
       S.emCurso.gasto = gasto(); salvar();
     }
     tempo.classList.toggle('urgente', resta <= 10);
-    if (resta <= 0) return decidir('', PRAZO);
+    if (resta <= 0) return decidir('', prazo());
     relogio = requestAnimationFrame(tique);
   }
   function pausar() {
@@ -534,14 +558,14 @@ function julgamento(alma) {
     encerrado = true; cancelAnimationFrame(relogio);
     if (passoGuia >= 0) { passoGuia = -1; mostrarGuia(); S.tutorial = true; }
     document.removeEventListener('visibilitychange', aoOcultar);
-    const segundos = seg ?? Math.min(gasto(), PRAZO - 0.001);
-    const antes = estado();
+    const segundos = seg ?? Math.min(gasto(), prazo() - 0.001);
+    const antes = estado(), extra = em.extra || 0;
     let r;
-    try { r = mesa.decidir(alma, destino, segundos); }
+    try { r = mesa.decidir(alma, destino, segundos, extra); }
     catch (e) { encerrado = false; leitura.textContent = 'Não foi possível: ' + e.message; tique(); return; }
     pararLeitura();
     // 1.4.1: 'ler' guarda a espera de leitura, para a ficha do demiurgo não contar quem leu com calma como apressado.
-    S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.round(segundos * 10) / 10, ...(lido ? {ler: Math.round(lido / 100) / 10} : {})});
+    S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.floor(segundos * 10) / 10, ...(lido ? {ler: Math.round(lido / 100) / 10} : {}), ...(extra ? {extra} : {})});
     S.emCurso = null;
     S.pendente = {id: alma.id, aviso: Math.floor(estado().faltas / 3) > Math.floor(antes.faltas / 3)};
     salvar();
@@ -866,12 +890,13 @@ function cadernoBia(seguir) {
 // Em cima, o cofre e quanto falta; embaixo, as casas que já são suas.
 function loja(obrigatoria, ladoPedido) {
   musica.querer('mesa');
-  const falaCaronte = troca(R.loja[((S.visitasLoja = (S.visitasLoja || 0) + 1) - 1) % R.loja.length]);
-  // Caronte traz só três chaves por visita (sorteadas pela partida); a lista muda a cada compra.
-  const sorteio = gerador(S.semente + 7919 * ((S.compras || 0) + 1));
-  const ofertas = casas.filter(c => !Object.hasOwn(estado().vagas, c.nome)).map(c => [sorteio(), c.nome])
-    .sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1])
+  const visita = (S.visitasLoja = (S.visitasLoja || 0) + 1) - 1;
+  // 1.5: duas filas de chaves, uma do céu e outra do inferno. Caronte entrega a próxima de cada lado (Editor, rodada 6).
+  const ofertas = ['Céu', 'Inferno'].map(l => mesa.proxima(l)).filter(Boolean)
     .sort((a, b) => (casa(b).lado === ladoPedido) - (casa(a).lado === ladoPedido));
+  const acabou = ['Céu', 'Inferno'].find(l => !mesa.proxima(l));
+  const falaCaronte = troca(acabou && ofertas.length && R.trilhaCompleta ? R.trilhaCompleta[acabou]
+    : visita === 0 && R.lojaTrilhas ? R.lojaTrilhas : R.loja[visita % R.loja.length]);
   // A próxima alma aparece na loja só quando o relógio dela ainda não começou.
   const s0 = estado(), seguinte = !S.emCurso && s0.livro.length < S.total ? fila[s0.livro.length] : null;
   const previa = () => {
@@ -894,8 +919,9 @@ function loja(obrigatoria, ladoPedido) {
       h('div', {class: 'oferta-img'}, img(slug(nome)), h('span', {class: 'lado'}, c.lado)),
       h('div', {class: 'oferta-txt'},
         h('h3', {}, nome),
-        h('p', {class: 'le'}, `Lê ${c.principal} (dobro), ${c.afinidades.join(' e ')}`),
-        d ? h('p', {class: 'fala'}, `“${d.caronte}”`) : null,
+        d && d.explica ? h('p', {class: 'explica'}, d.explica) : null,
+        h('p', {class: 'le'}, `Olha ${c.principal} (dobro), e também ${c.afinidades.join(' e ')}.`),
+        h('p', {class: 'pequeno passo'}, `Chave ${TRILHAS[c.lado].indexOf(nome) + 1} de 7 do ${c.lado.toLowerCase()}`),
         h('button', {class: 'btn comprar', disabled: !!falta, onclick: () => comprar(nome)},
           img('chave', {class: 'ico'}), falta ? `Faltam ${falta}` : `Comprar · ${preco}`)));
   };
@@ -910,9 +936,9 @@ function loja(obrigatoria, ladoPedido) {
         h('i', {class: 'progresso'}, h('i', {style: `width:${Math.min(1, s.moedas / preco) * 100}%`})),
         h('small', {}, falta ? `faltam ${falta} para uma chave` : `dá para ${plural(Math.floor(s.moedas / preco), 'chave', 'chaves')} · cada uma abre ${mesa.economia.vagas} vagas`)),
       previa(),
-      h('h3', {class: 'sec-titulo'}, `Chaves desta visita · ${ofertas.length}`),
+      h('h3', {class: 'sec-titulo'}, ofertas.length > 1 ? 'A próxima chave de cada lado' : 'A próxima chave'),
       ofertas.length ? h('div', {class: 'ofertas'}, ofertas.map(cartaoOferta)) : h('p', {class: 'saldo'}, 'Você já tem todas as casas.'),
-      h('p', {class: 'saldo pequeno'}, 'Depois de cada compra, Caronte busca outras chaves.'),
+      h('p', {class: 'saldo pequeno'}, 'Você escolhe o lado. A ordem das chaves é do Senhor.'),
       h('h3', {class: 'sec-titulo'}, `Suas casas · ${minhas.length} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`),
       h('div', {class: 'minhas'}, minhas.map(n => h('div', {class: 'minha ' + (casa(n).lado === 'Céu' ? 'ceu' : 'inf') + (s.vagas[n] ? '' : ' cheia')},
         img(`mini-${slug(n)}`), h('b', {}, nomeCurto(n)), h('small', {}, s.vagas[n] ? plural(s.vagas[n], 'vaga', 'vagas') : 'cheia'),
@@ -930,8 +956,10 @@ function celebrar(nome, fim) {
     h('div', {class: 'celebra-img'}, img('brilho', {class: 'brilho'}), img(slug(nome))),
     h('h2', {}, `${oa(nome)} é sua!`),
     h('p', {class: 'vagas-novas'}, `+${mesa.economia.vagas} vagas`),
+    DESC[nome]?.chave ? h('p', {class: 'balao celebra-fala'}, h('span', {class: 'nome'}, 'Caronte'), DESC[nome].chave) : null,
     h('p', {class: 'creditos'}, `Agora são ${Object.keys(estado().vagas).length} casas. Toque para seguir.`)));
-  setTimeout(seguir, calmo ? 1200 : 2200);
+  // 1.5: com a fala de Caronte, a cena fica o tempo de ler.
+  setTimeout(seguir, calmo ? 1200 : DESC[nome]?.chave ? Math.max(3500, DESC[nome].chave.split(' ').length * 260) : 2200);
 }
 
 // ---------- dias ----------
@@ -943,6 +971,14 @@ function segurar(btn, ms) {
   btn.disabled = true; btn.classList.add('lendo'); btn.style.setProperty('--ler', ms + 'ms');
   if (ms >= 2500) btn.textContent = 'Lendo…';
   setTimeout(() => { btn.disabled = false; btn.classList.remove('lendo'); btn.textContent = rotulo; }, ms);
+}
+// 1.5: o resumo mostra o livro inteiro, para o jogador ver a meta do Senhor (Gamer).
+function seloLivro(s) {
+  const n = s.livro.length; if (!n) return null;
+  const m = Math.round(s.livro.reduce((t, r) => t + r.pontos, 0) / n), manchas = s.livro.filter(r => r.pontos < 50).length;
+  return h('p', {class: 'selo-livro ' + (manchas ? 'manchado' : 'limpo')},
+    h('b', {}, manchas ? 'Livro manchado' : 'Livro limpo'),
+    manchas ? ` · ${plural(manchas, 'alma', 'almas')} com zero ponto · média ${m}` : ` · média ${m} · o Senhor pede 88 e nenhuma alma abaixo de 50`);
 }
 const ORDINAIS = ['primeiro', 'segundo', 'terceiro', 'quarto', 'último'];
 function abrirDia(d) {
@@ -989,6 +1025,7 @@ function interludio(d) {
       h('h2', {}, `Fim do ${ORDINAIS[d]} dia`),
       h('div', {class: 'estrelas', 'aria-label': `${estrelas} de 3 estrelas`}, [0, 1, 2].map(k => h('span', {class: k < estrelas ? 'on' : ''}, '★'))),
       h('p', {class: 'veredito'}, veredito),
+      seloLivro(s),
       h('div', {class: 'numeros'},
         quadro('Almas', dia.length, 'julgadas hoje'),
         quadro('Média', Math.round(media), 'pontos'),
@@ -1003,7 +1040,7 @@ function interludio(d) {
 }
 function boletim(d) {
   const b = R.dias.boletins[d];
-  const botao = h('button', {class: 'btn grande', onclick: () => (S.cartasFeitas || 0) > d ? abrirDia(d + 1) : carta(d)}, 'Seguir ▸');
+  const botao = h('button', {class: 'btn grande', onclick: () => (S.cartasFeitas || 0) > d ? depoisDaCarta(d) : carta(d)}, 'Seguir ▸');
   tela('sala-noite', h('div', {class: 'conteudo final'},
     h('article', {class: 'jornal'},
       h('p', {class: 'jornal-cab'}, `BOLETIM DO ALÉM · edição ${d + 1}`),
@@ -1029,14 +1066,16 @@ function opcoesCarta(k) {
       rotulo: `Acolher ${no(x)}`, nota: `${casa(x).lado === 'Céu' ? '☁ céu' : '🔥 inferno'} · usa ${n} das ${s.vagas[x]} vagas · +2 moedas`, lado: casa(x).lado,
       acoes: [['acolher', {casa: x, n}], ...agradece], resposta: R.grupoAcolhido}));
     if (C.vale >= mesa.economia.preco) {
-      const r = gerador(S.semente + 17 * C.vale);
-      const nova = casas.filter(c => cabe(c.lado) && !Object.hasOwn(s.vagas, c.nome)).map(c => [r(), c.nome]).sort((a, b) => a[0] - b[0])[0]?.[1];
+      // 1.5: o vale abre a próxima chave da trilha (o lado da carta; sem lado, o que tem menos vagas livres).
+      const livresDe = l => Object.keys(s.vagas).filter(x => casa(x).lado === l).reduce((t, x) => t + s.vagas[x], 0);
+      const nova = ['Céu', 'Inferno'].filter(cabe).sort((a, b) => livresDe(a) - livresDe(b)).map(l => mesa.proxima(l)).find(Boolean);
       if (nova) ops.push({rotulo: `Abrir ${oa(nova).replace(/^./, c => c.toLowerCase())} com o vale`, lado: casa(nova).lado, nota: `${casa(nova).lado === 'Céu' ? '☁ céu' : '🔥 inferno'} · casa nova de graça · o grupo ocupa ${n} de ${mesa.economia.vagas} vagas · +2 moedas`,
         acoes: [['casa', {casa: nova}], ['acolher', {casa: nova, n}], ...agradece], resposta: R.grupoAcolhidoVale || R.grupoAcolhido, nova});
     }
     ops.push({rotulo: 'Deixar o grupo esperar', nota: 'nada muda na mesa', acoes: [], resposta: R.grupoAdiado, sec: true});
   } else if (k === 'obra') {
-    Object.keys(s.vagas).filter(x => !mesa.foiAmpliada(x)).forEach(x => ops.push({rotulo: `Ampliar ${nomeCurto(x)}`,
+    // 1.5: no máximo quatro casas, as mais cheias primeiro.
+    Object.keys(s.vagas).filter(x => !mesa.foiAmpliada(x)).sort((a, b) => s.vagas[a] - s.vagas[b]).slice(0, 4).forEach(x => ops.push({rotulo: `Ampliar ${nomeCurto(x)}`,
       nota: `${s.vagas[x]} → ${s.vagas[x] + 2} vagas`, acoes: [['ampliar', {casa: x}]], resposta: `Obra feita. ${oa(x)} ganhou duas vagas.`}));
   } else if (k === 'senhor') {
     ops.push({rotulo: 'Mais uma reencarnação', nota: `${s.vidas} → ${s.vidas + 1}`, acoes: [['vida']], resposta: 'Uma vela nova. Use com cuidado.'});
@@ -1073,10 +1112,43 @@ function carta(d) {
     S.cartasFeitas = d + 1; salvar();
     if (o.acoes.some(([op]) => op === 'moedas')) som.tocar('moeda', .6);
     if (o.nova) som.tocar('chave', .7);
-    dialogo([{quem: C.quem, fala: o.resposta}], () => abrirDia(d + 1), 'sala-noite');
+    dialogo([{quem: C.quem, fala: o.resposta}], () => depoisDaCarta(d), 'sala-noite');
   }
   tela('sala-noite', h('div', {class: 'conteudo final'}, h('p', {class: 'dia-num'}, `Entre o ${ORDINAIS[d]} e o ${ORDINAIS[d + 1]} dia`), cartao, opcoes));
   som.tocar('gaveta', .5);
+}
+
+// 1.5 · Arquivo de Caronte: nas noites antes dos dias 4 e 5, um envelope à venda, se sobrar a reserva da ampulheta.
+// Só texto. Nada do final depende dele.
+const ENVELOPES = [6, 8, 10, 12];
+function envelopeDaVez() {
+  const k = S.acoes.filter(a => a.t === 'g').length, preco = ENVELOPES[k], E = mesa.economia;
+  if (!E.ampulheta || preco == null || !R.arquivo || !R.arquivo.envelopes[k]) return null;
+  return estado().moedas >= preco + E.ampulheta ? {k, preco, ...R.arquivo.envelopes[k]} : null;
+}
+function depoisDaCarta(d) {
+  if (d >= 2 && !(S.arquivoVisto || []).includes(d) && envelopeDaVez()) return arquivo(d);
+  abrirDia(d + 1);
+}
+function arquivo(d) {
+  const env = envelopeDaVez(), s = estado();
+  const marcar = () => { S.arquivoVisto = [...(S.arquivoVisto || []), d]; salvar(); };
+  const seguir = () => { marcar(); abrirDia(d + 1); };
+  const comprar = () => {
+    mesa.gastar(env.preco); S.acoes.push({t: 'g', n: env.preco}); marcar(); som.tocar('moeda', .6); som.tocar('folha', .7);
+    const botao = h('button', {class: 'btn grande', onclick: () => abrirDia(d + 1)}, 'Guardar o envelope ▸');
+    tela('sala-noite', h('div', {class: 'conteudo final'},
+      h('article', {class: 'jornal envelope-aberto'}, h('p', {class: 'jornal-cab'}, `ARQUIVO DE CARONTE · envelope ${env.k + 1}`),
+        h('h2', {}, env.titulo), h('p', {}, env.texto)), botao));
+    segurar(botao, Math.min(7000, Math.max(2500, env.texto.split(' ').length * 200)));
+  };
+  tela('sala-noite', h('div', {class: 'conteudo final arquivo'},
+    h('div', {class: 'caronte-loja'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}), h('p', {}, h('b', {}, 'Caronte: '), troca(R.arquivo.intro))),
+    h('div', {class: 'cartao envelope'}, img('envelope', {class: 'carta-arte'}), h('b', {}, `Envelope ${env.k + 1} · ${env.titulo}`),
+      h('small', {}, `Custa ${env.preco} moedas. Você tem ${s.moedas}. Não muda nada na mesa.`)),
+    h('button', {class: 'btn grande', onclick: comprar}, img('moeda', {class: 'ico'}), ` Abrir por ${env.preco} moedas`),
+    h('button', {class: 'btn sec grande', onclick: seguir}, 'Guardar as moedas')));
+  som.tocar('gaveta', .5); som.tocar('caronte', .4);
 }
 
 // ---------- derrota ----------
@@ -1170,6 +1242,13 @@ function epilogo() {
       {quem: 'senhor', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.senhorMediano : E.senhor},
     ], folhaFinal, 'cadeira-alma');
   }
+  // 1.5: a mesma régua nas moedas (Editor, rodada 6). Uma linha seca, sem acusar.
+  const recibo = () => {
+    const linhas = [];
+    if (S.economia && s.moedas >= 10 && R.reciboMoedas) linhas.push(R.reciboMoedas.replace('{n}', s.moedas));
+    if (S.economia && !Object.hasOwn(s.vagas, 'Jardim dos Pequenos') && R.humildesNoPapel) linhas.push(R.humildesNoPapel);
+    return linhas.length ? [h('dt', {}, 'As contas'), ...linhas.map(l => h('dd', {}, l))] : [];
+  };
   const folha = () => h('dl', {class: 'folha'},
     h('h3', {}, 'Ficha do demiurgo'),
     h('dt', {}, 'Profissão'), h('dd', {}, S.passado.prof),
@@ -1183,7 +1262,8 @@ function epilogo() {
     S.caderno ? h('dt', {}, 'Os onze segundos') : null,
     S.caderno ? h('dd', {}, S.caderno === R.caderno.certa ? 'Juntou as peças: semáforo apagado, pressa e uma mentira contada por muitos.' : 'Acreditou na primeira versão.') : null,
     S.meuCarimbo ? h('dt', {}, 'O próprio carimbo') : null,
-    S.meuCarimbo ? h('dd', {}, `${oa(S.meuCarimbo.destino)}, ${S.meuCarimbo.pontos} pontos, em ${Math.max(1, Math.round(S.meuCarimbo.seg))} ${Math.round(S.meuCarimbo.seg) > 1 ? 'segundos' : 'segundo'}.`) : null);
+    S.meuCarimbo ? h('dd', {}, `${oa(S.meuCarimbo.destino)}, ${S.meuCarimbo.pontos} pontos, em ${Math.max(1, Math.round(S.meuCarimbo.seg))} ${Math.round(S.meuCarimbo.seg) > 1 ? 'segundos' : 'segundo'}.`) : null,
+    ...recibo());
   function folhaFinal() {
     tela('cozinha', h('div', {class: 'conteudo final'},
       folha(),
@@ -1317,6 +1397,6 @@ function autoJulgamento(fim) {
 }
 
 // Ganchos para testes automatizados (não afetam o jogo).
-window.__novaVida = {estado: () => mesa && estado(), partida: () => S, fila: () => fila, julgar, figura: figuraAlma, cena: cenaAlmas, derrota};
+window.__novaVida = {estado: () => mesa && estado(), partida: () => S, fila: () => fila, julgar, preco: () => mesa && mesa.economia.preco, arquivo: d => arquivo(d), figura: figuraAlma, cena: cenaAlmas, derrota};
 menu();
 })();

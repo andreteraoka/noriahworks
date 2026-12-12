@@ -233,6 +233,24 @@ window.ROTEIRO = {
   compra: ['Uma casa nova custa {preco} moedas, e o senhor já tem. Toque em “Comprar”, aqui no cartão.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'O saldo já paga outra chave de {preco} moedas. Recibo por minha conta.'],
   // Caronte abre a gaveta da loja.
   loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
+  // 1.5 · trilhas de chaves, ampulheta, Arquivo de Caronte e as contas da folha (Editor, rodada 6; envelopes são proposta).
+  lojaTrilhas: 'Duas filas de chaves: uma para cima, outra para baixo. O senhor escolhe o lado. A ordem é do Senhor. Eu só cobro.',
+  trilhaCompleta: {
+    'Céu': 'As sete do céu já são suas. Agora, só para baixo. Ou guarde as moedas. O Cofre também aceita.',
+    'Inferno': 'As sete do inferno já são suas. Agora, só para cima. Ou guarde as moedas. Ninguém lá embaixo vai reclamar.',
+  },
+  ampulhetaUsada: 'Caronte: “Areia do Vale do Silêncio. Lá, eles têm de sobra. Aqui, cobram.” Mais quinze segundos para esta alma.',
+  arquivo: {
+    intro: 'Arquivo da barca. Papéis que ninguém pediu, a preço de papel que ninguém pediu. Não mudam nada na sua mesa. Mudam o que o senhor sabe.',
+    envelopes: [
+      {titulo: 'A barca', texto: 'Na travessia, ninguém fala do próprio carimbo. Falam do tempo, do preço, de quem ficou. Uma senhora me pagou com um botão. Aceitei. Moeda é moeda quando a pessoa acredita.'},
+      {titulo: 'Achados da barca', texto: 'Guarda-chuva, dentadura, uma carta sem selo, três chaves de casa. Ninguém volta para buscar. Quem atravessa sempre acha que ainda vai precisar da chave.'},
+      {titulo: 'O primeiro dia do senhor', texto: 'Quando o senhor chegou, perguntou o preço antes de perguntar onde estava. Achei bonito. Aqui, quase ninguém pergunta o preço de nada.'},
+      {titulo: 'O relógio', texto: 'Uma vez perguntei quem fez o relógio da mesa. O Marechal disse que não era assunto meu. O Senhor disse que era assunto de todos. Continuo sem saber. Cobro do mesmo jeito.'},
+    ],
+  },
+  reciboMoedas: 'Guardou {n} moedas. O Cofre sem Fundo tinha vaga.',
+  humildesNoPapel: 'A casa dos humildes ficou no papel.',
 
   // 0.9 · o Senhor comenta quando a casa combina, mas a história pesa no outro lado (proposta).
   moral: {

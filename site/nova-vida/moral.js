@@ -205,7 +205,14 @@ function campanha(almas,total=45,aleatorio=Math.random){
 }
 
 // Números da economia. Alterar aqui e registrar a mudança em docs/sistemas.md.
-const ECONOMIA=Object.freeze({vagas:6,preco:6,vidas:3,prazo:30});   // 0.7: preço 8 → 6 depois das fichas revistas (docs/balanceamento.md)
+// 0.7: preço 8 → 6 depois das fichas revistas. 1.5: preço 7 com as trilhas, a ampulheta (+15 s por 8 moedas) e o Arquivo (docs/balanceamento.md).
+const ECONOMIA=Object.freeze({vagas:6,preco:7,vidas:3,prazo:30,ampulheta:8,extra:15});
+// 1.5: as chaves vêm em duas trilhas, uma por lado, sempre na mesma ordem (Editor e Gamer, docs/qa/).
+// A casa já comprada (ou escolhida no começo) sai da fila. A ordem não mexe na fórmula: só no que a loja oferece.
+const TRILHAS=Object.freeze({
+  'Céu':['Oficina das Estrelas','Pomar da Aurora','Vale do Silêncio','Mosteiro da Serenidade','Palácio das Mãos Abertas','Lago dos Cristais','Jardim dos Pequenos'],
+  'Inferno':['Torre dos Espelhos','Cofre sem Fundo','Fornalha dos Gritos','Jardim dos Olhos','Pântano do Amanhã','Banquete Eterno','Salão dos Desejos'],
+});
 function criarMesa(iniciais, total=45, economia=ECONOMIA) {
   const E={...ECONOMIA,...economia};
   if (!Number.isInteger(total) || (total!==15 && (total<40 || total>45))) throw Error('Duração inválida');
@@ -227,10 +234,21 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
     moedas-=E.preco;
     vagas[nome]=E.vagas;
   }
-  function decidir(alma, destino, segundos=0) {
+  // 1.5: a ampulheta de Caronte compra mais tempo para a alma da vez. Quem decide passa 'extra' (segundos a mais).
+  function ampulheta() {
+    if (livro.length>=total || estado().derrota || moedas<E.ampulheta) throw Error('Ampulheta indisponível');
+    moedas-=E.ampulheta;
+  }
+  // 1.5: as moedas que sobram podem pagar envelopes do Arquivo de Caronte. Só texto: nada muda no livro.
+  function gastar(n) {
+    if (!(n>0) || moedas<n) throw Error('Moedas insuficientes');
+    moedas-=n;
+  }
+  const proxima=(lado)=>TRILHAS[lado].find(n=>!Object.hasOwn(vagas,n))||null;
+  function decidir(alma, destino, segundos=0, extra=0) {
     if (livro.length>=total || estado().derrota || livro.some(r=>r.id===alma.id)) throw Error('Julgamento indisponível');
     if (!Number.isFinite(segundos) || segundos<0) throw Error('Tempo inválido');
-    if (segundos>=E.prazo) destino='Extermínio';
+    if (segundos>=E.prazo+extra) destino='Extermínio';
     else if (destino==='Extermínio') throw Error('Ainda há tempo');
     else if (destino==='Reencarnação' ? !vidas : !Object.hasOwn(vagas,destino) || !vagas[destino])
       throw Error('Sem vaga ou reencarnação');
@@ -272,7 +290,7 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
     if (mediaFit>=88 && livro.every(r=>r.pontos>=50)) return 'Nova Vida';
     return 'A sentença';
   }
-  return {estado,comprar,decidir,final,ficha,carta,foiAmpliada,economia:E};
+  return {estado,comprar,decidir,final,ficha,carta,foiAmpliada,ampulheta,gastar,proxima,economia:E};
 }
-if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA};
-if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA};
+if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA,TRILHAS};
+if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA,TRILHAS};

@@ -3380,85 +3380,113 @@ window.DESCRICOES=[
     "nome": "Jardim dos Pequenos",
     "loja": "Sob o telhado de musgo florescem as gentilezas que ninguém viu.",
     "descricao": "Toda manhã, os moradores encontram uma flor nova com uma pequena etiqueta. Uma diz “segurou a escada”. Outra, “fingiu que também estava perdido para acompanhar o velho até em casa”. Certa vez, um homem procurou por toda parte a flor do dia em que salvou uma cidade. Encontrou um canteiro inteiro dedicado à moça que o ensinou a ler.",
-    "caronte": "Cuidado onde pisa. Essa miudinha aí levou uma vida inteira para nascer."
+    "caronte": "Cuidado onde pisa. Essa miudinha aí levou uma vida inteira para nascer.",
+    "explica": "Um jardim onde cada gentileza escondida vira uma flor. Mora quem ajudou sem aparecer e nunca se achou mais importante que ninguém.",
+    "chave": "Última chave do céu. Ficou por último porque ninguém pede. Engraçado: é a que mais faz falta."
   },
   {
     "nome": "Palácio das Mãos Abertas",
     "loja": "Aqui chegam de volta as coisas que você deu e já tinha esquecido.",
     "descricao": "Uma mulher encontrou no salão um casaco que havia doado quarenta anos antes. No forro, alguém bordara os nomes de todas as pessoas que o vestiram depois dela. Eram onze. Na manhã seguinte, o casaco sumiu do cabide. Pela primeira vez no palácio, um recém-chegado tinha sentido frio.",
-    "caronte": "Pode ficar com a chave. Os moradores já fizeram duas cópias para os vizinhos."
+    "caronte": "Pode ficar com a chave. Os moradores já fizeram duas cópias para os vizinhos.",
+    "explica": "Um palácio onde voltam as coisas que a pessoa deu e esqueceu. Mora quem dividia o que tinha, do casaco ao tempo, sem cobrar nada.",
+    "chave": "Tudo o que entra aqui sai de novo. No Cofre, do outro lado, nada sai."
   },
   {
     "nome": "Lago dos Cristais",
     "loja": "Os cristais guardam as palavras que só podem ser ouvidas por quem as recebeu.",
     "descricao": "Na margem, duas pessoas podem caminhar juntas por anos sem que uma veja o reflexo da outra. É preciso um convite. Um velho casal costuma se encontrar ali depois do jantar. Ele ainda pergunta se pode se sentar ao lado dela. Às vezes ela prefere ficar sozinha. Nessas noites, a água fica tão clara quanto nas outras.",
-    "caronte": "A vista é esplêndida. E as cortinas fecham por dentro."
+    "caronte": "A vista é esplêndida. E as cortinas fecham por dentro.",
+    "explica": "Um lago onde ninguém vê o reflexo do outro sem convite. Mora quem respeitou o corpo e o espaço das pessoas e foi fiel a quem amava.",
+    "chave": "No Lago, todo mundo espera um convite. No Salão, ninguém espera nada."
   },
   {
     "nome": "Pomar da Aurora",
     "loja": "Cada árvore dá a fruta de que alguém, em algum lugar, está com saudade.",
     "descricao": "Uma macieira passou a dar goiabas numa terça-feira. Os moradores fizeram doce, encheram um pote e o deixaram esfriando na janela. Ao cair da tarde, chegou uma mulher que não se lembrava do próprio nome. Provou uma colherada e, antes de dizer qualquer outra coisa, corrigiu a receita da irmã.",
-    "caronte": "Se sentir cheiro de café no caminho, pode vir devagar. Já sabem que o senhor está chegando."
+    "caronte": "Se sentir cheiro de café no caminho, pode vir devagar. Já sabem que o senhor está chegando.",
+    "explica": "Um pomar onde cada árvore dá a fruta de que alguém sente saudade. Mora quem cuidou dos outros por carinho, sem esperar nada de volta.",
+    "chave": "O pomar dá a fruta de que alguém sente saudade. O Jardim dos Olhos dá a fruta do vizinho."
   },
   {
     "nome": "Mosteiro da Serenidade",
     "loja": "O sino do mosteiro toca no instante em que cada morador teve o bastante.",
     "descricao": "À mesa, um homem ouviu o sino depois da segunda fatia de pão. A vizinha, que em vida sempre dizia já ter comido para que sobrasse para os filhos, esperou o toque depois da primeira. Nada. Na terceira, olhou para os lados, passou uma camada bem grossa de manteiga e começou a rir. Só então o sino tocou.",
-    "caronte": "O sino é muito antigo. O senhor ficaria surpreso com a quantidade de vezes que ele manda repetir."
+    "caronte": "O sino é muito antigo. O senhor ficaria surpreso com a quantidade de vezes que ele manda repetir.",
+    "explica": "Um mosteiro com um sino que toca quando cada um teve o bastante. Mora quem sabia parar: comer, gastar e querer na medida certa.",
+    "chave": "O sino deles toca quando basta. No Banquete, do outro lado, ninguém ouve sino nenhum."
   },
   {
     "nome": "Vale do Silêncio",
     "loja": "A areia da grande ampulheta para sempre que alguém precisa de mais tempo.",
     "descricao": "Um professor ensaia há meses a resposta a uma carta de perdão. Todas as tardes, senta-se na varanda e escreve “Minha querida filha”. Do outro lado do vale, ela aprende a começar a própria carta. O carteiro passa pelos dois portões todos os dias. Nunca pergunta se já terminaram.",
-    "caronte": "É a única rua da minha rota em que eu tiro os sapatos."
+    "caronte": "É a única rua da minha rota em que eu tiro os sapatos.",
+    "explica": "Um vale onde a ampulheta para quando alguém precisa de mais tempo. Mora quem sabia esperar, ouvir até o fim e não responder de cabeça quente.",
+    "chave": "Aqui ninguém levanta a voz. A Fornalha fica em frente. Mesmo eco, outro volume."
   },
   {
     "nome": "Oficina das Estrelas",
     "loja": "Projetos interrompidos pela morte ganham uma mesa de trabalho, ferramentas e todo o tempo do mundo.",
     "descricao": "Um marceneiro terminou o berço que havia deixado pela metade. A filha já era avó quando ele chegou à oficina. Sem saber a quem entregá-lo, deixou o berço perto da janela. Naquela noite, uma estrela recém-nascida adormeceu ali. Desde então, a oficina recebe encomendas do céu inteiro.",
-    "caronte": "Temos uma vaga para aprendiz. Precisa ter experiência em começar de novo."
+    "caronte": "Temos uma vaga para aprendiz. Precisa ter experiência em começar de novo.",
+    "explica": "Uma oficina para terminar o que a morte interrompeu. Mora quem trabalhou com capricho, todo dia, mesmo quando ninguém estava olhando.",
+    "chave": "Primeira chave do céu. Gente trabalhadora, a que o senhor mais gosta. Do outro lado do rio, o Pântano espera a mesma gente, só que amanhã."
   },
   {
     "nome": "Torre dos Espelhos",
     "loja": "Cada morador recebe uma cobertura exclusiva no último andar. Todos os outros também.",
     "descricao": "A torre cresce um andar sempre que alguém exige ficar acima dos vizinhos. As janelas oferecem uma vista magnífica da cidade, até as nuvens cobrirem tudo. À noite, os moradores fazem discursos diante de espelhos que aplaudem de pé. Um deles parou no meio da frase. Os aplausos continuaram até de manhã.",
-    "caronte": "O elevador só sobe. Os moradores fizeram questão."
+    "caronte": "O elevador só sobe. Os moradores fizeram questão.",
+    "explica": "Uma torre onde todo morador acha que mora no último andar. Fica lá quem se achava melhor que os outros e só ouvia os próprios aplausos.",
+    "chave": "Primeira chave do inferno, e a que mais vende. Todo mundo conhece um morador. Ninguém se reconhece no espelho."
   },
   {
     "nome": "Cofre sem Fundo",
     "loja": "A fortuna está segura. Todos os dias chega uma conta pelo espaço que ela ocupa.",
     "descricao": "Cada moeda guardada faz o cofre crescer um pouco para dentro da casa. Primeiro some a sala de visitas. Depois, a cozinha. O morador mais rico dorme em pé, espremido entre duas colunas de ouro. Há anos tenta decidir se vale a pena gastar uma moeda para recuperar a cadeira.",
-    "caronte": "A casa é sua. O espaço entre as paredes a gente vende à parte."
+    "caronte": "A casa é sua. O espaço entre as paredes a gente vende à parte.",
+    "explica": "Um cofre que cresce até engolir a casa do dono. Fica lá quem juntou dinheiro e coisas e nunca dividiu, nem quando podia.",
+    "chave": "Bom investimento para quem nunca gasta. O senhor, por exemplo, tem quantas moedas mesmo?"
   },
   {
     "nome": "Salão dos Desejos",
     "loja": "Atrás das cortinas, qualquer fantasia ganha vida e concorda com tudo.",
     "descricao": "Uma moradora mandou preparar um jantar com a pessoa que sempre desejou. A conversa foi perfeita. Na segunda noite, também. Na centésima, derrubou de propósito a taça e perguntou ao convidado se ele nunca se irritava. “Se você quiser”, respondeu ele. Desde então, ela espera que alguém bata à porta sem ter sido chamado.",
-    "caronte": "Aceitamos pedidos especiais. Até hoje ninguém conseguiu encomendar uma surpresa."
+    "caronte": "Aceitamos pedidos especiais. Até hoje ninguém conseguiu encomendar uma surpresa.",
+    "explica": "Um salão onde qualquer fantasia vira verdade e concorda com tudo. Fica lá quem usou as pessoas para o próprio prazer, sem perguntar o que elas queriam.",
+    "chave": "Última chave do inferno. Pouca procura, muita fantasia. O Lago, em frente, tem fila. Educada, mas tem."
   },
   {
     "nome": "Jardim dos Olhos",
     "loja": "De cada janela se vê o melhor dia da vida de outra pessoa.",
     "descricao": "Um jardineiro passa as manhãs contando as flores do terreno vizinho. Tem certeza de que lá a primavera dura mais. Atrás dele, uma árvore carregada encosta os galhos no vidro, pedindo colheita. Do outro lado da cerca, uma mulher observa a mesma árvore e se pergunta o que fez para merecer tão pouco.",
-    "caronte": "O anúncio mostra a vista do vizinho. É a que mais vende."
+    "caronte": "O anúncio mostra a vista do vizinho. É a que mais vende.",
+    "explica": "Um jardim de onde só se vê o quintal do vizinho. Fica lá quem passou a vida se comparando e sofrendo com o que os outros tinham.",
+    "chave": "A vista é do quintal do vizinho. Ninguém repara no próprio pomar."
   },
   {
     "nome": "Banquete Eterno",
     "loja": "O prato seguinte sempre chega um instante antes de você provar o que mais queria.",
     "descricao": "Um homem veio pela sopa que a mãe fazia aos domingos. Quando ergueu a colher, passou uma travessa de assado. Depois vieram os doces, o café e uma torta alta como a mesa. Ele provou de tudo. No fim do salão, um garçom recolhe todas as noites uma tigela de sopa fria, ainda cheia.",
-    "caronte": "O café da manhã está incluído. Estamos esperando o jantar de ontem acabar."
+    "caronte": "O café da manhã está incluído. Estamos esperando o jantar de ontem acabar.",
+    "explica": "Uma mesa em que o próximo prato chega antes de você provar o que queria. Fica lá quem nunca achava que já tinha o bastante, de comida ou de qualquer coisa.",
+    "chave": "A mesa está posta há séculos. Ninguém terminou o primeiro prato."
   },
   {
     "nome": "Fornalha dos Gritos",
     "loja": "Aqui se ouve, com absoluta clareza, tudo o que um dia se disse de cabeça quente.",
     "descricao": "Um pai passou anos procurando quem gritava com seu filho dentro da fornalha. Arrombou portas, derrubou cadeiras e exigiu silêncio aos berros. Uma noite, rouco demais para protestar, ouviu a voz até o fim. Reconheceu o apelido que só ele usava para chamar o menino.",
-    "caronte": "As paredes não deixam o som passar. Pena que o barulho vem de dentro."
+    "caronte": "As paredes não deixam o som passar. Pena que o barulho vem de dentro.",
+    "explica": "Uma fornalha onde se ouve de novo tudo o que foi dito com raiva. Fica lá quem gritava, batia porta e machucava com palavras.",
+    "chave": "Paredes grossas. O barulho é de dentro. No Vale, do outro lado, a areia para."
   },
   {
     "nome": "Pântano do Amanhã",
     "loja": "Uma rede na varanda, uma ponte quase pronta e a promessa de um dia melhor amanhã.",
     "descricao": "Falta uma única tábua para terminar a ponte até a outra margem. A madeira está seca, os pregos estão separados e o martelo cabe na palma da mão. Toda noite, alguém deixa tudo pronto para começar cedo. Toda manhã, a névoa se abre e revela, do outro lado, a pessoa a quem esse alguém prometeu voltar.",
-    "caronte": "A inauguração é amanhã. Trouxe até o convite original, de seiscentos anos atrás."
+    "caronte": "A inauguração é amanhã. Trouxe até o convite original, de seiscentos anos atrás.",
+    "explica": "Uma ponte à qual falta só uma tábua, há séculos. Fica lá quem deixava tudo para depois, até as promessas feitas a quem esperava.",
+    "chave": "A obra termina amanhã. Está no contrato desde o primeiro dia."
   }
 ]
 ;
