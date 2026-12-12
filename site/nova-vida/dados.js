@@ -303,7 +303,7 @@ window.ALMAS=[
     "idade": 58,
     "grupo": "Pequenos negócios",
     "tipo": "avulsa",
-    "historia": "Na minha marmitaria ninguém passava fome. No fim do dia, eu dava o que sobrava. Um dia minha filha perguntou por que, antes de abrir a porta dos fundos, eu mandava os empregados rasparem a panela.",
+    "historia": "Na minha marmitaria ninguém passava fome. No fim do dia, eu dava o que sobrava. Um dia minha filha perguntou por que os empregados raspavam a panela antes de eu abrir a porta dos fundos.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -472,7 +472,7 @@ window.ALMAS=[
     "grupo": "Serviço militar",
     "tipo": "principal",
     "parte": 6,
-    "historia": "Saí do meu posto antes da troca de turno. Na avenida, achei a caixa de pizza no chão e a pus na cesta da bicicleta. Vi a foto no jornal e me calei por oito meses. Falar custaria minha promoção.",
+    "historia": "Saí do meu posto antes da troca de turno. Na avenida, achei a caixa de pizza no chão e coloquei na cesta da bicicleta. Vi a foto no jornal e fiquei calado por oito meses. Falar custaria minha promoção.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1886,7 +1886,7 @@ window.ALMAS=[
   },
   {
     "id": "08.09",
-    "nome": "Neusa Maia",
+    "nome": "Neusa Brandão",
     "idade": 58,
     "grupo": "Medicina",
     "tipo": "memória",
@@ -3159,7 +3159,7 @@ window.ALMAS=[
   },
   {
     "id": "14.02",
-    "nome": "Sol Martins",
+    "nome": "Sol Amaral",
     "idade": 29,
     "grupo": "Entregas de moto",
     "tipo": "avulsa",

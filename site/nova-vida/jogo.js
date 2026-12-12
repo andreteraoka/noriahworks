@@ -1,4 +1,4 @@
-// Nova Vida · interface do jogo (versão 1.2.1). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.3). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
@@ -273,7 +273,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.2.1')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.3')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -787,7 +787,21 @@ function depois(alma, r, novoAviso, abrirLoja) {
   }
   S.pendente = null; salvar();
   const seguir = () => s.livro.length >= S.total ? epilogo() : abrirLoja ? loja(false) : proximo();
-  cenas.length ? dialogo(cenas, seguir) : seguir();
+  // 1.3: o caderno dos onze segundos vem logo depois da parte 14, com o acidente ainda fresco.
+  const antes = alma.tipo === 'principal' && alma.parte === 14 && !S.caderno ? () => cadernoBia(seguir) : seguir;
+  cenas.length ? dialogo(cenas, antes) : antes();
+}
+
+// Caderno dos onze segundos: uma pergunta, nenhum ponto. A resposta vira uma linha da folha final.
+function cadernoBia(seguir) {
+  const C = R.caderno;
+  tela('sala-noite', h('div', {class: 'conteudo final'},
+    img('foto', {class: 'falante', style: 'width:min(40vw,170px);height:auto'}),
+    h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Caderno'), C.pergunta),
+    C.opcoes.map(([k, txt]) => h('button', {class: 'btn sec grande opcao', onclick: () => {
+      S.caderno = k; salvar(); som.tocar('papel', .5);
+      dialogo([{quem: 'senhor', fala: k === C.certa ? C.acertou : C.errou}], seguir, 'sala-noite');
+    }}, txt))));
 }
 
 // ---------- loja e mapa ----------
@@ -1057,33 +1071,31 @@ function epilogo() {
     {quem: 'marechal', fala: cat !== 'Nova Vida' ? E.mediano : maePesa ? E.excepcionalMae : E.excepcional},
   ], caderno, 'sala-noite');
   // Caderno dos onze segundos: uma pergunta, nenhum ponto. A resposta vira uma linha da folha.
-  function caderno() {
-    if (S.caderno) return bicicleta();
-    const C = R.caderno;
-    tela('sala-noite', h('div', {class: 'conteudo final'},
-      img('foto', {class: 'falante', style: 'width:min(40vw,170px);height:auto'}),
-      h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Caderno'), C.pergunta),
-      C.opcoes.map(([k, txt]) => h('button', {class: 'btn sec grande opcao', onclick: () => {
-        S.caderno = k; salvar(); som.tocar('papel', .5);
-        dialogo([{quem: 'senhor', fala: k === C.certa ? C.acertou : C.errou}], bicicleta, 'sala-noite');
-      }}, txt))));
-  }
+  // Reserva para partidas salvas antes da 1.3, em que o caderno ainda não apareceu.
+  function caderno() { return S.caderno ? bicicleta() : cadernoBia(bicicleta); }
   function bicicleta() {
     dialogo([{quem: 'senhor', objeto: 'bicicleta', fundo: 'avenida-noite', fala: E.bicicleta},
       {quem: 'marechal', objeto: 'ampulheta', fundo: 'cadeira-alma', fala: E.relogio}], () => autoJulgamento(depoisDoCarimbo), 'avenida-noite');
   }
   function depoisDoCarimbo(meu) {
     S.meuCarimbo = meu; salvar();
-    if (meu.destino === 'Extermínio') return dialogo([{quem: 'senhor', fundo: 'o-nada', fala: R.autoJulgamento.nada}], () => fim('nada'), 'o-nada');
+    if (meu.destino === 'Extermínio') return dialogo([{quem: 'senhor', fundo: 'o-nada', fala: R.autoJulgamento.nada},
+      // 1.3: quem deixa o próprio relógio zerar também descobre a noite do caco.
+      ...R.autoJulgamento.nadaCaco.map((fala, i) => ({quem: 'senhor', fundo: 'cozinha', objeto: i ? 'prato-azul' : 'caco-azul', fala}))], () => fim('nada'), 'o-nada');
     dialogo([
       // 1.2.1: a fala segue o próprio carimbo. Quem se carimbou no céu não diz que merece o inferno.
       {quem: 'demiurgo', fundo: 'cadeira-alma', fala: (() => {
-        const ceu = meu.lado === 'Céu' || meu.destino === 'Reencarnação';
+        const ceu = meu.lado === 'Céu';
         if (!cond) return ceu ? E.semCondenacaoCeu : E.semCondenacao;
-        return (ceu ? E.comCondenacaoCeu : E.comCondenacao).replace('{nome}', cond.a.nome.split(' ')[0]).replace('{para_casa}', para(cond.r.destino));
+        // 1.3: se o condenado não foi para uma casa que lê a mesma falha, não dizer "por algo parecido".
+        const molde = !alvo.includes(cond.r.destino) ? (ceu ? 'Eu me carimbei no céu. ' : '') + E.comCondenacaoOutra : ceu ? E.comCondenacaoCeu : E.comCondenacao;
+        return molde.replace('{nome}', cond.a.nome.split(' ')[0]).replace('{para_casa}', para(cond.r.destino));
       })()},
       {quem: 'senhor', objeto: 'caco-azul', fundo: 'cozinha', fala: E.caco},
-      {quem: 'demiurgo', objeto: 'prato-azul', fundo: 'cozinha', fala: E.epifania},
+      // 1.3: a última peça vem da boca dele e liga a mãe a Bia.
+      {quem: 'demiurgo', objeto: 'caco-azul', fundo: 'cozinha', fala: E.lembro},
+      {quem: 'demiurgo', objeto: 'prato-azul', fundo: 'cozinha', fala: E.mala},
+      {quem: 'demiurgo', fundo: 'cozinha', fala: E.epifania},
       {quem: '', objeto: 'ampulheta', fundo: 'cozinha', fala: E.ampulheta},
       {quem: 'senhor', fundo: 'cozinha', fala: E.senhor},
     ], folhaFinal, 'cadeira-alma');
