@@ -1,4 +1,4 @@
-// Nova Vida · interface do jogo (versão 1.5). Sem dependências.
+// Nova Vida · interface do jogo (versão 1.5.1). Sem dependências.
 // O motor (moral.js) decide pontos, moedas, faltas e finais. Esta camada mede o tempo,
 // mostra as telas e salva a partida como uma lista de ações reproduzível.
 (() => {
@@ -182,6 +182,9 @@ document.addEventListener('visibilitychange', () => musica.aplicar());
 // O primeiro toque libera o áudio no celular.
 addEventListener('pointerdown', () => { if (!musica.modo) return; const f = musica.audios[musica.modo]; if (!f || f.paused) musica.aplicar(); }, {capture: true});
 
+// 1.5.1: só anúncios curtos vão para o leitor de tela, não a tela inteira (UX B5).
+function anunciar(t) { const r = document.getElementById('anuncio'); if (r) { r.textContent = ''; setTimeout(() => { r.textContent = t; }, 50); } }
+
 // ---------- estado e salvamento ----------
 let S = null, mesa = null, fila = null;
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch {} }
@@ -280,7 +283,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.5')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.5.1')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -399,7 +402,7 @@ function julgamento(alma) {
     const m = app.querySelector('.topo .moedas b'); if (m) m.textContent = estado().moedas;
     app.querySelector('.topo .moedas')?.classList.remove('da-compra', 'cheia');
     s = estado(); desenharCasas();
-    leitura.textContent = troca(R.ampulhetaUsada || '');
+    leitura.textContent = troca(R.ampulhetaUsada || '').replace('{extra}', E5.extra);
   }
   const minhas = lado => Object.keys(s.vagas).filter(n => casa(n).lado === lado)
     .sort((a, b) => (!s.vagas[a]) - (!s.vagas[b]));                 // casas com vaga primeiro
@@ -429,6 +432,7 @@ function julgamento(alma) {
     if (!lendo) return;
     pararLeitura(); ficha.classList.remove('pausada');
     lendo = false; ficha.classList.remove('lendo'); ficha.classList.add('revela'); ficha.removeAttribute('tabindex');
+    anunciar(`Barras visíveis. ${Math.ceil(prazo() - gasto())} segundos.`);
     tempo.classList.remove('espera');
     if (!encerrado && !pausado && passoGuia < 0) { inicio = performance.now(); tique(); }
   }
@@ -551,6 +555,10 @@ function julgamento(alma) {
       h('p', {}, 'A ficha fica escondida. O relógio está parado.'),
       h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (lendo) iniciarLeitura(); else if (passoGuia < 0) tique(); }}, 'Voltar à mesa'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); loja(false); }}, 'Casas e loja'),
+      // 1.5.1: o som também se liga e desliga na pausa (UX C6).
+      h('button', {class: 'btn sec grande', 'aria-pressed': String(som.ligado), onclick: e => {
+        som.alternar(); e.target.textContent = som.ligado ? 'Som: ligado' : 'Som: desligado'; e.target.setAttribute('aria-pressed', String(som.ligado)); }},
+        som.ligado ? 'Som: ligado' : 'Som: desligado'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); menu(); }}, 'Sair para o menu')));
   }
   function decidir(destino, seg) {
@@ -581,7 +589,7 @@ function julgamento(alma) {
   fig.el.classList.add('chega');
   if (s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < casas.length) app.querySelector('.topo .moedas').classList.add('da-compra');
   desenharCasas();
-  leitura.textContent = semVaga();
+  leitura.textContent = semVaga() || (em.gasto > 0 ? 'Você saiu no meio desta ficha. O relógio continua de onde parou.' : '');
   som.tocar('papel', .5);
   faixas.addEventListener('scroll', e => e.target.classList?.toggle('transborda', e.target.scrollLeft + e.target.clientWidth < e.target.scrollWidth - 2), true);
   // O relógio só começa depois que a alma termina de entrar.
@@ -624,11 +632,11 @@ function fichaAlma(alma, semVirada, atraso = 0) {
     const a = alma.atributos;
     const seg = (n, cls) => h('span', {class: 'seg ' + cls, 'aria-hidden': 'true'}, [1, 2, 3, 4, 5].map(k => h('i', {class: k <= n ? 'on' : ''})));
     barras.push(h('span', {class: 'v', 'data-t': v}, v),
-      h('span', {class: 'b', 'data-t': v, 'aria-label': `${v} ${a[v]} de 5`}, h('span', {class: 'n'}, a[v]), seg(a[v], 'vi')),
-      h('span', {class: 'b', 'data-t': p, 'aria-label': `${p} ${a[p]} de 5`}, seg(a[p], 'pe'), h('span', {class: 'n'}, a[p])),
+      h('span', {class: 'b', 'data-t': v, role: 'img', 'aria-label': `${v} ${a[v]} de 5`}, h('span', {class: 'n'}, a[v]), seg(a[v], 'vi')),
+      h('span', {class: 'b', 'data-t': p, role: 'img', 'aria-label': `${p} ${a[p]} de 5`}, seg(a[p], 'pe'), h('span', {class: 'n'}, a[p])),
       h('span', {class: 'p', 'data-t': p}, p));
   }
-  return h('article', {class: 'ficha'},
+  return h('article', {class: 'ficha' + (alma.tipo === 'memória' ? ' memoria' : '')},
     h('h2', {}, alma.nome),
     h('p', {class: 'sub'}, `${alma.idade == null ? 'Idade esquecida' : alma.idade + ' anos'} · ${alma.grupo}`),
     h('p', {class: 'historia'}, frases.join(' '), ultima ? h('span', {class: 'virada', style: atraso ? `animation-delay:${(atraso * .45 / 1000).toFixed(2)}s` : null, onanimationstart: () => alma.tipo !== 'avulsa' && alma.tipo !== 'demiurgo' && som.tocar('virada', .35)}, ' ' + ultima) : null),
@@ -679,6 +687,7 @@ async function resultado(alma, r, antes, fig, palco, segundos = 15) {
   // O cartão cobre a ficha: a história sai e ficam as três barras que a casa leu, logo acima dele.
   if (r.lado) app.querySelector('.ficha')?.classList.add('so-barras');
   palco.append(h('div', {class: 'carimbo-marca' + (r.destino === 'Extermínio' ? ' cinza' : '')}, marca));
+  anunciar(`${titulo}. ${selo} pontos.`);
 
   // O cartão mostra o que a casa leu: principal ×2, as duas afinidades e a média.
   let conta = null;
@@ -895,7 +904,7 @@ function loja(obrigatoria, ladoPedido) {
   const ofertas = ['Céu', 'Inferno'].map(l => mesa.proxima(l)).filter(Boolean)
     .sort((a, b) => (casa(b).lado === ladoPedido) - (casa(a).lado === ladoPedido));
   const acabou = ['Céu', 'Inferno'].find(l => !mesa.proxima(l));
-  const falaCaronte = troca(acabou && ofertas.length && R.trilhaCompleta ? R.trilhaCompleta[acabou]
+  const falaCaronte = troca(!ofertas.length && R.lojaSemChaves ? R.lojaSemChaves : acabou && ofertas.length && R.trilhaCompleta ? R.trilhaCompleta[acabou]
     : visita === 0 && R.lojaTrilhas ? R.lojaTrilhas : R.loja[visita % R.loja.length]);
   // A próxima alma aparece na loja só quando o relógio dela ainda não começou.
   const s0 = estado(), seguinte = !S.emCurso && s0.livro.length < S.total ? fila[s0.livro.length] : null;
@@ -1026,13 +1035,15 @@ function interludio(d) {
       h('div', {class: 'estrelas', 'aria-label': `${estrelas} de 3 estrelas`}, [0, 1, 2].map(k => h('span', {class: k < estrelas ? 'on' : ''}, '★'))),
       h('p', {class: 'veredito'}, veredito),
       seloLivro(s),
+      dia.length ? h('p', {class: 'casa-certa'}, `Na casa certa hoje: ${dia.filter(r => r.pontos === 100).length} de ${dia.length}`) : null,
       h('div', {class: 'numeros'},
         quadro('Almas', dia.length, 'julgadas hoje'),
         quadro('Média', Math.round(media), 'pontos'),
         quadro('Moedas', `+${ganhas}`, `no cofre: ${s.moedas}`),
         quadro('Faltas', faltas ? `+${faltas}` : '0', `total: ${s.faltas} de 9`, faltas ? 'ruim' : '')),
       dia.some(r => r.lado) ? cenaAlmas(dia, {max: 9, compacta: true}) : null,
-      h('p', {class: 'casas-tit'}, `Suas casas: ${nCasas} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`),
+      h('p', {class: 'casas-tit'}, `Suas casas: ${nCasas} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`,
+        Object.values(s.vagas).some(v => !v) ? h('small', {class: 'legenda'}, ' · cinza = cheia') : null),
       h('div', {class: 'casinhas'}, [...ceu, ...inf].map(n => img(`mini-${slug(n)}`, {title: n, class: s.vagas[n] ? '' : 'cheia'})))),
     botao));
   segurar(botao, 1500);
@@ -1044,6 +1055,7 @@ function boletim(d) {
   tela('sala-noite', h('div', {class: 'conteudo final'},
     h('article', {class: 'jornal'},
       h('p', {class: 'jornal-cab'}, `BOLETIM DO ALÉM · edição ${d + 1}`),
+      d === 0 ? img('bicicleta', {class: 'jornal-foto', alt: 'Foto do jornal: a bicicleta'}) : null,
       h('h2', {}, b.manchete), h('p', {}, b.texto),
       b.nota ? h('p', {class: 'jornal-nota'}, b.nota) : null),
     botao));
@@ -1090,6 +1102,9 @@ function carta(d) {
   const face = h('div', {class: 'carta-face'},
     h('div', {class: 'carta-topo'}, img('busto-' + C.quem, {class: 'cabeca-falante', alt: ''}), h('h2', {}, C.titulo)),
     k === 'foto' ? h('div', {class: 'carta-arte trio'}, ['91.01', '91.02', '91.03'].map(id => figuraAlma({id, grupo: 'Serviço militar', nome: 'Soldado'}).el))
+      // 1.5.1: as crianças e as vizinhas também aparecem (Designer B5), com as peças que já existem.
+      : k === 'galochas' ? h('div', {class: 'carta-arte trio criancas'}, ['93.01', '93.02', '93.03', '93.04'].map(id => figuraAlma({id, grupo: '', nome: 'Criança'}).el))
+      : k === 'chave' ? h('div', {class: 'carta-arte trio vizinhas'}, ['94.01', '94.02', '94.03', '94.04', '94.05'].map(id => figuraAlma({id, grupo: 'Dona de casa', nome: 'Vizinha'}).el))
       : img(CARTA_ARTE[k], {class: 'carta-arte'}),
     h('p', {}, C.texto),
     C.vale ? h('p', {class: 'vale'}, img('moeda', {class: 'ico'}), ` Vale de ${C.vale} moedas: paga uma casa nova (custa ${mesa.economia.preco}) · ${plural(C.grupo, 'alma', 'almas')}`) : null);
@@ -1136,7 +1151,7 @@ function arquivo(d) {
   const seguir = () => { marcar(); abrirDia(d + 1); };
   const comprar = () => {
     mesa.gastar(env.preco); S.acoes.push({t: 'g', n: env.preco}); marcar(); som.tocar('moeda', .6); som.tocar('folha', .7);
-    const botao = h('button', {class: 'btn grande', onclick: () => abrirDia(d + 1)}, 'Guardar o envelope ▸');
+    const botao = h('button', {class: 'btn grande', onclick: () => envelopeDaVez() ? arquivo(d) : abrirDia(d + 1)}, 'Guardar o envelope ▸');
     tela('sala-noite', h('div', {class: 'conteudo final'},
       h('article', {class: 'jornal envelope-aberto'}, h('p', {class: 'jornal-cab'}, `ARQUIVO DE CARONTE · envelope ${env.k + 1}`),
         h('h2', {}, env.titulo), h('p', {}, env.texto)), botao));
@@ -1145,7 +1160,7 @@ function arquivo(d) {
   tela('sala-noite', h('div', {class: 'conteudo final arquivo'},
     h('div', {class: 'caronte-loja'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}), h('p', {}, h('b', {}, 'Caronte: '), troca(R.arquivo.intro))),
     h('div', {class: 'cartao envelope'}, img('envelope', {class: 'carta-arte'}), h('b', {}, `Envelope ${env.k + 1} · ${env.titulo}`),
-      h('small', {}, `Custa ${env.preco} moedas. Você tem ${s.moedas}. Não muda nada na mesa.`)),
+      h('small', {}, `Custa ${env.preco} moedas. Você tem ${s.moedas}.`)),
     h('button', {class: 'btn grande', onclick: comprar}, img('moeda', {class: 'ico'}), ` Abrir por ${env.preco} moedas`),
     h('button', {class: 'btn sec grande', onclick: seguir}, 'Guardar as moedas')));
   som.tocar('gaveta', .5); som.tocar('caronte', .4);
@@ -1250,7 +1265,7 @@ function epilogo() {
     return linhas.length ? [h('dt', {}, 'As contas'), ...linhas.map(l => h('dd', {}, l))] : [];
   };
   const folha = () => h('dl', {class: 'folha'},
-    h('h3', {}, 'Ficha do demiurgo'),
+    h('h3', {}, 'Ficha do julgador'),
     h('dt', {}, 'Profissão'), h('dd', {}, S.passado.prof),
     h('dt', {}, 'O que dizia em vida'), h('dd', {}, `“${P.frase}”`),
     h('dt', {}, 'Uma escolha'), h('dd', {}, P[S.passado.falha]),
@@ -1297,6 +1312,8 @@ function epilogo() {
     const fundo = {aceitar: 'final-porta', reencarnar: 'final-cozinha', todos: 'final-mesa-longa', nada: 'o-nada'}[k];
     tela(fundo, h('div', {class: 'conteudo final creditos-final'},
       h('div', {class: 'balao'}, h('span', {class: 'nome'}, f.titulo), f.texto),
+      // 1.5.1: o mediano sai com um convite (Editor, próxima melhoria 6).
+      cat !== 'Nova Vida' && k !== 'nada' && R.convite ? h('p', {class: 'convite'}, R.convite) : null,
       cenaAlmas(s.livro, {max: 18}),
       h('div', {class: 'rol'}, h('h3', {}, `As ${s.livro.length} almas que passaram pela sua mesa`), h('ol', {}, rol)),
       h('p', {class: 'creditos'}, 'Nova Vida · um jogo do portal Noriah Works. Obrigado por jogar.'),
@@ -1331,8 +1348,8 @@ function autoJulgamento(fim) {
   musica.querer(null);
   // 1.3.1: o relógio da própria ficha também para quando o celular bloqueia ou o jogador troca de app (Nerd).
   let gastoPausa = 0;
-  const aoOcultar = () => {
-    if (!document.hidden || !correndo || encerrado) return;
+  const aoOcultar = (forcar) => {
+    if ((!document.hidden && forcar !== true) || !correndo || encerrado) return;
     gastoPausa = performance.now() - inicio; correndo = false; cancelAnimationFrame(rel);
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'), h('p', {}, 'A sua ficha espera. O relógio está parado.'),
       h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); inicio = performance.now() - gastoPausa; correndo = true; tique(); }}, 'Voltar à mesa')));
@@ -1385,10 +1402,12 @@ function autoJulgamento(fim) {
         h('span', {class: 'selo f' + r.moedas + (r.faltas ? ' ruim' : '')}, h('b', {}, r.pontos ? `+${r.pontos}` : '0'), h('small', {}, 'pontos'))),
       h('div', {class: 'reacoes'}, h('div', {class: 'reacao q-caronte'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}),
         h('p', {}, h('b', {}, 'Caronte: '), r.moedas ? R.autoJulgamento.moedas.replace('{n} moedas', r.moedas === 1 ? '1 moeda' : r.moedas + ' moedas') : 'Nenhuma moeda. Nenhum recibo.'))),
-      h('div', {class: 'linha'}, h('button', {class: 'btn', onclick: () => fim({...r, seg})}, 'Continuar'))));
+      h('div', {class: 'linha'}, h('button', {class: 'btn', id: 'continuar-eu', onclick: () => fim({...r, seg})}, 'Continuar'))));
+    segurar(app.querySelector('#continuar-eu'), 700);   // 1.5.1: um toque triplo não pula o próprio resultado (UX C5)
   }
   app.replaceChildren(h('section', {class: 'tela entra troca-cadeira'},
-    h('header', {class: 'topo'}, h('span', {class: 'dia-alma'}, h('small', {}, 'Última ficha'), 'Você'), h('span', {class: 'pausa-vazia'})),
+    h('header', {class: 'topo'}, h('span', {class: 'dia-alma'}, h('small', {}, 'Última ficha'), 'Você'),
+      h('button', {class: 'pausa', onclick: () => aoOcultar(true), 'aria-label': 'Pausar'}, 'II')),
     palco, ficha, h('div', {class: 'destinos'}, faixas, leitura)));
   app.querySelector('.tela').append(h('div', {class: 'guia q-caronte', style: 'top:8px'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}),
     h('p', {}, h('b', {}, 'Caronte: '), R.autoJulgamento.caronte),

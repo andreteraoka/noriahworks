@@ -185,11 +185,11 @@ window.ROTEIRO = {
     },
     "todos": {
       "titulo": "Justiça para todos",
-      "texto": "O demiurgo empurrou o carimbo para o canto e puxou uma cadeira para o Marechal. “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes. Lá fora, a fila continua, agora mais devagar. Caronte já pediu mais formulários."
+      "texto": "O julgador empurrou o carimbo para o canto e puxou uma cadeira para o Marechal. “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes. Lá fora, a fila continua, agora mais devagar. Caronte já pediu mais formulários."
     },
     "nada": {
       "titulo": "O nada",
-      "texto": "Ele esperou uma palavra que não veio. Desta vez, a palavra era dele. Na cozinha, o prato continua na mesa."
+      "texto": "Ele esperou uma palavra que não veio. Era a vez dele de falar. Na cozinha, o prato continua na mesa."
     }
   },
 
@@ -234,23 +234,25 @@ window.ROTEIRO = {
   // Caronte abre a gaveta da loja.
   loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
   // 1.5 · trilhas de chaves, ampulheta, Arquivo de Caronte e as contas da folha (Editor, rodada 6; envelopes são proposta).
-  lojaTrilhas: 'Duas filas de chaves: uma para cima, outra para baixo. O senhor escolhe o lado. A ordem é do Senhor. Eu só cobro.',
+  lojaTrilhas: 'Duas filas de chaves: uma sobe, outra desce. O senhor escolhe o lado. A ordem vem de cima. Eu só cobro.',
+  lojaSemChaves: 'As catorze chaves já são suas. Não sobrou fechadura no além. As moedas ainda compram areia e papel.',
   trilhaCompleta: {
-    'Céu': 'As sete do céu já são suas. Agora, só para baixo. Ou guarde as moedas. O Cofre também aceita.',
+    'Céu': 'As sete do céu já são suas. Agora, só para baixo. Ou guarde as moedas. O Cofre sem Fundo também aceita.',
     'Inferno': 'As sete do inferno já são suas. Agora, só para cima. Ou guarde as moedas. Ninguém lá embaixo vai reclamar.',
   },
-  ampulhetaUsada: 'Caronte: “Areia do Vale do Silêncio. Lá, eles têm de sobra. Aqui, cobram.” Mais quinze segundos para esta alma.',
+  ampulhetaUsada: 'Caronte: “Areia do Vale do Silêncio. Lá, tempo sobra. Aqui, eu cobro.” Mais {extra} segundos para esta alma.',
+  // 1.5 · Editor, rodada 7 (docs/qa/editor-7-envelopes.md): barca, bagagem do senhor, avenida e relógio. Nada entrega o caco, Alzira ou quem gritou.
   arquivo: {
-    intro: 'Arquivo da barca. Papéis que ninguém pediu, a preço de papel que ninguém pediu. Não mudam nada na sua mesa. Mudam o que o senhor sabe.',
+    intro: 'Arquivo da barca. O que ouvi na travessia, lacrado e numerado. Na mesa, não muda nada. Na cabeça do senhor, talvez.',
     envelopes: [
-      {titulo: 'A barca', texto: 'Na travessia, ninguém fala do próprio carimbo. Falam do tempo, do preço, de quem ficou. Uma senhora me pagou com um botão. Aceitei. Moeda é moeda quando a pessoa acredita.'},
-      {titulo: 'Achados da barca', texto: 'Guarda-chuva, dentadura, uma carta sem selo, três chaves de casa. Ninguém volta para buscar. Quem atravessa sempre acha que ainda vai precisar da chave.'},
-      {titulo: 'O primeiro dia do senhor', texto: 'Quando o senhor chegou, perguntou o preço antes de perguntar onde estava. Achei bonito. Aqui, quase ninguém pergunta o preço de nada.'},
-      {titulo: 'O relógio', texto: 'Uma vez perguntei quem fez o relógio da mesa. O Marechal disse que não era assunto meu. O Senhor disse que era assunto de todos. Continuo sem saber. Cobro do mesmo jeito.'},
+      {titulo: 'Na travessia', texto: 'Na barca, ninguém fala do que fez. Falam do tempo, do preço, de quem ficou. Ninguém diz “eu errei”. Todos dizem “ele não entendeu”. Em séculos de travessia, ouvi um só pedido de desculpa. Era para mim, por causa do troco.'},
+      {titulo: 'A bagagem do senhor', texto: 'Quando o senhor atravessou, vinha com a mão fechada no bolso. Perguntei o que levava. O senhor disse: “Nada de valor.” Não cobrei a taxa de bagagem. Pela força da mão, era a coisa mais cara da barca.'},
+      {titulo: 'A pasta da avenida', texto: 'Com os anos, a barca levou muita gente da mesma avenida. Cada um contou a noite da batida de um jeito, e todos tinham certeza. Guardo as versões numa pasta só. Em várias, alguém grita. Em nenhuma, esse alguém tem nome.'},
+      {titulo: 'O recibo do relógio', texto: 'Aqui, todo objeto tem recibo. Achei o da cadeira, o da lâmpada, até o da mesa que balança. O do relógio, não. O Marechal disse que não era assunto meu. O Senhor disse que era assunto de todos. Continuo procurando. Cobro do mesmo jeito.'},
     ],
   },
   reciboMoedas: 'Guardou {n} moedas. O Cofre sem Fundo tinha vaga.',
-  humildesNoPapel: 'A casa dos humildes ficou no papel.',
+  humildesNoPapel: 'O Jardim dos Pequenos, a casa dos humildes, ficou no papel.',
 
   // 0.9 · o Senhor comenta quando a casa combina, mas a história pesa no outro lado (proposta).
   moral: {

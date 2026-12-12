@@ -621,3 +621,23 @@ a.btn{color:var(--tinta)}
 .cartao.envelope .carta-arte{width:96px;height:auto}
 .envelope-aberto h2{margin-top:4px}
 .celebra .celebra-fala{color:var(--tinta);cursor:pointer}
+
+/* 1.5.1 · últimas melhorias dos agentes (Designer, UX, Gamer) */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.barras .v.dobro,.barras .p.dobro{white-space:nowrap}
+.medidor::after{content:'moedas';position:absolute;right:0;top:13px;font-size:.62rem;color:var(--dourado-esc)}
+.relogio.espera::after{content:'espera';position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:.6rem;font-weight:bold;color:var(--marfim);text-shadow:0 1px 2px #000}
+.btn:disabled:not(.lendo){border-style:dashed}
+.rodape{background:rgba(20,52,58,.96)}
+.prologo-toque,.celebra .creditos{opacity:.85;font-size:.88rem}
+.menu .creditos{display:table;margin-left:auto;margin-right:auto;background:rgba(20,52,58,.7);border-radius:999px;padding:3px 10px;color:var(--marfim)}
+.tela:has(.falante-caixa.q-marechal) .objeto-cena{width:min(22vw,100px);top:3%}
+.ficha.memoria{border:3px solid #2f5f9e;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #8fb3e0}
+.carta-arte.trio.criancas .alma-grupo{height:70px}
+.carta-arte.trio.vizinhas{gap:0}
+.carta-arte.trio.vizinhas .alma-grupo{height:84px;margin:0 -6px}
+.jornal-foto{display:block;width:min(60%,200px);margin:6px auto;filter:grayscale(1) contrast(1.1);border:6px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.casas-tit .legenda{font-weight:normal;opacity:.8}
+.casa-certa{margin:2px 0 6px;text-align:center;font-size:.85rem}
+.convite{margin:4px auto;max-width:min(92vw,420px);text-align:center;font-style:italic;color:var(--marfim);text-shadow:0 1px 3px #000}
+@media (max-height:700px){.resumo-dia .casinhas img{width:30px;height:30px}.resumo-dia > .btn.grande{position:sticky;bottom:6px}}

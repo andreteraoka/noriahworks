@@ -784,7 +784,7 @@ window.ALMAS=[
     "idade": 44,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Emprestei dinheiro a comerciantes que perderam tudo na enchente. Para salvar os empregos no banco, vendi um seguro junto. Só avisei uma cliente que o seguro não cobria enchentes: minha irmã.",
+    "historia": "Emprestei dinheiro a comerciantes que perderam tudo na enchente. Para salvar os empregos no banco, vendi um seguro junto. Só avisei uma cliente que o seguro não cobria enchentes: minha vizinha.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -1218,7 +1218,7 @@ window.ALMAS=[
     "idade": 57,
     "grupo": "Bancos",
     "tipo": "avulsa",
-    "historia": "Avisei minha irmã que a cooperativa ia falir. Ela tirou todo o dinheiro antes de abrirmos as portas. Passei o dia ajudando os outros a pedir o dinheiro de volta. Metade do que minha irmã sacou era meu.",
+    "historia": "Avisei meu sócio que a cooperativa ia falir. Ele tirou todo o dinheiro antes de abrirmos as portas. Passei o dia ajudando os outros a pedir o dinheiro de volta. Metade do que meu sócio sacou era meu.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
@@ -1626,7 +1626,7 @@ window.ALMAS=[
     "idade": 42,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Herdei uma papelaria. Distribuí material escolar até o concorrente fechar. Depois subi os preços. Quem chegava com moedas para comprar um único lápis pagava o preço de fábrica. Eu sabia reconhecer essas mãos.",
+    "historia": "A papelaria era do meu pai. Distribuí material escolar até o concorrente fechar. Depois subi os preços. Quem chegava com moedas para comprar um único lápis pagava o preço de fábrica. Eu sabia reconhecer essas mãos.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 3,
@@ -2274,7 +2274,7 @@ window.ALMAS=[
     "idade": 41,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Herdei um jornal falido. Mantive oito empregos publicando cartas de leitores que eu mesma inventava. Um homem apareceu procurando a viúva que escrevia às sextas. Ele queria se casar com ela.",
+    "historia": "Meu tio me deixou um jornal falido. Mantive oito empregos publicando cartas de leitores que eu mesma inventava. Um homem apareceu procurando a viúva que escrevia às sextas. Ele queria se casar com ela.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 4,
@@ -2707,7 +2707,7 @@ window.ALMAS=[
     "idade": 40,
     "grupo": "Herdeiros de empresas",
     "tipo": "avulsa",
-    "historia": "Herdei uma lavanderia. Descontava dos empregados as peças perdidas. Parei quando encontrei no armário da minha casa três vestidos de clientes. Devolvi o dinheiro a quem ainda trabalhava comigo.",
+    "historia": "A lavanderia passou da minha mãe para mim. Descontava dos empregados as peças perdidas. Parei quando encontrei no armário da minha casa três vestidos de clientes. Devolvi o dinheiro a quem ainda trabalhava comigo.",
     "atributos": {
       "Humildade": 2,
       "Generosidade": 2,
