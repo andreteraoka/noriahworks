@@ -153,7 +153,9 @@ window.ROTEIRO = {
     "comCondenacaoCeu": "Eu me carimbei no céu. Mandei {nome} {para_casa} com esta régua. A régua lê barras. Não pergunta nada.",
     "semCondenacaoCeu": "Eu me carimbei no céu. Mas passei a vida achando que só os outros falhavam.",
     "caco": "O caco já voltou para o prato. Falta a noite em que ele quebrou. Desta vez, quem conta é você.",
-    "lembro": "Ela quebrou o prato na noite em que eu saí de casa. Voltei de madrugada, peguei um caco na calçada e não bati.",
+    "lembro": "Ela pediu que eu ficasse para o jantar. Eu tinha pressa de ser alguém e saí sem olhar para trás. Ela quebrou o prato naquela noite. Voltei de madrugada, peguei um caco na calçada e não bati.",
+    "porque": "Ela disse que a casa estava cheia para ouvir você pedir para ficar. Você não pediu. Ela continuou pondo o prato na mesa, todas as noites.",
+    "esquecimento": "Você esqueceu quem era para ler a própria vida como leu a dos outros. Por isso a fila trazia gente da sua rua, e a mesa era a da cozinha dela.",
     "mala": "Anos depois, voltei com a mala. Ela disse que a casa estava cheia. Fui embora em um segundo. Não perguntei por quê.",
     "epifania": "A cidade julgou Bia por uma foto. Eu julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "epifaniaSemCaderno": "A cidade julgou Bia por uma foto. Eu também. E julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
@@ -300,8 +302,8 @@ window.ROTEIRO = {
       ['entrega', 'Ela fazia entregas escondida e se distraiu.'],
     ],
     certa: 'semaforo',
-    acertou: 'Você juntou os onze segundos. Davi não mentiu sozinho: muita gente ajudou a contar a versão errada. E quem gritou “Parem!” nunca foi ouvido.',
-    errou: 'A ocorrência corrigida diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado.',
+    acertou: 'Você juntou os onze segundos. Davi não mentiu sozinho: muita gente ajudou a contar a versão errada. O rapaz dos fios tentava acender o semáforo. E quem gritou “Parem!” nunca foi ouvido.',
+    errou: 'A ocorrência corrigida diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado. O rapaz dos fios tentava acender o semáforo.',
   },
 
   // 1.0 · tutorial dentro da mesa: cada passo aponta uma parte da tela. O relógio só começa no fim (proposta).
@@ -487,7 +489,7 @@ window.ROTEIRO = {
     "moedas": "Para o arquivo: {n} moedas. Na etiqueta, escrevo só: “Você”.",
     "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo.",
     "nadaCaco": [
-      "O relógio parou. A história, não. Ela quebrou o prato na noite em que você saiu. Você voltou de madrugada, pegou um caco na calçada e não bateu.",
+      "O relógio parou. A história, não. Ela pediu que você ficasse para o jantar, e você saiu. Ela quebrou o prato naquela noite. Você voltou de madrugada, pegou um caco na calçada e não bateu.",
       "Anos depois, você voltou com a mala. Ela disse que a casa estava cheia, e você decidiu em um segundo. Hoje, nem isso."
     ]
   },

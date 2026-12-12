@@ -306,11 +306,11 @@ window.ALMAS=[
     "historia": "Na minha marmitaria ninguém passava fome. Antes de fechar, eu jantava três vezes, com a porta trancada. Depois dava o que sobrava. Minha filha perguntou por que os empregados raspavam a panela antes de eu abrir a porta dos fundos.",
     "atributos": {
       "Humildade": 2,
-      "Generosidade": 4,
+      "Generosidade": 3,
       "Castidade": 3,
       "Bondade": 3,
       "Temperança": 2,
-      "Paciência": 3,
+      "Paciência": 2,
       "Diligência": 3,
       "Soberba": 3,
       "Avareza": 3,
@@ -319,7 +319,8 @@ window.ALMAS=[
       "Gula": 5,
       "Ira": 2,
       "Preguiça": 3
-    }
+    },
+    "dificil": true
   },
   {
     "id": "02.04",
@@ -333,7 +334,7 @@ window.ALMAS=[
       "Generosidade": 2,
       "Castidade": 3,
       "Bondade": 3,
-      "Temperança": 3,
+      "Temperança": 2,
       "Paciência": 3,
       "Diligência": 3,
       "Soberba": 2,
@@ -343,7 +344,8 @@ window.ALMAS=[
       "Gula": 2,
       "Ira": 2,
       "Preguiça": 5
-    }
+    },
+    "dificil": true
   },
   {
     "id": "02.05",
@@ -526,9 +528,9 @@ window.ALMAS=[
       "Generosidade": 2,
       "Castidade": 3,
       "Bondade": 3,
-      "Temperança": 3,
+      "Temperança": 2,
       "Paciência": 3,
-      "Diligência": 4,
+      "Diligência": 3,
       "Soberba": 3,
       "Avareza": 5,
       "Luxúria": 2,
@@ -536,7 +538,8 @@ window.ALMAS=[
       "Gula": 2,
       "Ira": 2,
       "Preguiça": 1
-    }
+    },
+    "dificil": true
   },
   {
     "id": "03.03",
@@ -883,11 +886,11 @@ window.ALMAS=[
     "historia": "Troquei meu violão por um botijão de gás para a cozinha comunitária. Naquela noite escondi uma caixa de doces da doação e comi tudo sozinho. Guardei a caixa vazia para pôr as cordas que sobraram.",
     "atributos": {
       "Humildade": 2,
-      "Generosidade": 4,
+      "Generosidade": 3,
       "Castidade": 3,
       "Bondade": 3,
       "Temperança": 2,
-      "Paciência": 3,
+      "Paciência": 2,
       "Diligência": 3,
       "Soberba": 2,
       "Avareza": 2,
@@ -896,7 +899,8 @@ window.ALMAS=[
       "Gula": 5,
       "Ira": 2,
       "Preguiça": 2
-    }
+    },
+    "dificil": true
   },
   {
     "id": "04.08",
@@ -1416,7 +1420,7 @@ window.ALMAS=[
       "Generosidade": 2,
       "Castidade": 3,
       "Bondade": 2,
-      "Temperança": 3,
+      "Temperança": 2,
       "Paciência": 3,
       "Diligência": 3,
       "Soberba": 3,
@@ -1426,7 +1430,8 @@ window.ALMAS=[
       "Gula": 2,
       "Ira": 2,
       "Preguiça": 1
-    }
+    },
+    "dificil": true
   },
   {
     "id": "06.10",
@@ -2352,7 +2357,7 @@ window.ALMAS=[
       "Generosidade": 2,
       "Castidade": 3,
       "Bondade": 2,
-      "Temperança": 3,
+      "Temperança": 2,
       "Paciência": 3,
       "Diligência": 3,
       "Soberba": 3,
@@ -2362,7 +2367,8 @@ window.ALMAS=[
       "Gula": 2,
       "Ira": 2,
       "Preguiça": 2
-    }
+    },
+    "dificil": true
   },
   {
     "id": "10.09",
@@ -2496,7 +2502,7 @@ window.ALMAS=[
       "Generosidade": 1,
       "Castidade": 3,
       "Bondade": 2,
-      "Temperança": 3,
+      "Temperança": 2,
       "Paciência": 2,
       "Diligência": 3,
       "Soberba": 3,
@@ -2506,7 +2512,8 @@ window.ALMAS=[
       "Gula": 2,
       "Ira": 2,
       "Preguiça": 1
-    }
+    },
+    "dificil": true
   },
   {
     "id": "11.05",
@@ -2713,7 +2720,7 @@ window.ALMAS=[
       "Generosidade": 2,
       "Castidade": 3,
       "Bondade": 3,
-      "Temperança": 3,
+      "Temperança": 2,
       "Paciência": 3,
       "Diligência": 3,
       "Soberba": 3,
@@ -2723,7 +2730,8 @@ window.ALMAS=[
       "Gula": 2,
       "Ira": 2,
       "Preguiça": 1
-    }
+    },
+    "dificil": true
   },
   {
     "id": "12.04",
@@ -3288,7 +3296,7 @@ window.ALMAS=[
       "Humildade": 2,
       "Generosidade": 3,
       "Castidade": 3,
-      "Bondade": 3,
+      "Bondade": 2,
       "Temperança": 3,
       "Paciência": 3,
       "Diligência": 2,
@@ -3299,7 +3307,8 @@ window.ALMAS=[
       "Gula": 1,
       "Ira": 2,
       "Preguiça": 2
-    }
+    },
+    "dificil": true
   },
   {
     "id": "14.08",

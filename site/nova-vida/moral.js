@@ -157,7 +157,7 @@ function ladosMelhores(alma){
   return new Set(r.filter(x=>x[1]===m).map(x=>x[0]));
 }
 function variar(alma,aleatorio=Math.random){
-  if(alma.tipo!=='avulsa')return alma;
+  if(alma.tipo!=='avulsa'||alma.dificil)return alma;   // 1.5.2: as almas difíceis ficam fixas (a virada vale 35 pontos)
   const at={...alma.atributos},ks=pares.flat();
   const ancoras=new Set([...ks.filter(k=>at[k]===1||at[k]===5),
     ...[...ks].sort((x,y)=>Math.abs(at[y]-3)-Math.abs(at[x]-3)).slice(0,3)]);
@@ -177,7 +177,7 @@ function variar(alma,aleatorio=Math.random){
 
 // As duas tramas têm posições próprias. A sequência recebida é reproduzível
 // quando o chamador fornece uma fonte aleatória com semente.
-function campanha(almas,total=45,aleatorio=Math.random){
+function campanha(almas,total=45,aleatorio=Math.random,opcoes={}){
   if(!Number.isInteger(total)||total<40||total>45)throw Error('Duração inválida');
   const sortear=lista=>{
     const a=lista.slice();
@@ -201,12 +201,19 @@ function campanha(almas,total=45,aleatorio=Math.random){
     while(fila[k]) k++;
     fila[k]=memoria.pop();
   }
-  return fila.map(a=>a||avulsas.pop()).map(a=>variar(a,aleatorio));
+  const pronta=fila.map(a=>a||avulsas.pop()).map(a=>variar(a,aleatorio));
+  // 1.5.2: quem joga de novo não começa sempre por Davi. Ele troca de lugar com uma avulsa do dia 1 (posição 1 a 4).
+  const k=opcoes.daviEm;
+  if(Number.isInteger(k)&&k>0&&k<5){
+    const j=[k,1,2,3,4].find(i=>pronta[i].tipo==='avulsa');
+    if(j)[pronta[0],pronta[j]]=[pronta[j],pronta[0]];
+  }
+  return pronta;
 }
 
 // Números da economia. Alterar aqui e registrar a mudança em docs/sistemas.md.
 // 0.7: preço 8 → 6 depois das fichas revistas. 1.5: preço 7 com as trilhas, a ampulheta (+15 s por 8 moedas) e o Arquivo (docs/balanceamento.md).
-const ECONOMIA=Object.freeze({vagas:6,preco:7,vidas:3,prazo:30,ampulheta:8,extra:15});
+const ECONOMIA=Object.freeze({vagas:7,preco:6,vidas:3,prazo:30,ampulheta:8,extra:15});
 // 1.5: as chaves vêm em duas trilhas, uma por lado, sempre na mesma ordem (Editor e Gamer, docs/qa/).
 // A casa já comprada (ou escolhida no começo) sai da fila. A ordem não mexe na fórmula: só no que a loja oferece.
 const TRILHAS=Object.freeze({
