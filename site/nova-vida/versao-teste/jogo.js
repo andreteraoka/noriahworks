@@ -481,15 +481,37 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
 }
 function folha(html) {
+  const anterior = document.getElementById('veu');
+  const origem = anterior ? anterior.origem : document.activeElement;
   fecharFolha();
   const v = document.createElement('div'); v.className = 'veu'; v.id = 'veu';
-  v.innerHTML = `<div class="folha" role="dialog" aria-modal="true">${html}</div>`;
+  v.origem = origem;
+  v.innerHTML = `<div class="folha" role="dialog" aria-modal="true" aria-labelledby="titulo-folha">${html}</div>`;
+  v.fundo = [...app.children].filter(el => !el.inert);
+  v.fundo.forEach(el => { el.inert = true; });
   v.addEventListener('click', e => { if (e.target === v) fecharFolha(); });
+  v.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); fecharFolha(); return; }
+    if (e.key !== 'Tab') return;
+    const controles = [...v.querySelectorAll('button:not(:disabled), select:not(:disabled), textarea:not(:disabled)')];
+    const primeiro = controles[0], ultimo = controles.at(-1);
+    const ativo = document.activeElement;
+    if (e.shiftKey ? ativo === primeiro || !controles.includes(ativo) : ativo === ultimo) {
+      e.preventDefault();
+      (e.shiftKey ? ultimo : primeiro)?.focus();
+    }
+  });
   app.appendChild(v);
-  const h = v.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
+  const h = v.querySelector('h2'); h.id = 'titulo-folha'; h.tabIndex = -1; h.focus();
   return v;
 }
-function fecharFolha() { const v = document.getElementById('veu'); if (v) v.remove(); }
+function fecharFolha() {
+  const v = document.getElementById('veu');
+  if (!v) return;
+  v.fundo.forEach(el => { el.inert = false; });
+  v.remove();
+  if (v.origem?.isConnected) v.origem.focus({ preventScroll: true });
+}
 const quando = (sel, fn, raiz) => { const el = (raiz || app).querySelector(sel); if (el) el.addEventListener('click', fn); return el; };
 function topo(extra) {
   const e = est();
@@ -508,22 +530,31 @@ function menu() {
   const temRelatorio = !!LS.get('relatorio', null) || !!salvo;
   tela(`<div class="menu">
     <div class="capa">${retrato('Julgador').replace('<svg', '<svg width="150" height="150"')}
-      <h1>Nova Vida</h1><p class="sub">Versão de teste</p></div>
+      <h1>Nova Vida</h1><p class="sub">Versão de teste · revisão 1</p></div>
     <div class="cartao"><strong>Antes de começar.</strong> Esta história fala de morte, perda e escolhas difíceis. Você pode fazer uma pausa entre os casos.</div>
     <div class="botoes">
-      <button class="prim" id="novo">Nova partida</button>
-      ${salvo ? `<button id="continuar">Continuar · alma ${Math.min(salvo.idx + 1, TOTAL)} de ${TOTAL}</button>` : ''}
+      ${salvo ? `<button class="prim" id="continuar">Continuar · alma ${Math.min(salvo.idx + 1, TOTAL)} de ${TOTAL}</button>` : ''}
+      <button ${salvo ? '' : 'class="prim" '}id="novo">Nova partida</button>
       <button id="som" aria-pressed="${Som.on}">Som: ${Som.on ? 'ligado' : 'desligado'}</button>
       ${temRelatorio ? '<button id="rel">Copiar relatório</button>' : ''}
     </div>
     <p class="rodape">Nada sai deste aparelho. O relatório só é copiado se você tocar no botão.</p>
   </div>`);
-  quando('#novo', () => iniciar(false));
+  quando('#novo', () => {
+    if (!salvo) { iniciar(false); return; }
+    const v = folha(`<h2>Começar uma nova partida?</h2>
+      <p>O progresso da partida atual será substituído.</p>
+      <div class="botoes"><button class="prim" id="manter">Manter partida</button>
+      <button id="substituir">Começar de novo</button></div>`);
+    quando('#manter', fecharFolha, v);
+    quando('#substituir', () => iniciar(false), v);
+    v.querySelector('#manter').focus();
+  });
   quando('#continuar', () => iniciar(true));
   quando('#som', e => { Som.on = !Som.on; LS.set('som', Som.on); e.currentTarget.setAttribute('aria-pressed', Som.on); e.currentTarget.textContent = 'Som: ' + (Som.on ? 'ligado' : 'desligado'); });
   quando('#rel', () => {
     const r = salvo ? relatorio(salvo) : LS.get('relatorio', null);
-    mostrarRelatorio(r, menu);
+    mostrarRelatorio(r);
   });
 }
 
@@ -547,7 +578,7 @@ async function rodar() {
     if (S.pausa) await pausaDepois();
     if (est().derrota) { await derrota(); return; }
     if (S.idx >= TOTAL) { await finais(); return; }
-    await gestao();
+    if (S.ficha?.id !== S.fila[S.idx]) await gestao();
     await julgamento();
   }
 }
@@ -617,9 +648,10 @@ function mostrarFalas(id, c, falas, opts) {
       const quem = f.quem === 'Alma' ? (f.nome || 'Alma') : f.quem;
       const texto = marcar(f.texto || f.rubrica || '');
       const escolhas = ultima && opts.escolhas ? opts.escolhas : null;
+      const palco = typeof opts.palco === 'function' ? opts.palco(falas.slice(0, i + 1), ultima) : opts.palco || palcoDe(id, f);
       tela(`<section class="cena" aria-label="Cena ${esc(c.titulo || id)}">
         <div class="titulo"><span>${esc(c.titulo || '')}</span>${!escolhas ? '<button id="pular" class="peq">Pular</button>' : ''}</div>
-        <div class="palco" id="palco">${opts.palco ? opts.palco : palcoDe(id, f)}</div>
+        <div class="palco" id="palco">${palco}</div>
         <div class="fala ${f.rubrica ? 'rubrica' : ''}" aria-live="polite" data-foco>
           ${f.quem ? `<div class="quem">${rosto(f.quem === 'Alma' ? 'Alma' : f.quem)}${esc(nomeTela(quem))}</div>` : ''}
           <p>${esc(texto)}</p></div>
@@ -657,6 +689,7 @@ function escolherIniciais() {
       app.querySelectorAll('[data-casa]').forEach(b => b.addEventListener('click', () => {
         const c = casaInfo(b.dataset.casa); if (c.lado === 'Céu') ceu = c.nome; else inf = c.nome;
         const y = app.querySelector('.texto').scrollTop; desenhar(); app.querySelector('.texto').scrollTop = y;
+        app.querySelector(`[data-casa="${CSS.escape(c.nome)}"]`).focus({ preventScroll: true });
       }));
       quando('#ok', () => {
         S.iniciais = [ceu, inf]; mesa = MESA(S.iniciais, TOTAL); Som.tocar('chave'); salvar(); resolve();
@@ -690,6 +723,7 @@ function gestao() {
         <div class="rolagem">
           <div style="padding:10px 12px 4px"><h2 style="font-size:20px">Entre casos</h2>
           <p style="font-size:14px;margin-top:2px">Ato ${['I', 'II', 'III', 'IV'][atoProximo() - 1]} · ${livresTotal()} vagas livres · ${possuidas().length} de 14 casas</p></div>
+          ${S.idx === 0 ? '<p class="nota">Cada ficha tem 30 segundos. Escolha um destino e toque em Confirmar antes que o tempo acabe. Se zerar, a lembrança se apaga e você recebe duas faltas.</p>' : ''}
           ${precisaComprar ? '<p class="nota forte">Sem vaga e sem Nova chance. Compre uma casa para chamar a próxima alma.</p>' : ''}
           ${semVaga ? '<p class="nota">Todas as casas estão cheias. Compre uma casa ou use uma Nova chance na próxima ficha.</p>' : ''}
           <div class="abas" role="tablist">
@@ -701,7 +735,10 @@ function gestao() {
           ${corrigirDisponivel() ? `<button id="corrigir" class="largo">${ICON.chave.replace('<svg', '<svg width="20" height="20"')} Corrigir uma alma ${correcaoGratis() ? '(sem taxa)' : '(8 moedas)'}</button>` : ''}
         </div>
         <div class="barra"><button class="prim" id="proxima" ${precisaComprar ? 'disabled' : ''}>Chamar a próxima alma</button></div>`);
-      app.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => { aba = b.dataset.aba; desenhar(); }));
+      app.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => {
+        aba = b.dataset.aba; desenhar();
+        app.querySelector('[role="tab"][aria-selected="true"]').focus({ preventScroll: true });
+      }));
       app.querySelectorAll('[data-casa]').forEach(b => b.addEventListener('click', () => verCasa(b.dataset.casa, desenhar, comprou)));
       quando('#menu', () => { salvar(); menu(); });
       quando('#corrigir', () => abrirCorrecao(desenhar));
@@ -780,9 +817,13 @@ function abrirCorrecao(voltar) {
       <div class="botoes"><button class="prim" id="pedir" ${alma && destino ? '' : 'disabled'}>Pedir a Caronte${gratis ? '' : ' · 8 moedas'}</button>
       <button class="leve" id="fechar">Desistir</button></div>`);
     const v = document.getElementById('veu');
-    v.querySelector('#alma').addEventListener('change', ev => { alma = ev.target.value || null; desenhar(); });
-    v.querySelector('#destino').addEventListener('change', ev => { destino = ev.target.value || null; desenhar(); });
-    quando('#fechar', () => { fecharFolha(); voltar(); }, v);
+    v.querySelector('#alma').addEventListener('change', ev => {
+      alma = ev.target.value || null; desenhar(); app.querySelector('#veu #alma').focus();
+    });
+    v.querySelector('#destino').addEventListener('change', ev => {
+      destino = ev.target.value || null; desenhar(); app.querySelector('#veu #destino').focus();
+    });
+    quando('#fechar', fecharFolha, v);
     quando('#pedir', async () => {
       const m = mor.find(x => x.id === alma);
       try {
@@ -824,17 +865,21 @@ function julgamento() {
   return new Promise(resolve => {
     const pos = S.idx + 1;
     const alma = porId[S.fila[S.idx]];
+    const andamento = S.ficha?.id === alma.id ? S.ficha : null;
     const anterior = S.idx > 0 ? porId[S.fila[S.idx - 1]] : null;
     const idLacre = porGatilho('primeira_apos_memoria')[0];
-    const comLacre = anterior && anterior.tipo === 'memória' && S.memorias[0] === anterior.id && idLacre && !S.vistas[idLacre];
+    const comLacre = andamento?.lacre ?? (anterior && anterior.tipo === 'memória' && S.memorias[0] === anterior.id && idLacre && !S.vistas[idLacre]);
     const comMesa = pos === TOTAL - 1 && porGatilho('penultima').length;
-    let t0 = 0, pausado = 0, pausaIni = null, sel = null, tSel = null, reviu = false, aba = 'Céu', fim = false, ultimoTique = 19, timer = null;
+    const gasto = andamento?.seg ?? 0;
+    let t0 = null, pausado = 0, pausaIni = null, fim = false, timer = null, salvoEm = Math.floor(gasto);
+    let sel = andamento?.destino ?? null, tSel = andamento?.tSel ?? null, reviu = andamento?.reviu ?? false;
+    let aba = andamento?.aba ?? 'Céu', ultimoTique = Math.max(19, salvoEm);
     const pistaTxt = id => { const v = varianteDe(id); return v && v.falas[0] ? marcar(v.falas[0].rubrica || v.falas[0].texto) : ''; };
     const lacre = comLacre ? pistaTxt(idLacre) : '';
     const mesaPista = comMesa ? pistaTxt(porGatilho('penultima')[0]) : '';
-    if (comLacre) { S.vistas[idLacre] = 1; S.reg.cenas.push({ id: idLacre, ms: 0, depoisDe: S.idx, naFicha: true }); }
-    if (comMesa) { porGatilho('penultima').forEach(id => { S.vistas[id] = 1; S.reg.cenas.push({ id, ms: 0, depoisDe: S.idx, naFicha: true }); }); }
-    const segundos = () => (((pausaIni != null ? pausaIni : performance.now()) - t0 - pausado) / 1000) * ACELERA;
+    if (comLacre && !andamento) { S.vistas[idLacre] = 1; S.reg.cenas.push({ id: idLacre, ms: 0, depoisDe: S.idx, naFicha: true }); }
+    if (comMesa && !andamento) { porGatilho('penultima').forEach(id => { S.vistas[id] = 1; S.reg.cenas.push({ id, ms: 0, depoisDe: S.idx, naFicha: true }); }); }
+    const segundos = () => t0 == null ? gasto : gasto + (((pausaIni ?? performance.now()) - t0 - pausado) / 1000) * ACELERA;
     const tituloFicha = alma.tipo === 'memória' && alma.id === '08.02' ? 'Última ficha' : `Ficha ${pos}`;
     tela(`<div class="ficha-tela">
       ${topo()}
@@ -857,17 +902,27 @@ function julgamento() {
         <div class="rolagem"><div class="lista" id="opcoes"></div></div>
       </section></div>
       <div class="barra" id="barra">
-        <div class="relogio" id="relogio" role="timer" aria-label="Tempo restante"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="rgba(243,230,200,.25)" stroke-width="6"/><circle id="arco" cx="28" cy="28" r="24" fill="none" stroke="#d9a637" stroke-width="6" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><span class="n" id="seg">30</span></div>
+        <div class="relogio" id="relogio" role="timer" aria-label="Tempo restante"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="rgba(243,230,200,.25)" stroke-width="6"/><circle id="arco" cx="28" cy="28" r="24" fill="none" stroke="#d9a637" stroke-width="6" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><span class="n" id="seg">${Math.ceil(Math.max(0, PRAZO - gasto))}</span></div>
         <span id="botoes" style="display:flex;gap:8px;flex:1"></span>
       </div>
       <p class="sr" id="vivo" aria-live="assertive"></p>
     </div>`);
     Som.tocar('papel', .6);
     const gav = app.querySelector('#gaveta');
+    const registrarAndamento = () => {
+      if (fim) return;
+      const seg = Math.min(PRAZO, segundos());
+      salvoEm = Math.floor(seg);
+      S.ficha = { id: alma.id, seg, destino: sel, tSel, reviu, aba, lacre: !!comLacre, aberta: gav.classList.contains('aberta') };
+      salvar();
+    };
     const abrir = aberta => {
       gav.classList.toggle('aberta', aberta); gav.setAttribute('aria-hidden', String(!aberta));
+      app.querySelector('#rol').inert = aberta;
       if (aberta) { Som.tocar('gaveta', .35); desenharOpcoes(); }
       desenharBotoes();
+      if (aberta) gav.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+      registrarAndamento();
     };
     const desenharBotoes = () => {
       const aberta = gav.classList.contains('aberta');
@@ -891,16 +946,21 @@ function julgamento() {
       }).join('') || `<p class="nota">Nenhuma casa ${aba === 'Céu' ? 'do céu' : 'do inferno'} ainda.</p>`;
       app.querySelector('#opcoes').innerHTML = html + `<button class="opcao nova" data-dest="Reencarnação" aria-pressed="${sel === 'Reencarnação'}" ${e.vidas ? '' : 'disabled'}>
           <span class="n">Nova chance</span><span class="vg">${ICON.nova.replace('<svg', '<svg width="18" height="18"')} ${e.vidas} de 3</span>
-          <span class="le">${e.vidas ? 'A alma volta para tentar de novo. Não ocupa vaga nem rende moeda.' : 'Você já usou as três.'}</span></button>`;
+          <span class="le">${e.vidas ? 'A alma começa outra vida. Usa uma das suas chances, sem ocupar vaga nem render moedas.' : 'Você já usou as três.'}</span></button>`;
       app.querySelectorAll('#opcoes [data-dest]').forEach(b => b.addEventListener('click', () => {
         if (fim) return;
         sel = b.dataset.dest; if (tSel == null) tSel = segundos();
         const y = app.querySelector('#gaveta .rolagem').scrollTop; desenharOpcoes(); desenharBotoes();
         app.querySelector('#gaveta .rolagem').scrollTop = y;
+        app.querySelector('#opcoes [aria-pressed="true"]').focus({ preventScroll: true });
+        registrarAndamento();
       }));
     };
-    app.querySelectorAll('#gaveta [data-aba]').forEach(b => b.addEventListener('click', () => { aba = b.dataset.aba; desenharOpcoes(); }));
-    desenharBotoes();
+    app.querySelectorAll('#gaveta [data-aba]').forEach(b => b.addEventListener('click', () => {
+      aba = b.dataset.aba; desenharOpcoes(); registrarAndamento();
+    }));
+    if (andamento?.aberta) abrir(true);
+    else { desenharBotoes(); registrarAndamento(); }
 
     const vivo = app.querySelector('#vivo');
     const atualizar = () => {
@@ -917,23 +977,26 @@ function julgamento() {
       const inteiro = Math.floor(s);
       if (inteiro >= 20 && inteiro < 30 && inteiro > ultimoTique) { ultimoTique = inteiro; Som.tocar('relogio', .5); }   // decisão 45
       if (s >= PRAZO) confirmar('', true);
+      else if (inteiro !== salvoEm) registrarAndamento();
     };
     const visibilidade = () => {
       if (fim) return;
-      if (document.hidden) { pausaIni = performance.now(); const p = document.createElement('div'); p.className = 'pausa'; p.id = 'pausa'; p.textContent = 'Pausa. A ficha espera você.'; app.appendChild(p); }
+      if (document.hidden) { pausaIni = performance.now(); registrarAndamento(); const p = document.createElement('div'); p.className = 'pausa'; p.id = 'pausa'; p.textContent = 'Pausa. A ficha espera você.'; app.appendChild(p); }
       else if (pausaIni != null) { pausado += performance.now() - pausaIni; pausaIni = null; const p = document.getElementById('pausa'); if (p) p.remove(); }
     };
     document.addEventListener('visibilitychange', visibilidade);
+    addEventListener('pagehide', registrarAndamento);
     const confirmar = (destino, esgotou) => {
       if (fim) return;
       let s = segundos();
       if (!esgotou && s >= PRAZO) esgotou = true;
       if (esgotou) s = Math.max(s, PRAZO);
-      fim = true; clearInterval(timer); document.removeEventListener('visibilitychange', visibilidade);
       const e0 = est();
       let r;
       try { r = mesa.decidir(alma, esgotou ? '' : destino, s); }
-      catch (err) { fim = false; timer = setInterval(atualizar, 100); document.addEventListener('visibilitychange', visibilidade); toast(err.message === 'Sem vaga ou reencarnação' ? 'A casa está cheia. Escolha outra.' : err.message); return; }
+      catch (err) { toast(err.message === 'Sem vaga ou reencarnação' ? 'A casa está cheia. Escolha outra.' : err.message); return; }
+      fim = true; clearInterval(timer); document.removeEventListener('visibilitychange', visibilidade);
+      removeEventListener('pagehide', registrarAndamento); delete S.ficha;
       S.acoes.push({ t: 'decidir', id: alma.id, destino: r.destino === 'Extermínio' ? '' : r.destino, seg: s });
       S.idx++;
       const e1 = est();
@@ -950,7 +1013,12 @@ function julgamento() {
       }
       resolve(r);
     };
-    requestAnimationFrame(() => { t0 = performance.now(); timer = setInterval(atualizar, 100); });   // o relógio começa com a ficha pronta
+    requestAnimationFrame(() => {
+      if (fim) return;
+      t0 = performance.now(); if (pausaIni != null) pausaIni = t0;
+      atualizar();
+      if (!fim) timer = setInterval(atualizar, 100);
+    });
   });
 }
 
@@ -989,7 +1057,7 @@ async function pausaDepois() {
     salvar();
   }
   if (P.velho) { await perguntaDoVelho(P.id); S.velho++; P.velho = false; salvar(); }
-  if (P.evento) { P.evento = false; await talvezEvento(P, tocou); salvar(); }
+  if (P.evento) { await talvezEvento(P, tocou); P.evento = false; salvar(); }
   S.pausa = null; salvar();
 }
 function resultado(P) {
@@ -1018,7 +1086,7 @@ function resultado(P) {
     tela(`<div class="texto">
       <div class="fig">${retrato('Alma', { humor })}</div>
       <h2>${esc(alma.nome)}</h2>
-      <p>${r.destino === 'Reencarnação' ? 'Nova chance. Volta para tentar de novo.' : `${r.lado === 'Céu' ? 'Céu' : 'Inferno'} · ${esc(r.destino)}`}</p>
+      <p>${r.destino === 'Reencarnação' ? 'Nova chance concedida. A alma começa outra vida.' : `${r.lado === 'Céu' ? 'Céu' : 'Inferno'} · ${esc(r.destino)}`}</p>
       ${linha ? `<p class="grande">“${esc(linha)}”</p>` : ''}
       <div class="ganhos">
         <span>${ICON.moeda} +${r.moedas} moeda${r.moedas === 1 ? '' : 's'}</span>
@@ -1044,32 +1112,35 @@ async function talvezEvento(P, tocou) {
   const ev = S.evento;
   if (!ev || ev.feito || P.pos < ev.apos) return;
   if (P.pos > 25) { ev.feito = true; S.reg.eventos.push({ tipo: 'galochas', resultado: 'sem intervalo' }); return; }
-  if (tocou || P.aviso || porId[P.id].tipo === 'memória') return;    // adia para o próximo intervalo permitido
-  ev.feito = true;
+  if (!ev.emCurso && (tocou || P.aviso || porId[P.id].tipo === 'memória')) return;
+  ev.emCurso ??= { inicio: Date.now() };
+  salvar();
+  const concluir = r => {
+    S.reg.eventos.push({ tipo: 'galochas', ms: Date.now() - ev.emCurso.inicio, depoisDe: P.pos, ...r });
+    ev.feito = true; delete ev.emCurso; salvar();
+  };
   const e = est();
   const ceuComVaga = CEU.filter(c => e.vagas[c.nome] > 0);
   const fechadas = CEU.filter(c => !Object.prototype.hasOwnProperty.call(e.vagas, c.nome));
   const cabe = livresCeu() + (fechadas.length ? 4 : 0) >= 4;
-  const t0 = Date.now();
   if (!cabe) {
     await mostrarFalas('C08', { titulo: 'Chegaram juntos' }, [R('Quatro pares de galochas junto à porta.'), F('Caronte', 'Não há lugar para os quatro agora. Vão esperar em outro balcão. Sem falta para ninguém.')], {});
-    S.reg.eventos.push({ tipo: 'galochas', resultado: 'adiado', ms: Date.now() - t0, depoisDe: P.pos });
+    concluir({ resultado: 'adiado' });
     return;
   }
   await gatilho('evento:galochas');
   S.ultimaCena = P.pos;
-  const r = await distribuirCriancas(ceuComVaga, fechadas);
-  S.reg.eventos.push(Object.assign({ tipo: 'galochas', ms: Date.now() - t0, depoisDe: P.pos }, r));
+  await distribuirCriancas(ceuComVaga, fechadas, ev.emCurso, concluir);
 }
-function distribuirCriancas(ceuComVaga, fechadas) {
+function distribuirCriancas(ceuComVaga, fechadas, andamento, concluir) {
   return new Promise(resolve => {
     const e = est();
     const opcoes = ceuComVaga.map(c => ({ nome: c.nome, livres: e.vagas[c.nome], nova: false }))
       .concat(fechadas.map(c => ({ nome: c.nome, livres: 4, nova: true })));
     // sugestão: todos juntos numa casa com quatro vagas; senão a obra com o vale; senão espalhar
     const junta = opcoes.find(o => o.livres >= 4 && !o.nova) || opcoes.find(o => o.nova);
-    let dist = CRIANCAS.map(() => junta ? junta.nome : null);
-    if (!junta) { let i = 0; for (const o of opcoes) for (let k = 0; k < o.livres && i < 4; k++) dist[i++] = o.nome; }
+    const dist = andamento.destinos || CRIANCAS.map(() => junta ? junta.nome : null);
+    if (!andamento.destinos && !junta) { let i = 0; for (const o of opcoes) for (let k = 0; k < o.livres && i < 4; k++) dist[i++] = o.nome; }
     const validar = () => {
       const novas = [...new Set(dist.filter(n => opcoes.find(o => o.nome === n && o.nova)))];
       if (dist.some(n => !n)) return 'Escolha uma casa para cada criança.';
@@ -1087,15 +1158,20 @@ function distribuirCriancas(ceuComVaga, fechadas) {
           <select data-i="${i}">${opcoes.map(o => `<option value="${esc(o.nome)}" ${dist[i] === o.nome ? 'selected' : ''}>${esc(o.nome)} · ${o.nova ? 'abrir com o vale' : o.livres + ' livres'}</option>`).join('')}</select></label>`).join('')}
         ${erro ? `<p class="nota forte">${esc(erro)}</p>` : `<p class="nota">${new Set(dist).size === 1 ? 'Os quatro ficam juntos.' : 'O grupo fica separado.'}</p>`}
         <div class="rodape"><button class="prim" id="ok" ${erro ? 'disabled' : ''}>Confirmar a acolhida</button></div></div>`);
-      app.querySelectorAll('select[data-i]').forEach(s => s.addEventListener('change', () => { dist[+s.dataset.i] = s.value; desenhar(); }));
+      app.querySelectorAll('select[data-i]').forEach(s => s.addEventListener('change', () => {
+        const i = +s.dataset.i;
+        dist[i] = s.value; andamento.destinos = dist; salvar(); desenhar();
+        app.querySelector(`select[data-i="${i}"]`).focus({ preventScroll: true });
+      }));
       quando('#ok', () => {
         const obra = (opcoes.find(o => o.nova && dist.includes(o.nome)) || {}).nome || null;
         try { mesa.acolher(CRIANCAS.map(c => c.id), dist.slice(), obra, 8); }
         catch (err) { toast(err.message); return; }
         S.acoes.push({ t: 'acolher', ids: CRIANCAS.map(c => c.id), destinos: dist.slice(), obra, vale: 8 });
-        salvar(); Som.tocar('chave');
+        concluir({ resultado: 'acolhido', obra, destinos: dist.slice(), juntos: new Set(dist).size === 1 });
+        Som.tocar('chave');
         mostrarFalas('C08b', { titulo: 'Chegaram juntos' }, [R('As botas ficam na varanda, em fila.'), F('Caronte', obra ? 'O vale virou telhado. Sobrou nada, como deve ser.' : 'O vale volta para o arquivo. Ninguém usou.')], {})
-          .then(() => resolve({ resultado: 'acolhido', obra, destinos: dist.slice(), juntos: new Set(dist).size === 1 }));
+          .then(resolve);
       });
     };
     desenhar();
@@ -1155,19 +1231,27 @@ async function escolhaFinal() {
   } else if (temVar(e)) await cena(id, { repetir: true });
   S.reg.eventos.push({ tipo: 'escolha_final', escolha: S.escolha });
 }
-function palcoPorta() {
+function palcoPorta(falas, ultima) {
   const env = envelopes();
   const lapis = S.escolha === 'nova_chance';
-  const cards = env.lista.map((id, i) => `<div class="envelope"><strong>${esc(porId[id].nome)}</strong><br><span style="font-size:13px">${env.dura ? 'A decisão mais dura' : (i === 0 ? 'Condenada' : 'Condenada')} · ${esc(casaDe(id))}</span>
+  const visuais = new Set(falas.map(f => f.visual));
+  const duas = visuais.has('envelope-2');
+  const abertas = visuais.has('guardar-envelopes') ? 0 : duas ? 2 : visuais.has('envelope-1') ? 1 : 0;
+  const bicicleta = visuais.has('bicicleta');
+  const porta = visuais.has('porta') || ultima;
+  const descricao = ['Casas do céu apagando as luzes'];
+  if (bicicleta) descricao.push('uma bicicleta nova com a cesta vazia');
+  if (porta) descricao.push(lapis ? 'uma porta desenhada a lápis' : 'uma porta de madeira');
+  const cards = env.lista.slice(0, abertas).map(id => `<div class="envelope"><strong>${esc(porId[id].nome)}</strong><br><span style="font-size:13px">${env.dura ? 'A decisão mais dura' : 'Destino original'} · ${esc(casaDe(id))}</span>
     <div class="carimbos"><span class="carimbo">Julgado</span><span class="carimbo mis">Recebido com misericórdia</span></div></div>`).join('');
   return `<div style="width:100%;padding:8px 12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px">
-    <div class="envelopes" aria-label="Envelopes">${cards || '<p>Nenhum envelope.</p>'}</div>
-    <svg viewBox="0 0 390 120" role="img" aria-label="Casas do céu apagando as luzes; uma bicicleta nova com a cesta vazia; uma porta ${lapis ? 'desenhada a lápis' : 'de madeira'}" style="width:100%;height:auto;flex:none">
+    ${cards ? `<div class="envelopes" aria-label="Envelopes">${cards}</div>` : ''}
+    <svg viewBox="0 0 390 120" role="img" aria-label="${descricao.join('; ')}" style="width:100%;height:auto;flex:none">
       <rect width="390" height="120" fill="#1b1f33"/>
       ${[30, 80, 130].map((x, i) => `<g transform="translate(${x},40)"><path d="M0 50 V20 L20 4 L40 20 V50 Z" fill="#3d4a6a" stroke="#f3e6c8" stroke-width="1.5"/><rect x="14" y="26" width="12" height="12" fill="${i === 2 ? '#c4d6d4' : '#2a2f48'}"/></g>`).join('')}
-      <g transform="translate(205,92)" fill="none" stroke="#c4d6d4" stroke-width="2.2" stroke-linecap="round"><circle cx="-16" cy="-10" r="10"/><circle cx="16" cy="-10" r="10"/><path d="M-16 -10 L-4 -10 L6 -24 L-8 -24 Z M-4 -10 L-9 -28 M-12 -28 h7 M16 -10 L10 -30 L4 -30"/><rect x="12" y="-40" width="14" height="10" rx="1.5"/></g>
-      <g transform="translate(300,16)"><rect width="56" height="90" rx="4" fill="${lapis ? 'none' : '#8a5a33'}" stroke="${lapis ? '#c9c4b5' : '#3b2618'}" stroke-width="2.5" ${lapis ? 'stroke-dasharray="5 4"' : ''}/>
-        <rect x="24" y="6" width="8" height="78" fill="#f5d48a" opacity=".85"/><circle cx="46" cy="48" r="3" fill="${lapis ? 'none' : '#d9a637'}" stroke="${lapis ? '#c9c4b5' : 'none'}"/></g>
+      ${bicicleta ? `<g transform="translate(205,92)" fill="none" stroke="#c4d6d4" stroke-width="2.2" stroke-linecap="round"><circle cx="-16" cy="-10" r="10"/><circle cx="16" cy="-10" r="10"/><path d="M-16 -10 L-4 -10 L6 -24 L-8 -24 Z M-4 -10 L-9 -28 M-12 -28 h7 M16 -10 L10 -30 L4 -30"/><rect x="12" y="-40" width="14" height="10" rx="1.5"/></g>` : ''}
+      ${porta ? `<g transform="translate(300,16)"><rect width="56" height="90" rx="4" fill="${lapis ? 'none' : '#8a5a33'}" stroke="${lapis ? '#c9c4b5' : '#3b2618'}" stroke-width="2.5" ${lapis ? 'stroke-dasharray="5 4"' : ''}/>
+        <rect x="24" y="6" width="8" height="78" fill="#f5d48a" opacity=".85"/><circle cx="46" cy="48" r="3" fill="${lapis ? 'none' : '#d9a637'}" stroke="${lapis ? '#c9c4b5' : 'none'}"/></g>` : ''}
     </svg></div>`;
 }
 async function portaFinal() {
@@ -1175,7 +1259,7 @@ async function portaFinal() {
   setTimeout(() => Som.tocar('misericordia_trilha'), 10);
   const id = porGatilho('c25')[0] || 'C25';
   S.reg.eventos.push({ tipo: 'envelopes', ...envelopes() });
-  await cena(id, { palco: palcoPorta() });
+  await cena(id, { palco: palcoPorta });
 }
 Som.tocar = (function (orig) { return function (n, v) { return orig.call(Som, n === 'misericordia_trilha' ? 'trilha/misericordia' : n, v); }; })(Som.tocar);
 
@@ -1197,7 +1281,7 @@ function relatorio(s) {
   ];
   return linhas.join('\n');
 }
-function mostrarRelatorio(txt, voltar) {
+function mostrarRelatorio(txt) {
   if (!txt) { toast('Ainda não há relatório.'); return; }
   folha(`<h2>Relatório</h2><p>Copie e envie para quem está testando. Nada sai do aparelho sozinho.</p>
     <textarea class="relatorio" id="txt" readonly>${esc(txt)}</textarea>
@@ -1209,7 +1293,7 @@ function mostrarRelatorio(txt, voltar) {
     const manual = () => { ta.focus(); ta.select(); try { document.execCommand('copy') ? ok() : toast('Selecione o texto e copie.'); } catch (e) { toast('Selecione o texto e copie.'); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, manual); else manual();
   }, v);
-  quando('#fechar', () => { fecharFolha(); if (voltar) voltar(); }, v);
+  quando('#fechar', fecharFolha, v);
 }
 function encerrar() {
   const txt = relatorio(S);
