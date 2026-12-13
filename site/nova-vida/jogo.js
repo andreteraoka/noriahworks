@@ -577,7 +577,7 @@ function menu() {
   const temRelatorio = !!LS.get('relatorio', null) || !!salvo;
   tela(`<div class="menu">
     <div class="capa">${retrato('Julgador').replace('<svg', '<svg width="150" height="150"')}
-      <h1>Nova Vida</h1><p class="sub">Versão de teste</p></div>
+      <h1>Nova Vida</h1><p class="sub">Quanto de uma vida cabe em 30 segundos?</p></div>
     <div class="cartao"><strong>Antes de começar.</strong> Esta história fala de morte, perda e escolhas difíceis. Você pode fazer uma pausa entre os casos.</div>
     <div class="botoes">
       <button class="prim" id="novo">Nova partida</button>
