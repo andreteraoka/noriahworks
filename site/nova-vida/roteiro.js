@@ -245,7 +245,7 @@ window.ROTEIRO = {
   loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
   // 1.5 · trilhas de chaves, ampulheta, Arquivo de Caronte e as contas da folha (Editor, rodada 6; envelopes são proposta).
   lojaTrilhas: 'Duas filas de chaves: uma sobe, outra desce. O senhor escolhe o lado. A ordem vem de cima. Eu só cobro.',
-  lojaSemChaves: 'As catorze chaves já são suas. Não sobrou fechadura no além. As moedas ainda compram areia e papel.',
+  lojaSemChaves: 'As catorze chaves já são suas. Fechadura, não sobrou. As moedas ainda pagam ampulheta e mudança de endereço.',
   trilhaCompleta: {
     'Céu': 'As sete do céu já são suas. Agora, só para baixo. Ou guarde as moedas. O Cofre sem Fundo também aceita.',
     'Inferno': 'As sete do inferno já são suas. Agora, só para cima. Ou guarde as moedas. Ninguém lá embaixo vai reclamar.',

@@ -3415,7 +3415,7 @@ window.DESCRICOES=[
     "descricao": "Uma macieira passou a dar goiabas numa terça-feira. Os moradores fizeram doce, encheram um pote e o deixaram esfriando na janela. Ao cair da tarde, chegou uma mulher que não se lembrava do próprio nome. Provou uma colherada e, antes de dizer qualquer outra coisa, corrigiu a receita da irmã.",
     "caronte": "Se sentir cheiro de café no caminho, pode vir devagar. Já sabem que o senhor está chegando.",
     "explica": "Um pomar onde cada árvore dá a fruta de que alguém sente saudade. Mora quem cuidou dos outros por carinho, sem esperar nada de volta.",
-    "chave": "O pomar dá a fruta de que alguém sente saudade. O Jardim dos Olhos dá a fruta do vizinho."
+    "chave": "Aqui ninguém colhe para si. No Jardim dos Olhos, do outro lado, todos olham a fruta do vizinho."
   },
   {
     "nome": "Mosteiro da Serenidade",
@@ -3439,7 +3439,7 @@ window.DESCRICOES=[
     "descricao": "Um marceneiro terminou o berço que havia deixado pela metade. A filha já era avó quando ele chegou à oficina. Sem saber a quem entregá-lo, deixou o berço perto da janela. Naquela noite, uma estrela recém-nascida adormeceu ali. Desde então, a oficina recebe encomendas do céu inteiro.",
     "caronte": "Temos uma vaga para aprendiz. Precisa ter experiência em começar de novo.",
     "explica": "Uma oficina para terminar o que a morte interrompeu. Mora quem trabalhou com capricho, todo dia, mesmo quando ninguém estava olhando.",
-    "chave": "Primeira chave do céu. Gente trabalhadora, a que o senhor mais gosta. Do outro lado do rio, o Pântano espera a mesma gente, só que amanhã."
+    "chave": "Primeira chave do céu. Gente trabalhadora, a que o senhor mais gosta. Do outro lado do rio, o Pântano guarda quem deixou o trabalho para amanhã."
   },
   {
     "nome": "Torre dos Espelhos",
@@ -3487,7 +3487,7 @@ window.DESCRICOES=[
     "descricao": "Um pai passou anos procurando quem gritava com seu filho dentro da fornalha. Arrombou portas, derrubou cadeiras e exigiu silêncio aos berros. Uma noite, rouco demais para protestar, ouviu a voz até o fim. Reconheceu o apelido que só ele usava para chamar o menino.",
     "caronte": "As paredes não deixam o som passar. Pena que o barulho vem de dentro.",
     "explica": "Uma fornalha onde se ouve de novo tudo o que foi dito com raiva. Fica lá quem gritava, batia porta e machucava com palavras.",
-    "chave": "Paredes grossas. O barulho é de dentro. No Vale, do outro lado, a areia para."
+    "chave": "Paredes grossas. O barulho é de dentro. No Vale, do outro lado, até a ampulheta espera a pessoa terminar."
   },
   {
     "nome": "Pântano do Amanhã",
@@ -4529,7 +4529,7 @@ window.CENAS={
           {"rubrica": "O mapa cheio de luzes. Caronte despeja o chaveiro inteiro na mesa. A inscrição gasta, agora legível."},
           {"quem": "Caronte", "texto": "Acabaram as chaves. As moedas continuam chegando."},
           {"quem": "Julgador", "texto": "Quatorze casas. E a pilha? Ainda serve para alguma coisa?"},
-          {"quem": "Caronte", "texto": "Pode guardar. Pode empilhar. Não tem mais o que comprar."},
+          {"quem": "Caronte", "texto": "Pode guardar. Pode empilhar. Chave, não sobrou nenhuma."},
           {"rubrica": "O Julgador lê o chaveiro em voz alta."},
           {"quem": "Julgador", "texto": "“Na casa de meu Pai há muitas moradas.”"},
           {"quem": "Caronte", "texto": "Agora o senhor consegue ler. Antes não dava."},

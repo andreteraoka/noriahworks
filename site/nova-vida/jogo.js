@@ -440,7 +440,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.3')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.4')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1175,7 +1175,7 @@ function loja(obrigatoria, ladoPedido) {
       previa(),
       h('h3', {class: 'sec-titulo'}, ofertas.length > 1 ? 'A próxima chave de cada lado' : 'A próxima chave'),
       ofertas.length ? h('div', {class: 'ofertas'}, ofertas.map(cartaoOferta)) : h('p', {class: 'saldo'}, 'Você já tem todas as casas.'),
-      h('p', {class: 'saldo pequeno'}, 'Você escolhe o lado. A ordem das chaves é do Velho.'),
+      h('p', {class: 'saldo pequeno'}, 'Você escolhe o lado. A ordem das chaves vem de cima.'),
       h('h3', {class: 'sec-titulo'}, `Suas casas · ${minhas.length} de 14 · ${plural(livres, 'vaga livre', 'vagas livres')}`),
       h('div', {class: 'minhas'}, minhas.map(n => h('div', {class: 'minha ' + (casa(n).lado === 'Céu' ? 'ceu' : 'inf') + (s.vagas[n] ? '' : ' cheia')},
         img(`mini-${slug(n)}`), h('b', {}, nomeCurto(n)), h('small', {}, s.vagas[n] ? plural(s.vagas[n], 'vaga', 'vagas') : 'cheia'),
