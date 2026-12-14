@@ -213,7 +213,8 @@ function campanha(almas,total=45,aleatorio=Math.random,opcoes={}){
 
 // Números da economia. Alterar aqui e registrar a mudança em docs/sistemas.md.
 // 0.7: preço 8 → 6 depois das fichas revistas. 1.5: preço 7 com as trilhas, a ampulheta (+15 s por 8 moedas) e o Arquivo (docs/balanceamento.md).
-const ECONOMIA=Object.freeze({vagas:7,preco:6,vidas:3,prazo:30,ampulheta:8,extra:15});
+// 1.6: o bom final pede média 84 e perdoa uma mancha (uma decisão abaixo de 50). Era 88 e nenhuma mancha até a 1.5.2.
+const ECONOMIA=Object.freeze({vagas:7,preco:6,vidas:3,prazo:30,ampulheta:8,extra:15,correcao:8,meta:84,manchas:1});
 // 1.5: as chaves vêm em duas trilhas, uma por lado, sempre na mesma ordem (Editor e Gamer, docs/qa/).
 // A casa já comprada (ou escolhida no começo) sai da fila. A ordem não mexe na fórmula: só no que a loja oferece.
 const TRILHAS=Object.freeze({
@@ -228,6 +229,8 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
       new Set(iniciais.map(n=>casas.find(c=>c.nome===n).lado)).size!==2) throw Error('Escolha uma casa celestial e uma infernal');
   const vagas = Object.fromEntries(iniciais.map(n=>[n,E.vagas]));
   const livro = [];
+  // 1.6: quem mora onde (id → {id,destino,lado}). Só a interface consulta; não entra na pontuação.
+  const moradia = new Map(), movidas = new Set();
   let moedas=0, vidas=E.vidas, faltas=0;
   const estado=()=>({
     vagas:{...vagas}, moedas, vidas, faltas, avisos:Math.floor(faltas/3),
@@ -260,7 +263,7 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
     else if (destino==='Reencarnação' ? !vidas : !Object.hasOwn(vagas,destino) || !vagas[destino])
       throw Error('Sem vaga ou reencarnação');
     const r=Object.freeze(julgar(alma,destino));
-    if (r.lado) vagas[destino]--;
+    if (r.lado) { vagas[destino]--; moradia.set(r.id,{id:r.id,destino,lado:r.lado}); }
     if (destino==='Reencarnação') vidas--;
     moedas+=r.moedas;
     faltas+=r.faltas;
@@ -289,15 +292,35 @@ function criarMesa(iniciais, total=45, economia=ECONOMIA) {
     throw Error('Carta desconhecida');
   }
   const foiAmpliada=nome=>ampliadas.has(nome);
+  // 1.6 · correção com Caronte (cânone, decisões 6, 21–23 e 29): do inferno para o céu, uma vez por alma.
+  // Desconta `custo` moedas (a interface passa 0 no fim da fila), move a vaga e não muda o livro,
+  // os pontos, as faltas nem a média.
+  const moradores=()=>[...moradia.values()].map(m=>({...m,movida:movidas.has(m.id)}));
+  function corrigir(id, destino, custo=E.correcao) {
+    if (estado().derrota) throw Error('Correção indisponível');
+    if (!Number.isFinite(custo) || custo<0) throw Error('Custo inválido');
+    const m=moradia.get(id);
+    if (!m) throw Error('Essa alma não mora em nenhuma casa');
+    if (movidas.has(id)) throw Error('Isso não se compra. Essa alma já foi movida');
+    const alvo=casas.find(c=>c.nome===destino);
+    if (!alvo) throw Error('Destino desconhecido');
+    if (alvo.lado===m.lado) throw Error('Trocar de quarto não muda a viagem');
+    if (alvo.lado!=='Céu') throw Error('Isso não se compra. Só se move do inferno para o céu');
+    if (!Object.hasOwn(vagas,destino) || !vagas[destino]) throw Error('Sem vaga nessa casa');
+    if (moedas<custo) throw Error('Moedas insuficientes');
+    moedas-=custo; vagas[m.destino]++; vagas[destino]--;
+    moradia.set(id,{id,destino,lado:alvo.lado}); movidas.add(id);
+    return {id,de:m.destino,para:destino,custo};
+  }
   function final() {
     if (estado().derrota) return estado().derrota;
     if (livro.length<total) return 'Em curso';
     const media=k=>livro.reduce((s,r)=>s+r[k],0)/livro.length;
     const mediaFit=media('pontos');
-    if (mediaFit>=88 && livro.every(r=>r.pontos>=50)) return 'Nova Vida';
+    if (mediaFit>=E.meta && livro.filter(r=>r.pontos<50).length<=E.manchas) return 'Nova Vida';
     return 'A sentença';
   }
-  return {estado,comprar,decidir,final,ficha,carta,foiAmpliada,ampulheta,gastar,proxima,economia:E};
+  return {estado,comprar,decidir,final,ficha,carta,foiAmpliada,ampulheta,gastar,proxima,moradores,corrigir,economia:E};
 }
 if(typeof module!=='undefined')module.exports={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA,TRILHAS};
 if(typeof window!=='undefined')window.Moral={casas,pares,ficha,julgar,criarMesa,campanha,variar,ECONOMIA,TRILHAS};

@@ -146,6 +146,7 @@ window.ROTEIRO = {
     "excepcional": "Raras vezes este livro chegou ao fim tão limpo. Por isso mesmo, vamos ler a última ficha com cuidado.",
     "excepcionalMae": "O livro chegou ao fim quase limpo. Uma página pesa mais que as outras. O senhor sabe qual.",
     "bicicleta": "Desfazer onze segundos levou catorze pessoas. Agora sobrou uma ficha na mesa. A sua.",
+    "relogioArcanjo": "Três barras, e a principal vale o dobro. Foi com ela que você carimbou. Quando sentar, o relógio começa.",
     "relogio": "Regra da casa: três barras, e a principal vale o dobro. Foi o senhor que carimbou com ela. Quando sentar, o relógio começa.",
     "comCondenacao": "Mandei {nome} {para_casa} com esta régua. Hoje a mesma régua desceu em mim.",
     "comCondenacaoOutra": "Mandei {nome} {para_casa} sem perguntar nada. Hoje pus a minha ficha no mesmo relógio. Foi a primeira vez.",
@@ -160,8 +161,8 @@ window.ROTEIRO = {
     "epifania": "A cidade julgou Bia por uma foto. Eu julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "epifaniaSemCaderno": "A cidade julgou Bia por uma foto. Eu também. E julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "epifaniaMediano": "Por que essa noite veio parar nesta mesa? Tem uma peça que eu ainda não sei ler.",
-    "ampulheta": "O Senhor põe a mão sobre a ampulheta. A areia para no meio.",
-    "ampulhetaMediano": "O Senhor olha a ampulheta. A areia continua caindo.",
+    "ampulheta": "O Arcanjo põe a mão sobre a ampulheta. A areia para no meio.",
+    "ampulhetaMediano": "O Arcanjo olha a ampulheta. A areia continua caindo.",
     "senhorMediano": "A régua é a mesma de sempre. Talvez da próxima vez você pergunte antes de medir.",
     "senhor": "Agora você sabe quanto pesa essa régua. Quer continuar medindo todo mundo só com ela?",
     "escolha": "Não há verso. O carimbo está na sua mão. O que você escolhe?",
@@ -179,15 +180,19 @@ window.ROTEIRO = {
   finais: {
     "aceitar": {
       "titulo": "O julgamento",
-      "texto": "O Marechal fecha o livro com uma ficha a mais. O carimbo é dele. Se o Senhor confirma, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço. Desta vez, ele não foi embora em um segundo. Ficou até o fim."
+      "texto": "O Arcanjo fecha o livro com uma ficha a mais. O carimbo é dele. Para onde a porta leva, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço. Desta vez, ele não foi embora em um segundo. Ficou até o fim."
     },
     "reencarnar": {
-      "titulo": "Nova vida",
+      "titulo": "Nova chance",
       "texto": "Ninguém nessa casa sabe quem ele foi. Nem ele. Da cozinha, uma voz chama: “O prato está na mesa. Você vem?” Desta vez, ele vem na primeira chamada."
     },
     "todos": {
       "titulo": "Justiça para todos",
       "texto": "O julgador empurrou o carimbo para o canto e puxou uma cadeira para o Marechal. “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes. Lá fora, a fila continua, agora mais devagar. Caronte já pediu mais formulários."
+    },
+    "misericordia": {
+      "titulo": "Misericórdia",
+      "texto": "O carimbo ficou na mesa, sem tinta. Ele não pediu nada para si que não tivesse pedido para os outros. Atrás da porta, uma luz de outra cor. Na cozinha de alguém, um prato está posto."
     },
     "nada": {
       "titulo": "O nada",
@@ -250,7 +255,7 @@ window.ROTEIRO = {
       {titulo: 'Na travessia', texto: 'Na barca, ninguém fala do que fez. Falam do tempo, do preço, de quem ficou. Ninguém diz “eu errei”. Todos dizem “ele não entendeu”. Em séculos de travessia, ouvi um só pedido de desculpa. Era para mim, por causa do troco.'},
       {titulo: 'A bagagem do senhor', texto: 'Quando o senhor atravessou, vinha com a mão fechada no bolso. Perguntei o que levava. O senhor disse: “Nada de valor.” Não cobrei a taxa de bagagem. Pela força da mão, era a coisa mais cara da barca.'},
       {titulo: 'A pasta da avenida', texto: 'Com os anos, a barca levou muita gente da mesma avenida. Cada um contou a noite da batida de um jeito, e todos tinham certeza. Guardo as versões numa pasta só. Em várias, alguém grita. Em nenhuma, esse alguém tem nome.'},
-      {titulo: 'O recibo do relógio', texto: 'Aqui, todo objeto tem recibo. Achei o da cadeira, o da lâmpada, até o da mesa que balança. O do relógio, não. O Marechal disse que não era assunto meu. O Senhor disse que era assunto de todos. Continuo procurando. Cobro do mesmo jeito.'},
+      {titulo: 'O recibo do relógio', texto: 'Aqui, todo objeto tem recibo. Achei o da cadeira, o da lâmpada, até o da mesa que balança. O do relógio, não. O Marechal disse que não era assunto meu. O Velho disse que era assunto de todos. Continuo procurando. Cobro do mesmo jeito.'},
     ],
   },
   reciboMoedas: 'Guardou {n} moedas. O Cofre sem Fundo tinha vaga.',
@@ -364,8 +369,8 @@ window.ROTEIRO = {
       texto: 'Cinco vizinhas cuidavam juntas das crianças do prédio. Todas tinham a mesma chave. Querem continuar no mesmo endereço.' },
     obra: { titulo: 'Obra no fim de semana', quem: 'caronte',
       texto: 'Sobrou tijolo da última reforma. Escolha uma casa sua para ganhar duas vagas. Uma obra por casa.' },
-    senhor: { titulo: 'Visita do Senhor', quem: 'senhor',
-      texto: 'O Senhor sentou na beira da mesa. “Você trabalhou bastante. Escolha um presente. Só um.”' },
+    senhor: { titulo: 'Visita do Velho', quem: 'senhor',
+      texto: 'O Velho sentou na beira da mesa. “Você trabalhou bastante. Escolha um presente. Só um.”' },
     bolso: { titulo: 'O bolso do casaco', quem: 'caronte',
       texto: 'Caronte achou moedas no forro do casaco de uma alma. “Achado não é roubado. É arquivado. Fica com o senhor.”', moedas: 3 },
   },
@@ -486,7 +491,7 @@ window.ROTEIRO = {
     "caronte": "Hoje nenhuma casa diz que está cheia. As catorze portas estão abertas para o senhor. Cortesia da casa.",
     "ajuda": "Leia a sua ficha como leu as outras. As catorze casas estão na tela. Toque numa casa para ver o que ela lê e toque de novo para carimbar.",
     "resultado": "Combinou {af} de 5. Pela sua régua, {pontos} pontos.",
-    "moedas": "Para o arquivo: {n} moedas. Na etiqueta, escrevo só: “Você”.",
+    "moedas": "Para o arquivo: {n} moedas. Aqui elas não compram nada. Na etiqueta, escrevo só: “Você”.",
     "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo.",
     "nadaCaco": [
       "O relógio parou. A história, não. Ela pediu que você ficasse para o jantar, e você saiu. Ela quebrou o prato naquela noite. Você voltou de madrugada, pegou um caco na calçada e não bateu.",

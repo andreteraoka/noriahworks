@@ -3499,3 +3499,2153 @@ window.DESCRICOES=[
   }
 ]
 ;
+window.CENAS={
+  "C01": {
+    "titulo": "Finalmente acordou",
+    "gatilho": "inicio",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["voltas>=6"],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Julgador acorda embaixo da mesa. Fileiras de riscos fundos sob o tampo. Na ponta da mesa, um guardanapo dobrado. Não há prato."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Marechal", "texto": "{voltas_anteriores} riscos. Eu conto. O senhor esquece."},
+          {"quem": "Julgador", "texto": "Esse guardanapo. Alguém ia jantar aqui?"},
+          {"quem": "Marechal", "texto": "Alguém esperou. Não é assunto desta mesa."},
+          {"rubrica": "Ele recolhe o guardanapo sem comentar."},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      },
+      {
+        "se": ["voltas>=5"],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Julgador acorda embaixo da mesa. Uma fileira de cinco riscos fundos. Ao lado do carimbo, um relógio de pulso, pulseira vinho."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Marechal", "texto": "Cinco. Uma fileira inteira. Eu conto. O senhor esquece."},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa. O relógio de pulso já não está na mesa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      },
+      {
+        "se": ["voltas>=4"],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Julgador acorda embaixo da mesa. Na borda do tampo, uma fileira curta de riscos fundos."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Marechal", "texto": "Quatro. O senhor sempre volta pela mesma porta."},
+          {"quem": "Julgador", "texto": "E nunca lembro de ter saído."},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      },
+      {
+        "se": ["voltas>=3"],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Julgador acorda embaixo da mesa. Na borda do tampo, três riscos fundos."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Marechal", "texto": "Três riscos. O senhor está ficando bom em voltar."},
+          {"quem": "Julgador", "texto": "Bom em voltar não é elogio, é?"},
+          {"quem": "Marechal", "texto": "Não é. Leia a ficha."},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      },
+      {
+        "se": ["voltas>=2"],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Julgador acorda embaixo da mesa. Na borda do tampo, dois riscos fundos, lado a lado."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda duas vezes. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Marechal", "texto": "Dois riscos novos. Mesma mesa. Mesmo senhor."},
+          {"quem": "Julgador", "texto": "Eu já estive aqui?"},
+          {"quem": "Marechal", "texto": "Duas vezes que eu contei. O relógio conta outras."},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      },
+      {
+        "se": ["voltas>=1"],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Julgador acorda embaixo da mesa. Na borda do tampo, um risco fundo, recente."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Marechal", "texto": "Um risco novo na mesa. O senhor não lembra. A mesa lembra."},
+          {"quem": "Julgador", "texto": "Fui eu que fiz isso?"},
+          {"quem": "Marechal", "texto": "Quem mais escreve embaixo da mesa?"},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Uma sala sem janela. Um relógio grande na parede. Uma mesa que balança. Sob um pé, um caco de louça azul."},
+          {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
+          {"quem": "Marechal", "texto": "Finalmente acordou."},
+          {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
+          {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
+          {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
+          {"quem": "Marechal", "texto": "O senhor lê. Escolhe uma casa. Carimba. O relógio não espera."},
+          {"rubrica": "Ele olha o relógio, como quem lê uma placa."},
+          {"quem": "Marechal", "texto": "“Decisão boa é decisão rápida.” Alguém disse isso, uma vez."},
+          {"quem": "Julgador", "texto": "Gostei. É bem isso."},
+          {"quem": "Julgador", "texto": "E se eu errar?"},
+          {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
+          {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+        ]
+      }
+    ]
+  },
+
+  "C02": {
+    "titulo": "As duas primeiras chaves",
+    "gatilho": "casas_iniciais",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["voltas>=1"],
+        "falas": [
+          {"rubrica": "Batem na porta. Um corvo de boné e bolsa de carteiro despeja na mesa um chaveiro pesado."},
+          {"quem": "Caronte", "texto": "Bom dia. Caronte, correio e obras. Assine aqui, aqui e onde tiver mancha."},
+          {"rubrica": "O Julgador assina. Caronte confere a letra."},
+          {"quem": "Caronte", "texto": "Letra de forma, bem redonda. Do jeito que a dona Alzira gostava."},
+          {"quem": "Julgador", "texto": "Quem é dona Alzira?"},
+          {"quem": "Caronte", "texto": "Erro de carimbo. Ficha de outro dia. Vamos às chaves."},
+          {"quem": "Julgador", "texto": "O que é isso tudo?"},
+          {"quem": "Caronte", "texto": "Chaves. Quatorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
+          {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Sete camas cada. Lençol é por conta da casa."},
+          {"quem": "Julgador", "texto": "Como eu escolho?"},
+          {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se combinar, rende moeda."},
+          {"quem": "Caronte", "texto": "Que tal uma com janela? O senhor sempre gostou de lugar com janela."},
+          {"quem": "Julgador", "texto": "Sempre? A gente se conhece?"},
+          {"quem": "Caronte", "texto": "Carteiro lê muita ficha. A do senhor estava em cima. Próxima chave."},
+          {"quem": "Caronte", "texto": "Duas chaves, catorze vagas, zero moedas. Começo honesto."},
+          {"rubrica": "O Julgador gira o chaveiro. Uma inscrição gasta, ilegível."},
+          {"quem": "Julgador", "texto": "O que está escrito aqui?"},
+          {"quem": "Caronte", "texto": "Algo sobre casas. Desbotou. Vai voltando com o uso."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Batem na porta. Um corvo de boné e bolsa de carteiro despeja na mesa um chaveiro pesado."},
+          {"quem": "Caronte", "texto": "Bom dia. Caronte, correio e obras. Assine aqui, aqui e onde tiver mancha."},
+          {"quem": "Julgador", "texto": "O que é isso tudo?"},
+          {"quem": "Caronte", "texto": "Chaves. Quatorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
+          {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Sete camas cada. Lençol é por conta da casa."},
+          {"quem": "Julgador", "texto": "Como eu escolho?"},
+          {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se combinar, rende moeda."},
+          {"quem": "Caronte", "texto": "Que tal uma com janela? O senhor sempre gostou de lugar com janela."},
+          {"quem": "Julgador", "texto": "Sempre? A gente se conhece?"},
+          {"quem": "Caronte", "texto": "Carteiro lê muita ficha. A do senhor estava em cima. Próxima chave."},
+          {"quem": "Caronte", "texto": "Duas chaves, catorze vagas, zero moedas. Começo honesto."},
+          {"rubrica": "O Julgador gira o chaveiro. Uma inscrição gasta, ilegível."},
+          {"quem": "Julgador", "texto": "O que está escrito aqui?"},
+          {"quem": "Caronte", "texto": "Algo sobre casas. Desbotou. Vai voltando com o uso."}
+        ]
+      }
+    ]
+  },
+
+  "C03": {
+    "titulo": "A caixa na cesta",
+    "gatilho": "apos_parte:2",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["davi=ceu", "face=pastor"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Ele mentiu para a polícia, mas segurou a mão dela."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=ceu", "face=juiz"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Ele mentiu para a polícia, mas segurou a mão dela."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=ceu", "face=arbitro"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Ele mentiu para a polícia, mas segurou a mão dela."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=inferno", "face=pastor"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Ele mentiu. A conta foi clara."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=inferno", "face=juiz"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Ele mentiu. A conta foi clara."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=inferno", "face=arbitro"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Ele mentiu. A conta foi clara."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=nova_chance", "face=pastor"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Dei a ele uma nova chance. Achei que merecia tentar de novo."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=nova_chance", "face=juiz"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Dei a ele uma nova chance. Achei que merecia tentar de novo."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=nova_chance", "face=arbitro"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Dei a ele uma nova chance. Achei que merecia tentar de novo."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=exterminio", "face=pastor"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "O tempo acabou nele. Eu nem terminei de ler."},
+          {"quem": "Caronte", "texto": "Então guarde a foto. Ela não precisa dele para continuar."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=exterminio", "face=juiz"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "O tempo acabou nele. Eu nem terminei de ler."},
+          {"quem": "Caronte", "texto": "Então guarde a foto. Ela não precisa dele para continuar."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": ["davi=exterminio", "face=arbitro"],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "O tempo acabou nele. Eu nem terminei de ler."},
+          {"quem": "Caronte", "texto": "Então guarde a foto. Ela não precisa dele para continuar."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Caronte entra com um envelope. Tira o boné antes de abrir. Sob as penas pretas da asa, uma pena branca, por um instante."},
+          {"rubrica": "Dentro, uma foto: bicicleta amassada, caixa de pizza na cesta."},
+          {"quem": "Caronte", "texto": "Isso veio junto com a ficha da mãe. A foto chegou antes da explicação. Sempre chega."},
+          {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A do rapaz da moto."},
+          {"quem": "Caronte", "texto": "Davi. O senhor já carimbou."},
+          {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
+          {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
+          {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
+          {"rubrica": "Caronte põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+        ]
+      }
+    ]
+  },
+
+  "C04": {
+    "titulo": "A primeira compra",
+    "gatilho": "primeira_compra",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Caronte espalha plantas de obra em cima das fichas. O Julgador empilha as moedas."},
+          {"quem": "Caronte", "texto": "Seis moedas e uma casa. Nada de troco."},
+          {"quem": "Julgador", "texto": "Espera. Um, dois… seis. Deixa eu contar de novo."},
+          {"quem": "Caronte", "texto": "Pode contar. Elas não fogem. Eu já tentei."},
+          {"quem": "Julgador", "texto": "Seis. Certinho."},
+          {"rubrica": "Caronte carimba a planta."},
+          {"quem": "Caronte", "texto": "{casa_comprada}, entregue. Sete camas, prazo cumprido. Anote, porque é raro."},
+          {"quem": "Julgador", "texto": "Mais vagas. Isso quer dizer que eu estou indo bem?"},
+          {"quem": "Caronte", "texto": "Quer dizer que cabe mais gente. O resto é com o senhor."},
+          {"rubrica": "O Julgador olha a pilha vazia mais uma vez antes da próxima ficha."}
+        ]
+      }
+    ]
+  },
+
+  "C05": {
+    "titulo": "Uma porta fora do projeto",
+    "gatilho": "primeira_nova_chance",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Caronte segura uma planta antiga. Numa parede sem nada, alguém desenhou uma porta a lápis."},
+          {"quem": "Caronte", "texto": "Essa porta não estava na planta. Alguém insistiu."},
+          {"quem": "Julgador", "texto": "Ela não rende moeda nenhuma. Nem ponto cheio."},
+          {"quem": "Caronte", "texto": "Não. Nem ocupa cama. É só uma volta para tentar de novo."},
+          {"quem": "Julgador", "texto": "Então por que existe?"},
+          {"quem": "Caronte", "texto": "Pergunte a quem desenhou. Eu só entrego a correspondência."},
+          {"quem": "Caronte", "texto": "Use com cuidado. Tem gente que precisa de outra chance."},
+          {"quem": "Caronte", "texto": "Tem quem use a porta para guardar cama. Funciona. Mas ela não foi feita para isso."}
+        ]
+      }
+    ]
+  },
+
+  "C06": {
+    "titulo": "Primeiro aviso",
+    "gatilho": "aviso:1",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O relógio para. O Marechal aparece atrás da cadeira. Abre o livro numa página com {faltas} marcas."},
+          {"quem": "Marechal", "texto": "{faltas} faltas. Primeiro aviso."},
+          {"quem": "Julgador", "texto": "Eu estava aprendendo. Ninguém acerta tudo no começo."},
+          {"quem": "Marechal", "texto": "Uma. Eu conto. O senhor aprende."},
+          {"rubrica": "Ele leva a mão ao nariz, como quem ajeita óculos. Não usa óculos. Baixa a mão."},
+          {"quem": "Marechal", "texto": "Na nona, o livro fecha."}
+        ]
+      }
+    ]
+  },
+
+  "C07": {
+    "titulo": "A primeira pergunta",
+    "gatilho": "apos_parte:6",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["voltas>=3", "celso=inferno"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "E ele, você carimbou: {casa_de_celso}. O que ele calou durou quanto tempo?"},
+          {"quem": "Julgador", "texto": "Oito meses."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=3", "celso=ceu"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "Ele calou oito meses. O que você viu nele para carimbar {casa_de_celso}?"},
+          {"quem": "Julgador", "texto": "Ele contou. No fim, contou."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=3", "celso=nova_chance"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "Ele calou oito meses. O que você viu nele para dar outra chance?"},
+          {"quem": "Julgador", "texto": "Ele contou. No fim, contou."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=3"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=2", "celso=inferno"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "E ele, você carimbou: {casa_de_celso}. O que ele calou durou quanto tempo?"},
+          {"quem": "Julgador", "texto": "Oito meses."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=2", "celso=ceu"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "Ele calou oito meses. O que você viu nele para carimbar {casa_de_celso}?"},
+          {"quem": "Julgador", "texto": "Ele contou. No fim, contou."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=2", "celso=nova_chance"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "Ele calou oito meses. O que você viu nele para dar outra chance?"},
+          {"quem": "Julgador", "texto": "Ele contou. No fim, contou."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["voltas>=2"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["celso=inferno"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "E ele, você carimbou: {casa_de_celso}. O que ele calou durou quanto tempo?"},
+          {"quem": "Julgador", "texto": "Oito meses."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["celso=ceu"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "Ele calou oito meses. O que você viu nele para carimbar {casa_de_celso}?"},
+          {"quem": "Julgador", "texto": "Ele contou. No fim, contou."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": ["celso=nova_chance"],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Velho", "texto": "Ele calou oito meses. O que você viu nele para dar outra chance?"},
+          {"quem": "Julgador", "texto": "Ele contou. No fim, contou."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
+          {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
+          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
+          {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
+          {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
+          {"rubrica": "Silêncio curto."},
+          {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
+          {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
+          {"rubrica": "Ele se levanta e sai antes da resposta."}
+        ]
+      }
+    ]
+  },
+
+  "C09": {
+    "titulo": "A primeira memória",
+    "gatilho": "memoria:1",
+    "obrigatoria": true,
+    "lembrancas": {
+      "08.01": [
+        {"quem": "Julgador", "texto": "Esse menino lá no fundo da foto da cozinha, no quintal… sou eu."},
+        {"quem": "Caronte", "texto": "Atrás do tanque, no quintal. Sempre o mesmo lugar."}
+      ],
+      "08.03": [
+        {"quem": "Julgador", "texto": "Ela errava sempre a mesma nota. Eu batia o compasso com a colher."},
+        {"quem": "Caronte", "texto": "Na panela de pressão. A casa toda sabia o ritmo."}
+      ],
+      "08.04": [
+        {"quem": "Julgador", "texto": "Ele levou dois guarda-chuvas para me buscar. Um era para mim."},
+        {"quem": "Caronte", "texto": "O azul. O senhor esqueceu no ônibus no mesmo dia."}
+      ],
+      "08.05": [
+        {"quem": "Julgador", "texto": "Essa piada do aluguel… foi no meu casamento."},
+        {"quem": "Caronte", "texto": "Ninguém riu. Só a noiva. Foi o suficiente."}
+      ],
+      "08.06": [
+        {"quem": "Julgador", "texto": "Duas passagens no bolso da mala. Eu não perguntei pela segunda."},
+        {"quem": "Caronte", "texto": "Ela guardou a segunda até o papel amassar."}
+      ],
+      "08.07": [
+        {"quem": "Julgador", "texto": "Ele ainda guarda uma cama livre na pensão. É para mim?"},
+        {"quem": "Caronte", "texto": "Lençol trocado toda semana. Por via das dúvidas."}
+      ],
+      "08.08": [
+        {"quem": "Julgador", "texto": "Essa costura no forro do casaco. Fui eu que fiz."},
+        {"quem": "Caronte", "texto": "Torta. Mas aguentou três invernos."}
+      ],
+      "08.09": [
+        {"quem": "Julgador", "texto": "Na outra ponta da ligação, minha mãe pediu silêncio. Só para me ouvir respirar."},
+        {"quem": "Caronte", "texto": "O senhor achou que a linha tinha caído. Desligou."}
+      ],
+      "08.10": [
+        {"quem": "Julgador", "texto": "Ele mandou cortar as pernas da mesa. Para me dar de presente."},
+        {"quem": "Caronte", "texto": "Ficou baixa demais. O senhor nunca disse obrigado."}
+      ]
+    },
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Julgador ainda segura o carimbo. Olha a ficha de {memoria_1}. Caronte tem uma carta na mão e não entrega."},
+          {"quem": "Julgador", "texto": "Eu conheço {memoria_1}."},
+          {"quem": "Julgador", "texto": "Como você sabe disso?"},
+          {"quem": "Caronte", "texto": "Está tudo no envelope. Eu leio o envelope."},
+          {"quem": "Julgador", "texto": "Quando foi isso?"},
+          {"quem": "Caronte", "texto": "Num outono. Terça, choveu. Bastante outono atrás. Olha, a próxima ficha está esfriando."},
+          {"rubrica": "Caronte vira as costas rápido demais. Deixa cair uma pena."}
+        ]
+      }
+    ]
+  },
+
+  "C10": {
+    "titulo": "O lacre de outro balcão",
+    "gatilho": "primeira_apos_memoria",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "No verso da ficha, no canto de baixo, um lacre de cera já rompido. O desenho é de outro balcão."}
+        ]
+      }
+    ]
+  },
+
+  "C11": {
+    "titulo": "Segundo aviso",
+    "gatilho": "aviso:2",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Marechal abre o livro. Desta vez não aponta o relógio. Fica olhando a ficha da última alma."},
+          {"quem": "Marechal", "texto": "{faltas}."},
+          {"quem": "Julgador", "texto": "Eu sei. Eu sei contar."},
+          {"quem": "Marechal", "texto": "O senhor leu até o fim?"},
+          {"quem": "Julgador", "texto": "Li… o bastante. As barras estavam ali."},
+          {"quem": "Marechal", "texto": "As barras estavam. E a última frase?"},
+          {"rubrica": "Ele fecha o livro devagar. Não ajeita a luva."},
+          {"quem": "Marechal", "texto": "Mais {faltam} e acabou."}
+        ]
+      }
+    ]
+  },
+
+  "C11b": {
+    "titulo": "O Marechal confere o livro",
+    "gatilho": "c11b",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": ["faltas>=1"],
+        "falas": [
+          {"rubrica": "O relógio para. Não há marca nova no livro. O Marechal entra mesmo assim e corre a luva pelas linhas."},
+          {"quem": "Marechal", "texto": "Conferência de rotina. Não é aviso."},
+          {"quem": "Marechal", "texto": "{decisao_mais_dura}. Foi a que rendeu menos no livro."},
+          {"rubrica": "Ele leva a mão ao nariz, como quem ajeita óculos. Não usa óculos. Demora a baixar a mão."},
+          {"quem": "Marechal", "texto": "Por que essa?"},
+          {"quem": "Julgador", "texto": "Não lembro bem. Era mais uma."},
+          {"quem": "Marechal", "texto": "Para o senhor, era mais uma. Tinha nome."},
+          {"quem": "Julgador", "texto": "Ainda não chegou no aviso."},
+          {"quem": "Marechal", "texto": "Ainda. Eu confiro antes. O senhor confere depois, quando confere."},
+          {"rubrica": "Ele fecha o livro. Ajeita a luva esquerda. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Ele perguntou. Não contou nada. Só perguntou."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O relógio para. Não há marca nova no livro. O Marechal entra mesmo assim e corre a luva pelas linhas."},
+          {"quem": "Marechal", "texto": "Conferência de rotina. Não é aviso."},
+          {"quem": "Marechal", "texto": "{decisao_mais_dura}. Foi a que rendeu menos no livro."},
+          {"rubrica": "Ele leva a mão ao nariz, como quem ajeita óculos. Não usa óculos. Demora a baixar a mão."},
+          {"quem": "Marechal", "texto": "Por que essa?"},
+          {"quem": "Julgador", "texto": "Não lembro bem. Era mais uma."},
+          {"quem": "Marechal", "texto": "Para o senhor, era mais uma. Tinha nome."},
+          {"quem": "Julgador", "texto": "E as faltas?"},
+          {"quem": "Marechal", "texto": "Nenhuma. O senhor leu até o fim?"},
+          {"rubrica": "Ele fecha o livro. Ajeita a luva esquerda. Sai sem barulho."},
+          {"quem": "Julgador", "texto": "Ele perguntou. Não contou nada. Só perguntou."}
+        ]
+      }
+    ]
+  },
+
+  "C12": {
+    "titulo": "A peça usada",
+    "gatilho": "apos_parte:11",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Caronte tira o boné. Traz três coisas: um recibo de faculdade, uma peça de semáforo enferrujada e uma fita cassete."},
+          {"quem": "Caronte", "texto": "Pagaram para consertar o semáforo. Pagaram de novo para ninguém falar dele."},
+          {"quem": "Julgador", "texto": "O herdeiro pagou a faculdade do rapaz. O músico cobrou a fita da mãe."},
+          {"quem": "Caronte", "texto": "E a mãe pagou com o dinheiro da bicicleta nova."},
+          {"quem": "Julgador", "texto": "Todo mundo cobrou alguma coisa nessa avenida."},
+          {"rubrica": "O Julgador olha para a própria pilha de moedas. Afasta um pouco com a mão."},
+          {"quem": "Julgador", "texto": "Quanto rende uma alma bem colocada? Três?"},
+          {"quem": "Caronte", "texto": "Três, nos dias bons."},
+          {"quem": "Julgador", "texto": "E quanto valia a fita?"},
+          {"quem": "Caronte", "texto": "Pergunta errada para um carteiro. Eu só sei o preço do selo."},
+          {"rubrica": "Caronte põe o boné."}
+        ]
+      }
+    ]
+  },
+
+  "C13": {
+    "titulo": "Troco para um erro",
+    "gatilho": "corrigir:aceita",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": ["ato=4"],
+        "falas": [
+          {"rubrica": "O Julgador empurra a pilha de moedas para o lado de Caronte. Aponta uma casa do céu no mapa."},
+          {"quem": "Julgador", "texto": "Mandei essa alma para baixo. Acho que errei. Dá para subir?"},
+          {"quem": "Julgador", "texto": "Quanto custa?"},
+          {"quem": "Caronte", "texto": "Sem taxa. Nunca foi a moeda."},
+          {"quem": "Julgador", "texto": "Eu podia ter feito isso antes. Por oito moedas."},
+          {"quem": "Caronte", "texto": "Podia."},
+          {"rubrica": "Caronte leva a mala para a casa do céu. Uma luz acende lá em cima. Uma cama fica vaga lá embaixo."},
+          {"quem": "Caronte", "texto": "Mudança feita. Uma cama vaga embaixo, uma ocupada em cima. A ficha continua a mesma."},
+          {"quem": "Julgador", "texto": "E o livro?"},
+          {"quem": "Caronte", "texto": "O livro não apaga. O que mudou foi a janela da alma. E o senhor."},
+          {"quem": "Julgador", "texto": "Essa alma vai ficar bem lá?"},
+          {"quem": "Caronte", "texto": "Cada casa do céu arruma quem chega do seu jeito. Ninguém entra pronto."},
+          {"quem": "Caronte", "texto": "Aviso de repartição: uma mudança por alma. Endereço não é balanço."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Julgador empurra a pilha de moedas para o lado de Caronte. Aponta uma casa do céu no mapa."},
+          {"quem": "Julgador", "texto": "Mandei essa alma para baixo. Acho que errei. Dá para subir?"},
+          {"quem": "Caronte", "texto": "Mudança de endereço. Formulário azul, três vias e oito moedas."},
+          {"quem": "Julgador", "texto": "Pode ficar com todas, se precisar."},
+          {"quem": "Caronte", "texto": "Oito. Mais que isso seria gorjeta, e gorjeta é pecado lá embaixo."},
+          {"rubrica": "Caronte leva a mala para a casa do céu. Uma luz acende lá em cima. Uma cama fica vaga lá embaixo."},
+          {"quem": "Caronte", "texto": "Mudança feita. Uma cama vaga embaixo, uma ocupada em cima. A ficha continua a mesma."},
+          {"quem": "Julgador", "texto": "E o livro?"},
+          {"quem": "Caronte", "texto": "O livro não apaga. O que mudou foi a janela da alma. E o senhor."},
+          {"quem": "Julgador", "texto": "Essa alma vai ficar bem lá?"},
+          {"quem": "Caronte", "texto": "Cada casa do céu arruma quem chega do seu jeito. Ninguém entra pronto."},
+          {"quem": "Caronte", "texto": "Aviso de repartição: uma mudança por alma. Endereço não é balanço."}
+        ]
+      }
+    ]
+  },
+
+  "C14": {
+    "titulo": "Isso não se compra",
+    "gatilho": "corrigir:recusa_lado",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": ["face=arbitro"],
+        "falas": [
+          {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
+          {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
+          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
+          {"quem": "Caronte", "texto": "Isso não se compra."},
+          {"rubrica": "Caronte tira o boné. Da bolsa, tira um apito e um relógio de pulso, pulseira vinho. Não diz de quem são."},
+          {"quem": "Caronte", "texto": "Um sopro e o lance acabava. Ninguém discutia depois."},
+          {"quem": "Julgador", "texto": "Isso é meu? Isso não está em envelope nenhum."},
+          {"quem": "Caronte", "texto": "Carteiro passa em todo lugar. Até onde não tem caixa de correio."},
+          {"rubrica": "Ele guarda tudo, põe o boné e pega a bolsa, como se não tivesse dito nada."},
+          {"quem": "Caronte", "texto": "A próxima ficha não espera. Nem eu, oficialmente."}
+        ]
+      },
+      {
+        "se": ["face=juiz"],
+        "falas": [
+          {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
+          {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
+          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
+          {"quem": "Caronte", "texto": "Isso não se compra."},
+          {"rubrica": "Caronte tira o boné. Da bolsa, tira uma toga dobrada e um relógio de pulso, pulseira vinho. Não diz de quem são."},
+          {"quem": "Caronte", "texto": "Dobrada com cuidado. Antes de ouvir o último a falar."},
+          {"quem": "Julgador", "texto": "Isso é meu? Isso não está em envelope nenhum."},
+          {"quem": "Caronte", "texto": "Carteiro passa em todo lugar. Até onde não tem caixa de correio."},
+          {"rubrica": "Ele guarda tudo, põe o boné e pega a bolsa, como se não tivesse dito nada."},
+          {"quem": "Caronte", "texto": "A próxima ficha não espera. Nem eu, oficialmente."}
+        ]
+      },
+      {
+        "se": ["face=pastor"],
+        "falas": [
+          {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
+          {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
+          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
+          {"quem": "Caronte", "texto": "Isso não se compra."},
+          {"rubrica": "Caronte tira o boné. Da bolsa, tira uma Bíblia cheia de fitas e um relógio de pulso, pulseira vinho. Não diz de quem são."},
+          {"quem": "Caronte", "texto": "Sempre marcada nas mesmas páginas. As que serviam para os outros."},
+          {"quem": "Julgador", "texto": "Isso é meu? Isso não está em envelope nenhum."},
+          {"quem": "Caronte", "texto": "Carteiro passa em todo lugar. Até onde não tem caixa de correio."},
+          {"rubrica": "Ele guarda tudo, põe o boné e pega a bolsa, como se não tivesse dito nada."},
+          {"quem": "Caronte", "texto": "A próxima ficha não espera. Nem eu, oficialmente."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
+          {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
+          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
+          {"quem": "Caronte", "texto": "Isso não se compra."},
+          {"rubrica": "Caronte tira o boné. Da bolsa, tira um objeto, {objeto_passado}, e põe na mesa. Não diz de quem é."},
+          {"quem": "Julgador", "texto": "Isso é meu? Isso não está em envelope nenhum."},
+          {"quem": "Caronte", "texto": "Carteiro passa em todo lugar. Até onde não tem caixa de correio."},
+          {"rubrica": "Ele guarda o objeto, põe o boné e pega a bolsa, como se não tivesse dito nada."},
+          {"quem": "Caronte", "texto": "A próxima ficha não espera. Nem eu, oficialmente."}
+        ]
+      }
+    ]
+  },
+
+  "C14b": {
+    "titulo": "Isso não se compra · mesma mala",
+    "gatilho": "corrigir:recusa_repetida",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
+          {"quem": "Julgador", "texto": "Essa alma de novo. Acho que errei a segunda casa também."},
+          {"quem": "Caronte", "texto": "Essa mala já subiu uma escada. Não vou ficar levando para lá e para cá."},
+          {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
+          {"quem": "Caronte", "texto": "Guarde a moeda. O senhor vai precisar de outra coisa."}
+        ]
+      }
+    ]
+  },
+
+  "C15": {
+    "titulo": "Muitas moradas",
+    "gatilho": "todas_casas",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O mapa cheio de luzes. Caronte despeja o chaveiro inteiro na mesa. A inscrição gasta, agora legível."},
+          {"quem": "Caronte", "texto": "Acabaram as chaves. As moedas, não."},
+          {"quem": "Julgador", "texto": "Quatorze casas. E eu ainda tenho {moedas} moedas."},
+          {"quem": "Caronte", "texto": "Pode guardar. Pode empilhar. Não tem mais o que comprar."},
+          {"rubrica": "O Julgador lê o chaveiro em voz alta."},
+          {"quem": "Julgador", "texto": "“Na casa de meu Pai há muitas moradas.”"},
+          {"quem": "Caronte", "texto": "Agora o senhor consegue ler. Antes não dava."},
+          {"quem": "Julgador", "texto": "Uma casa para cada jeito de gente."},
+          {"quem": "Caronte", "texto": "E cada uma do céu arruma quem chega do seu jeito. Ninguém entra pronto."},
+          {"rubrica": "O Julgador olha para as casas de baixo. Não pergunta nada. Caronte também não diz nada."}
+        ]
+      }
+    ]
+  },
+
+  "C16": {
+    "titulo": "A segunda memória",
+    "gatilho": "memoria:2",
+    "obrigatoria": true,
+    "lembrancas": {
+      "08.01": [
+        {"quem": "Julgador", "texto": "Esse menino lá no fundo da foto da cozinha, no quintal… sou eu."},
+        {"quem": "Caronte", "texto": "Atrás do tanque, no quintal. Sempre o mesmo lugar."}
+      ],
+      "08.03": [
+        {"quem": "Julgador", "texto": "Ela errava sempre a mesma nota. Eu batia o compasso com a colher."},
+        {"quem": "Caronte", "texto": "Na panela de pressão. A casa toda sabia o ritmo."}
+      ],
+      "08.04": [
+        {"quem": "Julgador", "texto": "Ele levou dois guarda-chuvas para me buscar. Um era para mim."},
+        {"quem": "Caronte", "texto": "O azul. O senhor esqueceu no ônibus no mesmo dia."}
+      ],
+      "08.05": [
+        {"quem": "Julgador", "texto": "Essa piada do aluguel… foi no meu casamento."},
+        {"quem": "Caronte", "texto": "Ninguém riu. Só a noiva. Foi o suficiente."}
+      ],
+      "08.06": [
+        {"quem": "Julgador", "texto": "Duas passagens no bolso da mala. Eu não perguntei pela segunda."},
+        {"quem": "Caronte", "texto": "Ela guardou a segunda até o papel amassar."}
+      ],
+      "08.07": [
+        {"quem": "Julgador", "texto": "Ele ainda guarda uma cama livre na pensão. É para mim?"},
+        {"quem": "Caronte", "texto": "Lençol trocado toda semana. Por via das dúvidas."}
+      ],
+      "08.08": [
+        {"quem": "Julgador", "texto": "Essa costura no forro do casaco. Fui eu que fiz."},
+        {"quem": "Caronte", "texto": "Torta. Mas aguentou três invernos."}
+      ],
+      "08.09": [
+        {"quem": "Julgador", "texto": "Na outra ponta da ligação, minha mãe pediu silêncio. Só para me ouvir respirar."},
+        {"quem": "Caronte", "texto": "O senhor achou que a linha tinha caído. Desligou."}
+      ],
+      "08.10": [
+        {"quem": "Julgador", "texto": "Ele mandou cortar as pernas da mesa. Para me dar de presente."},
+        {"quem": "Caronte", "texto": "Ficou baixa demais. O senhor nunca disse obrigado."}
+      ]
+    },
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Desta vez o Julgador segura o carimbo no ar por mais tempo. Depois, fica um instante calado."},
+          {"quem": "Julgador", "texto": "{memoria_2}. Eu conheço."},
+          {"quem": "Julgador", "texto": "Era gente de casa. Por que eu não perguntei?"},
+          {"quem": "Caronte", "texto": "O senhor tinha pressa. Tinha sempre um compromisso mais importante."},
+          {"quem": "Julgador", "texto": "Mais importante que isso?"},
+          {"quem": "Caronte", "texto": "Na época, parecia."},
+          {"quem": "Julgador", "texto": "Você estava lá também. Não estava?"},
+          {"quem": "Caronte", "texto": "Eu estou em muitos lugares. É a vantagem de ter asa e prazo curto."}
+        ]
+      }
+    ]
+  },
+
+  "C17": {
+    "titulo": "O pedido era um teste",
+    "gatilho": "apos_parte:12",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Velho senta de novo do lado das almas. Nas lentes redondas, refletido, o relógio da parede com sua ampulheta."},
+          {"quem": "Velho", "texto": "Eva inventava pedidos para ver quem aceitava prazos impossíveis. Você leu isso?"},
+          {"quem": "Julgador", "texto": "Li. Ela testava os entregadores."},
+          {"quem": "Velho", "texto": "E a pizza daquela noite, saía de onde e ia para onde?"},
+          {"quem": "Julgador", "texto": "Saía da loja. E voltava para a loja. Ninguém ia comer."},
+          {"quem": "Velho", "texto": "Alguém mediu essas pessoas com um prazo. Você mede com quê?"},
+          {"quem": "Julgador", "texto": "Com as barras. Com a conta. É justo, é igual para todos."},
+          {"quem": "Velho", "texto": "Quanto tempo o relógio te dá para cada um?"},
+          {"quem": "Julgador", "texto": "Trinta segundos."},
+          {"quem": "Velho", "texto": "E quem escolheu esse número?"},
+          {"quem": "Julgador", "texto": "Não sei. Já estava aí quando eu acordei."},
+          {"quem": "Julgador", "texto": "Trinta segundos é pouco?"},
+          {"quem": "Velho", "texto": "Para quem?"},
+          {"rubrica": "O Velho olha para o relógio. O Julgador vê o reflexo nos óculos. Fica um tempo olhando."}
+        ]
+      }
+    ]
+  },
+
+  "C18": {
+    "titulo": "Nove minutos",
+    "gatilho": "apos_parte:13",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["davi=inferno"],
+        "falas": [
+          {"rubrica": "O Velho segura a ficha de Lídia. Não lê em voz alta. Põe ao lado da foto da bicicleta."},
+          {"quem": "Velho", "texto": "Ela disse que um entregador parou para ajudar um homem caído. Quem era?"},
+          {"quem": "Julgador", "texto": "Davi. Os nove minutos. Ele estava socorrendo alguém."},
+          {"quem": "Velho", "texto": "Ele parou nove minutos para ajudar. Na sua conta, onde isso entra?"},
+          {"quem": "Julgador", "texto": "Não entra. A conta lê três barras."},
+          {"quem": "Julgador", "texto": "Eu carimbei {casa_de_davi}. A conta estava certa. Eu acho."},
+          {"quem": "Velho", "texto": "A conta estava certa. E você, estava onde?"},
+          {"quem": "Julgador", "texto": "Se eu soubesse antes…"},
+          {"quem": "Velho", "texto": "Ele mentiu para a polícia e parou para socorrer. As duas coisas cabem numa pessoa?"},
+          {"rubrica": "O Julgador procura a ficha de Davi. Ela não está na mesa. Já foi."}
+        ]
+      },
+      {
+        "se": ["davi=ceu"],
+        "falas": [
+          {"rubrica": "O Velho segura a ficha de Lídia. Não lê em voz alta. Põe ao lado da foto da bicicleta."},
+          {"quem": "Velho", "texto": "Ela disse que um entregador parou para ajudar um homem caído. Quem era?"},
+          {"quem": "Julgador", "texto": "Davi. Os nove minutos. Ele estava socorrendo alguém."},
+          {"quem": "Velho", "texto": "Ele parou nove minutos para ajudar. Na sua conta, onde isso entra?"},
+          {"quem": "Julgador", "texto": "Não entra. A conta lê três barras."},
+          {"quem": "Julgador", "texto": "Carimbei {casa_de_davi}. Mas não foi por isso. Eu nem sabia."},
+          {"quem": "Velho", "texto": "Você acertou a casa sem saber o motivo. O que isso diz da conta?"},
+          {"quem": "Julgador", "texto": "Se eu soubesse antes…"},
+          {"quem": "Velho", "texto": "Ele mentiu para a polícia e parou para socorrer. As duas coisas cabem numa pessoa?"},
+          {"rubrica": "O Julgador procura a ficha de Davi. Ela não está na mesa. Já foi."}
+        ]
+      },
+      {
+        "se": ["davi=nova_chance"],
+        "falas": [
+          {"rubrica": "O Velho segura a ficha de Lídia. Não lê em voz alta. Põe ao lado da foto da bicicleta."},
+          {"quem": "Velho", "texto": "Ela disse que um entregador parou para ajudar um homem caído. Quem era?"},
+          {"quem": "Julgador", "texto": "Davi. Os nove minutos. Ele estava socorrendo alguém."},
+          {"quem": "Velho", "texto": "Ele parou nove minutos para ajudar. Na sua conta, onde isso entra?"},
+          {"quem": "Julgador", "texto": "Não entra. A conta lê três barras."},
+          {"quem": "Julgador", "texto": "Eu dei a ele uma nova chance. Como se a primeira não tivesse valido."},
+          {"quem": "Velho", "texto": "Valeu nove minutos. Você contou esses minutos?"},
+          {"quem": "Julgador", "texto": "Se eu soubesse antes…"},
+          {"quem": "Velho", "texto": "Ele mentiu para a polícia e parou para socorrer. As duas coisas cabem numa pessoa?"},
+          {"rubrica": "O Julgador procura a ficha de Davi. Ela não está na mesa. Já foi."}
+        ]
+      },
+      {
+        "se": ["davi=exterminio"],
+        "falas": [
+          {"rubrica": "O Velho segura a ficha de Lídia. Não lê em voz alta. Põe ao lado da foto da bicicleta."},
+          {"quem": "Velho", "texto": "Ela disse que um entregador parou para ajudar um homem caído. Quem era?"},
+          {"quem": "Julgador", "texto": "Davi. Os nove minutos. Ele estava socorrendo alguém."},
+          {"quem": "Velho", "texto": "Ele parou nove minutos para ajudar. Na sua conta, onde isso entra?"},
+          {"quem": "Julgador", "texto": "Não entra. A conta lê três barras."},
+          {"quem": "Julgador", "texto": "Eu não decidi nada. O tempo acabou."},
+          {"quem": "Velho", "texto": "E os nove minutos dele, quem contou?"},
+          {"quem": "Julgador", "texto": "Se eu soubesse antes…"},
+          {"quem": "Velho", "texto": "Ele mentiu para a polícia e parou para socorrer. As duas coisas cabem numa pessoa?"},
+          {"rubrica": "O Julgador procura a ficha de Davi. Ela não está na mesa. Já foi."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Velho segura a ficha de Lídia. Não lê em voz alta. Põe ao lado da foto da bicicleta."},
+          {"quem": "Velho", "texto": "Ela disse que um entregador parou para ajudar um homem caído. Quem era?"},
+          {"quem": "Julgador", "texto": "Davi. Os nove minutos. Ele estava socorrendo alguém."},
+          {"quem": "Velho", "texto": "Ele parou nove minutos para ajudar. Na sua conta, onde isso entra?"},
+          {"quem": "Julgador", "texto": "Não entra. A conta lê três barras."},
+          {"quem": "Julgador", "texto": "Se eu soubesse antes…"},
+          {"quem": "Velho", "texto": "Ele mentiu para a polícia e parou para socorrer. As duas coisas cabem numa pessoa?"},
+          {"rubrica": "O Julgador procura a ficha de Davi. Ela não está na mesa. Já foi."}
+        ]
+      }
+    ]
+  },
+
+  "C19": {
+    "titulo": "O boletim corrigido",
+    "gatilho": "apos_parte:14",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["face=pastor", "davi=exterminio"],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal: “Palavra da semana”. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida. Família que esconde colhe o que plantou.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra."},
+          {"quem": "Julgador", "texto": "Um deles eu deixei sem resposta. E mesmo assim a assinatura está aqui."},
+          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso te alivia ou te pesa?"}
+        ]
+      },
+      {
+        "se": ["face=juiz", "davi=exterminio"],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal: “Entrevista”. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida. A responsabilidade começa em casa.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra."},
+          {"quem": "Julgador", "texto": "Um deles eu deixei sem resposta. E mesmo assim a assinatura está aqui."},
+          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso te alivia ou te pesa?"}
+        ]
+      },
+      {
+        "se": ["face=arbitro", "davi=exterminio"],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal: “Comentário do convidado”. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida. Quem entra no jogo conhece a regra.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra."},
+          {"quem": "Julgador", "texto": "Um deles eu deixei sem resposta. E mesmo assim a assinatura está aqui."},
+          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso te alivia ou te pesa?"}
+        ]
+      },
+      {
+        "se": ["face=pastor"],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal: “Palavra da semana”. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida. Família que esconde colhe o que plantou.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra. Não diz nada."}
+        ]
+      },
+      {
+        "se": ["face=juiz"],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal: “Entrevista”. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida. A responsabilidade começa em casa.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra. Não diz nada."}
+        ]
+      },
+      {
+        "se": ["face=arbitro"],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal: “Comentário do convidado”. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida. Quem entra no jogo conhece a regra.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra. Não diz nada."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
+          {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
+          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
+          {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
+          {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
+          {"quem": "Julgador", "texto": "De algum arquivo. Alguém guardou."},
+          {"rubrica": "No verso, um recorte de jornal antigo, dobrado. A dobra esconde o nome. Ao lado, o desenho de {objeto_passado}."},
+          {"rubrica": "“A menina trabalhava escondida.”"},
+          {"quem": "Julgador", "texto": "“A menina trabalhava escondida.” Eu pensei isso quando vi a foto."},
+          {"quem": "Velho", "texto": "Você pensou. Alguém escreveu, na época. Quem leu mais que a foto?"},
+          {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
+          {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra. Não diz nada."}
+        ]
+      }
+    ]
+  },
+
+  "C20": {
+    "titulo": "A mesa volta a balançar",
+    "gatilho": "penultima",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "A mesa treme de leve a cada toque. O caco azul escorregou. Embaixo do tampo, muitos riscos em fileiras de cinco."}
+        ]
+      }
+    ]
+  },
+
+  "C21": {
+    "titulo": "O caco encaixa",
+    "gatilho": "apos_alzira",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["alzira_exterminada"],
+        "falas": [
+          {"rubrica": "A mesa balança forte. O caco cai no chão. Caronte não entra. Do outro lado da mesa está o Velho."},
+          {"rubrica": "Ele tenta equilibrar a mesa com o pé. O caco fica no chão, sem par."},
+          {"quem": "Julgador", "texto": "A mesa não para. O que era aquilo que calçava?"},
+          {"quem": "Velho", "texto": "Você reconhece esse pedaço?"},
+          {"quem": "Julgador", "texto": "Não. Devia?"},
+          {"rubrica": "O Velho sai. O Julgador fica com o caco na mão, sem entender."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "A mesa balança forte. O caco cai no chão. Caronte entra com um prato azul lascado. Falta um pedaço na borda."},
+          {"quem": "Caronte", "texto": "Esse veio junto com a última ficha. Sem selo, sem taxa. Achei que o senhor ia querer ver."},
+          {"rubrica": "O Julgador pega o caco do chão. Encaixa na borda do prato. Serve direitinho."},
+          {"quem": "Julgador", "texto": "Esse prato era da minha mãe."},
+          {"quem": "Julgador", "texto": "Ela punha um prato para mim toda noite. Eu não vinha."},
+          {"quem": "Julgador", "texto": "Quando eu vim, ela disse que a casa estava cheia. Tinha dois quartos vazios."},
+          {"quem": "Julgador", "texto": "E eu carimbei a ficha dela. Antes de saber. Como a de todo mundo."}
+        ]
+      }
+    ]
+  },
+
+  "C21b": {
+    "titulo": "Quem pediu ajuda",
+    "gatilho": "c21b",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["face=pastor"],
+        "falas": [
+          {"rubrica": "A luz baixa. Na parede, como num filme sem som, a última noite dele. Tudo visto de baixo, pelos olhos dele."},
+          {"rubrica": "Noite. Um carro parado no acostamento, pisca-alerta ligado. No banco, um celular com uma mensagem não enviada."},
+          {"rubrica": "“Se der tempo, passo aí amanhã.”"},
+          {"quem": "Julgador", "texto": "Eu ia passar lá. Amanhã. Era sempre amanhã."},
+          {"rubrica": "Uma lanterna se aproxima. Um homem de casaco gasto bate no vidro. Depois pega o próprio telefone."},
+          {"quem": "Julgador", "texto": "Esse homem eu conhecia. Nunca tive tempo para ele."},
+          {"quem": "Alma", "nome": "Homem", "texto": "Alô? Tem um homem aqui na estrada. Venham depressa. Eu fico com ele."},
+          {"quem": "Julgador", "texto": "Ele ficou comigo. Eu nunca fiquei com ele."},
+          {"rubrica": "Na borda, a mão dele com o relógio de pulso, pulseira vinho. O ponteiro anda mais um pouco e para."},
+          {"rubrica": "A imagem apaga. A sala volta. O prato continua na mesa."},
+          {"quem": "Julgador", "texto": "Eu morri. E quem pediu ajuda foi quem eu não ouvia."}
+        ]
+      },
+      {
+        "se": ["face=juiz"],
+        "falas": [
+          {"rubrica": "A luz baixa. Na parede, como num filme sem som, a última noite dele. Tudo visto de baixo, pelos olhos dele."},
+          {"rubrica": "Um salão com faixa: “Homenagem”. Aplausos. Ele de pé, discurso na mão."},
+          {"rubrica": "Leva a mão ao peito e senta devagar no chão. O papel escorrega. Na plateia, uma mulher levanta antes de todos."},
+          {"quem": "Alma", "nome": "Mulher", "texto": "Chamem uma ambulância! Ele precisa de ajuda. Agora!"},
+          {"quem": "Julgador", "texto": "Essa mulher eu conhecia. Uma vez, eu não a ouvi."},
+          {"quem": "Julgador", "texto": "Ela não esperou ninguém mandar desta vez. E todo mundo ouviu."},
+          {"rubrica": "Na borda, a mão dele com o relógio de pulso, pulseira vinho. O ponteiro anda mais um pouco e para."},
+          {"rubrica": "A imagem apaga. A sala volta. O prato continua na mesa."},
+          {"quem": "Julgador", "texto": "Eu morri. E quem pediu ajuda foi quem eu não ouvia."}
+        ]
+      },
+      {
+        "se": ["face=arbitro"],
+        "falas": [
+          {"rubrica": "A luz baixa. Na parede, como num filme sem som, a última noite dele. Tudo visto de baixo, pelos olhos dele."},
+          {"rubrica": "Um campo de bairro, faixa: “Jogo beneficente”. Ele para no meio do campo, apito no pescoço, e se ajoelha devagar."},
+          {"rubrica": "Do banco, um homem de colete corre e apita forte. O jogo para."},
+          {"quem": "Alma", "nome": "Homem do banco", "texto": "Parou! Chama a ambulância! Alguém chama!"},
+          {"quem": "Julgador", "texto": "Reconheci o apito antes do rosto."},
+          {"quem": "Julgador", "texto": "Esse eu conhecia. Sempre deixei ele de fora."},
+          {"quem": "Julgador", "texto": "Hoje ele entrou em campo por mim."},
+          {"rubrica": "Na borda, a mão dele com o relógio de pulso, pulseira vinho. O ponteiro anda mais um pouco e para."},
+          {"rubrica": "A imagem apaga. A sala volta. O prato continua na mesa."},
+          {"quem": "Julgador", "texto": "Eu morri. E quem pediu ajuda foi quem eu não ouvia."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "A luz baixa. Na parede, como num filme sem som, a última noite dele. Tudo visto de baixo, pelos olhos dele."},
+          {"rubrica": "Alguém se ajoelha ao lado dele e pega o telefone."},
+          {"quem": "Alma", "nome": "Alguém", "texto": "Venham depressa! Ele precisa de ajuda. Eu fico com ele."},
+          {"quem": "Julgador", "texto": "Essa pessoa eu conhecia. Nunca tive tempo para ela."},
+          {"rubrica": "Na borda, a mão dele com o relógio de pulso, pulseira vinho. O ponteiro anda mais um pouco e para."},
+          {"rubrica": "A imagem apaga. A sala volta. O prato continua na mesa."},
+          {"quem": "Julgador", "texto": "Eu morri. E quem pediu ajuda foi quem eu não ouvia."}
+        ]
+      }
+    ]
+  },
+
+  "C22": {
+    "titulo": "O anjo da guarda",
+    "gatilho": "c22",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["alzira_exterminada"],
+        "falas": [
+          {"rubrica": "Caronte entra devagar. Pela primeira vez, não traz carta. Tira o boné e segura com as duas asas."},
+          {"quem": "Julgador", "texto": "Você sabia. Da janela, de tudo."},
+          {"quem": "Caronte", "texto": "Era meu trabalho guardar o senhor."},
+          {"quem": "Julgador", "texto": "Esse caco. De onde é?"},
+          {"quem": "Caronte", "texto": "De um prato que esperou o senhor por muitos anos. Na noite em que o senhor não veio, caiu."},
+          {"quem": "Caronte", "texto": "Fui eu que pedi para calçar a mesa com ele. O resto vem na folha."},
+          {"quem": "Julgador", "texto": "Por quê?"},
+          {"quem": "Caronte", "texto": "Para o senhor trabalhar apoiado em alguma coisa de casa. Mesmo sem saber."},
+          {"quem": "Julgador", "texto": "Guardar como? O tempo todo?"},
+          {"quem": "Caronte", "texto": "Desde pequeno. Do quintal onde o senhor se escondia até aqui."},
+          {"quem": "Julgador", "texto": "E você nunca disse nada?"},
+          {"quem": "Caronte", "texto": "Disse. Muitas vezes. O senhor tinha pressa."},
+          {"quem": "Julgador", "texto": "E as taxas? Os selos, os formulários?"},
+          {"quem": "Caronte", "texto": "O senhor só ouvia quem cobrava. Então eu cobrei."},
+          {"quem": "Julgador", "texto": "E agora?"},
+          {"quem": "Caronte", "texto": "Agora o senhor está ouvindo. Não precisa mais."},
+          {"quem": "Julgador", "texto": "Você é carteiro?"},
+          {"quem": "Caronte", "texto": "Também. A repartição aproveita quem está parado."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Caronte entra devagar. Pela primeira vez, não traz carta. Tira o boné e segura com as duas asas."},
+          {"quem": "Julgador", "texto": "Você sabia. Da janela, da colher, de tudo."},
+          {"quem": "Caronte", "texto": "Eu guardei o caco. Era meu trabalho guardar o senhor."},
+          {"quem": "Julgador", "texto": "Esse caco? Do prato?"},
+          {"quem": "Caronte", "texto": "Na noite em que o senhor não veio, o prato dela caiu. Eu juntei o pedaço."},
+          {"rubrica": "Uma cozinha à noite, mesa posta para um. O prato azul cai, sem som. Uma ponta de asa com pena branca."},
+          {"quem": "Julgador", "texto": "E ele foi parar embaixo da minha mesa."},
+          {"quem": "Caronte", "texto": "Fui eu que pedi para calçar a mesa com ele."},
+          {"quem": "Julgador", "texto": "Por quê?"},
+          {"quem": "Caronte", "texto": "Para o senhor trabalhar apoiado em alguma coisa de casa. Mesmo sem saber."},
+          {"quem": "Julgador", "texto": "Guardar como? O tempo todo?"},
+          {"quem": "Caronte", "texto": "Desde pequeno. Do quintal onde o senhor se escondia até aqui."},
+          {"quem": "Julgador", "texto": "E você nunca disse nada?"},
+          {"quem": "Caronte", "texto": "Disse. Muitas vezes. O senhor tinha pressa."},
+          {"quem": "Julgador", "texto": "E as taxas? Os selos, os formulários?"},
+          {"quem": "Caronte", "texto": "O senhor só ouvia quem cobrava. Então eu cobrei."},
+          {"quem": "Julgador", "texto": "E agora?"},
+          {"quem": "Caronte", "texto": "Agora o senhor está ouvindo. Não precisa mais."},
+          {"quem": "Julgador", "texto": "Você é carteiro?"},
+          {"quem": "Caronte", "texto": "Também. A repartição aproveita quem está parado."}
+        ]
+      }
+    ]
+  },
+
+  "C23": {
+    "titulo": "A última folha",
+    "gatilho": "c23",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["final=novavida", "tem_alma_parecida"],
+        "falas": [
+          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. Não há linha de moedas."},
+          {"quem": "Julgador", "texto": "Não tem moeda aqui. Eu juntei tanto."},
+          {"quem": "Marechal", "texto": "Não costuma ter."},
+          {"quem": "Marechal", "texto": "Resultado: Nova Vida. Média alta. Uma mancha no máximo, e perdoada."},
+          {"rubrica": "O Julgador tenta virar a folha. Não tem verso."},
+          {"quem": "Marechal", "texto": "Profissão: {face}."},
+          {"quem": "Julgador", "texto": "Eu decidia pelos outros. Era o que eu fazia melhor."},
+          {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
+          {"quem": "Marechal", "texto": "É uma vida só."},
+          {"quem": "Julgador", "texto": "“Decisão boa é decisão rápida.” Você disse isso no primeiro dia."},
+          {"quem": "Marechal", "texto": "Eu repeti. Quem disse foi o senhor, em vida."},
+          {"quem": "Julgador", "texto": "E o relógio?"},
+          {"quem": "Marechal", "texto": "Numa volta antiga, o senhor pediu um. Trinta segundos. Achou generoso."},
+          {"rubrica": "O Julgador olha o relógio da parede. Não diz nada."},
+          {"quem": "Julgador", "texto": "Eu mandei {alma_parecida} para baixo. Fiz igual. Se a medida é a mesma, eu mereço o inferno."},
+          {"rubrica": "O Marechal ajeita a luva. Tira o quepe e põe na mesa. A caveira vira sombra e some. Debaixo, os óculos redondos."},
+          {"quem": "Velho", "texto": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?"},
+          {"quem": "Julgador", "texto": "Você… é ele. Os dois são você."},
+          {"quem": "Arcanjo", "texto": "Um cobra. O outro pergunta. Você teria ouvido só um?"},
+          {"quem": "Julgador", "texto": "Mas o Marechal era uma caveira."},
+          {"quem": "Arcanjo", "texto": "Você via o que temia."},
+          {"quem": "Julgador", "texto": "Há quanto tempo eu estou aqui?"},
+          {"quem": "Arcanjo", "texto": "Cem anos, contando esta volta."},
+          {"quem": "Julgador", "texto": "E as almas? As que eu julguei?"},
+          {"quem": "Arcanjo", "texto": "Essa resposta vem depois. Antes, você tem uma escolha."}
+        ]
+      },
+      {
+        "se": ["final=novavida"],
+        "falas": [
+          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. Não há linha de moedas."},
+          {"quem": "Julgador", "texto": "Não tem moeda aqui. Eu juntei tanto."},
+          {"quem": "Marechal", "texto": "Não costuma ter."},
+          {"quem": "Marechal", "texto": "Resultado: Nova Vida. Média alta. Uma mancha no máximo, e perdoada."},
+          {"rubrica": "O Julgador tenta virar a folha. Não tem verso."},
+          {"quem": "Marechal", "texto": "Profissão: {face}."},
+          {"quem": "Julgador", "texto": "Eu decidia pelos outros. Era o que eu fazia melhor."},
+          {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
+          {"quem": "Marechal", "texto": "É uma vida só."},
+          {"quem": "Julgador", "texto": "“Decisão boa é decisão rápida.” Você disse isso no primeiro dia."},
+          {"quem": "Marechal", "texto": "Eu repeti. Quem disse foi o senhor, em vida."},
+          {"quem": "Julgador", "texto": "E o relógio?"},
+          {"quem": "Marechal", "texto": "Numa volta antiga, o senhor pediu um. Trinta segundos. Achou generoso."},
+          {"rubrica": "O Julgador olha o relógio da parede. Não diz nada."},
+          {"quem": "Julgador", "texto": "Passei a vida achando que só os outros falhavam."},
+          {"rubrica": "O Marechal ajeita a luva. Tira o quepe e põe na mesa. A caveira vira sombra e some. Debaixo, os óculos redondos."},
+          {"quem": "Velho", "texto": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?"},
+          {"quem": "Julgador", "texto": "Você… é ele. Os dois são você."},
+          {"quem": "Arcanjo", "texto": "Um cobra. O outro pergunta. Você teria ouvido só um?"},
+          {"quem": "Julgador", "texto": "Mas o Marechal era uma caveira."},
+          {"quem": "Arcanjo", "texto": "Você via o que temia."},
+          {"quem": "Julgador", "texto": "Há quanto tempo eu estou aqui?"},
+          {"quem": "Arcanjo", "texto": "Cem anos, contando esta volta."},
+          {"quem": "Julgador", "texto": "E as almas? As que eu julguei?"},
+          {"quem": "Arcanjo", "texto": "Essa resposta vem depois. Antes, você tem uma escolha."}
+        ]
+      },
+      {
+        "se": ["tem_alma_parecida"],
+        "falas": [
+          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. Não há linha de moedas."},
+          {"quem": "Julgador", "texto": "Não tem moeda aqui. Eu juntei tanto."},
+          {"quem": "Marechal", "texto": "Não costuma ter."},
+          {"quem": "Marechal", "texto": "Resultado: a sentença. O senhor terminou. Não foi excepcional."},
+          {"rubrica": "O Julgador tenta virar a folha. Não tem verso."},
+          {"quem": "Marechal", "texto": "Profissão: {face}."},
+          {"quem": "Julgador", "texto": "Eu decidia pelos outros. Era o que eu fazia melhor."},
+          {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
+          {"quem": "Marechal", "texto": "É uma vida só."},
+          {"quem": "Julgador", "texto": "“Decisão boa é decisão rápida.” Você disse isso no primeiro dia."},
+          {"quem": "Marechal", "texto": "Eu repeti. Quem disse foi o senhor, em vida."},
+          {"quem": "Julgador", "texto": "E o relógio?"},
+          {"quem": "Marechal", "texto": "Numa volta antiga, o senhor pediu um. Trinta segundos. Achou generoso."},
+          {"rubrica": "O Julgador olha o relógio da parede. Não diz nada."},
+          {"quem": "Julgador", "texto": "Eu mandei {alma_parecida} para baixo. Fiz igual. Se a medida é a mesma, eu mereço o inferno."},
+          {"rubrica": "O Marechal ajeita a luva. Tira o quepe e põe na mesa. A caveira vira sombra e some. Debaixo, os óculos redondos."},
+          {"quem": "Velho", "texto": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?"},
+          {"quem": "Julgador", "texto": "Você… é ele. Os dois são você."},
+          {"quem": "Arcanjo", "texto": "Um cobra. O outro pergunta. Você teria ouvido só um?"},
+          {"quem": "Julgador", "texto": "Mas o Marechal era uma caveira."},
+          {"quem": "Arcanjo", "texto": "Você via o que temia."},
+          {"quem": "Julgador", "texto": "Há quanto tempo eu estou aqui?"},
+          {"quem": "Arcanjo", "texto": "Cem anos, contando esta volta."},
+          {"quem": "Julgador", "texto": "E as almas? As que eu julguei?"},
+          {"quem": "Arcanjo", "texto": "Essa resposta vem depois. Antes, você tem uma escolha."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. Não há linha de moedas."},
+          {"quem": "Julgador", "texto": "Não tem moeda aqui. Eu juntei tanto."},
+          {"quem": "Marechal", "texto": "Não costuma ter."},
+          {"quem": "Marechal", "texto": "Resultado: a sentença. O senhor terminou. Não foi excepcional."},
+          {"rubrica": "O Julgador tenta virar a folha. Não tem verso."},
+          {"quem": "Marechal", "texto": "Profissão: {face}."},
+          {"quem": "Julgador", "texto": "Eu decidia pelos outros. Era o que eu fazia melhor."},
+          {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
+          {"quem": "Marechal", "texto": "É uma vida só."},
+          {"quem": "Julgador", "texto": "“Decisão boa é decisão rápida.” Você disse isso no primeiro dia."},
+          {"quem": "Marechal", "texto": "Eu repeti. Quem disse foi o senhor, em vida."},
+          {"quem": "Julgador", "texto": "E o relógio?"},
+          {"quem": "Marechal", "texto": "Numa volta antiga, o senhor pediu um. Trinta segundos. Achou generoso."},
+          {"rubrica": "O Julgador olha o relógio da parede. Não diz nada."},
+          {"quem": "Julgador", "texto": "Passei a vida achando que só os outros falhavam."},
+          {"rubrica": "O Marechal ajeita a luva. Tira o quepe e põe na mesa. A caveira vira sombra e some. Debaixo, os óculos redondos."},
+          {"quem": "Velho", "texto": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?"},
+          {"quem": "Julgador", "texto": "Você… é ele. Os dois são você."},
+          {"quem": "Arcanjo", "texto": "Um cobra. O outro pergunta. Você teria ouvido só um?"},
+          {"quem": "Julgador", "texto": "Mas o Marechal era uma caveira."},
+          {"quem": "Arcanjo", "texto": "Você via o que temia."},
+          {"quem": "Julgador", "texto": "Há quanto tempo eu estou aqui?"},
+          {"quem": "Arcanjo", "texto": "Cem anos, contando esta volta."},
+          {"quem": "Julgador", "texto": "E as almas? As que eu julguei?"},
+          {"quem": "Arcanjo", "texto": "Essa resposta vem depois. Antes, você tem uma escolha."}
+        ]
+      }
+    ]
+  },
+
+  "C24": {
+    "titulo": "A escolha",
+    "gatilho": "c24",
+    "obrigatoria": true,
+    "escolhas": [
+      {"id": "aceitar", "rotulo": "Aceitar o julgamento", "se": []},
+      {"id": "nova_chance", "rotulo": "Nova chance", "se": []},
+      {"id": "justica", "rotulo": "Pedir justiça para todos", "se": ["final=novavida"]},
+      {"id": "misericordia", "rotulo": "Pedir misericórdia", "se": ["escolha=justica"]}
+    ],
+    "variantes": [
+      {
+        "se": ["escolha=misericordia"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Não sei pedir. Nunca pedi."},
+          {"quem": "Julgador", "texto": "Peço misericórdia. Para eles. E para mim, que não dei."},
+          {"quem": "Arcanjo", "texto": "Você pediu."},
+          {"rubrica": "O Arcanjo fecha o livro sem carimbar. O carimbo fica na mesa, entre os dois. Silêncio."}
+        ]
+      },
+      {
+        "se": ["escolha=justica"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Justiça para todos. Para quem eu julguei mal. Para quem eu julguei rápido."},
+          {"quem": "Arcanjo", "texto": "Todos?"},
+          {"rubrica": "Ele põe na mesa uma segunda ficha, de uma volta anterior. A letra do Julgador. Já diz “justiça para todos”."},
+          {"quem": "Julgador", "texto": "Essa letra é minha. Eu já pedi isso."},
+          {"quem": "Arcanjo", "texto": "Pediu. E a volta recomeçou. Todos, incluindo você?"},
+          {"quem": "Julgador", "texto": "Mas desta vez eu fiz quase tudo certo. A média passou."},
+          {"quem": "Arcanjo", "texto": "Você precisou ser perfeito para descobrir que isso não basta."}
+        ]
+      },
+      {
+        "se": ["escolha=nova_chance"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Quero tentar de novo. Do começo."},
+          {"quem": "Arcanjo", "texto": "Pela porta que não estava na planta?"},
+          {"quem": "Julgador", "texto": "Por ela. Alguém insistiu que existisse."}
+        ]
+      },
+      {
+        "se": ["escolha=aceitar"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Uso a mesma medida. Foi a que eu usei com eles."},
+          {"quem": "Arcanjo", "texto": "Mesmo sabendo o que ela não lê?"},
+          {"quem": "Julgador", "texto": "Mesmo assim. Não quero ser exceção."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O Arcanjo, sem quepe, segura o carimbo do Julgador. Põe na frente dele."},
+          {"quem": "Arcanjo", "texto": "Agora quem carimba é você. Para você."}
+        ]
+      }
+    ]
+  },
+
+  "C25": {
+    "titulo": "A porta",
+    "gatilho": "c25",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["escolha=misericordia", "condenadas>=2"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira dois envelopes que não estavam lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"rubrica": "Segundo envelope. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_2}. Para baixo, pelo senhor. O de cima, igual."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda os envelopes. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. Estão leves?"},
+          {"quem": "Caronte", "texto": "Pediu o que não se compra. Eu guardei o boné para este dia."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=misericordia", "condenadas>=1"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. Estão leves?"},
+          {"quem": "Caronte", "texto": "Pediu o que não se compra. Eu guardei o boné para este dia."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=misericordia"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
+          {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. Estão leves?"},
+          {"quem": "Caronte", "texto": "Pediu o que não se compra. Eu guardei o boné para este dia."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=justica", "condenadas>=2"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Justiça para todos. Eu sei o que estou pedindo."},
+          {"rubrica": "O Arcanjo põe a segunda ficha embaixo da primeira, a mesma letra virada para cima. Não diz nada. Fecha o livro."},
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira dois envelopes que não estavam lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"rubrica": "Segundo envelope. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_2}. Para baixo, pelo senhor. O de cima, igual."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda os envelopes. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "Pediu por todos. Foi a primeira vez que o senhor se pôs na fila."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=justica", "condenadas>=1"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Justiça para todos. Eu sei o que estou pedindo."},
+          {"rubrica": "O Arcanjo põe a segunda ficha embaixo da primeira, a mesma letra virada para cima. Não diz nada. Fecha o livro."},
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "Pediu por todos. Foi a primeira vez que o senhor se pôs na fila."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=justica"],
+        "falas": [
+          {"quem": "Julgador", "texto": "Justiça para todos. Eu sei o que estou pedindo."},
+          {"rubrica": "O Arcanjo põe a segunda ficha embaixo da primeira, a mesma letra virada para cima. Não diz nada. Fecha o livro."},
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
+          {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "Pediu por todos. Foi a primeira vez que o senhor se pôs na fila."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=nova_chance", "condenadas>=2"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira dois envelopes que não estavam lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"rubrica": "Segundo envelope. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_2}. Para baixo, pelo senhor. O de cima, igual."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda os envelopes. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "Outra volta. Eu vou estar por perto. Sempre estive."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis. Continua a lápis. Caronte abre assim mesmo. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=nova_chance", "condenadas>=1"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "Outra volta. Eu vou estar por perto. Sempre estive."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis. Continua a lápis. Caronte abre assim mesmo. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["escolha=nova_chance"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
+          {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "Outra volta. Eu vou estar por perto. Sempre estive."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis. Continua a lápis. Caronte abre assim mesmo. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["condenadas>=2"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira dois envelopes que não estavam lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"rubrica": "Segundo envelope. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_2}. Para baixo, pelo senhor. O de cima, igual."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda os envelopes. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "O senhor quis a mesma medida. Ainda assim eu vou junto até a porta."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": ["condenadas>=1"],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {condenada_1}. O senhor mandou para baixo."},
+          {"quem": "Caronte", "texto": "Leia o carimbo de cima. Não é o seu."},
+          {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
+          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "O senhor quis a mesma medida. Ainda assim eu vou junto até a porta."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O mapa das casas. As luzes apagam uma a uma, sem pressa. Caronte põe o boné e pega a bolsa vazia."},
+          {"rubrica": "Na varanda de uma casa do céu, uma bicicleta nova, encostada na parede. A cesta vazia. Apaga junto."},
+          {"quem": "Julgador", "texto": "Uma bicicleta nova…"},
+          {"rubrica": "Caronte não responde."},
+          {"quem": "Julgador", "texto": "As luzes. Para onde foi todo mundo?"},
+          {"quem": "Caronte", "texto": "Eles já foram. O senhor é que estava atrasado."},
+          {"quem": "Julgador", "texto": "Mas eles tinham moto, celular, telão. Eram do meu tempo."},
+          {"quem": "Caronte", "texto": "Eram. O senhor chegou cedo e saiu tarde."},
+          {"quem": "Julgador", "texto": "Então nada do que eu decidi mudou o destino deles?"},
+          {"quem": "Caronte", "texto": "Já tinham sido recebidos. Em outro balcão. Faz tempo."},
+          {"quem": "Julgador", "texto": "Então para que serviu tudo isso?"},
+          {"rubrica": "Caronte tira o boné. Da bolsa vazia, tira um envelope que não estava lá."},
+          {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
+          {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Julgador", "texto": "A vida inteira eu fui {face}. Achava que via melhor que todo mundo."},
+          {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
+          {"rubrica": "Caronte não responde. Guarda o envelope. Põe o boné de volta."},
+          {"quem": "Caronte", "texto": "Olhe para as suas mãos. O carimbo pesa diferente agora?"},
+          {"quem": "Caronte", "texto": "O senhor quis a mesma medida. Ainda assim eu vou junto até a porta."},
+          {"rubrica": "Numa parede, a porta desenhada a lápis agora é de madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
+          {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
+          {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
+        ]
+      }
+    ]
+  },
+
+  "C26": {
+    "titulo": "Mais uma volta",
+    "gatilho": "derrota",
+    "obrigatoria": true,
+    "variantes": [
+      {
+        "se": ["derrota=lotacao"],
+        "falas": [
+          {"rubrica": "O relógio para. O Marechal abre o livro. Fala baixo."},
+          {"quem": "Marechal", "texto": "Não há cama. Não há moeda para obra. Não há nova chance."},
+          {"quem": "Julgador", "texto": "Tinha gente no corredor. Eu não tinha onde pôr."},
+          {"quem": "Marechal", "texto": "E ainda havia fila. Quem chega não tem para onde ir."},
+          {"quem": "Marechal", "texto": "O livro fecha aqui."},
+          {"quem": "Julgador", "texto": "E agora? Eu acabo?"},
+          {"quem": "Marechal", "texto": "Mais uma volta."},
+          {"rubrica": "O livro fecha. Antes do escuro, a mão do Julgador risca a madeira sob o tampo, com a unha. Ele não percebe."},
+          {"rubrica": "O relógio vira de cabeça para baixo. Escuro."}
+        ]
+      },
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "O relógio para. O Marechal abre o livro. Fala baixo."},
+          {"quem": "Marechal", "texto": "{faltas}. Terceiro aviso."},
+          {"quem": "Julgador", "texto": "Eu estava melhorando. Só preciso de mais uma ficha."},
+          {"quem": "Marechal", "texto": "O senhor sempre precisa de mais uma."},
+          {"quem": "Marechal", "texto": "O livro fecha aqui."},
+          {"quem": "Julgador", "texto": "E agora? Eu acabo?"},
+          {"quem": "Marechal", "texto": "Mais uma volta."},
+          {"rubrica": "O livro fecha. Antes do escuro, a mão do Julgador risca a madeira sob o tampo, com a unha. Ele não percebe."},
+          {"rubrica": "O relógio vira de cabeça para baixo. Escuro."}
+        ]
+      }
+    ]
+  },
+
+  "evento:galochas": {
+    "titulo": "Quatro pares de galochas",
+    "gatilho": "evento:galochas",
+    "obrigatoria": false,
+    "variantes": [
+      {
+        "se": [],
+        "falas": [
+          {"rubrica": "Caronte chega com mais coisa do que cabe na bolsa. Quatro pares de galochas, cada pé trocado."},
+          {"quem": "Caronte", "texto": "Chegaram juntos. Antes de abrir a porta, confira se tem lugar para todos."},
+          {"rubrica": "Caronte tira o boné."},
+          {"quem": "Caronte", "texto": "Quatro crianças. Cada uma calçou a bota da outra para ninguém ir sozinha."},
+          {"quem": "Julgador", "texto": "Não dá para separar. Tem que caber todo mundo junto."},
+          {"quem": "Caronte", "texto": "Veio um vale de oito moedas. Serve para obras. O que sobrar volta para o arquivo."},
+          {"quem": "Caronte", "texto": "Céu, só céu. Não tem relógio nesta."},
+          {"quem": "Caronte", "texto": "Vou deixar as botas na varanda. Do jeito que estavam."}
+        ]
+      }
+    ]
+  }
+}
+;
