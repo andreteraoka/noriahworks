@@ -4871,9 +4871,9 @@ window.CENAS={
         "se": ["alzira_exterminada"],
         "falas": [
           {"rubrica": "A mesa balança forte. O caco cai no chão. Caronte não entra. Do outro lado da mesa está o Velho."},
-          {"rubrica": "Ele tenta equilibrar a mesa com o pé. O caco fica no chão, sem par."},
-          {"quem": "Julgador", "texto": "A mesa não para. O que era aquilo que calçava?"},
-          {"quem": "Velho", "texto": "Você reconhece esse pedaço?"},
+          {"rubrica": "Ele pega o caco do chão e tenta calçar a mesa de novo. Não serve mais."},
+          {"quem": "Julgador", "texto": "A mesa não para. Que pedaço é este?"},
+          {"quem": "Velho", "texto": "Você reconhece?"},
           {"quem": "Julgador", "texto": "Não. Devia?"},
           {"rubrica": "O Velho sai. O Julgador fica com o caco na mão, sem entender."}
         ]

@@ -224,7 +224,8 @@ window.ROTEIRO = {
   reacoes: {
     100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Vou ter que preencher o recibo em três vias.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
     85: { quem: 'caronte', falas: ['Duas moedas. Bom encaixe, sem papelada extra.', 'Duas moedas para a bolsa. Combinou bem.', 'Duas moedas. Para três, a casa precisava combinar mais.', 'Duas moedas. O formulário de reclamação fica na gaveta.'] },
-    50: { quem: 'senhor', falas: ['Coube. Mas caber é o mesmo que combinar?', 'Uma moeda. O que dizia a barra que vale o dobro?', 'Uma moeda só. Não havia casa melhor?', 'Passou raspando. Qual barra pesou nessa conta?'] },
+    // 1.6.2: o Velho não conta moedas. Ele pergunta.
+    50: { quem: 'senhor', falas: ['Coube. Mas caber é o mesmo que combinar?', 'Coube por pouco. O que dizia a barra que vale o dobro?', 'Não havia casa melhor? Ou não havia tempo?', 'Passou raspando. Qual barra pesou nessa conta?'] },
     0: { quem: 'marechal', falas: ['Erro. Nenhuma moeda e uma falta.', 'Casa errada para esta alma. Falta anotada.', 'Falta. Olhe a barra que vale o dobro antes de carimbar.', 'Carimbo errado. Uma falta no livro.'] },
     reencarnacao: { quem: 'caronte', falas: ['Porta usada. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma nova chance. Não rende moeda, mas não gasta vaga.', 'Porta aberta. Sem moeda, sem falta. Uma nova chance a menos.'] },
     exterminio: { quem: 'marechal', falas: ['Tempo esgotado. Duas faltas.', 'O relógio decidiu pelo senhor. Duas faltas.', 'Trinta segundos não esperam. Duas faltas.'] },

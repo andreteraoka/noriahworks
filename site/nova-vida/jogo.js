@@ -409,7 +409,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.1')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.2')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1267,7 +1267,10 @@ function boletim(d) {
 // Quatro cartas por partida, sorteadas entre seis. Três grupos chegam juntos: sempre sai pelo menos um.
 function baralho() {
   const r = gerador(S.semente + 31337);
-  return Object.keys(R.cartas).map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 4);
+  const b = Object.keys(R.cartas).map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 4);
+  // 1.6.2: o Velho só aparece depois de C07 (parte 6, no segundo dia). Na primeira noite, a visita dele troca de lugar.
+  if (b[0] === 'senhor' && CENAS.C07) [b[0], b[1]] = [b[1], b[0]];
+  return b;
 }
 const CARTA_ARTE = {galochas: 'carta-galochas', foto: 'carta-foto', chave: 'carta-chaves', obra: 'quadro-chaves', senhor: 'vela-acesa', bolso: 'carta-bolso'};
 function opcoesCarta(k) {
