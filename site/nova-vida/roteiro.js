@@ -221,6 +221,8 @@ window.ROTEIRO = {
   // 0.8 · reação logo depois do carimbo: quem fala diz a qualidade da decisão e o ganho em moedas.
   // 1.6 · antes de C07 o Velho ainda não apareceu: Caronte comenta as decisões de 50 pontos (Editor, revisão 1.6).
   reacoesAntesDoVelho: {50: ['Uma moeda. Coube, mas apertado.', 'Uma moeda. A barra que vale o dobro estava baixa.', 'Uma moeda só. Tinha casa melhor no chaveiro.', 'Passou raspando. Recibo de uma via.']},
+  // 1.6.5: reação à ficha de Alzira. Caronte sabe de quem é; o jogador ainda não.
+  reacaoAlzira: {100: 'Três moedas. Desta vez, sem piada.', 85: 'Duas moedas. Desta vez, sem piada.', 50: 'Uma moeda. Desta vez, sem piada.', 0: 'Nenhuma moeda, uma falta. Desta vez, sem piada.', reencarnacao: 'Porta usada. Desta vez, sem piada.'},
   reacoes: {
     100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Vou ter que preencher o recibo em três vias.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
     85: { quem: 'caronte', falas: ['Duas moedas. Bom encaixe, sem papelada extra.', 'Duas moedas para a bolsa. Combinou bem.', 'Duas moedas. Para três, a casa precisava combinar mais.', 'Duas moedas. O formulário de reclamação fica na gaveta.'] },
@@ -287,7 +289,7 @@ window.ROTEIRO = {
   // 1.4 · Escritor: a pista muda conforme o dia da derrota (uma peça do acidente e uma do protagonista).
   derrotaPista: [
     'Alguém pôs uma caixa na cesta de uma bicicleta. Debaixo da mesa, um caco azul calça o pé. Nenhum dos dois chegou aqui por acaso.',
-    'Um semáforo estava apagado naquela noite. O caco azul é de um prato de jantar. Alguém ainda põe esse prato na mesa.',
+    'Um semáforo estava apagado naquela noite. O caco azul é de um prato de jantar. Alguém pôs esse prato na mesa por muitos anos.',
     'Antes da freada, alguém gritou “Parem!”. Numa pensão da Rua das Louças, uma mesa balança do mesmo jeito que esta.',
     'Uma moto ficou parada nove minutos para ajudar alguém. No fim da fila, uma senhora esperava com um prato a mais.',
     'Bia voltou para contar a verdade. No fim da fila, a senhora ainda esperava, com as mãos no colo. Da próxima vez, chegue até ela com tempo.',

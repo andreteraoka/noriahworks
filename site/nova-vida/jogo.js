@@ -440,7 +440,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.4')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.5')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -870,7 +870,8 @@ async function resultado(alma, r, antes, fig, palco, segundos = 15) {
       })() : null);
   }
   // Momentos que pedem um toque. Nos três primeiros resultados da partida o jogador aprende a ler o cartão.
-  const podeComprar = !s.derrota && s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < casas.length;
+  // 1.6.5: depois da última alma (Alzira) não há mais o que alojar; Caronte não oferece chave.
+  const podeComprar = !s.derrota && s.livro.length < S.total && s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < casas.length;
   // Aviso de compra: na primeira vez que as moedas alcançam o preço, e de novo depois de cada compra.
   const avisaCompra = podeComprar && !S.avisouCompra;
   if (avisaCompra) S.avisouCompra = true;
@@ -937,6 +938,8 @@ function reacao(alma, r) {
   let i = (hash(alma.id) + (S ? S.semente : 0)) % g.falas.length;
   if (g.falas.length > 1 && i === ult) i = (i + 1) % g.falas.length;
   ultimaFrase['r' + tipo] = i;
+  // 1.6.5: na ficha da mãe, Caronte (o anjo da guarda, que guardou o caco) não faz piada de recibo.
+  if (alma.id === '08.02' && R.reacaoAlzira?.[tipo]) return {quem: 'caronte', fala: R.reacaoAlzira[tipo]};
   // 1.6: o Velho só comenta depois de se apresentar em C07. Antes, Caronte fala no lugar dele.
   if (g.quem === 'senhor' && !velhoApresentado() && R.reacoesAntesDoVelho?.[tipo]) { const l = R.reacoesAntesDoVelho[tipo]; return {quem: 'caronte', fala: l[i % l.length]}; }
   return {quem: g.quem, fala: g.falas[i]};

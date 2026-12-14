@@ -4885,7 +4885,7 @@ window.CENAS={
           {"quem": "Caronte", "texto": "Esse veio junto com a última ficha. Sem selo, sem taxa. Achei que o senhor ia querer ver."},
           {"rubrica": "O Julgador pega o caco do chão. Encaixa na borda do prato. Serve direitinho."},
           {"quem": "Julgador", "texto": "Esse prato era da minha mãe."},
-          {"quem": "Julgador", "texto": "Ela punha um prato para mim toda noite. Eu não vinha."},
+          {"quem": "Julgador", "texto": "Ela punha este prato para mim toda noite, mesmo lascado. Eu não vinha."},
           {"quem": "Julgador", "texto": "Quando eu vim, ela disse que a casa estava cheia. Tinha dois quartos vazios."},
           {"quem": "Julgador", "texto": "E eu carimbei a ficha dela. Antes de saber. Como a de todo mundo."}
         ]
