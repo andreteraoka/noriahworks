@@ -3528,7 +3528,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       },
       {
@@ -3551,7 +3551,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       },
       {
@@ -3575,7 +3575,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       },
       {
@@ -3600,7 +3600,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       },
       {
@@ -3625,7 +3625,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       },
       {
@@ -3650,7 +3650,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       },
       {
@@ -3671,7 +3671,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E se eu errar?"},
           {"quem": "Marechal", "texto": "Vamos contar. É para isso que serve o livro."},
           {"rubrica": "Ele põe o carimbo na mesa e aponta o relógio. Sai sem barulho."},
-          {"quem": "Julgador", "texto": "Parece simples. Eu sempre fui bom nisso."}
+          {"quem": "Julgador", "texto": "Parece simples. Acho que eu sou bom nisso."}
         ]
       }
     ]
@@ -3692,7 +3692,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Quem é dona Alzira?"},
           {"quem": "Caronte", "texto": "Erro de carimbo. Ficha de outro dia. Vamos às chaves."},
           {"quem": "Julgador", "texto": "O que é isso tudo?"},
-          {"quem": "Caronte", "texto": "Chaves. Quatorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
+          {"quem": "Caronte", "texto": "Chaves. Catorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
           {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Sete camas cada. Lençol é por conta da casa."},
           {"quem": "Julgador", "texto": "Como eu escolho?"},
           {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se combinar, rende moeda."},
@@ -3711,7 +3711,7 @@ window.CENAS={
           {"rubrica": "Batem na porta. Um corvo de boné e bolsa de carteiro despeja na mesa um chaveiro pesado."},
           {"quem": "Caronte", "texto": "Bom dia. Caronte, correio e obras. Assine aqui, aqui e onde tiver mancha."},
           {"quem": "Julgador", "texto": "O que é isso tudo?"},
-          {"quem": "Caronte", "texto": "Chaves. Quatorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
+          {"quem": "Caronte", "texto": "Chaves. Catorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
           {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Sete camas cada. Lençol é por conta da casa."},
           {"quem": "Julgador", "texto": "Como eu escolho?"},
           {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se combinar, rende moeda."},
@@ -4405,7 +4405,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E o livro?"},
           {"quem": "Caronte", "texto": "O livro não apaga. O que mudou foi a janela da alma. E o senhor."},
           {"quem": "Julgador", "texto": "Essa alma vai ficar bem lá?"},
-          {"quem": "Caronte", "texto": "Cada casa do céu arruma quem chega do seu jeito. Ninguém entra pronto."},
+          {"quem": "Caronte", "texto": "Melhor do que lá embaixo. O resto, a casa ensina."},
           {"quem": "Caronte", "texto": "Aviso de repartição: uma mudança por alma. Endereço não é balanço."}
         ]
       },
@@ -4414,7 +4414,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Caronte já segura a mala da alma que ele apontou. O Julgador empurra a pilha de moedas."},
           {"quem": "Julgador", "texto": "Você disse que lá em cima ela cabe melhor. Pode levar."},
-          {"quem": "Caronte", "texto": "Mudança de endereço. Formulário azul, três vias e oito moedas."},
+          {"quem": "Caronte", "texto": "Oito moedas. O formulário azul eu já preenchi."},
           {"quem": "Julgador", "texto": "Pode ficar com todas, se precisar."},
           {"quem": "Caronte", "texto": "Oito. Mais que isso seria gorjeta, e gorjeta é pecado lá embaixo."},
           {"rubrica": "Caronte leva a mala para a casa do céu. Uma luz acende lá em cima. Uma cama fica vaga lá embaixo."},
@@ -4422,7 +4422,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E o livro?"},
           {"quem": "Caronte", "texto": "O livro não apaga. O que mudou foi a janela da alma. E o senhor."},
           {"quem": "Julgador", "texto": "Essa alma vai ficar bem lá?"},
-          {"quem": "Caronte", "texto": "Cada casa do céu arruma quem chega do seu jeito. Ninguém entra pronto."},
+          {"quem": "Caronte", "texto": "Melhor do que lá embaixo. O resto, a casa ensina."},
           {"quem": "Caronte", "texto": "Aviso de repartição: uma mudança por alma. Endereço não é balanço."}
         ]
       }
@@ -4528,7 +4528,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "O mapa cheio de luzes. Caronte despeja o chaveiro inteiro na mesa. A inscrição gasta, agora legível."},
           {"quem": "Caronte", "texto": "Acabaram as chaves. As moedas continuam chegando."},
-          {"quem": "Julgador", "texto": "Quatorze casas. E a pilha? Ainda serve para alguma coisa?"},
+          {"quem": "Julgador", "texto": "Catorze casas. E a pilha? Ainda serve para alguma coisa?"},
           {"quem": "Caronte", "texto": "Pode guardar. Pode empilhar. Chave, não sobrou nenhuma."},
           {"rubrica": "O Julgador lê o chaveiro em voz alta."},
           {"quem": "Julgador", "texto": "“Na casa de meu Pai há muitas moradas.”"},
@@ -5039,7 +5039,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E o relógio?"},
           {"quem": "Marechal", "texto": "Numa volta antiga, o senhor pediu um. Trinta segundos. Achou generoso."},
           {"rubrica": "O Julgador olha o relógio da parede. Não diz nada."},
-          {"quem": "Julgador", "texto": "Eu mandei {alma_parecida} para baixo. Fiz igual. Se a medida é a mesma, eu mereço o inferno."},
+          {"quem": "Julgador", "texto": "Mandei {alma_parecida} para baixo por uma falha como a minha. Mesma medida: eu mereço o inferno."},
           {"rubrica": "O Marechal ajeita a luva. Tira o quepe e põe na mesa. A caveira vira sombra e some. Debaixo, os óculos redondos."},
           {"quem": "Velho", "texto": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?"},
           {"quem": "Julgador", "texto": "Você… é ele. Os dois são você."},
@@ -5105,7 +5105,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "E o relógio?"},
           {"quem": "Marechal", "texto": "Numa volta antiga, o senhor pediu um. Trinta segundos. Achou generoso."},
           {"rubrica": "O Julgador olha o relógio da parede. Não diz nada."},
-          {"quem": "Julgador", "texto": "Eu mandei {alma_parecida} para baixo. Fiz igual. Se a medida é a mesma, eu mereço o inferno."},
+          {"quem": "Julgador", "texto": "Mandei {alma_parecida} para baixo por uma falha como a minha. Mesma medida: eu mereço o inferno."},
           {"rubrica": "O Marechal ajeita a luva. Tira o quepe e põe na mesa. A caveira vira sombra e some. Debaixo, os óculos redondos."},
           {"quem": "Velho", "texto": "E agora que sabe quanto pesa essa medida, ainda quer usá-la para todos?"},
           {"quem": "Julgador", "texto": "Você… é ele. Os dois são você."},
