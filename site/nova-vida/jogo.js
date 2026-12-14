@@ -398,8 +398,9 @@ const QUEM = {Marechal: 'marechal', Velho: 'senhor', Arcanjo: 'senhor', Caronte:
 function converter(id, f) {
   const fundo = FUNDO_CENA[id];
   if (f.rubrica) {
-    const m = /^\[(anjo|arcanjo)\]\s*/.exec(f.rubrica);
-    return {quem: '', rubrica: true, fala: marcar(m ? f.rubrica.slice(m[0].length) : f.rubrica), fundo, transforma: m ? m[1] : null};
+    const m = /^\[(anjo|arcanjo|quintal)\]\s*/.exec(f.rubrica);
+    return {quem: '', rubrica: true, fala: marcar(m ? f.rubrica.slice(m[0].length) : f.rubrica), fundo,
+      transforma: m && m[1] !== 'quintal' ? m[1] : null, quintal: !!m && m[1] === 'quintal'};
   }
   const o = {quem: QUEM[f.quem] || '', fala: marcar(f.texto), fundo};
   if (f.quem === 'Arcanjo') o.nome = 'Arcanjo';
@@ -425,7 +426,15 @@ function falasDe(g, {repetir = false, alma = null} = {}) {
       falas = [...falas.slice(0, j + 1), ...c.lembrancas[alma], ...falas.slice(j + 1)];
     }
     S.vistas[id] = (S.vistas[id] || 0) + 1;
-    out.push(...falas.map(f => converter(id, f)));
+    const conv = falas.map(f => converter(id, f));
+    // 1.6.8: na morte (C21b), o filme na parede vira o quadro da face, do segundo passo até "A imagem apaga".
+    if (id === 'C21b' && (v.se || []).some(k => k.startsWith('face='))) {
+      const fim = conv.findIndex(f => f.rubrica && /^A imagem apaga/.test(f.fala));
+      conv.forEach((f, k) => { if (k > 0 && (fim < 0 || k < fim)) f.fundo = 'morte-' + faceDe(); });
+    }
+    // 1.6.8: [quintal] mostra Caronte guardando o menino; as duas falas seguintes continuam na lembrança.
+    conv.forEach((f, k) => { if (f.quintal) { f.fundo = 'quintal-menino'; f.som = 'pena'; for (const g of conv.slice(k + 1, k + 3)) g.fundo = 'quintal-menino'; } });
+    out.push(...conv);
   }
   return out;
 }
@@ -454,7 +463,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.7')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.8')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1263,7 +1272,7 @@ function monologo(d, fim) {
 }
 // Fim do dia: primeiro a história (o gancho), depois os números, o jornal e a carta surpresa.
 function interludio(d) {
-  if ((S.ganchosVistos || 0) <= d && R.ganchosDia[d]) {
+  if ((S.ganchosVistos || 0) <= d && R.ganchosDia[d] && (R.ganchosDia[d].quem !== 'senhor' || velhoApresentado())) {
     return dialogo([R.ganchosDia[d]], () => { S.ganchosVistos = d + 1; salvar(); interludio(d); }, 'sala-noite');
   }
   musica.querer('noite');
@@ -1472,7 +1481,7 @@ function derrota(causa) {
 
 // ---------- epílogo ----------
 function epilogo() {
-  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', ...Object.values(QUADRO_ARTE)]);
+  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', 'quintal-menino', 'morte-' + faceDe(), ...Object.values(QUADRO_ARTE)]);
   const s = estado(), cat = mesa.final();
   musica.querer('epilogo');
   if (cat !== 'Nova Vida' && cat !== 'A sentença') return derrota(cat);

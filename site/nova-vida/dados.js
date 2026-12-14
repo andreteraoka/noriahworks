@@ -3439,7 +3439,7 @@ window.DESCRICOES=[
     "descricao": "Um marceneiro terminou o berço que havia deixado pela metade. A filha já era avó quando ele chegou à oficina. Sem saber a quem entregá-lo, deixou o berço perto da janela. Naquela noite, uma estrela recém-nascida adormeceu ali. Desde então, a oficina recebe encomendas do céu inteiro.",
     "caronte": "Temos uma vaga para aprendiz. Precisa ter experiência em começar de novo.",
     "explica": "Uma oficina para terminar o que a morte interrompeu. Mora quem trabalhou com capricho, todo dia, mesmo quando ninguém estava olhando.",
-    "chave": "Primeira chave do céu. Gente trabalhadora, a que o senhor mais gosta. Do outro lado do rio, o Pântano guarda quem deixou o trabalho para amanhã."
+    "chave": "Primeira chave do céu. Gente trabalhadora, do jeito que o senhor gosta. Do outro lado do rio, o Pântano guarda quem deixou o trabalho para amanhã."
   },
   {
     "nome": "Torre dos Espelhos",
@@ -3447,7 +3447,7 @@ window.DESCRICOES=[
     "descricao": "A torre cresce um andar sempre que alguém exige ficar acima dos vizinhos. As janelas oferecem uma vista magnífica da cidade, até as nuvens cobrirem tudo. À noite, os moradores fazem discursos diante de espelhos que aplaudem de pé. Um deles parou no meio da frase. Os aplausos continuaram até de manhã.",
     "caronte": "O elevador só sobe. Os moradores fizeram questão.",
     "explica": "Uma torre onde todo morador acha que mora no último andar. Fica lá quem se achava melhor que os outros e só ouvia os próprios aplausos.",
-    "chave": "Primeira chave do inferno, e a que mais vende. Todo mundo conhece um morador. Ninguém se reconhece no espelho."
+    "chave": "Primeira chave do inferno, e a mais procurada. Todo mundo conhece um morador. Ninguém se reconhece no espelho."
   },
   {
     "nome": "Cofre sem Fundo",
@@ -3487,7 +3487,7 @@ window.DESCRICOES=[
     "descricao": "Um pai passou anos procurando quem gritava com seu filho dentro da fornalha. Arrombou portas, derrubou cadeiras e exigiu silêncio aos berros. Uma noite, rouco demais para protestar, ouviu a voz até o fim. Reconheceu o apelido que só ele usava para chamar o menino.",
     "caronte": "As paredes não deixam o som passar. Pena que o barulho vem de dentro.",
     "explica": "Uma fornalha onde se ouve de novo tudo o que foi dito com raiva. Fica lá quem gritava, batia porta e machucava com palavras.",
-    "chave": "Paredes grossas. O barulho é de dentro. No Vale, do outro lado, até a ampulheta espera a pessoa terminar."
+    "chave": "Aqui cada um ouve de novo o que gritou. No Vale, do outro lado, até a ampulheta espera a pessoa terminar."
   },
   {
     "nome": "Pântano do Amanhã",
@@ -4030,12 +4030,12 @@ window.CENAS={
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
           {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
           {"rubrica": "Silêncio curto."},
-          {"quem": "Velho", "texto": "E ele, você carimbou: {casa_de_celso}. O que ele calou durou quanto tempo?"},
+          {"quem": "Velho", "texto": "Você carimbou: {casa_de_celso}. Quanto tempo ele ficou calado?"},
           {"quem": "Julgador", "texto": "Oito meses."},
           {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
           {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
@@ -4048,7 +4048,7 @@ window.CENAS={
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
           {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4066,7 +4066,7 @@ window.CENAS={
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
           {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4084,7 +4084,7 @@ window.CENAS={
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
           {"rubrica": "Nas lentes redondas, parado, o reflexo da ampulheta do relógio da parede."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4099,12 +4099,12 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
           {"rubrica": "Silêncio curto."},
-          {"quem": "Velho", "texto": "E ele, você carimbou: {casa_de_celso}. O que ele calou durou quanto tempo?"},
+          {"quem": "Velho", "texto": "Você carimbou: {casa_de_celso}. Quanto tempo ele ficou calado?"},
           {"quem": "Julgador", "texto": "Oito meses."},
           {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
           {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
@@ -4116,7 +4116,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4133,7 +4133,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4150,7 +4150,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Tira do bolso uma luva branca, costura marrom no dorso. Ajeita no punho. Guarda de volta."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4165,12 +4165,12 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
           {"rubrica": "Silêncio curto."},
-          {"quem": "Velho", "texto": "E ele, você carimbou: {casa_de_celso}. O que ele calou durou quanto tempo?"},
+          {"quem": "Velho", "texto": "Você carimbou: {casa_de_celso}. Quanto tempo ele ficou calado?"},
           {"quem": "Julgador", "texto": "Oito meses."},
           {"quem": "Julgador", "texto": "E você, quem é? Trabalha com o Marechal?"},
           {"quem": "Velho", "texto": "Quem pôs a caixa, você já sabe. Quem disse que ela entregava, você sabe?"},
@@ -4182,7 +4182,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4199,7 +4199,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4216,7 +4216,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Entra um homem velho, de roupa simples e óculos redondos. Senta do outro lado da mesa, no lugar das almas."},
           {"rubrica": "Ajeita a luva da mão esquerda. Não está usando luva."},
-          {"quem": "Velho", "texto": "Você leu o soldado. O que ele fez com a caixa?"},
+          {"quem": "Velho", "texto": "Você leu a ficha do soldado. O que ele fez com a caixa?"},
           {"quem": "Julgador", "texto": "Pôs na cesta. Achou na rua e pôs na bicicleta."},
           {"quem": "Velho", "texto": "Você viu uma caixa na bicicleta. Chegou a ver a menina fazendo uma entrega?"},
           {"quem": "Julgador", "texto": "Não. Eu vi a foto. Achei que…"},
@@ -4720,7 +4720,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4732,7 +4732,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
           {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra."},
           {"quem": "Julgador", "texto": "Um deles eu deixei sem resposta. E mesmo assim a assinatura está aqui."},
-          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso te alivia ou te pesa?"}
+          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso alivia ou pesa?"}
         ]
       },
       {
@@ -4740,7 +4740,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4752,7 +4752,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
           {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra."},
           {"quem": "Julgador", "texto": "Um deles eu deixei sem resposta. E mesmo assim a assinatura está aqui."},
-          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso te alivia ou te pesa?"}
+          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso alivia ou pesa?"}
         ]
       },
       {
@@ -4760,7 +4760,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4772,7 +4772,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Ninguém. Nem quem assinou."},
           {"rubrica": "Ele passa o dedo pelo desenho ao lado da dobra. Não desdobra."},
           {"quem": "Julgador", "texto": "Um deles eu deixei sem resposta. E mesmo assim a assinatura está aqui."},
-          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso te alivia ou te pesa?"}
+          {"quem": "Velho", "texto": "O que você apagou, o papel lembrou. Isso alivia ou pesa?"}
         ]
       },
       {
@@ -4780,7 +4780,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4798,7 +4798,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4816,7 +4816,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4834,7 +4834,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "Por baixo do vidro, uma folha amarelada desliza até a mesa. Um boletim antigo. Uma seta riscada, outra por cima. Duas assinaturas."},
           {"quem": "Julgador", "texto": "Ela pediu para ele ir à delegacia. Para contar de que lado ela vinha."},
-          {"quem": "Velho", "texto": "Levou onze segundos para escrever isso. Para mudar, eles tiveram que vir juntos."},
+          {"quem": "Velho", "texto": "A seta errada saiu em onze segundos. A certa precisou dos dois, juntos. Quanto tempo depois?"},
           {"rubrica": "O Velho passa o dedo pela primeira seta, ainda visível sob a tinta."},
           {"quem": "Julgador", "texto": "O papel é velho. Isso aconteceu faz muito tempo."},
           {"quem": "Velho", "texto": "De onde você acha que veio essa folha?"},
@@ -4933,7 +4933,7 @@ window.CENAS={
       {
         "se": ["face=arbitro"],
         "falas": [
-          {"rubrica": "A luz baixa. Na parede, como num filme sem som, a última noite dele. Tudo visto de baixo, pelos olhos dele."},
+          {"rubrica": "A luz baixa. Na parede, como num filme sem som, a última tarde dele. Tudo visto de baixo, pelos olhos dele."},
           {"rubrica": "Um campo de bairro, faixa: “Jogo beneficente”. Ele para no meio do campo, apito no pescoço, e se ajoelha devagar."},
           {"rubrica": "Do banco, um homem de colete corre e apita forte. O jogo para."},
           {"quem": "Alma", "nome": "Homem do banco", "texto": "Parou! Chama a ambulância! Alguém chama!"},
@@ -4978,6 +4978,9 @@ window.CENAS={
           {"quem": "Caronte", "texto": "Para o senhor trabalhar apoiado em alguma coisa de casa. Mesmo sem saber."},
           {"quem": "Julgador", "texto": "Guardar a mim? Desde quando?"},
           {"quem": "Caronte", "texto": "Desde pequeno. Do quintal onde o senhor se escondia até aqui."},
+          {"rubrica": "[quintal] No quintal da pensão, um menino se esconde atrás dos lençóis do varal, e do muro um corvo de boné vigia. Quando um flash pisca na janela, o corvo bate a asa e um lençol do varal cobre o menino."},
+          {"quem": "Julgador", "texto": "O lençol. Eu achei que tinha sido o vento."},
+          {"quem": "Caronte", "texto": "Vento não tem tanta pontaria."},
           {"quem": "Julgador", "texto": "E você nunca disse nada?"},
           {"quem": "Caronte", "texto": "Disse. Muitas vezes. O senhor tinha pressa."},
           {"quem": "Julgador", "texto": "E as taxas? Os selos, os formulários?"},
@@ -5008,6 +5011,9 @@ window.CENAS={
           {"quem": "Caronte", "texto": "Para o senhor trabalhar apoiado em alguma coisa de casa. Mesmo sem saber."},
           {"quem": "Julgador", "texto": "Guardar a mim? Desde quando?"},
           {"quem": "Caronte", "texto": "Desde pequeno. Do quintal onde o senhor se escondia até aqui."},
+          {"rubrica": "[quintal] No quintal da pensão, um menino se esconde atrás dos lençóis do varal, e do muro um corvo de boné vigia. Quando um flash pisca na janela, o corvo bate a asa e um lençol do varal cobre o menino."},
+          {"quem": "Julgador", "texto": "O lençol. Eu achei que tinha sido o vento."},
+          {"quem": "Caronte", "texto": "Vento não tem tanta pontaria."},
           {"quem": "Julgador", "texto": "E você nunca disse nada?"},
           {"quem": "Caronte", "texto": "Disse. Muitas vezes. O senhor tinha pressa."},
           {"quem": "Julgador", "texto": "E as taxas? Os selos, os formulários?"},
@@ -5619,7 +5625,7 @@ window.CENAS={
         "se": ["derrota=lotacao"],
         "falas": [
           {"rubrica": "O relógio para. O Marechal abre o livro. Fala baixo."},
-          {"quem": "Marechal", "texto": "Não há cama. Não há moeda para outra chave. Não há nova chance."},
+          {"quem": "Marechal", "texto": "Não há vaga. Não há moeda para outra chave. Não há nova chance."},
           {"quem": "Julgador", "texto": "Tinha gente no corredor. Eu não tinha onde pôr."},
           {"quem": "Marechal", "texto": "E ainda havia fila. Quem chega não tem para onde ir."},
           {"quem": "Marechal", "texto": "O livro fecha aqui."},

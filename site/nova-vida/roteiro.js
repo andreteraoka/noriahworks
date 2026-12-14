@@ -62,13 +62,13 @@ window.ROTEIRO = {
 
   avisos: {
     1: 'Primeiro aviso. Três faltas. O senhor esquece. O livro, não.',
-    2: 'Segundo aviso. Mais três e o senhor sai da mesa.',
+    2: 'Segundo aviso. Mais três faltas e o livro fecha.',
     3: 'Nove faltas. Pode soltar o carimbo.',
   },
 
   derrota: {
     'Terceiro aviso': { quem: 'marechal', fala: 'A cadeira fica vazia. Até o senhor acordar de novo.' },
-    'Lotação': { quem: 'caronte', fala: 'Moedas de menos para outra chave. Sinto muito: carimbo devolvido.' },
+    'Lotação': { quem: 'caronte', fala: 'Sem vaga, sem chave. Sinto muito. Carimbo devolvido, sem taxa.' },
   },
 
   // Depois da decisão de cada parte de "Os onze segundos"
@@ -244,10 +244,10 @@ window.ROTEIRO = {
   // Quando as moedas chegam ao preço de uma casa.
   compra: ['Uma casa nova custa {preco} moedas, e o senhor já tem. Toque em “Comprar”, aqui no cartão.', 'Moedas suficientes para uma chave nova. Quer mais uma casa?', 'O saldo já paga outra chave de {preco} moedas. Recibo por minha conta.'],
   // Caronte abre a gaveta da loja.
-  loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Eu só cobro.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
+  loja: ['Chaves novas, recém-polidas. Escolha com calma.', 'Céu ou inferno? Para o recibo, tanto faz.', 'Cada chave abre uma casa com {vagas} vagas. Os vizinhos vêm de brinde.', 'O relógio espera aqui fora. Pode olhar à vontade.'],
   // 1.5 · trilhas de chaves, ampulheta, Arquivo de Caronte e as contas da folha (Editor, rodada 6; envelopes são proposta).
   lojaTrilhas: 'Duas filas de chaves: uma sobe, outra desce. O senhor escolhe o lado. A ordem vem de cima. Eu só cobro.',
-  lojaSemChaves: 'As catorze chaves já são suas. Fechadura, não sobrou. As moedas ainda pagam ampulheta e mudança de endereço.',
+  lojaSemChaves: 'As catorze chaves já são suas. As moedas ainda pagam ampulheta e mudança de endereço.',
   trilhaCompleta: {
     'Céu': 'As sete do céu já são suas. Agora, só para baixo. Ou guarde as moedas. O Cofre sem Fundo também aceita.',
     'Inferno': 'As sete do inferno já são suas. Agora, só para cima. Ou guarde as moedas. Ninguém lá embaixo vai reclamar.',
@@ -282,7 +282,7 @@ window.ROTEIRO = {
   ],
   // 0.9 · o que fica na tela de derrota: um pedaço do passado e o caco (proposta)
   // 1.3.1 · Escritor: ponte entre o caderno e Alzira; segunda memória; carimbo de si mesmo rápido demais (Nerd).
-  depoisDoCaderno: { quem: 'marechal', objeto: 'livro', fala: 'Caso da avenida arquivado. Faltam poucas almas. No fim da fila, a senhora ainda não tirou as mãos do colo.' },
+  depoisDoCaderno: { quem: 'marechal', objeto: 'livro', fala: 'Caso da avenida encerrado. Faltam poucas almas. No fim da fila, a senhora ainda não tirou as mãos do colo.' },
   segundaMemoria: 'Outra história da minha vida. Esta eu não queria ouvir de novo.',
   primeiraMemoria: 'Essa história... eu conheço.',
   carimboRapido: 'Menos de quatro segundos para a própria ficha. Com os outros, você demorava mais?',
@@ -318,7 +318,7 @@ window.ROTEIRO = {
 
   // 1.0 · tutorial dentro da mesa: cada passo aponta uma parte da tela. O relógio só começa no fim (proposta).
   guia: [
-    { quem: 'marechal', alvo: '.historia', fala: 'Cada alma conta um pedaço da vida. Leia primeiro. Nas próximas almas, a história aparece sozinha por alguns segundos, e o relógio só começa quando as barras chegarem.' },
+    { quem: 'marechal', alvo: '.historia', fala: 'Cada alma conta um pedaço da vida. Leia primeiro. O relógio só começa quando as barras aparecem.' },
     { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem.' },
     { quem: 'marechal', alvo: '.faixas', fala: 'Céu em cima, inferno embaixo. Toque numa casa para ver o que ela lê.', espera: 'casa' },
     { quem: 'caronte', alvo: '.ficha', fala: 'As barras douradas são as que essa casa lê. A do ×2 vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
@@ -377,7 +377,7 @@ window.ROTEIRO = {
     senhor: { titulo: 'Visita do Velho', quem: 'senhor',
       texto: 'O Velho sentou na beira da mesa. Não perguntou do livro. “Do que você precisa hoje? Só uma coisa.”' },
     bolso: { titulo: 'O bolso do casaco', quem: 'caronte',
-      texto: 'Caronte achou moedas no forro do casaco de uma alma. “Achado não é roubado. É arquivado. Fica com o senhor.”', moedas: 3 },
+      texto: 'Caronte achou moedas no forro do casaco de uma alma. “Achado não é roubado. É arquivado.”', moedas: 3 },
   },
   grupoAcolhido: 'O grupo ficou junto. As famílias mandaram um agradecimento: +2 moedas.',
   grupoAcolhidoVale: 'O grupo ficou junto. As famílias mandaram um agradecimento: +2 moedas. O que sobrou do vale voltou para o arquivo.',
