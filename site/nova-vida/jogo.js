@@ -267,12 +267,20 @@ const ENTRADAS = {caronte: ['de-esq', 'de-dir', 'espia', 'pula-dentro'], marecha
 const BOLSA = ['envelope', 'moedas', 'carimbo', 'livro', 'chave', 'quadro-chaves'];
 let vezCaronte = 0;
 const troca = t => t.replaceAll('{preco}', mesa ? mesa.economia.preco : ECONOMIA.preco).replaceAll('{vagas}', mesa ? mesa.economia.vagas : ECONOMIA.vagas);
+// Imagem de quem fala: depois da transformação, Caronte é anjo e o Velho tem asas.
+function formaDe(f) {
+  if (f.quem === 'caronte') return S && S.anjo ? 'caronte-anjo' : f.semBone ? 'caronte-sem-bone' : 'caronte';
+  if (f.quem === 'senhor') return S && (S.asas || S.arcanjo) ? 'arcanjo' : 'senhor';
+  return f.quem;
+}
 function dialogo(falas, fim, fundo = 'sala') {
-  let i = 0, antes = null, fundoAtual = null;
+  let i = 0, antes = null, fundoAtual = null, brilhar = false;
   const passo = () => {
     if (i >= falas.length) return fim();
     const f = falas[i++];
     if (f.som) som.tocar(f.som, .7);
+    // 1.6.7: rubricas marcadas com [anjo] ou [arcanjo] transformam quem fala dali em diante
+    if (f.transforma && S) { S[f.transforma === 'anjo' ? 'anjo' : 'asas'] = true; som.tocar('transforma', .8); }
     if (f.quem === 'caronte') som.tocar('caronte', 0.5);
     if (f.quem === 'marechal' && f.quem !== antes) som.tocar('passos', 0.5);
     const nome = f.rubrica ? '' : f.nome || (f.quem === 'senhor' && S && S.arcanjo ? 'Arcanjo' : NOMES[f.quem]) || '';
@@ -284,12 +292,14 @@ function dialogo(falas, fim, fundo = 'sala') {
       objeto ? img(objeto, {class: 'objeto-cena ' + (lado === 'dir' ? 'a-esq' : '')}) : null,
       h('div', {class: 'conteudo dialogo', onclick: passo, role: 'button', tabindex: '0',
         onkeydown: e => (e.key === 'Enter' || e.key === ' ') && passo()},
-        f.quem ? h('div', {class: `falante-caixa q-${f.quem} ${lado}`}, img(f.img || f.quem, {class: 'falante ' + entrada, alt: nome})) : null,
+        f.quem ? h('div', {class: `falante-caixa q-${f.quem} ${lado}`}, img(f.img || formaDe(f), {class: 'falante ' + entrada, alt: nome})) : null,
         h('div', {class: 'balao ' + lado + (f.rubrica ? ' rubrica' : '') + (f.quem === antes ? '' : ' novo')}, nome ? h('span', {class: 'nome'}, nome) : null, troca(f.fala),
           h('span', {class: 'continuar'}, i < falas.length ? 'Toque para continuar ▸' : 'Toque para seguir ▸')))];
     const fd = f.fundo || fundo, caixa = app.querySelector('.tela.cena > .conteudo');
     if (caixa && fd === fundoAtual) caixa.replaceChildren(...corpo.filter(Boolean));
     else { tela(fd, ...corpo); app.querySelector('.tela').classList.add('cena', 'fundo-' + fd); fundoAtual = fd; }
+    if (f.transforma) { const t = app.querySelector('.tela'); t.classList.remove('transformando'); void t.offsetWidth; t.classList.add('transformando'); setTimeout(() => t.classList.remove('transformando'), 2300); brilhar = true; }
+    else if (brilhar && f.quem) { app.querySelector('.falante')?.classList.add('nasce'); brilhar = false; }
     antes = f.quem;
     app.querySelector('.dialogo').focus({preventScroll: true});
   };
@@ -376,6 +386,7 @@ function marcar(t) {
     faltas: plural(s.faltas, 'falta', 'faltas'), faltam: plural(Math.max(0, 9 - s.faltas), 'falta', 'faltas'), voltas_anteriores: S.voltas || 0,
     alma_parecida: ap ? ap.nome : '', decisao_mais_dura: nome(env.dura || env.lista[0]), moedas: s.moedas,
     decisao_conferida: decisaoConferida(), conferida_nome: decisaoConferida().split(',')[0],
+    alma_movida: nome((S.acoes.filter(a => a.t === 'm').pop() || {}).id).split(' ')[0], casa_movida: (S.acoes.filter(a => a.t === 'm').pop() || {}).destino || '',
     mancha_perdoada: st().livro.some(r => r.pontos < 50) ? 'Uma mancha. Essa o livro perdoa.' : 'Nenhuma mancha.', preco: eco().preco, vagas: eco().vagas};
   return String(t).replace(/\{(\w+)\}/g, (x, k) => k in mp ? String(mp[k]) : '…');
 }
@@ -386,12 +397,15 @@ const FUNDO_CENA = {C01: 'sala', C02: 'sala', C03: 'sala', C04: 'loja-balcao', C
 const QUEM = {Marechal: 'marechal', Velho: 'senhor', Arcanjo: 'senhor', Caronte: 'caronte', Julgador: 'demiurgo'};
 function converter(id, f) {
   const fundo = FUNDO_CENA[id];
-  if (f.rubrica) return {quem: '', rubrica: true, fala: marcar(f.rubrica), fundo};
+  if (f.rubrica) {
+    const m = /^\[(anjo|arcanjo)\]\s*/.exec(f.rubrica);
+    return {quem: '', rubrica: true, fala: marcar(m ? f.rubrica.slice(m[0].length) : f.rubrica), fundo, transforma: m ? m[1] : null};
+  }
   const o = {quem: QUEM[f.quem] || '', fala: marcar(f.texto), fundo};
   if (f.quem === 'Arcanjo') o.nome = 'Arcanjo';
   if (f.quem === 'Alma') o.nome = f.nome || 'Alma';
   if (f.quem === 'Livro') { o.nome = 'Livro'; o.objeto = 'livro'; }
-  if (id === 'C22' && f.quem === 'Caronte') o.img = 'caronte-sem-bone';
+  if (id === 'C22' && f.quem === 'Caronte') o.semBone = true;
   return o;
 }
 const cenasDo = g => Object.keys(CENAS).filter(id => CENAS[id].gatilho === g);
@@ -440,7 +454,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.6')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.7')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -871,14 +885,14 @@ async function resultado(alma, r, antes, fig, palco, segundos = 15) {
   }
   // Momentos que pedem um toque. Nos três primeiros resultados da partida o jogador aprende a ler o cartão.
   // 1.6.5: depois da última alma (Alzira) não há mais o que alojar; Caronte não oferece chave.
-  const podeComprar = !s.derrota && s.livro.length < S.total && s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < casas.length;
+  const podeComprar = !s.derrota && r.pontos > 0 && s.livro.length < S.total && s.moedas >= mesa.economia.preco && Object.keys(s.vagas).length < casas.length;
   // Aviso de compra: na primeira vez que as moedas alcançam o preço, e de novo depois de cada compra.
   const avisaCompra = podeComprar && !S.avisouCompra;
   if (avisaCompra) S.avisouCompra = true;
   const parar = r.pontos === 0 || novoAviso || s.derrota || aprendendo || (avisaCompra && !S.compras);
   const falas = [reacao(alma, r)];
   const extra = !avisaCompra && !aprendendo ? (moral(alma, r, s) || especial(alma, r, s, segundos)) : null;
-  if (extra) falas.push(extra);
+  if (extra && extra.quem !== falas[0].quem) falas.push(extra);   // 1.6.7: nunca duas falas seguidas do mesmo personagem
   if (avisaCompra) {
     const fc = troca(R.compra[(S.compras || 0) % R.compra.length]);
     // Se quem já falou é Caronte, o aviso entra no mesmo balão.
@@ -1113,6 +1127,7 @@ function cartaoCorrecao(o, depois) {
         S.acoes.push({t: 'm', id: o.id, destino: o.para, custo: o.custo}); salvar();
         som.tocar('chave', .7); if (o.custo) som.tocar('moeda', .5);
         const f = falasDe('corrigir:aceita'); salvar();
+        if (f[0]) f[0].som = 'merce';
         const fim = () => depois(true);
         f.length ? dialogo(f, fim, 'loja-balcao') : (anunciar(`${o.alma.nome} agora mora ${no(o.para)}.`), fim());
       }}, o.custo ? `Mudar · ${o.custo} moedas` : 'Mudar'),
@@ -1331,7 +1346,7 @@ function opcoesCarta(k) {
     ops.push({rotulo: 'Mais uma nova chance', nota: `${s.vidas} → ${s.vidas + 1}`, acoes: [['vida']], resposta: 'Uma vela nova. Para quem você vai acender?'});
     if (s.faltas % 3) ops.push({rotulo: 'Perdão de uma falta', nota: `${s.faltas} → ${s.faltas - 1} faltas`, acoes: [['perdao']], resposta: 'Uma falta a menos. O Marechal não gostou, mas anotou.'});
     // 1.6: o Velho não dá moedas (pergunta 4 do Editor). Só nova chance ou perdão.
-  } else ops.push({rotulo: 'Guardar as moedas', nota: `+${C.moedas} moedas`, acoes: [['moedas', {n: C.moedas}]], resposta: 'Arquivado. Quer dizer: no seu bolso.'});
+  } else ops.push({rotulo: 'Guardar as moedas', nota: `+${C.moedas} moedas`, acoes: [['moedas', {n: C.moedas}]], resposta: 'Arquivado. Quer dizer: no bolso do senhor.'});
   return ops;
 }
 function carta(d) {
@@ -1457,7 +1472,7 @@ function derrota(causa) {
 
 // ---------- epílogo ----------
 function epilogo() {
-  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada']);
+  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', ...Object.values(QUADRO_ARTE)]);
   const s = estado(), cat = mesa.final();
   musica.querer('epilogo');
   if (cat !== 'Nova Vida' && cat !== 'A sentença') return derrota(cat);
@@ -1641,7 +1656,7 @@ function epilogo() {
 // Cada final fecha com uma ilustração própria (lote 6). A imagem aproxima devagar, a luz e as partículas mudam
 // de final para final, e o texto entra frase por frase. Só depois vêm os créditos.
 const QUADRO_ARTE = {aceitar: 'final-q-aceitar', reencarnar: 'final-q-nova-chance', todos: 'final-q-justica', misericordia: 'final-q-misericordia', nada: 'final-q-nada'};
-const QUADRO_SOM = {aceitar: 'carimbo', reencarnar: 'portal', todos: 'passos', misericordia: 'misericordia', nada: 'desaparecimento'};
+const QUADRO_SOM = {aceitar: 'final-aceitar', reencarnar: 'final-nova', todos: 'final-justica', misericordia: 'misericordia', nada: 'final-nada'};
 function quadroFinal(k, depois) {
   const f = R.finais[k];
   if (!f || !QUADRO_ARTE[k]) return depois();

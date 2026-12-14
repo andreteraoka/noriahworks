@@ -697,3 +697,11 @@ a.btn{color:var(--tinta)}
   .faixa .casas::-webkit-scrollbar-thumb{background:rgba(120,100,70,.45);border-radius:3px}
   .faixa .casas.arrastando{cursor:grabbing;scroll-snap-type:none;user-select:none}
 }
+/* 1.6.7 · transformação: clarão, a figura nasce da luz */
+.tela.transformando::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(circle at 50% 40%,rgba(255,250,225,.95),rgba(255,226,150,.55) 35%,transparent 70%);
+  animation:clarao 2.2s ease-out forwards}
+.falante.nasce{animation:nasce-luz 2.2s ease-out}
+@keyframes clarao{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@keyframes nasce-luz{0%{filter:brightness(3) blur(6px);opacity:.2;transform:scale(.92)}60%{filter:brightness(1.6) drop-shadow(0 0 18px #ffe7a0)}100%{filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.tela.transformando::after,.falante.nasce{animation:none}}

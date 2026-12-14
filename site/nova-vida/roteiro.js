@@ -269,7 +269,7 @@ window.ROTEIRO = {
   // 0.9 · o Senhor comenta quando a casa combina, mas a história pesa no outro lado (proposta).
   moral: {
     ceu: ['{nome} tinha {traco} em 5 e foi para o céu. A casa combinou. E a história?', '{traco} em 5, e a porta do céu abriu. A conta fecha. Você fecharia?', 'O carimbo diz céu. A barra de {traco} diz outra coisa. Quem você ouviu?'],
-    inferno: ['{nome} tinha {traco} em 5 e foi para o inferno. O carimbo não pergunta. Eu pergunto.', '{traco} em 5, e mesmo assim, inferno. Foi pela história ou pela barra?', 'Inferno com {traco} em 5. A casa combinou. Que parte da história ficou do lado de fora?'],
+    inferno: ['{nome} tinha {traco} em 5 e foi para o inferno. O carimbo não pergunta. E você?', '{traco} em 5, e mesmo assim, inferno. Foi pela história ou pela barra?', 'Inferno com {traco} em 5. A casa combinou. Que parte da história ficou do lado de fora?'],
   },
   // 0.9 · para quem já terminou uma partida (proposta)
   aberturaDeNovo: [
@@ -337,7 +337,7 @@ window.ROTEIRO = {
     ],
     "aberturas": [
       "A fila começa na porta e some na neblina. Em algum lugar, uma bicicleta amassada espera alguém contar a verdade.",
-      "Caronte chegou com uma foto molhada de chuva. Todo mundo que olhou essa foto achou que entendeu. Hoje, alguém que estava lá vai contar.",
+      "Ontem, Caronte trouxe uma foto molhada de chuva. Todo mundo que olhou essa foto achou que entendeu. Hoje, alguém que estava lá vai contar.",
       "A lâmpada da mesa pisca como um semáforo com defeito. O Marechal diz que é coincidência. O Marechal não acredita em coincidência.",
       "Hoje a fila tem cheiro de pizza fria. Em algum lugar, um mapa guardou o caminho de uma moto. Ninguém olhou.",
       "Último dia. A mesa rangeu a noite toda. No fim da fila, uma senhora espera sentada, com as mãos no colo."
@@ -522,7 +522,7 @@ window.ROTEIRO = {
         "quem": "",
         "fundo": "abertura",
         "objeto": "portal",
-        "fala": "O portal se abre. O nome, a mesa e o carimbo ficam do lado de cá."
+        "fala": "A porta a lápis se abre. O nome, a mesa e o carimbo ficam do lado de cá."
       },
       {
         "quem": "",
