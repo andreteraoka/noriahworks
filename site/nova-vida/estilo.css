@@ -689,3 +689,11 @@ a.btn{color:var(--tinta)}
 .qf-toque.ve{animation:qf-pisca 2s ease-in-out infinite}
 @keyframes qf-pisca{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.qf-img,.qf-luz,.qf-particulas i,.qf-toque.ve{animation:none}.qf-particulas{display:none}}
+
+/* 1.6.3: no computador, a faixa de casas mostra uma barra fina e aceita arrastar com o mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .faixa .casas{scrollbar-width:thin;scrollbar-color:rgba(120,100,70,.45) transparent;cursor:grab;padding-bottom:3px}
+  .faixa .casas::-webkit-scrollbar{display:block;height:6px}
+  .faixa .casas::-webkit-scrollbar-thumb{background:rgba(120,100,70,.45);border-radius:3px}
+  .faixa .casas.arrastando{cursor:grabbing;scroll-snap-type:none;user-select:none}
+}

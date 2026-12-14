@@ -3517,7 +3517,7 @@ window.CENAS={
           {"quem": "Marechal", "texto": "Alguém esperou. Não é assunto desta mesa."},
           {"rubrica": "Ele recolhe o guardanapo sem comentar."},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -3540,7 +3540,7 @@ window.CENAS={
           {"quem": "Marechal", "texto": "Finalmente acordou."},
           {"quem": "Marechal", "texto": "Cinco. Uma fileira inteira. Eu conto. O senhor esquece."},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -3564,7 +3564,7 @@ window.CENAS={
           {"quem": "Marechal", "texto": "Quatro. O senhor sempre volta pela mesma porta."},
           {"quem": "Julgador", "texto": "E nunca lembro de ter saído."},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -3589,7 +3589,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Bom em voltar não é elogio, é?"},
           {"quem": "Marechal", "texto": "Não é. Leia a ficha."},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -3614,7 +3614,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Eu já estive aqui?"},
           {"quem": "Marechal", "texto": "Duas vezes que eu contei. O relógio conta outras."},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -3639,7 +3639,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Fui eu que fiz isso?"},
           {"quem": "Marechal", "texto": "Quem mais escreve embaixo da mesa?"},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -3660,7 +3660,7 @@ window.CENAS={
           {"rubrica": "O Marechal, caveira de uniforme e luvas, ajeita a luva esquerda. O Julgador desvia o olho do rosto dele."},
           {"quem": "Marechal", "texto": "Finalmente acordou."},
           {"quem": "Julgador", "texto": "Eu estava dormindo? Onde é aqui?"},
-          {"quem": "Marechal", "texto": "Na Terceira Pedra. O senhor vai cuidar das almas que chegam."},
+          {"quem": "Marechal", "texto": "Na Terceira Pedra, a sala entre o céu e o inferno. O senhor vai cuidar das almas que chegam."},
           {"rubrica": "A mesa balança. O Marechal empurra o caco com a bota, de volta para baixo do pé. A mesa para."},
           {"quem": "Marechal", "texto": "Pronto. Agora não tem desculpa para carimbo torto."},
           {"quem": "Julgador", "texto": "E como eu decido para onde vai cada um?"},
@@ -4013,7 +4013,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Eu estava aprendendo. Ninguém acerta tudo no começo."},
           {"quem": "Marechal", "texto": "Uma por uma. Eu conto. O senhor aprende."},
           {"rubrica": "Ele leva a mão ao nariz, como quem ajeita óculos. Não usa óculos. Baixa a mão."},
-          {"quem": "Marechal", "texto": "Na nona, o livro fecha."}
+          {"quem": "Marechal", "texto": "Na nona falta, o livro fecha."}
         ]
       }
     ]
@@ -4316,7 +4316,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Li… o bastante. As barras estavam ali."},
           {"quem": "Marechal", "texto": "As barras estavam. E a última frase?"},
           {"rubrica": "Ele fecha o livro devagar. Não ajeita a luva."},
-          {"quem": "Marechal", "texto": "Mais {faltam} e acabou."}
+          {"quem": "Marechal", "texto": "Mais {faltam} e o livro fecha."}
         ]
       }
     ]
@@ -5022,8 +5022,9 @@ window.CENAS={
       {
         "se": ["final=novavida", "tem_alma_parecida"],
         "falas": [
-          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"rubrica": "A cadeira está virada, do lado das almas. O Marechal abre o livro na última página."},
           {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "O Julgador senta."},
           {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. As moedas, só no rodapé, em letra miúda."},
           {"quem": "Julgador", "texto": "As moedas ficaram no rodapé. Eu juntei tanto."},
           {"quem": "Marechal", "texto": "Lá é o lugar delas."},
@@ -5054,8 +5055,9 @@ window.CENAS={
       {
         "se": ["final=novavida"],
         "falas": [
-          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"rubrica": "A cadeira está virada, do lado das almas. O Marechal abre o livro na última página."},
           {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "O Julgador senta."},
           {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. As moedas, só no rodapé, em letra miúda."},
           {"quem": "Julgador", "texto": "As moedas ficaram no rodapé. Eu juntei tanto."},
           {"quem": "Marechal", "texto": "Lá é o lugar delas."},
@@ -5086,12 +5088,13 @@ window.CENAS={
       {
         "se": ["tem_alma_parecida"],
         "falas": [
-          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"rubrica": "A cadeira está virada, do lado das almas. O Marechal abre o livro na última página."},
           {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "O Julgador senta."},
           {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. As moedas, só no rodapé, em letra miúda."},
           {"quem": "Julgador", "texto": "As moedas ficaram no rodapé. Eu juntei tanto."},
           {"quem": "Marechal", "texto": "Lá é o lugar delas."},
-          {"quem": "Marechal", "texto": "Resultado: a sentença. O senhor terminou. Não foi excepcional."},
+          {"quem": "Marechal", "texto": "Resultado: sentença comum. O senhor terminou a fila, mas a média ficou abaixo do que o livro pede."},
           {"rubrica": "O Julgador tenta virar a folha. Não tem verso."},
           {"quem": "Marechal", "texto": "Profissão: {face}."},
           {"quem": "Julgador", "texto": "Eu decidia pelos outros. Era o que eu fazia melhor."},
@@ -5118,12 +5121,13 @@ window.CENAS={
       {
         "se": [],
         "falas": [
-          {"rubrica": "A cadeira está virada. O Julgador senta do lado das almas. O Marechal abre o livro na última página."},
+          {"rubrica": "A cadeira está virada, do lado das almas. O Marechal abre o livro na última página."},
           {"quem": "Marechal", "texto": "Sente. Hoje a ficha é a do senhor."},
+          {"rubrica": "O Julgador senta."},
           {"rubrica": "A folha mostra a profissão, uma lembrança, uma frase e o prato da mãe. As moedas, só no rodapé, em letra miúda."},
           {"quem": "Julgador", "texto": "As moedas ficaram no rodapé. Eu juntei tanto."},
           {"quem": "Marechal", "texto": "Lá é o lugar delas."},
-          {"quem": "Marechal", "texto": "Resultado: a sentença. O senhor terminou. Não foi excepcional."},
+          {"quem": "Marechal", "texto": "Resultado: sentença comum. O senhor terminou a fila, mas a média ficou abaixo do que o livro pede."},
           {"rubrica": "O Julgador tenta virar a folha. Não tem verso."},
           {"quem": "Marechal", "texto": "Profissão: {face}."},
           {"quem": "Julgador", "texto": "Eu decidia pelos outros. Era o que eu fazia melhor."},

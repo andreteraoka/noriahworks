@@ -55,7 +55,7 @@ window.ROTEIRO = {
 
   tutorial: [
     { quem: 'marechal', fala: 'Leia o relato e as barras. Toque numa casa com vaga e carimbe. Cada casa recebe {vagas} almas.' },
-    { quem: 'marechal', objeto: 'ampulheta', fala: 'O senhor tem 30 segundos. Se o tempo acabar, a alma deixa de existir e eu anoto duas faltas. Nove faltas e o senhor sai da mesa.' },
+    { quem: 'marechal', objeto: 'ampulheta', fala: 'O senhor tem 30 segundos. Se o tempo acabar, a alma sai da sua lembrança e eu anoto duas faltas. Nove faltas e o senhor sai da mesa.' },
     { quem: 'caronte', fala: 'Cada casa lê três barras. A principal vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
     { quem: 'caronte', objeto: 'chave', fala: 'Na dúvida, “Nova chance” manda a alma tentar de novo. Três por partida. Com {preco} moedas eu trago outra chave. Sem desconto.' },
   ],
@@ -320,7 +320,7 @@ window.ROTEIRO = {
     { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem.' },
     { quem: 'marechal', alvo: '.faixas', fala: 'Céu em cima, inferno embaixo. Toque numa casa para ver o que ela lê.', espera: 'casa' },
     { quem: 'caronte', alvo: '.ficha', fala: 'As barras douradas são as que essa casa lê. A do ×2 vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
-    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe para decidir. Na dúvida, “Nova chance” manda a alma tentar de novo: três por partida. O relógio começa agora.' },
+    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe antes dos 30 segundos. Sem carimbo, a alma vai para o nada e eu anoto duas faltas. Na dúvida, “Nova chance”: três por partida. O relógio começa agora.' },
   ],
 
   // 1.0 · a partida tem cinco dias. Entre eles, o Boletim do Além e uma carta surpresa (proposta).

@@ -179,6 +179,37 @@ const musica = {
   },
 };
 document.addEventListener('visibilitychange', () => musica.aplicar());
+
+// 1.6.3: no computador, a faixa de casas também rola: roda do mouse vira rolagem lateral, e dá para arrastar com o mouse.
+// No celular nada muda (o dedo já rola a faixa).
+(() => {
+  const faixa = e => e.target.closest?.('.faixa .casas');
+  document.addEventListener('wheel', e => {
+    const el = faixa(e);
+    if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    el.scrollLeft += e.deltaY;
+  }, {passive: false});
+  let arrasto = null, semClique = 0;
+  document.addEventListener('pointerdown', e => {
+    const el = faixa(e);
+    if (el && e.pointerType === 'mouse' && e.button === 0 && el.scrollWidth > el.clientWidth) arrasto = {el, x: e.clientX, ini: el.scrollLeft, moveu: false};
+  });
+  document.addEventListener('pointermove', e => {
+    if (!arrasto) return;
+    const dx = e.clientX - arrasto.x;
+    if (Math.abs(dx) > 6) { arrasto.moveu = true; arrasto.el.classList.add('arrastando'); }
+    if (arrasto.moveu) arrasto.el.scrollLeft = arrasto.ini - dx;
+  });
+  document.addEventListener('pointerup', () => {
+    if (!arrasto) return;
+    const a = arrasto; arrasto = null;
+    a.el.classList.remove('arrastando');
+    // Quem arrastou não quis tocar na casa em que soltou o mouse.
+    if (a.moveu) semClique = Date.now() + 80;
+  });
+  document.addEventListener('click', ev => { if (Date.now() < semClique) { ev.stopPropagation(); ev.preventDefault(); } }, {capture: true});
+})();
 // O primeiro toque libera o áudio no celular.
 addEventListener('pointerdown', () => { if (!musica.modo) return; const f = musica.audios[musica.modo]; if (!f || f.paused) musica.aplicar(); }, {capture: true});
 
@@ -342,7 +373,7 @@ function marcar(t) {
     casa_inicial_ceu: (S.iniciais || [])[0] || '', casa_inicial_inferno: (S.iniciais || [])[1] || '',
     casa_comprada: (S.acoes.filter(a => a.t === 'c').pop() || {}).casa || '', face: FACE_TXT[faceDe()], objeto_passado: OBJETO_FACE[faceDe()],
     memoria_1: nome(mems[0]), memoria_2: nome(mems[1]), condenada_1: nome(env.lista[0]), condenada_2: nome(env.lista[1]),
-    faltas: plural(s.faltas, 'falta', 'faltas'), faltam: Math.max(0, 9 - s.faltas), voltas_anteriores: S.voltas || 0,
+    faltas: plural(s.faltas, 'falta', 'faltas'), faltam: plural(Math.max(0, 9 - s.faltas), 'falta', 'faltas'), voltas_anteriores: S.voltas || 0,
     alma_parecida: ap ? ap.nome : '', decisao_mais_dura: nome(env.dura || env.lista[0]), moedas: s.moedas,
     decisao_conferida: decisaoConferida(), conferida_nome: decisaoConferida().split(',')[0],
     mancha_perdoada: st().livro.some(r => r.pontos < 50) ? 'Uma mancha. Essa o livro perdoa.' : 'Nenhuma mancha.', preco: eco().preco, vagas: eco().vagas};
@@ -409,7 +440,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.2')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.3')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
