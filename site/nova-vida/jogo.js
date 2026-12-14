@@ -463,7 +463,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.8')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.9')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1056,8 +1056,7 @@ function depois(alma, r, novoAviso, abrirLoja) {
   if (r.destino === 'Reencarnação') cenas.push(...falasDe('primeira_nova_chance'));
   if (S.aposMemoria && alma.tipo !== 'memória') { S.aposMemoria = false; cenas.push(...falasDe('primeira_apos_memoria')); }
   const daParte = alma.tipo === 'principal' ? falasDe('apos_parte:' + alma.parte) : [];
-  if (daParte.length) cenas.push(...daParte);
-  else if (alma.tipo === 'principal' && R.partes[alma.parte]) cenas.push(R.partes[alma.parte]);
+  cenas.push(...daParte);
   // 1.4: o demiurgo reage no meio da fila; os dois fios se cruzam.
   if (alma.tipo === 'principal' && R.ecos?.[alma.parte]) cenas.push({quem: 'demiurgo', fala: R.ecos[alma.parte]});
   // 1.6.1: a conferência do Marechal vem depois da reação à parte, para a fala de Caronte não cair solta.
@@ -1068,13 +1067,7 @@ function depois(alma, r, novoAviso, abrirLoja) {
   else if (alma.tipo === 'memória' && alma.id !== '08.02')
     cenas.push({quem: 'demiurgo', fala: (S.memoriasVistas = (S.memoriasVistas || 0) + 1) > 1 ? R.segundaMemoria : R.primeiraMemoria, fundo: 'cozinha'},
       {quem: 'demiurgo', fala: R.memorias[alma.id], fundo: 'cozinha'});
-  const daMae = alma.id === '08.02' ? falasDe('apos_alzira') : [];
-  if (daMae.length) cenas.push(...daMae);
-  else if (alma.id === '08.02') {
-    cenas.push(...R.alzira.map(f => ({...f, fundo: 'cozinha'})));
-    if (r.destino === 'Extermínio') cenas.push(R.alziraExterminada);
-    cenas.push({quem: 'senhor', fala: r.destino === 'Extermínio' && R.epilogo.senhorPerguntaNada || R.epilogo.senhorPergunta});
-  }
+  if (alma.id === '08.02') cenas.push(...falasDe('apos_alzira'));
   S.pendente = null; salvar();
   const seguir = () => s.livro.length >= S.total ? epilogo() : abrirLoja ? loja(false) : proximo();
   // 1.3: o caderno dos onze segundos vem logo depois da parte 14, com o acidente ainda fresco.
@@ -1495,68 +1488,29 @@ function epilogo() {
   const cond = (ap && infernais.find(x => x.a.id === ap.id)) || infernais.find(x => alvo.includes(x.r.destino)) || infernais[0];
   const media = s.livro.reduce((t, r) => t + r.pontos, 0) / s.livro.length;
   const mae = s.livro.find(r => r.id === '08.02');
-  const maePesa = mae && (mae.lado === 'Inferno' || mae.destino === 'Extermínio');
   const conta = {ceu: s.livro.filter(r => r.lado === 'Céu').length, inferno: s.livro.filter(r => r.lado === 'Inferno').length,
     nada: s.livro.filter(r => r.destino === 'Extermínio').length, vida: s.livro.filter(r => r.destino === 'Reencarnação').length};
   const contagem = E.contagem.replace('{ceu}', conta.ceu).replace('{inferno}', conta.inferno).replace('{vida}', conta.vida).replace('{nada}', conta.nada);
-  // 1.6: com o arquivo de cenas, o epílogo segue o roteiro novo: C21b (a morte dele), C22 (o anjo da guarda),
+  // 1.6: o epílogo segue o roteiro novo: C21b (a morte dele), C22 (o anjo da guarda),
   // C23 (a última folha e o Arcanjo), a troca de cadeira da 1.5.2, C24 (a escolha) e C25 (a porta).
-  const novo = temCena('c23');
-  dialogo(novo ? [{quem: 'caronte', objeto: 'livro', fala: contagem}] : [
-    {quem: 'marechal', objeto: 'carimbo', fala: E.trocaCadeira},
-    {quem: 'caronte', objeto: 'livro', fala: contagem},
-    {quem: 'marechal', fala: cat !== 'Nova Vida' ? E.mediano : maePesa ? E.excepcionalMae : E.excepcional},
-  ], caderno, 'sala-noite');
+  dialogo([{quem: 'caronte', objeto: 'livro', fala: contagem}], caderno, 'sala-noite');
   // Caderno dos onze segundos: uma pergunta, nenhum ponto. A resposta vira uma linha da folha.
-  // Reserva para partidas salvas antes da 1.3, em que o caderno ainda não apareceu.
+  // Partidas salvas antes da 1.3 ainda não viram o caderno: ele vem aqui.
   function caderno() { return S.caderno ? bicicleta() : cadernoBia(bicicleta); }
   function bicicleta() {
-    if (novo) {
-      const f21 = falasDe('c21b', {repetir: true});
-      if (f21[0]) f21[0].som = {pastor: 'pisca', juiz: 'martelo', arbitro: 'apito'}[faceDe()];
-      const f23 = falasDe('c23', {repetir: true});
-      if (f23[0]) f23[0].som = faceDe() === 'juiz' ? 'martelo' : faceDe() === 'arbitro' ? 'apito' : null;
-      return dialogo([...f21, ...falasDe('c22', {repetir: true}), ...f23], () => {
-        S.arcanjo = true; salvar();
-        dialogo([...falasDe('c24', {repetir: true}), {quem: 'senhor', objeto: 'ampulheta', fundo: 'cadeira-alma', fala: E.relogioArcanjo || E.relogio}],
-          () => autoJulgamento(depoisDoCarimbo), 'cadeira-alma');
-      }, 'sala-noite');
-    }
-    dialogo([{quem: 'senhor', objeto: 'bicicleta', fundo: 'avenida-noite', fala: E.bicicleta},
-      {quem: 'marechal', objeto: 'ampulheta', fundo: 'cadeira-alma', fala: E.relogio}], () => autoJulgamento(depoisDoCarimbo), 'avenida-noite');
-  }
-  function depoisDoCarimbo(meu) {
-    S.meuCarimbo = meu; salvar();
-    if (novo) return depoisDoCarimboNovo(meu);
-    if (meu.destino === 'Extermínio') return dialogo([{quem: 'senhor', fundo: 'o-nada', fala: R.autoJulgamento.nada},
-      // 1.3: quem deixa o próprio relógio zerar também descobre a noite do caco.
-      ...R.autoJulgamento.nadaCaco.map((fala, i) => ({quem: 'senhor', fundo: 'cozinha', objeto: i ? 'prato-azul' : 'caco-azul', fala}))], () => fim('nada'), 'o-nada');
-    dialogo([
-      ...(meu.seg < 4 ? [{quem: 'marechal', fundo: 'cadeira-alma', fala: R.carimboRapido}] : []),
-      // 1.2.1: a fala segue o próprio carimbo. Quem se carimbou no céu não diz que merece o inferno.
-      {quem: 'demiurgo', fundo: 'cadeira-alma', fala: (() => {
-        const ceu = meu.lado === 'Céu';
-        if (!cond) return ceu ? E.semCondenacaoCeu : E.semCondenacao;
-        // 1.3: se o condenado não foi para uma casa que lê a mesma falha, não dizer "por algo parecido".
-        const molde = !alvo.includes(cond.r.destino) ? (ceu ? 'Eu me carimbei no céu. ' : '') + E.comCondenacaoOutra : ceu ? E.comCondenacaoCeu : E.comCondenacao;
-        return molde.replace('{nome}', cond.a.nome.split(' ')[0]).replace('{para_casa}', para(cond.r.destino));
-      })()},
-      {quem: 'senhor', objeto: 'caco-azul', fundo: 'cozinha', fala: E.caco},
-      // 1.3: a última peça vem da boca dele e liga a mãe a Bia.
-      {quem: 'demiurgo', objeto: 'caco-azul', fundo: 'cozinha', fala: E.lembro},
-      {quem: 'demiurgo', objeto: 'prato-azul', fundo: 'cozinha', fala: E.mala},
-      // 1.5.2: o bom jogador ouve o porquê da frase da mãe. Assim a história dele fecha sem buraco.
-      ...(cat === 'Nova Vida' && E.porque ? [{quem: 'senhor', objeto: 'prato-azul', fundo: 'cozinha', fala: E.porque}] : []),
-      // 1.4: a frase que liga Bia à mãe é só do bom jogador. O mediano fica com os fatos e sente a peça que falta.
-      {quem: 'demiurgo', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.epifaniaMediano
-        : S.caderno && S.caderno !== R.caderno.certa ? E.epifaniaSemCaderno : E.epifania},
-      {quem: '', objeto: 'ampulheta', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.ampulhetaMediano : E.ampulheta},
-      ...(cat === 'Nova Vida' && E.esquecimento ? [{quem: 'senhor', fundo: 'cozinha', fala: E.esquecimento}] : []),
-      {quem: 'senhor', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.senhorMediano : E.senhor},
-    ], folhaFinal, 'cadeira-alma');
+    const f21 = falasDe('c21b', {repetir: true});
+    if (f21[0]) f21[0].som = {pastor: 'pisca', juiz: 'martelo', arbitro: 'apito'}[faceDe()];
+    const f23 = falasDe('c23', {repetir: true});
+    if (f23[0]) f23[0].som = faceDe() === 'juiz' ? 'martelo' : faceDe() === 'arbitro' ? 'apito' : null;
+    return dialogo([...f21, ...falasDe('c22', {repetir: true}), ...f23], () => {
+      S.arcanjo = true; salvar();
+      dialogo([...falasDe('c24', {repetir: true}), {quem: 'senhor', objeto: 'ampulheta', fundo: 'cadeira-alma', fala: E.relogioArcanjo}],
+        () => autoJulgamento(depoisDoCarimbo), 'cadeira-alma');
+    }, 'sala-noite');
   }
   // 1.6: depois do próprio carimbo, a reação dele e a epifania. O caco e a mãe já vieram em C21 e C22.
-  function depoisDoCarimboNovo(meu) {
+  function depoisDoCarimbo(meu) {
+    S.meuCarimbo = meu; salvar();
     if (meu.destino === 'Extermínio') return dialogo([{quem: 'senhor', fundo: 'o-nada', fala: R.autoJulgamento.nada}], () => fim('nada'), 'o-nada');
     const ceu = meu.lado === 'Céu';
     const linha = !cond ? (ceu ? E.semCondenacaoCeu : E.semCondenacao)
@@ -1575,7 +1529,7 @@ function epilogo() {
     const ops = [['aceitar', 'Aceitar o julgamento', 'sec'], ['nova_chance', 'Nova chance', 'esc']];
     if (cat === 'Nova Vida') ops.push(['justica', 'Pedir justiça para todos', 'vinho']);
     tela('cadeira-alma', h('div', {class: 'conteudo final'},
-      img('senhor', {class: 'falante', style: 'width:min(46vw,210px)'}),
+      img(formaDe({quem: 'senhor'}), {class: 'falante', style: 'width:min(46vw,210px)'}),
       h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'A última folha'), E.escolha),
       ops.map(([k, txt, c]) => h('button', {class: 'btn grande ' + c, onclick: () => escolher(k)}, txt))));
     function escolher(k) {
@@ -1583,7 +1537,7 @@ function epilogo() {
       if (k !== 'justica') return dialogo(falasDe('c24', {repetir: true}), () => porta(k), 'cadeira-alma');
       som.tocar('passos');
       dialogo(falasDe('c24', {repetir: true}), () => tela('cadeira-alma', h('div', {class: 'conteudo final'},
-        img('senhor', {class: 'falante', style: 'width:min(46vw,210px)'}),
+        img(formaDe({quem: 'senhor'}), {class: 'falante', style: 'width:min(46vw,210px)'}),
         h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Arcanjo'), 'Todos, incluindo você?'),
         h('button', {class: 'btn grande vinho', onclick: () => porta('justica')}, 'Manter: justiça para todos'),
         h('button', {class: 'btn grande ouro', onclick: () => { S.escolha = 'misericordia'; salvar(); dialogo(falasDe('c24', {repetir: true}), () => porta('misericordia'), 'cadeira-alma'); }}, 'Pedir misericórdia'))), 'cadeira-alma');
@@ -1621,21 +1575,12 @@ function epilogo() {
     tela('cozinha', h('div', {class: 'conteudo final'},
       folha(),
       h('p', {class: 'creditos'}, `Média do livro: ${virgula(Math.round(media * 10) / 10)} · ${s.livro.length} almas`),
-      h('button', {class: 'btn grande', onclick: () => { som.tocar('folha', .8); novo ? escolhaNova() : escolhaFinal(); }}, 'Virar a folha')));
-  }
-  function escolhaFinal() {
-    const ops = [['aceitar', 'Aceitar o julgamento', 'sec'], ['reencarnar', 'Reencarnar', 'esc']];
-    if (cat === 'Nova Vida') ops.push(['todos', 'Pedir justiça para todos', 'vinho']);
-    tela('cozinha', h('div', {class: 'conteudo final'},
-      img('senhor', {class: 'falante', style: 'width:min(46vw,210px)'}),
-      h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'A última folha'), E.escolha),
-      ops.map(([k, t, c]) => h('button', {class: 'btn grande ' + c, onclick: () => fim(k)}, t))));
+      h('button', {class: 'btn grande', onclick: () => { som.tocar('folha', .8); escolhaNova(); }}, 'Virar a folha')));
   }
   // O final é encenado em quadros e termina nos créditos com o rol das almas julgadas.
   function fim(k) {
     S.fase = 'fim'; S.escolhaFinal = k; salvar(); contarFim();
-    if (k === 'reencarnar') som.tocar('portal'); else if (k === 'aceitar') som.tocar('carimbo'); else if (k === 'todos') som.tocar('passos');
-    musica.querer(k === 'nada' ? null : 'final');
+    musica.querer(null);
     const casaMinha = S.meuCarimbo && S.meuCarimbo.lado ? S.meuCarimbo.destino : null;
     const quadros = R.quadros[k].map(q => ({...q, fala: q.fala.replace('{da_casa}', casaMinha ? (FEMININAS.includes(casaMinha) ? 'da ' : 'do ') + casaMinha : 'da casa')}));
     dialogo(quadros, () => quadroFinal(k, () => creditos(k)), quadros[0].fundo);

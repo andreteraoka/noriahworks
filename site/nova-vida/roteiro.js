@@ -71,19 +71,6 @@ window.ROTEIRO = {
     'Lotação': { quem: 'caronte', fala: 'Sem vaga, sem chave. Sinto muito. Carimbo devolvido, sem taxa.' },
   },
 
-  // Depois da decisão de cada parte de "Os onze segundos"
-  partes: {
-    2: { quem: 'caronte', objeto: 'foto', fala: 'Arquivei a foto. Ela não diz nada, e a cidade inteira já falou por ela.' },
-    3: { quem: 'caronte', fala: 'Pedido rasgado. Juntei os pedaços. Um dia alguém vai querer ler aquele endereço.' },
-    6: { quem: 'senhor', objeto: 'foto', fala: 'Um soldado pôs a caixa na cesta, e a cidade viu uma entregadora. E você, o que viu naquela foto?' },
-    9: { quem: 'caronte', fala: 'A cidade só viu onze segundos. O resto ficou numa gaveta, com o rosto de um rapaz.' },
-    10: { quem: 'caronte', fala: 'O estagiário pediu a peça certa por escrito. Arquivaram o pedido.' },
-    11: { quem: 'caronte', fala: 'O semáforo estava apagado. Na fita, o grito vem antes da freada.' },
-    12: { quem: 'caronte', fala: 'Pedido de teste. O cliente era de mentira. A pressa do Davi, não.' },
-    13: { quem: 'senhor', fala: 'Nove minutos parado. A ficha de Davi mostrava isso?' },
-    14: { quem: 'caronte', tira: true, fala: 'Boletim de ocorrência corrigido. Quem assinou foi o próprio Davi, com Bia ao lado.' },
-  },
-
   memorias: {
     '08.01': 'Um dos meninos no quintal era eu. Vi o flash pela janela.',
     '08.03': 'Ela errava sempre a mesma nota. Eu marcava o compasso com a colher.',
@@ -120,54 +107,20 @@ window.ROTEIRO = {
   },
 
   // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
-  alzira: [
-    {
-      "quem": "demiurgo",
-      "objeto": "prato-azul",
-      "fala": "Por um segundo, vejo uma cozinha. Um prato azul na mesa. Falta um pedaço da borda."
-    },
-    {
-      "quem": "demiurgo",
-      "objeto": "caco-azul",
-      "fala": "Tiro o caco do pé da mesa. Encaixa. A mesa volta a balançar."
-    },
-    {
-      "quem": "demiurgo",
-      "fala": "Era a voz do começo. “O prato está na mesa.” Era a minha mãe."
-    }
-  ],
-  alziraExterminada: { quem: 'senhor', fala: 'Ela esperou trinta segundos. Antes, tinha esperado anos.' },
-
-  // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   epilogo: {
-    "trocaCadeira": "O livro está completo. Agora troque de cadeira. Hoje, a alma da fila é o senhor.",
     "contagem": "Para o protocolo: {ceu} no céu, {inferno} no inferno, {vida} com nova chance, {nada} no nada. Os carimbos foram seus. O silêncio também. Nenhum recurso: não havia formulário.",
-    "mediano": "O livro fechou. Nem limpo, nem perdido. Como quase todo mundo que passou por esta mesa.",
-    "excepcional": "Raras vezes este livro chegou ao fim tão limpo. Por isso mesmo, vamos ler a última ficha com cuidado.",
-    "excepcionalMae": "O livro chegou ao fim quase limpo. Uma página pesa mais que as outras. O senhor sabe qual.",
-    "bicicleta": "Desfazer onze segundos levou catorze pessoas. Agora sobrou uma ficha na mesa. A sua.",
     "relogioArcanjo": "Três barras, e a principal vale o dobro. Foi com ela que você carimbou. Quando a ficha abrir, o relógio começa.",
-    "relogio": "Regra da casa: três barras, e a principal vale o dobro. Foi o senhor que carimbou com ela. Quando sentar, o relógio começa.",
     "comCondenacao": "Mandei {nome} {para_casa} com esta régua. Hoje a mesma régua desceu em mim.",
     "comCondenacaoOutra": "Mandei {nome} {para_casa} sem perguntar nada. Hoje pus a minha ficha no mesmo relógio. Foi a primeira vez.",
     "semCondenacao": "Não mandei nenhum desconhecido para o inferno. Mesmo assim, passei a vida achando que só os outros falhavam.",
     "comCondenacaoCeu": "Eu me carimbei no céu. Mandei {nome} {para_casa} com esta régua. A régua lê barras. Não pergunta nada.",
     "semCondenacaoCeu": "Eu me carimbei no céu. Mas passei a vida achando que só os outros falhavam.",
-    "caco": "O caco já voltou para o prato. Falta a noite em que ele quebrou. Desta vez, quem conta é você.",
-    "lembro": "Ela pediu que eu ficasse para o jantar. Eu tinha pressa de ser alguém e saí sem olhar para trás. Ela quebrou o prato naquela noite. Voltei de madrugada, parei na porta e não bati. Alguém juntou o caco por mim.",
     "porque": "Sabe por que ela disse que a casa estava cheia? Para ouvir você pedir para ficar. O prato continuou na mesa.",
     "esquecimento": "Você esqueceu quem era para se ler como leu os outros. Por isso, gente da sua rua. E a mesa dela.",
-    "mala": "Anos depois, voltei com a mala. Ela disse que a casa estava cheia. Fui embora em um segundo. Não perguntei por quê.",
     "epifania": "A cidade julgou Bia por uma foto. Eu julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "epifaniaSemCaderno": "A cidade julgou Bia por uma foto. Eu também. E julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "epifaniaMediano": "Por que a cozinha dela veio parar nesta mesa? Tem uma peça que eu ainda não sei ler.",
-    "ampulheta": "O Arcanjo põe a mão sobre a ampulheta. A areia para no meio.",
-    "ampulhetaMediano": "O Arcanjo olha a ampulheta. A areia continua caindo.",
-    "senhorMediano": "A régua é a mesma de sempre. Talvez da próxima vez você pergunte antes de medir.",
-    "senhor": "Agora você sabe quanto pesa essa régua. Quer continuar medindo todo mundo só com ela?",
     "escolha": "Não há verso. O carimbo está na sua mão. O que você escolhe?",
-    "senhorPergunta": "Se soubesse que era ela, o que você teria perguntado antes de decidir?",
-    "senhorPerguntaNada": "Se soubesse que era ela, teria deixado o relógio correr?",
     "maeNaFolha": {
       "casa": "Mandou a própria mãe {para_casa} em menos de trinta segundos. Ela esperou por ele muito mais que isso.",
       "reencarnacao": "Deu à própria mãe uma nova chance. Nessa, ninguém fica esperando por ele.",
@@ -497,52 +450,9 @@ window.ROTEIRO = {
     "ajuda": "Leia a sua ficha como leu as outras. As catorze casas estão na tela. Toque numa casa para ver o que ela lê e toque de novo para carimbar.",
     "resultado": "Combinou {af} de 5. Pela sua régua, {pontos} pontos.",
     "moedas": "Para o arquivo: {n} moedas. Aqui elas não compram nada. Na etiqueta, só o cargo: “Julgador”.",
-    "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo.",
-    "nadaCaco": [
-      "O relógio parou. A história, não. Ela pediu que você ficasse para o jantar, e você saiu. Ela quebrou o prato naquela noite. Você voltou de madrugada, parou na porta e não bateu. Alguém juntou o caco por você.",
-      "Anos depois, você voltou com a mala. Ela disse que a casa estava cheia, e você decidiu em um segundo. Hoje, nem isso."
-    ]
+    "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo."
   },
   quadros: {
-    "aceitar": [
-      {
-        "quem": "",
-        "fundo": "cadeira-alma",
-        "objeto": "carimbo",
-        "fala": "O carimbo desce devagar. Faz o mesmo barulho de sempre."
-      },
-      {
-        "quem": "",
-        "fundo": "final-porta",
-        "fala": "Uma porta se abre. Ninguém empurra. Ele entra sem olhar a placa."
-      }
-    ],
-    "reencarnar": [
-      {
-        "quem": "",
-        "fundo": "abertura",
-        "objeto": "portal",
-        "fala": "A porta a lápis se abre. O nome, a mesa e o carimbo ficam do lado de cá."
-      },
-      {
-        "quem": "",
-        "fundo": "final-cozinha",
-        "fala": "Numa cozinha qualquer, a mesa está posta. Dois pratos azuis, inteiros."
-      }
-    ],
-    "todos": [
-      {
-        "quem": "marechal",
-        "fundo": "sala",
-        "objeto": "ficha-branca",
-        "fala": "Todos? Então comece por mim."
-      },
-      {
-        "quem": "",
-        "fundo": "final-mesa-longa",
-        "fala": "A mesa cresce. Cabem todos. Ninguém fica do lado de fora da porta."
-      }
-    ],
     "nada": [
       {
         "quem": "",
