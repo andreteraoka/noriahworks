@@ -57,7 +57,7 @@ window.ROTEIRO = {
     { quem: 'marechal', fala: 'Leia o relato e as barras. Toque numa casa com vaga e carimbe. Cada casa recebe {vagas} almas.' },
     { quem: 'marechal', objeto: 'ampulheta', fala: 'O senhor tem 30 segundos. Se o tempo acabar, a alma deixa de existir e eu anoto duas faltas. Nove faltas e o senhor sai da mesa.' },
     { quem: 'caronte', fala: 'Cada casa lê três barras. A principal vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
-    { quem: 'caronte', objeto: 'chave', fala: 'Na dúvida, o portal manda a alma para outra vida. Três vezes por partida. Com {preco} moedas eu trago outra chave. Sem desconto.' },
+    { quem: 'caronte', objeto: 'chave', fala: 'Na dúvida, “Nova chance” manda a alma tentar de novo. Três por partida. Com {preco} moedas eu trago outra chave. Sem desconto.' },
   ],
 
   avisos: {
@@ -67,7 +67,7 @@ window.ROTEIRO = {
   },
 
   derrota: {
-    'Terceiro aviso': { quem: 'marechal', fala: 'A cadeira fica vazia até chegar outro julgador.' },
+    'Terceiro aviso': { quem: 'marechal', fala: 'A cadeira fica vazia. Até o senhor acordar de novo.' },
     'Lotação': { quem: 'caronte', fala: 'Moedas de menos para outra chave. Sinto muito: carimbo devolvido.' },
   },
 
@@ -141,12 +141,12 @@ window.ROTEIRO = {
   // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   epilogo: {
     "trocaCadeira": "O livro está completo. Agora troque de cadeira. Hoje, a alma da fila é o senhor.",
-    "contagem": "Para o protocolo: {ceu} no céu, {inferno} no inferno, {vida} em vida nova, {nada} no nada. Os carimbos foram seus. O silêncio também. Nenhum recurso: não havia formulário.",
+    "contagem": "Para o protocolo: {ceu} no céu, {inferno} no inferno, {vida} com nova chance, {nada} no nada. Os carimbos foram seus. O silêncio também. Nenhum recurso: não havia formulário.",
     "mediano": "O livro fechou. Nem limpo, nem perdido. Como quase todo mundo que passou por esta mesa.",
     "excepcional": "Raras vezes este livro chegou ao fim tão limpo. Por isso mesmo, vamos ler a última ficha com cuidado.",
     "excepcionalMae": "O livro chegou ao fim quase limpo. Uma página pesa mais que as outras. O senhor sabe qual.",
     "bicicleta": "Desfazer onze segundos levou catorze pessoas. Agora sobrou uma ficha na mesa. A sua.",
-    "relogioArcanjo": "Três barras, e a principal vale o dobro. Foi com ela que você carimbou. Quando sentar, o relógio começa.",
+    "relogioArcanjo": "Três barras, e a principal vale o dobro. Foi com ela que você carimbou. Quando a ficha abrir, o relógio começa.",
     "relogio": "Regra da casa: três barras, e a principal vale o dobro. Foi o senhor que carimbou com ela. Quando sentar, o relógio começa.",
     "comCondenacao": "Mandei {nome} {para_casa} com esta régua. Hoje a mesma régua desceu em mim.",
     "comCondenacaoOutra": "Mandei {nome} {para_casa} sem perguntar nada. Hoje pus a minha ficha no mesmo relógio. Foi a primeira vez.",
@@ -155,12 +155,12 @@ window.ROTEIRO = {
     "semCondenacaoCeu": "Eu me carimbei no céu. Mas passei a vida achando que só os outros falhavam.",
     "caco": "O caco já voltou para o prato. Falta a noite em que ele quebrou. Desta vez, quem conta é você.",
     "lembro": "Ela pediu que eu ficasse para o jantar. Eu tinha pressa de ser alguém e saí sem olhar para trás. Ela quebrou o prato naquela noite. Voltei de madrugada, peguei um caco na calçada e não bati.",
-    "porque": "Ela disse que a casa estava cheia para ouvir você pedir para ficar. Você não pediu. Ela continuou pondo o prato na mesa, todas as noites.",
-    "esquecimento": "Você esqueceu quem era para ler a própria vida como leu a dos outros. Por isso a fila trazia gente da sua rua, e a mesa era a da cozinha dela.",
+    "porque": "Sabe por que ela disse que a casa estava cheia? Para ouvir você pedir para ficar. O prato continuou na mesa.",
+    "esquecimento": "Você esqueceu quem era para se ler como leu os outros. Por isso, gente da sua rua. E a mesa dela.",
     "mala": "Anos depois, voltei com a mala. Ela disse que a casa estava cheia. Fui embora em um segundo. Não perguntei por quê.",
     "epifania": "A cidade julgou Bia por uma foto. Eu julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
     "epifaniaSemCaderno": "A cidade julgou Bia por uma foto. Eu também. E julguei minha mãe por uma frase. Passei a vida julgando do lado de fora da porta.",
-    "epifaniaMediano": "Por que essa noite veio parar nesta mesa? Tem uma peça que eu ainda não sei ler.",
+    "epifaniaMediano": "Por que a cozinha dela veio parar nesta mesa? Tem uma peça que eu ainda não sei ler.",
     "ampulheta": "O Arcanjo põe a mão sobre a ampulheta. A areia para no meio.",
     "ampulhetaMediano": "O Arcanjo olha a ampulheta. A areia continua caindo.",
     "senhorMediano": "A régua é a mesma de sempre. Talvez da próxima vez você pergunte antes de medir.",
@@ -170,17 +170,17 @@ window.ROTEIRO = {
     "senhorPerguntaNada": "Se soubesse que era ela, teria deixado o relógio correr?",
     "maeNaFolha": {
       "casa": "Mandou a própria mãe {para_casa} em menos de trinta segundos. Ela esperou por ele muito mais que isso.",
-      "reencarnacao": "Deu à própria mãe uma vida nova. Nessa vida, ninguém fica esperando por ele.",
+      "reencarnacao": "Deu à própria mãe uma nova chance. Nessa, ninguém fica esperando por ele.",
       "exterminio": "Deixou a própria mãe esperar até o relógio acabar. De novo."
     },
-    "mae": "Deixou a mãe esperar com um prato na mesa, noite após noite. Anos depois, bateu uma vez, com a mala. Ouviu um não e nunca mais voltou."
+    "mae": "Deixou a mãe esperar com um prato na mesa, noite após noite. Bateu uma vez, com a mala, e foi embora no primeiro não."
   },
 
   // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   finais: {
     "aceitar": {
       "titulo": "O julgamento",
-      "texto": "O Arcanjo fecha o livro com uma ficha a mais. O carimbo é dele. Para onde a porta leva, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço. Desta vez, ele não foi embora em um segundo. Ficou até o fim."
+      "texto": "O Arcanjo fecha o livro com uma ficha a mais. O carimbo na ficha é o dele. Para onde a porta leva, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço. Desta vez, ele não foi embora em um segundo. Ficou até o fim."
     },
     "reencarnar": {
       "titulo": "Nova chance",
@@ -188,7 +188,7 @@ window.ROTEIRO = {
     },
     "todos": {
       "titulo": "Justiça para todos",
-      "texto": "O julgador empurrou o carimbo para o canto e puxou uma cadeira para o Marechal. “Antes de decidir, me conte o que aconteceu.” Foi a primeira vez que ele perguntou antes. Lá fora, a fila continua, agora mais devagar. Caronte já pediu mais formulários."
+      "texto": "Do outro lado da porta, uma mesa comprida. Cabem todos. Ele puxa uma cadeira e, antes de sentar, pergunta: “Me conte o que aconteceu.” Foi a primeira vez que perguntou antes. Só um lugar ficou sem nome: o dele."
     },
     "misericordia": {
       "titulo": "Misericórdia",
@@ -212,19 +212,21 @@ window.ROTEIRO = {
          '{a_casa} aceitou {nome}. Os vizinhos estranharam.', 'Coube por pouco. {nome} dorme perto da porta.'],
     0: ['{nome} bateu na porta errada.', 'Ninguém {no_casa} entendeu por que {nome} chegou.',
         'Carimbo torto. {nome} não combina com esta casa.', '{a_casa} recebeu {nome} de má vontade.'],
-    reencarnacao: ['{nome} atravessou o portal sem olhar para trás.', 'Outra vida para {nome}. Sem lembrança, sem ficha.',
-                   'O portal piscou. Em algum lugar, alguém nasceu chorando.', '{nome} ganhou uma página em branco.'],
-    exterminio: ['O relógio bateu. {nome} virou poeira antes do carimbo.', 'Ninguém escolheu. {nome} deixou de existir. O livro anotou.',
-                 '{nome} esperou uma palavra que não veio. A cadeira ficou vazia.', 'O relógio não esperou. Uma pessoa a menos.'],
+    reencarnacao: ['{nome} passou pela porta a lápis sem olhar para trás.', 'Nova chance para {nome}. Sem lembrança, sem ficha.',
+                   'A porta a lápis piscou. Em algum lugar, alguém começou de novo.', '{nome} ganhou uma página em branco.'],
+    exterminio: ['O relógio bateu. O nome de {nome} se apagou antes do carimbo.', 'Ninguém escolheu. {nome} sumiu da sua lembrança. O livro anotou.',
+                 '{nome} esperou uma palavra que não veio. A cadeira ficou vazia.', 'O relógio não esperou. Um nome a menos no livro.'],
     semVaga: ['Não havia porta aberta. {nome} foi sumindo no corredor.', 'Todas as casas cheias. {nome} se apagou na fila.'],
   },
   // 0.8 · reação logo depois do carimbo: quem fala diz a qualidade da decisão e o ganho em moedas.
+  // 1.6 · antes de C07 o Velho ainda não apareceu: Caronte comenta as decisões de 50 pontos (Editor, revisão 1.6).
+  reacoesAntesDoVelho: {50: ['Uma moeda. Coube, mas apertado.', 'Uma moeda. A barra que vale o dobro estava baixa.', 'Uma moeda só. Tinha casa melhor no chaveiro.', 'Passou raspando. Recibo de uma via.']},
   reacoes: {
     100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Vou ter que preencher o recibo em três vias.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
     85: { quem: 'caronte', falas: ['Duas moedas. Bom encaixe, sem papelada extra.', 'Duas moedas para a bolsa. Combinou bem.', 'Duas moedas. Para três, a casa precisava combinar mais.', 'Duas moedas. O formulário de reclamação fica na gaveta.'] },
     50: { quem: 'senhor', falas: ['Coube. Mas caber é o mesmo que combinar?', 'Uma moeda. O que dizia a barra que vale o dobro?', 'Uma moeda só. Não havia casa melhor?', 'Passou raspando. Qual barra pesou nessa conta?'] },
     0: { quem: 'marechal', falas: ['Erro. Nenhuma moeda e uma falta.', 'Casa errada para esta alma. Falta anotada.', 'Falta. Olhe a barra que vale o dobro antes de carimbar.', 'Carimbo errado. Uma falta no livro.'] },
-    reencarnacao: { quem: 'caronte', falas: ['Portal usado. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma vida nova. Não rende moeda, mas não gasta vaga.', 'Portal aberto. Sem moeda, sem falta e com uma reencarnação a menos.'] },
+    reencarnacao: { quem: 'caronte', falas: ['Porta usada. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma nova chance. Não rende moeda, mas não gasta vaga.', 'Porta aberta. Sem moeda, sem falta. Uma nova chance a menos.'] },
     exterminio: { quem: 'marechal', falas: ['Tempo esgotado. Duas faltas.', 'O relógio decidiu pelo senhor. Duas faltas.', 'Trinta segundos não esperam. Duas faltas.'] },
   },
   // Uma vez por partida cada, no lugar da reação comum (nunca depois de erro). No máximo uma a cada cinco almas.
@@ -253,7 +255,7 @@ window.ROTEIRO = {
     intro: 'Arquivo da barca. O que ouvi na travessia, lacrado e numerado. Na mesa, não muda nada. Na cabeça do senhor, talvez.',
     envelopes: [
       {titulo: 'Na travessia', texto: 'Na barca, ninguém fala do que fez. Falam do tempo, do preço, de quem ficou. Ninguém diz “eu errei”. Todos dizem “ele não entendeu”. Em séculos de travessia, ouvi um só pedido de desculpa. Era para mim, por causa do troco.'},
-      {titulo: 'A bagagem do senhor', texto: 'Quando o senhor atravessou, vinha com a mão fechada no bolso. Perguntei o que levava. O senhor disse: “Nada de valor.” Não cobrei a taxa de bagagem. Pela força da mão, era a coisa mais cara da barca.'},
+      {titulo: 'A bagagem do senhor', texto: 'Quando o senhor atravessou, vinha com a mão fechada no bolso. Perguntei o que levava. O senhor disse: “Nada de valor.” Abriu a mão: vazia. Não cobrei a taxa de bagagem. A coisa mais cara da barca ia na minha bolsa.'},
       {titulo: 'A pasta da avenida', texto: 'Com os anos, a barca levou muita gente da mesma avenida. Cada um contou a noite da batida de um jeito, e todos tinham certeza. Guardo as versões numa pasta só. Em várias, alguém grita. Em nenhuma, esse alguém tem nome.'},
       {titulo: 'O recibo do relógio', texto: 'Aqui, todo objeto tem recibo. Achei o da cadeira, o da lâmpada, até o da mesa que balança. O do relógio, não. O Marechal disse que não era assunto meu. O Velho disse que era assunto de todos. Continuo procurando. Cobro do mesmo jeito.'},
     ],
@@ -280,14 +282,14 @@ window.ROTEIRO = {
   depoisDoCaderno: { quem: 'marechal', objeto: 'livro', fala: 'Caso da avenida arquivado. Faltam poucas almas. No fim da fila, a senhora ainda não tirou as mãos do colo.' },
   segundaMemoria: 'Outra história da minha vida. Esta eu não queria ouvir de novo.',
   primeiraMemoria: 'Essa história... eu conheço.',
-  carimboRapido: 'Menos de quatro segundos para a própria ficha. Para os outros, o senhor levava mais.',
+  carimboRapido: 'Menos de quatro segundos para a própria ficha. Com os outros, você demorava mais?',
   // 1.4 · Escritor: a pista muda conforme o dia da derrota (uma peça do acidente e uma do protagonista).
   derrotaPista: [
     'Alguém pôs uma caixa na cesta de uma bicicleta. Debaixo da mesa, um caco azul calça o pé. Nenhum dos dois chegou aqui por acaso.',
     'Um semáforo estava apagado naquela noite. O caco azul é de um prato de jantar. Alguém ainda põe esse prato na mesa.',
     'Antes da freada, alguém gritou “Parem!”. Numa pensão da Rua das Louças, uma mesa balança do mesmo jeito que esta.',
     'Uma moto ficou parada nove minutos para ajudar alguém. No fim da fila, uma senhora esperava com um prato a mais.',
-    'Bia voltou para contar a verdade. No fim da fila, a sua própria mãe esperava por você. Da próxima vez, chegue até ela com tempo.',
+    'Bia voltou para contar a verdade. No fim da fila, a senhora ainda esperava, com as mãos no colo. Da próxima vez, chegue até ela com tempo.',
   ],
   // 1.4 · Escritor: o fio do protagonista cruza o do acidente no meio da fila (depois das partes 2, 5 e 11 e do caderno).
   ecos: {
@@ -307,8 +309,8 @@ window.ROTEIRO = {
       ['entrega', 'Ela fazia entregas escondida e se distraiu.'],
     ],
     certa: 'semaforo',
-    acertou: 'Você juntou os onze segundos. Davi não mentiu sozinho: muita gente ajudou a contar a versão errada. O rapaz dos fios tentava acender o semáforo. E quem gritou “Parem!” nunca foi ouvido.',
-    errou: 'A ocorrência corrigida diz outra coisa. Bia vinha na mão certa, e o semáforo estava apagado. O rapaz dos fios tentava acender o semáforo.',
+    acertou: 'Arquivado. Davi não mentiu sozinho: muita gente contou a versão errada. O rapaz dos fios tentava acender o semáforo.',
+    errou: 'A ocorrência corrigida diz outra coisa. Bia vinha na mão certa. O semáforo estava apagado, e o rapaz dos fios tentava acender.',
   },
 
   // 1.0 · tutorial dentro da mesa: cada passo aponta uma parte da tela. O relógio só começa no fim (proposta).
@@ -317,7 +319,7 @@ window.ROTEIRO = {
     { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem.' },
     { quem: 'marechal', alvo: '.faixas', fala: 'Céu em cima, inferno embaixo. Toque numa casa para ver o que ela lê.', espera: 'casa' },
     { quem: 'caronte', alvo: '.ficha', fala: 'As barras douradas são as que essa casa lê. A do ×2 vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
-    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe para decidir. Na dúvida, o portal manda a alma para outra vida: três vezes por partida. O relógio começa agora.' },
+    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe para decidir. Na dúvida, “Nova chance” manda a alma tentar de novo: três por partida. O relógio começa agora.' },
   ],
 
   // 1.0 · a partida tem cinco dias. Entre eles, o Boletim do Além e uma carta surpresa (proposta).
@@ -335,7 +337,7 @@ window.ROTEIRO = {
       "Caronte chegou com uma foto molhada de chuva. Todo mundo que olhou essa foto achou que entendeu. Hoje, alguém que estava lá vai contar.",
       "A lâmpada da mesa pisca como um semáforo com defeito. O Marechal diz que é coincidência. O Marechal não acredita em coincidência.",
       "Hoje a fila tem cheiro de pizza fria. Em algum lugar, um mapa guardou o caminho de uma moto. Ninguém olhou.",
-      "Último dia. A gaveta com a sua ficha estalou durante a noite. No fim da fila, uma senhora espera sentada, com as mãos no colo."
+      "Último dia. A mesa rangeu a noite toda. No fim da fila, uma senhora espera sentada, com as mãos no colo."
     ],
     "boletins": [
       {
@@ -363,20 +365,20 @@ window.ROTEIRO = {
   cartas: {
     galochas: { titulo: 'Quatro pares de galochas', quem: 'caronte', grupo: 4, lado: 'Céu', vale: 8,
       texto: 'Quatro crianças chegaram de mãos dadas, cada uma calçando a galocha de outra. Querem ficar na mesma casa do céu.' },
-    foto: { titulo: 'A fotografia dobrada', quem: 'marechal', grupo: 3, lado: null, vale: 8,
+    foto: { titulo: 'A fotografia dobrada', quem: 'caronte', grupo: 3, lado: null, vale: 8,
       texto: 'Três soldados trazem uma foto dobrada ao meio. Pedem para ficar juntos. O terceiro pergunta se, desta vez, pode aparecer inteiro.' },
     chave: { titulo: 'A chave reserva', quem: 'caronte', grupo: 5, lado: 'Céu', vale: 13,
       texto: 'Cinco vizinhas cuidavam juntas das crianças do prédio. Todas tinham a mesma chave. Querem continuar no mesmo endereço.' },
     obra: { titulo: 'Obra no fim de semana', quem: 'caronte',
       texto: 'Sobrou tijolo da última reforma. Escolha uma casa sua para ganhar duas vagas. Uma obra por casa.' },
     senhor: { titulo: 'Visita do Velho', quem: 'senhor',
-      texto: 'O Velho sentou na beira da mesa. “Você trabalhou bastante. Escolha um presente. Só um.”' },
+      texto: 'O Velho sentou na beira da mesa. Não perguntou do livro. “Do que você precisa hoje? Só uma coisa.”' },
     bolso: { titulo: 'O bolso do casaco', quem: 'caronte',
       texto: 'Caronte achou moedas no forro do casaco de uma alma. “Achado não é roubado. É arquivado. Fica com o senhor.”', moedas: 3 },
   },
   grupoAcolhido: 'O grupo ficou junto. As famílias mandaram um agradecimento: +2 moedas.',
   grupoAcolhidoVale: 'O grupo ficou junto. As famílias mandaram um agradecimento: +2 moedas. O que sobrou do vale voltou para o arquivo.',
-  grupoAdiado: 'O grupo vai esperar no corredor de cima. Nenhuma falta. Mas ele não volta nesta partida.',
+  grupoAdiado: 'O grupo vai esperar no corredor de cima. Nenhuma falta. Mas não volta nesta partida.',
 
   // 1.2 · abertura fria, monólogos de cada dia, ganchos do fim do dia e cenas do final
   prologo: {
@@ -394,7 +396,7 @@ window.ROTEIRO = {
       },
       {
         "quem": "demiurgo",
-        "fala": "Trinta segundos por alma. Parece pouco. Parece também que eu já fiz isso antes."
+        "fala": "Trinta segundos por alma. Dá e sobra. Parece que eu já fiz isso antes."
       }
     ],
     [
@@ -414,7 +416,7 @@ window.ROTEIRO = {
       },
       {
         "quem": "demiurgo",
-        "fala": "Eu fui {um_prof}. Decidia pelos outros, e chamavam isso de trabalho. Aqui também chamam."
+        "fala": "Eu decidia pelos outros, e chamavam isso de trabalho. Aqui também chamam. Só não lembro o nome do cargo."
       },
       {
         "quem": "demiurgo",
@@ -453,7 +455,7 @@ window.ROTEIRO = {
   ],
   monologoMarcadores: {
     "instrumento": {
-      "Pastor": "a Bíblia do púlpito",
+      "Pastor": "uma Bíblia cheia de fitas",
       "Juiz": "o martelo",
       "Árbitro": "o apito"
     },
@@ -476,11 +478,11 @@ window.ROTEIRO = {
     {
       "quem": "marechal",
       "objeto": "caco-azul",
-      "fala": "O caco escorregou hoje. O senhor pôs de volta sem olhar. É louça de prato de jantar. De que mesa o senhor saiu sem jantar?"
+      "fala": "O caco escorregou hoje. O senhor calçou de novo sem olhar. Louça de prato de jantar. Fica anotado."
     },
     {
       "quem": "senhor",
-      "fala": "Uma fita escondida, e você já tem um culpado: um rapaz nos fios do semáforo. Tão rápido quanto a cidade foi com a foto. Amanhã ele ganha voz."
+      "fala": "Uma fita escondida e um rapaz nos fios. Você já escolheu o culpado, como a cidade fez com a foto?"
     },
     {
       "quem": "demiurgo",
@@ -491,7 +493,7 @@ window.ROTEIRO = {
     "caronte": "Hoje nenhuma casa diz que está cheia. As catorze portas estão abertas para o senhor. Cortesia da casa.",
     "ajuda": "Leia a sua ficha como leu as outras. As catorze casas estão na tela. Toque numa casa para ver o que ela lê e toque de novo para carimbar.",
     "resultado": "Combinou {af} de 5. Pela sua régua, {pontos} pontos.",
-    "moedas": "Para o arquivo: {n} moedas. Aqui elas não compram nada. Na etiqueta, escrevo só: “Você”.",
+    "moedas": "Para o arquivo: {n} moedas. Aqui elas não compram nada. Na etiqueta, só o cargo: “Julgador”.",
     "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo.",
     "nadaCaco": [
       "O relógio parou. A história, não. Ela pediu que você ficasse para o jantar, e você saiu. Ela quebrou o prato naquela noite. Você voltou de madrugada, pegou um caco na calçada e não bateu.",
@@ -547,7 +549,7 @@ window.ROTEIRO = {
     ]
   },
   // proposta: dita uma única vez, no primeiro extermínio da partida
-  primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para o céu nem para o inferno. Não foi para lugar nenhum. Isso é o nada.' },
+  primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para casa nenhuma. Sai do livro e da sua lembrança. Isso é o nada.' },
   // Frase de traço sob as barras (revisão editorial 0.7): só para a barra principal da casa que mais combina, quando vale 5.
   tracos: {"Humildade": ["Nunca contou o que fez de bom.", "Pedia ajuda sem se envergonhar."], "Generosidade": ["Dava antes de pedirem.", "Dividia até o que faltava."], "Castidade": ["Guardou a promessa que fez.", "Fiel mesmo quando ninguém via."], "Bondade": ["Cuidava de quem ninguém via.", "Não deixava ninguém chorar sozinho."], "Temperança": ["Sabia a hora de parar.", "Nunca pediu mais que o bastante."], "Paciência": ["Esperava sem brigar com o relógio.", "Ouvia até o fim."], "Diligência": ["Terminava tudo o que começava.", "Trabalhava até a última luz."], "Soberba": ["Queria sempre a última palavra.", "Pedia aplausos para os próprios gestos."], "Avareza": ["Cobrava até o troco do favor.", "Contava o lucro antes da pessoa."], "Luxúria": ["Queria sempre quem não podia ter.", "Confundia insistência com carinho."], "Inveja": ["Doía ver alguém chegar antes.", "Contava os sucessos dos outros."], "Gula": ["Sempre cabia mais um copo.", "Comia primeiro, dividia depois."], "Ira": ["Gritava antes de perguntar.", "Explodia por pouco, pedia desculpa tarde."], "Preguiça": ["Sempre deixava para segunda-feira.", "Esperava que outro resolvesse."]},
 };

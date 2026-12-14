@@ -271,7 +271,7 @@ function dialogo(falas, fim, fundo = 'sala') {
 const CENAS = window.CENAS || {};
 const FACE = {Pastor: 'pastor', Juiz: 'juiz', 'Árbitro': 'arbitro'};
 const FACE_TXT = {pastor: 'pastor', juiz: 'juiz', arbitro: 'árbitro'};
-const OBJETO_FACE = {pastor: 'Bíblia marcada', juiz: 'toga dobrada', arbitro: 'apito'};
+const OBJETO_FACE = {pastor: 'uma Bíblia marcada', juiz: 'uma toga dobrada', arbitro: 'um apito'};
 const ALVO_FALHA = {Rigidez: ['Fornalha dos Gritos', 'Torre dos Espelhos'], Vaidade: ['Torre dos Espelhos', 'Salão dos Desejos'],
   Indiferença: ['Cofre sem Fundo', 'Pântano do Amanhã']};
 const VAZIO = {livro: [], vagas: {}, faltas: 0, avisos: 0, moedas: 0, derrota: null};
@@ -344,7 +344,8 @@ function marcar(t) {
     memoria_1: nome(mems[0]), memoria_2: nome(mems[1]), condenada_1: nome(env.lista[0]), condenada_2: nome(env.lista[1]),
     faltas: plural(s.faltas, 'falta', 'faltas'), faltam: Math.max(0, 9 - s.faltas), voltas_anteriores: S.voltas || 0,
     alma_parecida: ap ? ap.nome : '', decisao_mais_dura: nome(env.dura || env.lista[0]), moedas: s.moedas,
-    decisao_conferida: decisaoConferida(), preco: eco().preco, vagas: eco().vagas};
+    decisao_conferida: decisaoConferida(), conferida_nome: decisaoConferida().split(',')[0],
+    mancha_perdoada: st().livro.some(r => r.pontos < 50) ? 'Uma mancha. Essa o livro perdoa.' : 'Nenhuma mancha.', preco: eco().preco, vagas: eco().vagas};
   return String(t).replace(/\{(\w+)\}/g, (x, k) => k in mp ? String(mp[k]) : '…');
 }
 // Onde cada cena acontece (fundos da 1.5.2).
@@ -898,18 +899,21 @@ async function resultado(alma, r, antes, fig, palco, segundos = 15) {
 }
 
 // Quem fala depois do carimbo diz a qualidade da decisão e quantas moedas ela rendeu.
+const velhoApresentado = () => !Object.keys(CENAS).length || !!(S.vistas || {}).C07;
 function reacao(alma, r) {
   const tipo = r.destino === 'Extermínio' ? 'exterminio' : r.destino === 'Reencarnação' ? 'reencarnacao' : String(r.pontos);
   const g = R.reacoes[tipo], ult = ultimaFrase['r' + tipo];
   let i = (hash(alma.id) + (S ? S.semente : 0)) % g.falas.length;
   if (g.falas.length > 1 && i === ult) i = (i + 1) % g.falas.length;
   ultimaFrase['r' + tipo] = i;
+  // 1.6: o Velho só comenta depois de se apresentar em C07. Antes, Caronte fala no lugar dele.
+  if (g.quem === 'senhor' && !velhoApresentado() && R.reacoesAntesDoVelho?.[tipo]) { const l = R.reacoesAntesDoVelho[tipo]; return {quem: 'caronte', fala: l[i % l.length]}; }
   return {quem: g.quem, fala: g.falas[i]};
 }
 // O Senhor repara quando a casa combina, mas a barra mais forte da história aponta para o outro lado.
 // No máximo uma vez a cada quatro almas, só para avulsas.
 function moral(alma, r, s) {
-  if (!r.lado || alma.tipo !== 'avulsa' || s.livro.length - (S.ultimaMoral ?? -9) < 4) return null;
+  if (!r.lado || alma.tipo !== 'avulsa' || !velhoApresentado() || s.livro.length - (S.ultimaMoral ?? -9) < 4) return null;
   const lista = r.lado === 'Céu' ? pares.map(p => p[1]) : pares.map(p => p[0]);
   const t = lista.find(k => alma.atributos[k] === 5);
   if (!t) return null;
@@ -932,7 +936,7 @@ function especial(alma, r, s, segundos) {
     metade: n === Math.floor(S.total / 2),
     mesmoGrupo: anterior && anterior.grupo === alma.grupo,
   };
-  const k = Object.keys(conds).find(c => conds[c] && !ditas.includes(c));
+  const k = Object.keys(conds).find(c => conds[c] && !ditas.includes(c) && (R.especiais[c].quem !== 'senhor' || velhoApresentado()));
   if (!k) return null;
   ditas.push(k); S.ultimaEspecial = n;
   return {quem: R.especiais[k].quem, fala: troca(R.especiais[k].fala)};
@@ -1029,7 +1033,7 @@ function cadernoBia(seguir) {
     C.opcoes.map(([k, txt]) => h('button', {class: 'btn sec grande opcao', onclick: () => {
       S.caderno = k; salvar(); som.tocar('pena', .7);
       const ponte = estado().livro.length >= S.total ? [] : [R.depoisDoCaderno];
-      dialogo([{quem: 'senhor', fala: k === C.certa ? C.acertou : C.errou},
+      dialogo([{quem: 'caronte', fala: k === C.certa ? C.acertou : C.errou},
         ...(R.ecoCaderno ? [{quem: 'demiurgo', fala: R.ecoCaderno}] : []), ...ponte], seguir, 'sala-noite');
     }}, txt))));
 }
@@ -1182,7 +1186,7 @@ function seloLivro(s) {
   return h('p', {class: 'selo-livro ' + (manchas > perdao ? 'manchado' : 'limpo')},
     h('b', {}, manchas > perdao ? 'Livro manchado' : manchas ? 'Uma mancha perdoada' : 'Livro limpo'),
     manchas > perdao ? ` · ${plural(manchas, 'alma', 'almas')} com zero ponto · média ${m}`
-      : ` · média ${m} · o Velho pede ${meta}${perdao ? ' e perdoa uma alma abaixo de 50' : ' e nenhuma alma abaixo de 50'}`);
+      : ` · média ${m} · o livro pede ${meta}${perdao ? ' e perdoa uma alma abaixo de 50' : ' e nenhuma alma abaixo de 50'}`);
 }
 const ORDINAIS = ['primeiro', 'segundo', 'terceiro', 'quarto', 'último'];
 function abrirDia(d) {
@@ -1286,9 +1290,9 @@ function opcoesCarta(k) {
     Object.keys(s.vagas).filter(x => !mesa.foiAmpliada(x)).sort((a, b) => s.vagas[a] - s.vagas[b]).slice(0, 4).forEach(x => ops.push({rotulo: `Ampliar ${nomeCurto(x)}`,
       nota: `${s.vagas[x]} → ${s.vagas[x] + 2} vagas`, acoes: [['ampliar', {casa: x}]], resposta: `Obra feita. ${oa(x)} ganhou duas vagas.`}));
   } else if (k === 'senhor') {
-    ops.push({rotulo: 'Mais uma nova chance', nota: `${s.vidas} → ${s.vidas + 1}`, acoes: [['vida']], resposta: 'Uma vela nova. Use com cuidado.'});
+    ops.push({rotulo: 'Mais uma nova chance', nota: `${s.vidas} → ${s.vidas + 1}`, acoes: [['vida']], resposta: 'Uma vela nova. Para quem você vai acender?'});
     if (s.faltas % 3) ops.push({rotulo: 'Perdão de uma falta', nota: `${s.faltas} → ${s.faltas - 1} faltas`, acoes: [['perdao']], resposta: 'Uma falta a menos. O Marechal não gostou, mas anotou.'});
-    ops.push({rotulo: 'Três moedas', nota: `${s.moedas} → ${s.moedas + 3}`, acoes: [['moedas', {n: 3}]], resposta: 'Três moedas, quentes como se tivessem saído do forno.'});
+    ops.push({rotulo: 'Três moedas', nota: `${s.moedas} → ${s.moedas + 3}`, acoes: [['moedas', {n: 3}]], resposta: 'Três moedas, quentes como pão. Para que você junta tantas?'});
   } else ops.push({rotulo: 'Guardar as moedas', nota: `+${C.moedas} moedas`, acoes: [['moedas', {n: C.moedas}]], resposta: 'Arquivado. Quer dizer: no seu bolso.'});
   return ops;
 }
@@ -1380,7 +1384,7 @@ function derrota(causa) {
   S.fase = 'fim'; salvar(); contarFim(); musica.querer(null);
   const f = R.derrota[causa], s = estado(), P = R.passados[S.passado.prof];
   const pista = h('div', {class: 'cartao pista'}, img('caco-azul', {class: 'ico-pista', alt: ''}),
-    h('p', {}, h('b', {}, `Você foi ${S.passado.prof.toLowerCase()}. `), `Dizia: “${P.frase}” `, [].concat(R.derrotaPista).at(Math.min(S.dia ?? 0, [].concat(R.derrotaPista).length - 1))));
+    h('p', {}, h('b', {}, `Uma frase dele, em vida: `), `“${P.frase}” `, [].concat(R.derrotaPista).at(Math.min(S.dia ?? 0, [].concat(R.derrotaPista).length - 1))));
   const botoes = [
     h('p', {class: 'creditos'}, `Você julgou ${s.livro.length} de ${S.total} almas.`),
     h('button', {class: 'btn grande', disabled: true, onclick: () => { apagar(); novaPartida(); salvar(); comecar(); }}, 'Tentar de novo'),
@@ -1424,7 +1428,9 @@ function epilogo() {
     .filter(x => x.a.tipo !== 'memória');   // um desconhecido, não alguém que ele conhecia
   const alvo = {Rigidez: ['Fornalha dos Gritos', 'Torre dos Espelhos'], Vaidade: ['Torre dos Espelhos', 'Salão dos Desejos'],
     Indiferença: ['Cofre sem Fundo', 'Pântano do Amanhã']}[S.passado.falha];
-  const cond = infernais.find(x => alvo.includes(x.r.destino)) || infernais[0];
+  // 1.6: a mesma alma que C23 cita ({alma_parecida}), para o argumento não trocar de pessoa.
+  const ap = almaParecida();
+  const cond = (ap && infernais.find(x => x.a.id === ap.id)) || infernais.find(x => alvo.includes(x.r.destino)) || infernais[0];
   const media = s.livro.reduce((t, r) => t + r.pontos, 0) / s.livro.length;
   const mae = s.livro.find(r => r.id === '08.02');
   const maePesa = mae && (mae.lado === 'Inferno' || mae.destino === 'Extermínio');
@@ -1581,7 +1587,8 @@ function epilogo() {
     });
     const fundo = QUADRO_ARTE[k] || 'final-porta';
     tela(fundo, h('div', {class: 'conteudo final creditos-final'},
-      h('div', {class: 'balao'}, h('span', {class: 'nome'}, f.titulo), f.texto),
+      // 1.6: o texto já veio no quadro final; aqui fica só o título.
+      h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Fim'), f.titulo),
       // 1.5.1: o mediano sai com um convite (Editor, próxima melhoria 6).
       cat !== 'Nova Vida' && k !== 'nada' && R.convite ? h('p', {class: 'convite'}, R.convite) : null,
       cenaAlmas(s.livro, {max: 18}),
@@ -1636,7 +1643,7 @@ function fichaDemiurgo() {
   const mae = s.livro.find(r => r.id === '08.02');
   if (mae && (mae.lado === 'Inferno' || mae.destino === 'Extermínio')) { muda('Bondade', -1); muda('Ira', 1); }
   const historia = `Fui ${R.monologoMarcadores.um_prof[S.passado.prof]}. Eu dizia: “${P.frase}” ${P.eu[S.passado.falha]} ${P.morri}`;
-  return {id: '00.00', nome: 'Você', idade: null, grupo: S.passado.prof, tipo: 'demiurgo', historia, atributos: a, rapido: seg};
+  return {id: '00.00', nome: 'Julgador', idade: null, grupo: S.passado.prof, tipo: 'demiurgo', historia, atributos: a, rapido: seg};
 }
 function autoJulgamento(fim) {
   const alma = fichaDemiurgo(), PRAZO = mesa.economia.prazo;
@@ -1659,7 +1666,7 @@ function autoJulgamento(fim) {
   document.addEventListener('visibilitychange', aoOcultar);
   const tempo = h('div', {class: 'relogio', role: 'timer'}, String(PRAZO));
   const palco = h('div', {class: 'palco', style: 'background-image:url(arte/cadeira-alma.webp)'},
-    h('div', {class: 'alma-grupo demiurgo-alma', style: 'aspect-ratio:1/1.3'}, img('demiurgo', {class: 'corpo', alt: 'Você'})), tempo);
+    h('div', {class: 'alma-grupo demiurgo-alma', style: 'aspect-ratio:1/1.3'}, img('demiurgo', {class: 'corpo', alt: 'Julgador'})), tempo);
   // 1.5.2: a própria ficha também fica sozinha de 5 a 8 segundos antes das barras, como todas as outras.
   const atraso = tempoLeitura(alma);
   const ficha = fichaAlma(alma, true, atraso);
@@ -1722,13 +1729,13 @@ function autoJulgamento(fim) {
     segurar(app.querySelector('#continuar-eu'), 700);   // 1.5.1: um toque triplo não pula o próprio resultado (UX C5)
   }
   app.replaceChildren(h('section', {class: 'tela entra troca-cadeira'},
-    h('header', {class: 'topo'}, h('span', {class: 'dia-alma'}, h('small', {}, 'Última ficha'), 'Você'),
+    h('header', {class: 'topo'}, h('span', {class: 'dia-alma'}, h('small', {}, 'Última ficha'), 'Julgador'),
       h('button', {class: 'pausa', onclick: () => aoOcultar(true), 'aria-label': 'Pausar'}, 'II')),
     palco, ficha, h('div', {class: 'destinos'}, faixas, leitura)));
   app.querySelector('.tela').append(h('div', {class: 'guia q-caronte', style: 'top:8px'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}),
     h('p', {}, h('b', {}, 'Caronte: '), R.autoJulgamento.caronte),
     h('div', {class: 'guia-pe'}, h('span', {class: 'pequeno'}, 'Trinta segundos, como todos.'),
-      h('button', {class: 'btn', onclick: e => { e.target.closest('.guia').remove(); lerComeca(); }}, 'Sentar ▸'))));
+      h('button', {class: 'btn', onclick: e => { e.target.closest('.guia').remove(); lerComeca(); }}, 'Abrir a ficha ▸'))));
 }
 
 // Ganchos para testes automatizados (não afetam o jogo).
