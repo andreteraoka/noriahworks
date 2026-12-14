@@ -27,12 +27,12 @@ window.ROTEIRO = {
     {
       "quem": "marechal",
       "objeto": "caco-azul",
-      "fala": "A mesa balança. Calce o pé com isto. Estava no seu bolso quando o senhor chegou."
+      "fala": "A mesa balança. Calce o pé com isto. Chegou junto com o senhor. De onde, não me pergunte."
     },
     {
       "quem": "demiurgo",
       "objeto": "caco-azul",
-      "fala": "Um caco de louça azul. Por que eu guardaria um prato quebrado?"
+      "fala": "Um caco de louça azul. Quem guardaria um prato quebrado?"
     },
     {
       "quem": "marechal",
@@ -154,7 +154,7 @@ window.ROTEIRO = {
     "comCondenacaoCeu": "Eu me carimbei no céu. Mandei {nome} {para_casa} com esta régua. A régua lê barras. Não pergunta nada.",
     "semCondenacaoCeu": "Eu me carimbei no céu. Mas passei a vida achando que só os outros falhavam.",
     "caco": "O caco já voltou para o prato. Falta a noite em que ele quebrou. Desta vez, quem conta é você.",
-    "lembro": "Ela pediu que eu ficasse para o jantar. Eu tinha pressa de ser alguém e saí sem olhar para trás. Ela quebrou o prato naquela noite. Voltei de madrugada, peguei um caco na calçada e não bati.",
+    "lembro": "Ela pediu que eu ficasse para o jantar. Eu tinha pressa de ser alguém e saí sem olhar para trás. Ela quebrou o prato naquela noite. Voltei de madrugada, parei na porta e não bati. Alguém juntou o caco por mim.",
     "porque": "Sabe por que ela disse que a casa estava cheia? Para ouvir você pedir para ficar. O prato continuou na mesa.",
     "esquecimento": "Você esqueceu quem era para se ler como leu os outros. Por isso, gente da sua rua. E a mesa dela.",
     "mala": "Anos depois, voltei com a mala. Ela disse que a casa estava cheia. Fui embora em um segundo. Não perguntei por quê.",
@@ -273,7 +273,7 @@ window.ROTEIRO = {
     { quem: '', fundo: 'cozinha', fala: 'Escuro. Cheiro de feijão. A mesma voz, um pouco mais perto: “O prato está na mesa. Você vem?”' },
     { quem: 'marechal', fundo: 'sala', fala: 'De volta. O senhor não lembra. O livro lembra.' },
     { quem: 'demiurgo', fala: 'Eu já estive aqui? Essa voz… eu já ouvi antes.' },
-    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança, como da outra vez. O caco estava no seu bolso, como da outra vez. Desta vez, repare na cor.' },
+    { quem: 'marechal', objeto: 'caco-azul', fala: 'A mesa balança, como da outra vez. O caco está no mesmo pé, como da outra vez. Desta vez, repare na cor.' },
     { quem: 'marechal', objeto: 'livro', fala: 'A gaveta continua trancada até a última alma. A régua também não mudou.' },
     { quem: 'caronte', fala: 'Carta para o senhor! Duas chaves de novo, uma de cada lado. Pode trocar as da outra vez. Eu só entrego. Lembrança, eu não entrego.' },
   ],
@@ -496,7 +496,7 @@ window.ROTEIRO = {
     "moedas": "Para o arquivo: {n} moedas. Aqui elas não compram nada. Na etiqueta, só o cargo: “Julgador”.",
     "nada": "Trinta segundos, e nenhuma palavra. Nem para você mesmo.",
     "nadaCaco": [
-      "O relógio parou. A história, não. Ela pediu que você ficasse para o jantar, e você saiu. Ela quebrou o prato naquela noite. Você voltou de madrugada, pegou um caco na calçada e não bateu.",
+      "O relógio parou. A história, não. Ela pediu que você ficasse para o jantar, e você saiu. Ela quebrou o prato naquela noite. Você voltou de madrugada, parou na porta e não bateu. Alguém juntou o caco por você.",
       "Anos depois, você voltou com a mala. Ela disse que a casa estava cheia, e você decidiu em um segundo. Hoje, nem isso."
     ]
   },

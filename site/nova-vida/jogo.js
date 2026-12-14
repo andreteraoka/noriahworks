@@ -409,7 +409,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.1')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -998,12 +998,13 @@ function depois(alma, r, novoAviso, abrirLoja) {
   // 1.6: cenas do roteiro novo. Cada uma toca uma vez por partida.
   if (r.destino === 'Reencarnação') cenas.push(...falasDe('primeira_nova_chance'));
   if (S.aposMemoria && alma.tipo !== 'memória') { S.aposMemoria = false; cenas.push(...falasDe('primeira_apos_memoria')); }
-  if (s.livro.length === 26 && !s.avisos) cenas.push(...falasDe('c11b'));
   const daParte = alma.tipo === 'principal' ? falasDe('apos_parte:' + alma.parte) : [];
   if (daParte.length) cenas.push(...daParte);
   else if (alma.tipo === 'principal' && R.partes[alma.parte]) cenas.push(R.partes[alma.parte]);
   // 1.4: o demiurgo reage no meio da fila; os dois fios se cruzam.
   if (alma.tipo === 'principal' && R.ecos?.[alma.parte]) cenas.push({quem: 'demiurgo', fala: R.ecos[alma.parte]});
+  // 1.6.1: a conferência do Marechal vem depois da reação à parte, para a fala de Caronte não cair solta.
+  if (s.livro.length === 26 && !s.avisos) cenas.push(...falasDe('c11b'));
   const memNova = alma.tipo === 'memória' && alma.id !== '08.02'
     ? falasDe('memoria:' + Math.min(2, (S.memoriasVistas || 0) + 1), {alma: alma.id}) : [];
   if (memNova.length) { S.memoriasVistas = (S.memoriasVistas || 0) + 1; if (S.memoriasVistas === 1) S.aposMemoria = true; cenas.push(...memNova); }
@@ -1292,7 +1293,7 @@ function opcoesCarta(k) {
   } else if (k === 'senhor') {
     ops.push({rotulo: 'Mais uma nova chance', nota: `${s.vidas} → ${s.vidas + 1}`, acoes: [['vida']], resposta: 'Uma vela nova. Para quem você vai acender?'});
     if (s.faltas % 3) ops.push({rotulo: 'Perdão de uma falta', nota: `${s.faltas} → ${s.faltas - 1} faltas`, acoes: [['perdao']], resposta: 'Uma falta a menos. O Marechal não gostou, mas anotou.'});
-    ops.push({rotulo: 'Três moedas', nota: `${s.moedas} → ${s.moedas + 3}`, acoes: [['moedas', {n: 3}]], resposta: 'Três moedas, quentes como pão. Para que você junta tantas?'});
+    // 1.6: o Velho não dá moedas (pergunta 4 do Editor). Só nova chance ou perdão.
   } else ops.push({rotulo: 'Guardar as moedas', nota: `+${C.moedas} moedas`, acoes: [['moedas', {n: C.moedas}]], resposta: 'Arquivado. Quer dizer: no seu bolso.'});
   return ops;
 }
