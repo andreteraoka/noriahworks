@@ -368,7 +368,8 @@ function contexto() {
     escolha: S.escolha || '', derrota: s.derrota === 'Terceiro aviso' ? 'faltas' : s.derrota === 'Lotação' ? 'lotacao' : '',
     alzira_exterminada: destinoDe('08.02') === 'exterminio', davi: destinoDe('01.01'), celso: destinoDe('02.10'),
     faltas: s.faltas, avisos: s.avisos, ato: atoDe(Math.max(1, Math.min(S.total, s.livro.length))),
-    condenadas: env.dura ? 0 : env.lista.length, tem_alma_parecida: !!almaParecida()};
+    condenadas: env.dura ? 0 : env.lista.length, tem_alma_parecida: !!almaParecida(),
+    caderno: S.cadernoTentou || S.caderno || ''};   // 1.6.13: a primeira resposta escrita no caderno
 }
 const semAc = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function condicao(c, x) {
@@ -425,7 +426,8 @@ function falasDe(g, {repetir = false, alma = null} = {}) {
     if (S.vistas[id] && !repetir) continue;
     const x = contexto(), v = (c.variantes || []).find(v => (v.se || []).every(k => condicao(k, x)));
     if (!v || !(v.falas || []).length) continue;
-    let falas = v.falas.slice();
+    // 1.6.13: uma fala pode ter o próprio "se" (por exemplo, caderno=entrega em C23).
+    let falas = v.falas.filter(f => !f.se || f.se.every(k => condicao(k, x)));
     if (c.lembrancas && alma && c.lembrancas[alma]) {   // C08 e C16: a lembrança da memória sorteada entra depois da primeira fala do Julgador
       const j = falas.findIndex(f => f.quem === 'Julgador');
       falas = [...falas.slice(0, j + 1), ...c.lembrancas[alma], ...falas.slice(j + 1)];
@@ -468,7 +470,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.12')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.13')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -521,7 +523,7 @@ function escolhaInicial() {
       h('button', {class: 'item-casa', 'aria-pressed': String(escolha[lado] === c.nome), onclick: () => { rolar = app.querySelector('.painel').scrollTop; escolha[lado] = c.nome; som.tocar('papel', .4); desenhar();
           if (lado === 'Céu' && !escolha.Inferno) app.querySelectorAll('.painel h2')[1]?.scrollIntoView({behavior: calmo ? 'auto' : 'smooth'}); }},
         img(slug(c.nome)),
-        h('span', {class: 'txt'}, h('b', {}, c.nome), `Recebe quem tem ${c.principal.toLowerCase()} (vale o dobro), ${c.afinidades.map(a => a.toLowerCase()).join(' e ')}.`,
+        h('span', {class: 'txt'}, h('b', {}, c.nome), `Recebe quem tem ${c.principal.toLowerCase()} (${(R.glossa || {})[c.principal] || ''}; vale o dobro), ${c.afinidades.map(a => a.toLowerCase()).join(' e ')}.`,
           escolha[lado] === c.nome && DESC[c.nome] ? h('span', {class: 'pequeno', style: 'display:block;font-style:italic;margin-top:2px'}, DESC[c.nome].explica || DESC[c.nome].loja) : null)));
     tela('mapa-ceu',
       h('div', {class: 'painel'},
@@ -710,7 +712,7 @@ function julgamento(alma) {
     if (selecionado && selecionado !== 'Reencarnação') {
       const c = casa(selecionado);
       S.lado = c.lado;
-      leitura.textContent = `Esta casa olha ${c.principal} (dobro), ${c.afinidades.join(' e ')}.`;
+      leitura.textContent = `Esta casa olha ${c.principal} (dobro: ${(R.glossa || {})[c.principal] || ''}), ${c.afinidades.join(' e ')}.`;
       [c.principal, ...c.afinidades].forEach(t => ficha.querySelectorAll(`[data-t="${t}"]`).forEach(e => e.classList.add('lida')));
       ficha.querySelectorAll(`[data-t="${c.principal}"]`).forEach(e => e.classList.add('dobro'));
     } else leitura.textContent = selecionado ? 'Toque de novo em Nova chance para confirmar. Não usa vaga nem rende moeda.' : semVaga();
@@ -813,6 +815,16 @@ function tempoLeitura(alma) {
 }
 // 1.2: a última frase (a virada) aparece um instante depois, e as barras por último: história antes dos números.
 // 1.4: com atraso, a virada chega na metade da leitura e as barras esperam numa linha que enche.
+function glossa(e, t) {
+  const g = (R.glossa || {})[t], ficha = e.currentTarget.closest('.ficha');
+  if (!g || !ficha || ficha.classList.contains('lendo')) return;
+  e.stopPropagation();
+  ficha.querySelectorAll('.glossa').forEach(x => x.remove());
+  const dica = h('span', {class: 'glossa', role: 'status'}, h('b', {}, t + ': '), g);
+  e.currentTarget.closest('.barras').appendChild(dica);
+  som.tocar('papel', .2);
+  setTimeout(() => dica.remove(), 3200);
+}
 function fichaAlma(alma, semVirada, atraso = 0) {
   const frases = alma.historia.split(/(?<=[.!?”])\s+/);
   const ultima = frases.length > 2 && !semVirada ? frases.pop() : null;
@@ -820,10 +832,12 @@ function fichaAlma(alma, semVirada, atraso = 0) {
   for (const [v, p] of pares) {
     const a = alma.atributos;
     const seg = (n, cls) => h('span', {class: 'seg ' + cls, 'aria-hidden': 'true'}, [1, 2, 3, 4, 5].map(k => h('i', {class: k <= n ? 'on' : ''})));
-    barras.push(h('span', {class: 'v', 'data-t': v}, v),
+    // 1.6.13: tocar no nome da barra mostra o que a palavra quer dizer (leitura de 14 anos).
+    const nome = t => h('span', {class: t === v ? 'v' : 'p', 'data-t': t, title: (R.glossa || {})[t] || '', onclick: e => glossa(e, t)}, t);
+    barras.push(nome(v),
       h('span', {class: 'b', 'data-t': v, role: 'img', 'aria-label': `${v} ${a[v]} de 5`}, h('span', {class: 'n'}, a[v]), seg(a[v], 'vi')),
       h('span', {class: 'b', 'data-t': p, role: 'img', 'aria-label': `${p} ${a[p]} de 5`}, seg(a[p], 'pe'), h('span', {class: 'n'}, a[p])),
-      h('span', {class: 'p', 'data-t': p}, p));
+      nome(p));
   }
   return h('article', {class: 'ficha' + (alma.tipo === 'memória' ? ' memoria' : '')},
     h('h2', {}, alma.nome),
@@ -890,7 +904,7 @@ async function resultado(alma, r, antes, fig, palco, segundos = 15) {
       h('div', {class: 'medidor', 'aria-label': `Afinidade ${virgula(r.afinidade)} de 5`},
         h('i', {style: `width:${r.afinidade / 5 * 100}%`, class: 'f' + r.moedas}),
         [2.5, 3, 4].map((m, k) => h('b', {style: `left:${m / 5 * 100}%`}, h('em', {}, k + 1)))),
-      h('span', {class: 'af'}, `combinou ${virgula(r.afinidade)} de 5`),
+      ensina ? h('span', {class: 'af'}, `combinou ${virgula(r.afinidade)} de 5`) : null,   // 1.6.13: depois, só a barra (sem cara de prova)
       prox && ensina ? h('span', {class: 'dica'}, `Faltou ${virgula(prox - r.afinidade)} para ganhar ${plural(r.moedas + 1, 'moeda', 'moedas')}.`) : null,
       r.pontos === 0 ? (() => {
         const alt = Object.keys(antes.vagas).filter(n => antes.vagas[n] && n !== r.destino).map(n => julgar(alma, n)).sort((x, y) => y.afinidade - x.afinidade)[0];
@@ -970,6 +984,16 @@ function reacao(alma, r) {
   if (alma.id === '08.02' && R.reacaoAlzira?.[tipo]) return {quem: 'caronte', fala: R.reacaoAlzira[tipo]};
   // 1.6: o Velho só comenta depois de se apresentar em C07. Antes, Caronte fala no lugar dele.
   if (g.quem === 'senhor' && !velhoApresentado() && R.reacoesAntesDoVelho?.[tipo]) { const l = R.reacoesAntesDoVelho[tipo]; return {quem: 'caronte', fala: l[i % l.length]}; }
+  // 1.6.13: piada de papelada só de vez em quando (no mínimo quatro reações entre duas) e cada uma uma vez por partida.
+  if (g.piadas && S) {
+    const n = S.reacoesDadas = (S.reacoesDadas || 0) + 1, ditas = S.piadasDitas || (S.piadasDitas = []);
+    const livre = g.piadas.find((p, k) => !ditas.includes(tipo + ':' + k) && (hash(alma.id) + k) % 2 === 0)
+      || g.piadas.find((p, k) => !ditas.includes(tipo + ':' + k));
+    if (livre && n - (S.ultimaPiada ?? -9) >= 5) {
+      S.ultimaPiada = n; ditas.push(tipo + ':' + g.piadas.indexOf(livre));
+      return {quem: g.quem, fala: livre};
+    }
+  }
   return {quem: g.quem, fala: g.falas[i]};
 }
 // O Senhor repara quando a casa combina, mas a barra mais forte da história aponta para o outro lado.
@@ -1082,16 +1106,26 @@ function depois(alma, r, novoAviso, abrirLoja) {
 
 // Caderno dos onze segundos: uma pergunta, nenhum ponto. A resposta vira uma linha da folha final.
 function cadernoBia(seguir) {
-  const C = R.caderno;
+  // 1.6.13 (sugestão do jogador indie): cada resposta tem reação própria. Uma resposta errada aponta a ficha que a
+  // desmente e deixa tentar de novo, com uma opção a menos. Não rende ponto.
+  const C = R.caderno, tentou = S.cadernoTentou;
+  const final = k => {
+    S.caderno = k; salvar(); som.tocar('pena', .7);
+    const ponte = estado().livro.length >= S.total ? [] : [R.depoisDoCaderno];
+    const fala = k === C.certa ? (tentou ? C.acertouSegunda : C.acertou) : C.errou;
+    dialogo([{quem: 'caronte', fala}, ...(R.ecoCaderno ? [{quem: 'demiurgo', fala: R.ecoCaderno}] : []), ...ponte], seguir, 'sala-noite');
+  };
+  const escolher = k => {
+    if (k === C.certa || tentou) return final(k);
+    S.cadernoTentou = k; salvar(); som.tocar('folha', .6);
+    const r = C.reacoes[k];
+    dialogo([{quem: 'caronte', fala: r.caronte}, ...(r.julgador ? [{quem: 'demiurgo', fala: r.julgador}] : []), {quem: 'caronte', fala: C.deNovo}],
+      () => cadernoBia(seguir), 'sala-noite');
+  };
   tela('sala-noite', h('div', {class: 'conteudo final'},
     img('foto', {class: 'falante', style: 'width:min(40vw,170px);height:auto'}),
-    h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Caderno'), C.pergunta),
-    C.opcoes.map(([k, txt]) => h('button', {class: 'btn sec grande opcao', onclick: () => {
-      S.caderno = k; salvar(); som.tocar('pena', .7);
-      const ponte = estado().livro.length >= S.total ? [] : [R.depoisDoCaderno];
-      dialogo([{quem: 'caronte', fala: k === C.certa ? C.acertou : C.errou},
-        ...(R.ecoCaderno ? [{quem: 'demiurgo', fala: R.ecoCaderno}] : []), ...ponte], seguir, 'sala-noite');
-    }}, txt))));
+    h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Caderno'), tentou ? C.perguntaDeNovo : C.pergunta),
+    C.opcoes.filter(([k]) => k !== tentou).map(([k, txt]) => h('button', {class: 'btn sec grande opcao', onclick: () => escolher(k)}, txt))));
 }
 
 // ---------- 1.6 · correção sugerida por Caronte ----------
@@ -1124,7 +1158,7 @@ function sugestaoCorrecao() {
 function cartaoCorrecao(o, depois) {
   const s = estado();
   const fala = `${o.alma.nome.split(' ')[0]} está ${no(o.de)}. ${oa(o.para)} tem vaga e combina mais: ${virgula(o.af)} de 5, contra ${virgula(o.aqui)}. ` +
-    (o.custo ? `Mudança de endereço: ${o.custo} moedas. Formulário azul, três vias.` : 'Desta vez, sem taxa.');
+    (o.custo ? `Mudança de endereço: ${o.custo} moedas.` : 'Desta vez, sem taxa.');
   return h('div', {class: 'cartao correcao'},
     h('div', {class: 'caronte-loja'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}), h('p', {}, h('b', {}, 'Caronte: '), fala)),
     h('p', {class: 'pequeno'}, `A ficha e os pontos não mudam. Uma vez por alma.${o.custo ? ` Você tem ${s.moedas} moedas.` : ''}`),
@@ -1530,7 +1564,7 @@ function epilogo() {
       // 1.6.12: o resultado do livro (e o que ficou de tudo) vem depois do próprio carimbo (gatilho "apos_meu_carimbo").
       ...falasDe('apos_meu_carimbo', {repetir: true}),
       ...(cat === 'Nova Vida' && E.porque ? [{quem: 'senhor', objeto: 'prato-azul', fundo: 'cozinha', fala: E.porque}] : []),
-      {quem: 'demiurgo', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.epifaniaMediano : S.caderno && S.caderno !== R.caderno.certa ? E.epifaniaSemCaderno : E.epifania},
+      {quem: 'demiurgo', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.epifaniaMediano : S.caderno && (S.caderno !== R.caderno.certa || S.cadernoTentou) ? E.epifaniaSemCaderno : E.epifania},
       ...(cat === 'Nova Vida' && E.esquecimento ? [{quem: 'senhor', fundo: 'cozinha', fala: E.esquecimento}] : []),
     ], folhaFinal, 'cadeira-alma');
   }
@@ -1577,7 +1611,7 @@ function epilogo() {
       ? E.maeNaFolha.exterminio : E.maeNaFolha.casa.replace('{para_casa}', para(mae.destino))) : null,
     h('dt', {}, 'Como morreu'), h('dd', {}, P.morte),
     S.caderno ? h('dt', {}, 'Os onze segundos') : null,
-    S.caderno ? h('dd', {}, S.caderno === R.caderno.certa ? 'Juntou as peças: semáforo apagado, pressa e uma mentira contada por muitos.' : 'Acreditou na primeira versão.') : null,
+    S.caderno ? h('dd', {}, S.caderno === R.caderno.certa ? (S.cadernoTentou ? 'Acreditou numa versão, conferiu as fichas e juntou as peças: semáforo apagado, pressa e uma mentira contada por muitos.' : 'Juntou as peças: semáforo apagado, pressa e uma mentira contada por muitos.') : 'Acreditou na primeira versão.') : null,
     S.meuCarimbo ? h('dt', {}, 'O próprio carimbo') : null,
     S.meuCarimbo ? h('dd', {}, `${oa(S.meuCarimbo.destino)}, ${S.meuCarimbo.pontos} pontos, em ${Math.max(1, Math.round(S.meuCarimbo.seg))} ${Math.round(S.meuCarimbo.seg) > 1 ? 'segundos' : 'segundo'}.`) : null,
     ...recibo());
@@ -1708,7 +1742,7 @@ function autoJulgamento(fim) {
     selecionado = n; som.tocar('papel', .35);
     faixas.querySelectorAll('.casa').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.casa === n)));
     const c = casa(n);
-    leitura.textContent = `Esta casa olha ${c.principal} (dobro), ${c.afinidades.join(' e ')}. Toque de novo para carimbar.`;
+    leitura.textContent = `Esta casa olha ${c.principal} (dobro: ${(R.glossa || {})[c.principal] || ''}), ${c.afinidades.join(' e ')}. Toque de novo para carimbar.`;
     ficha.querySelectorAll('.lida,.dobro').forEach(e => e.classList.remove('lida', 'dobro'));
     [c.principal, ...c.afinidades].forEach(t => ficha.querySelectorAll(`[data-t="${t}"]`).forEach(e => e.classList.add('lida')));
     ficha.querySelectorAll(`[data-t="${c.principal}"]`).forEach(e => e.classList.add('dobro'));

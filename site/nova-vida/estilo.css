@@ -112,6 +112,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .barras .p{text-align:left}
 .barras>span{padding:1px 3px;border-radius:5px}
 .barras .b{display:flex;gap:4px;align-items:center}
+.barras{position:relative}
+.barras .v,.barras .p{cursor:help}
+.glossa{position:absolute;left:4%;right:4%;top:-4px;transform:translateY(-100%);background:var(--papel);border:2px solid var(--dourado-esc);border-radius:10px;padding:6px 10px;font-size:.88rem;line-height:1.25;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5;animation:glossa .2s ease-out}
+.ficha .barras>.glossa{opacity:1}
+@keyframes glossa{from{opacity:0;transform:translateY(-90%)}}
 .barras .lida{background:rgba(217,164,65,.38);font-weight:bold}
 .barras .lida.dobro{background:var(--dourado)}
 .barras .v.dobro::before{content:"×2 ";color:var(--vinho)}

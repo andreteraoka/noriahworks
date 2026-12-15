@@ -3746,7 +3746,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3763,7 +3763,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3780,7 +3780,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3797,7 +3797,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3814,7 +3814,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3831,7 +3831,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3848,7 +3848,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3865,7 +3865,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3882,7 +3882,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3900,7 +3900,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3918,7 +3918,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3936,7 +3936,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       },
       {
@@ -3951,7 +3951,7 @@ window.CENAS={
           {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
           {"quem": "Caronte", "texto": "A foto mostra a caixa. Não mostra quem pôs ela lá."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho segunda via."}
+          {"quem": "Caronte", "texto": "Próxima ficha. E não perca a foto. Eu não tenho cópia."}
         ]
       }
     ]
@@ -4247,7 +4247,7 @@ window.CENAS={
         {"quem": "Caronte", "texto": "O azul. O senhor esqueceu no ônibus no mesmo dia."}
       ],
       "08.05": [
-        {"quem": "Julgador", "texto": "Essa piada do aluguel… foi no meu casamento. Todo mundo riu. Eu também."},
+        {"quem": "Julgador", "texto": "O amigo do aluguel era eu. Ele contou a piada no meu casamento. Todo mundo riu. Eu também."},
         {"quem": "Caronte", "texto": "Na mesa da família, uma cadeira ficou vazia. O convite não saiu da gaveta do senhor."}
       ],
       "08.06": [
@@ -4407,7 +4407,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Eu fiz a conta de novo. Ela não explica isso."},
           {"quem": "Caronte", "texto": "A ficha continua a mesma. Os pontos também. O que mudou foi a janela. E o senhor."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Aviso de repartição: uma mudança por alma. Endereço não é balanço."}
+          {"quem": "Caronte", "texto": "Regra da casa: uma mudança por alma. Endereço não é balanço."}
         ]
       },
       {
@@ -4425,7 +4425,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Então por que parece que mudou mais coisa?"},
           {"quem": "Caronte", "texto": "O livro não apaga. O que mudou foi a janela. E o senhor."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Aviso de repartição: uma mudança por alma. Endereço não é balanço."}
+          {"quem": "Caronte", "texto": "Regra da casa: uma mudança por alma. Endereço não é balanço."}
         ]
       }
     ]
@@ -4561,7 +4561,7 @@ window.CENAS={
         {"quem": "Caronte", "texto": "O azul. O senhor esqueceu no ônibus no mesmo dia."}
       ],
       "08.05": [
-        {"quem": "Julgador", "texto": "Essa piada do aluguel… foi no meu casamento. Todo mundo riu. Eu também."},
+        {"quem": "Julgador", "texto": "O amigo do aluguel era eu. Ele contou a piada no meu casamento. Todo mundo riu. Eu também."},
         {"quem": "Caronte", "texto": "Na mesa da família, uma cadeira ficou vazia. O convite não saiu da gaveta do senhor."}
       ],
       "08.06": [
@@ -5082,6 +5082,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
           {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5108,6 +5109,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
           {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5134,6 +5136,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
           {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5162,6 +5165,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
           {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},

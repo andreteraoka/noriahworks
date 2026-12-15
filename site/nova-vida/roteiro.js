@@ -108,7 +108,7 @@ window.ROTEIRO = {
 
   // 1.2 · Agente Escritor (aprovado pelo autor em 11/12/2026)
   epilogo: {
-    "contagem": "Para o protocolo: {ceu} no céu, {inferno} no inferno, {vida} com nova chance, {nada} no nada. Os carimbos foram seus. O silêncio também. Nenhum recurso: não havia formulário.",
+    "contagem": "Para o registro: {ceu} no céu, {inferno} no inferno, {vida} com nova chance, {nada} no nada. Os carimbos foram seus. O silêncio também. Nenhum recurso: não havia formulário.",
     "relogioArcanjo": "Três barras, e a principal vale o dobro. Foi com ela que você carimbou. Quando a ficha abrir, o relógio começa.",
     "comCondenacao": "Mandei {nome} {para_casa} com esta régua. Hoje a mesma régua desceu em mim.",
     "comCondenacaoOutra": "Mandei {nome} {para_casa} sem perguntar nada. Hoje pus a minha ficha no mesmo relógio. Foi a primeira vez.",
@@ -173,16 +173,20 @@ window.ROTEIRO = {
   },
   // 0.8 · reação logo depois do carimbo: quem fala diz a qualidade da decisão e o ganho em moedas.
   // 1.6 · antes de C07 o Velho ainda não apareceu: Caronte comenta as decisões de 50 pontos (Editor, revisão 1.6).
-  reacoesAntesDoVelho: {50: ['Uma moeda. Coube, mas apertado.', 'Uma moeda. A barra que vale o dobro estava baixa.', 'Uma moeda só. Tinha casa melhor no chaveiro.', 'Passou raspando. Recibo de uma via.']},
+  reacoesAntesDoVelho: {50: ['Uma moeda. Coube, mas apertado.', 'Uma moeda. A barra que vale o dobro estava baixa.', 'Uma moeda só. Tinha casa melhor no chaveiro.', 'Passou raspando. Uma moeda.']},
   // 1.6.5: reação à ficha de Alzira. Caronte sabe de quem é; o jogador ainda não.
   reacaoAlzira: {100: 'Três moedas. Desta vez, sem piada.', 85: 'Duas moedas. Desta vez, sem piada.', 50: 'Uma moeda. Desta vez, sem piada.', 0: 'Nenhuma moeda, uma falta. Desta vez, sem piada.', reencarnacao: 'Porta usada. Desta vez, sem piada.'},
   reacoes: {
-    100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Três moedas. Vou ter que preencher o recibo em três vias.', 'Casa certa, três moedas. Nem precisei de mapa.'] },
-    85: { quem: 'caronte', falas: ['Duas moedas. Bom encaixe, sem papelada extra.', 'Duas moedas para a bolsa. Combinou bem.', 'Duas moedas. Para três, a casa precisava combinar mais.', 'Duas moedas. O formulário de reclamação fica na gaveta.'] },
+    // 1.6.13 (jogador indie): as piadas de papelada de Caronte ficam raras. Cada uma sai no máximo uma vez por
+    // partida e, entre duas piadas, passam pelo menos quatro reações (`piadas`, ver reacao() em jogo.js).
+    100: { quem: 'caronte', falas: ['Três moedas! Isso é que é encaixe.', 'Na mosca. Três moedas para a bolsa.', 'Casa certa, três moedas.', 'Três moedas. Combinou de verdade.'],
+      piadas: ['Três moedas. Vou ter que preencher o recibo em três vias.', 'Três moedas. Nem precisei de mapa.', 'Três moedas. Se continuar assim, vou pedir aumento.'] },
+    85: { quem: 'caronte', falas: ['Duas moedas. Bom encaixe.', 'Duas moedas para a bolsa. Combinou bem.', 'Duas moedas. Para três, a casa precisava combinar mais.'],
+      piadas: ['Duas moedas. O formulário de reclamação fica na gaveta.', 'Duas moedas. Carimbo limpo, nenhuma rasura.'] },
     // 1.6.2: o Velho não conta moedas. Ele pergunta.
     50: { quem: 'senhor', falas: ['Coube. Mas caber é o mesmo que combinar?', 'Coube por pouco. O que dizia a barra que vale o dobro?', 'Não havia casa melhor? Ou não havia tempo?', 'Passou raspando. Qual barra pesou nessa conta?'] },
     0: { quem: 'marechal', falas: ['Erro. Nenhuma moeda e uma falta.', 'Casa errada para esta alma. Falta anotada.', 'Falta. Olhe a barra que vale o dobro antes de carimbar.', 'Carimbo errado. Uma falta no livro.'] },
-    reencarnacao: { quem: 'caronte', falas: ['Porta usada. Nenhuma moeda, nenhuma falta. Mas eu anoto.', 'Mais uma nova chance. Não rende moeda, mas não gasta vaga.', 'Porta aberta. Sem moeda, sem falta. Uma nova chance a menos.'] },
+    reencarnacao: { quem: 'caronte', falas: ['Porta usada. Nenhuma moeda, nenhuma falta.', 'Mais uma nova chance. Não rende moeda, mas não gasta vaga.', 'Porta aberta. Sem moeda, sem falta. Uma nova chance a menos.'] },
     exterminio: { quem: 'marechal', falas: ['Tempo esgotado. Duas faltas.', 'O relógio decidiu pelo senhor. Duas faltas.', 'Trinta segundos não esperam. Duas faltas.'] },
   },
   // Uma vez por partida cada, no lugar da reação comum (nunca depois de erro). No máximo uma a cada cinco almas.
@@ -265,14 +269,34 @@ window.ROTEIRO = {
       ['entrega', 'Ela fazia entregas escondida e se distraiu.'],
     ],
     certa: 'semaforo',
+    perguntaDeNovo: 'Mais uma tentativa: o que derrubou Bia naquela noite?',
+    // 1.6.13: cada resposta errada aponta a ficha que a desmente.
+    reacoes: {
+      contramao: { caronte: 'Foi o que Davi disse à polícia. Mas Bia pediu que Davi fosse com ela à delegacia contar de que lado ela vinha. Por que pediria isso?' },
+      entrega: { caronte: 'Foi o que a cidade acreditou. Mas quem pôs a caixa de pizza na cesta foi o soldado Celso. Bia jogava futebol.',
+        julgador: '“A menina trabalhava escondida.” Eu pensei isso na primeira foto. Igual a todo mundo.' },
+    },
+    deNovo: 'Uma resposta a menos. O caderno aceita outra.',
     acertou: 'Arquivado. Davi não mentiu sozinho: muita gente contou a versão errada. O rapaz dos fios tentava acender o semáforo.',
+    acertouSegunda: 'Agora, sim. Arquivado. A primeira versão era a da cidade. O rapaz dos fios tentava acender o semáforo.',
     errou: 'A ocorrência corrigida diz outra coisa. Bia vinha na mão certa. O semáforo estava apagado, e o rapaz dos fios tentava acender.',
+  },
+
+  // 1.6.13 · o que cada barra quer dizer, em palavras de 14 anos. Aparece ao tocar no nome da barra e na leitura da casa.
+  glossa: {
+    Humildade: 'não se achar melhor que os outros', Soberba: 'se achar melhor que os outros',
+    Generosidade: 'dividir o que tem', Avareza: 'agarrar o que tem e não dividir',
+    Castidade: 'respeitar o próprio corpo e o dos outros', Luxúria: 'desejo sem limite, que trai e usa os outros',
+    Bondade: 'querer o bem dos outros', Inveja: 'sofrer com o bem dos outros',
+    Temperança: 'não exagerar', Gula: 'exagerar: comida, bebida, compras',
+    Paciência: 'esperar sem explodir', Ira: 'raiva que explode',
+    Diligência: 'fazer com cuidado o que precisa ser feito', Preguiça: 'deixar para depois o que importa',
   },
 
   // 1.0 · tutorial dentro da mesa: cada passo aponta uma parte da tela. O relógio só começa no fim (proposta).
   guia: [
     { quem: 'marechal', alvo: '.historia', fala: 'Cada alma conta um pedaço da vida. Leia primeiro. O relógio só começa quando as barras aparecem.' },
-    { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem.' },
+    { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem. Palavra difícil? Toque nela.' },
     { quem: 'marechal', alvo: '.faixas', fala: 'Céu em cima, inferno embaixo. Toque numa casa para ver o que ela lê.', espera: 'casa' },
     { quem: 'caronte', alvo: '.ficha', fala: 'As barras douradas são as que essa casa lê. A do ×2 vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
     { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe antes dos 30 segundos. Sem carimbo, a alma sai da sua lembrança e eu anoto duas faltas. Na dúvida, “Nova chance”: três por partida. O relógio começa agora.' },
