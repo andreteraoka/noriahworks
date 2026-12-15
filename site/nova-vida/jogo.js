@@ -225,6 +225,10 @@ function carregar() {
 const CHAVE_FINS = 'nova-vida-finais';
 const jaTerminou = () => { try { return +localStorage.getItem(CHAVE_FINS) > 0; } catch { return false; } };
 function contarFim() { try { localStorage.setItem(CHAVE_FINS, String((+localStorage.getItem(CHAVE_FINS) || 0) + 1)); } catch {} }
+// 1.6.10: os riscos na mesa (S.voltas) contam só as derrotas, como no cânone (decisões 7 e 28).
+// Quem chega a um final não volta para a sala; CHAVE_FINS continua dizendo só se a pessoa já terminou alguma partida.
+const CHAVE_VOLTAS = 'nova-vida-voltas';
+function contarVolta() { try { localStorage.setItem(CHAVE_VOLTAS, String((+localStorage.getItem(CHAVE_VOLTAS) || 0) + 1)); } catch {} }
 function apagar() { try { localStorage.removeItem(CHAVE); } catch {} }
 function montar() {
   fila = campanha(ALMAS, S.total, gerador(S.semente), {daviEm: S.daviEm});
@@ -245,7 +249,7 @@ function novaPartida() {
   const profs = Object.keys(R.passados), falhas = ['Rigidez', 'Vaidade', 'Indiferença'];
   S = {versao: VERSAO, semente: Math.floor(r() * 2e9) + 1, total: 40 + Math.floor(r() * 6), iniciais: null,
        acoes: [], passado: {prof: profs[Math.floor(r() * 3)], falha: falhas[Math.floor(r() * 3)]},
-       fase: 'abertura', voltas: (() => { try { return +localStorage.getItem(CHAVE_FINS) || 0; } catch { return 0; } })(), vistas: {}, emCurso: null, economia: {preco: ECONOMIA.preco, vagas: ECONOMIA.vagas}, cenasVistas: 0, tutorial: false, lado: 'Céu', viuNada: false};
+       fase: 'abertura', voltas: (() => { try { return +localStorage.getItem(CHAVE_VOLTAS) || 0; } catch { return 0; } })(), vistas: {}, emCurso: null, economia: {preco: ECONOMIA.preco, vagas: ECONOMIA.vagas}, cenasVistas: 0, tutorial: false, lado: 'Céu', viuNada: false};
   // 1.5.2: quem já terminou uma partida não repete o guia, e Davi muda de lugar no primeiro dia (Gamer, rejogabilidade).
   if (jaTerminou()) { S.tutorial = true; S.daviEm = 1 + Math.floor(r() * 4); }
 }
@@ -287,7 +291,8 @@ function dialogo(falas, fim, fundo = 'sala') {
     const lado = f.quem === 'caronte' ? (vezCaronte++ % 2 ? 'dir' : 'esq') : '';
     const op = ENTRADAS[f.quem] || ['entra-baixo'];
     const entrada = f.quem === antes ? 'fica' : op[hash(f.fala) % op.length];
-    const objeto = f.objeto || (f.quem === 'caronte' && f.quem !== antes ? BOLSA[hash(f.fala + i) % BOLSA.length] : null);
+    const objeto = f.objeto || (f.quem === 'caronte' && f.quem !== antes && !(S && S.anjo) ?   // 1.6.10: revelado, Caronte não tira moedas da bolsa
+      BOLSA[hash(f.fala + i) % BOLSA.length] : null);
     const corpo = [
       objeto ? img(objeto, {class: 'objeto-cena ' + (lado === 'dir' ? 'a-esq' : '')}) : null,
       h('div', {class: 'conteudo dialogo', onclick: passo, role: 'button', tabindex: '0',
@@ -463,7 +468,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.9')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.10')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1436,7 +1441,7 @@ function arquivo(d) {
 function derrota(causa) {
   // 1.6 · C26: “Mais uma volta.” A unha risca a madeira sob o tampo.
   if (!S.viuDerrota && temCena('derrota')) { S.viuDerrota = true; salvar(); const f = falasDe('derrota', {repetir: true}); if (f.length) { f[0].som = 'risco'; return dialogo(f, () => derrota(causa), 'o-nada'); } }
-  S.fase = 'fim'; salvar(); contarFim(); musica.querer(null);
+  S.fase = 'fim'; salvar(); contarFim(); contarVolta(); musica.querer(null);
   const f = R.derrota[causa], s = estado(), P = R.passados[S.passado.prof];
   const pista = h('div', {class: 'cartao pista'}, img('caco-azul', {class: 'ico-pista', alt: ''}),
     h('p', {}, h('b', {}, `Uma frase dele, em vida: `), `“${P.frase}” `, [].concat(R.derrotaPista).at(Math.min(S.dia ?? 0, [].concat(R.derrotaPista).length - 1))));

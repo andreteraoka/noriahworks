@@ -705,3 +705,5 @@ a.btn{color:var(--tinta)}
 @keyframes clarao{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 @keyframes nasce-luz{0%{filter:brightness(3) blur(6px);opacity:.2;transform:scale(.92)}60%{filter:brightness(1.6) drop-shadow(0 0 18px #ffe7a0)}100%{filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.tela.transformando::after,.falante.nasce{animation:none}}
+/* 1.6.10 · Caronte revelado é um homem: mais alto que o corvo */
+.falante[src*="caronte-anjo"]{height:min(44dvh,370px);max-width:80vw}

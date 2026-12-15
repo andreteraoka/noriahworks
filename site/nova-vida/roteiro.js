@@ -275,7 +275,7 @@ window.ROTEIRO = {
     { quem: 'caronte', alvo: '.barras', fala: 'Verde é virtude, vermelho é pecado, de 1 a 5. É isso que as casas leem.' },
     { quem: 'marechal', alvo: '.faixas', fala: 'Céu em cima, inferno embaixo. Toque numa casa para ver o que ela lê.', espera: 'casa' },
     { quem: 'caronte', alvo: '.ficha', fala: 'As barras douradas são as que essa casa lê. A do ×2 vale o dobro. Combinou, rende moedas. Não combinou, é falta.' },
-    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe antes dos 30 segundos. Sem carimbo, a alma vai para o nada e eu anoto duas faltas. Na dúvida, “Nova chance”: três por partida. O relógio começa agora.' },
+    { quem: 'marechal', alvo: '.acoes', fala: 'Carimbe antes dos 30 segundos. Sem carimbo, a alma sai da sua lembrança e eu anoto duas faltas. Na dúvida, “Nova chance”: três por partida. O relógio começa agora.' },
   ],
 
   // 1.0 · a partida tem cinco dias. Entre eles, o Boletim do Além e uma carta surpresa (proposta).
@@ -462,7 +462,7 @@ window.ROTEIRO = {
     ]
   },
   // proposta: dita uma única vez, no primeiro extermínio da partida
-  primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Não foi para casa nenhuma. Sai do livro e da sua lembrança. Isso é o nada.' },
+  primeiroExterminio: { quem: 'marechal', objeto: 'vela-apagada', fala: 'Sem carimbo, sem casa. A pessoa não acabou. O nome sai do livro e da sua lembrança. A perda é do senhor.' },
   // Frase de traço sob as barras (revisão editorial 0.7): só para a barra principal da casa que mais combina, quando vale 5.
   tracos: {"Humildade": ["Nunca contou o que fez de bom.", "Pedia ajuda sem se envergonhar."], "Generosidade": ["Dava antes de pedirem.", "Dividia até o que faltava."], "Castidade": ["Guardou a promessa que fez.", "Fiel mesmo quando ninguém via."], "Bondade": ["Cuidava de quem ninguém via.", "Não deixava ninguém chorar sozinho."], "Temperança": ["Sabia a hora de parar.", "Nunca pediu mais que o bastante."], "Paciência": ["Esperava sem brigar com o relógio.", "Ouvia até o fim."], "Diligência": ["Terminava tudo o que começava.", "Trabalhava até a última luz."], "Soberba": ["Queria sempre a última palavra.", "Pedia aplausos para os próprios gestos."], "Avareza": ["Cobrava até o troco do favor.", "Contava o lucro antes da pessoa."], "Luxúria": ["Queria sempre quem não podia ter.", "Confundia insistência com carinho."], "Inveja": ["Doía ver alguém chegar antes.", "Contava os sucessos dos outros."], "Gula": ["Sempre cabia mais um copo.", "Comia primeiro, dividia depois."], "Ira": ["Gritava antes de perguntar.", "Explodia por pouco, pedia desculpa tarde."], "Preguiça": ["Sempre deixava para segunda-feira.", "Esperava que outro resolvesse."]},
 };
