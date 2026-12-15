@@ -707,3 +707,19 @@ a.btn{color:var(--tinta)}
 @media (prefers-reduced-motion: reduce){.tela.transformando::after,.falante.nasce{animation:none}}
 /* 1.6.10 · Caronte revelado é um homem: mais alto que o corvo */
 .falante[src*="caronte-anjo"]{height:min(44dvh,370px);max-width:80vw}
+/* 1.6.12 · celular baixo (até 700 px): as sete linhas de barras cabem sem rolar a ficha */
+@media (max-height:700px){
+  .palco{height:clamp(60px,calc(100dvh - 560px),120px)}
+  .ficha{padding-top:4px}
+  .ficha h2{font-size:1.15rem}
+  .ficha .sub{margin-bottom:2px}
+  .historia{font-size:.93rem;line-height:1.27;margin-bottom:4px}
+  .barras{font-size:.8rem;line-height:1.02}
+}
+@media (max-height:600px){
+  .palco{height:40px}
+  .ficha h2{font-size:1.05rem}
+  .ficha .sub{font-size:.78rem}
+  .historia{font-size:.88rem;line-height:1.22}
+  .barras{font-size:.76rem;line-height:1}
+}

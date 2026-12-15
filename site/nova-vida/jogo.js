@@ -468,7 +468,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.11')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.12')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1270,6 +1270,9 @@ function monologo(d, fim) {
 }
 // Fim do dia: primeiro a história (o gancho), depois os números, o jornal e a carta surpresa.
 function interludio(d) {
+  // 1.6.12: cena do roteiro no fim de um dia (gatilho "noite:N", N de 1 a 5), antes do gancho. Toca uma vez por partida.
+  const daNoite = falasDe('noite:' + (d + 1));
+  if (daNoite.length) return dialogo(daNoite, () => interludio(d), daNoite[0].fundo || 'sala-noite');
   if ((S.ganchosVistos || 0) <= d && R.ganchosDia[d] && (R.ganchosDia[d].quem !== 'senhor' || velhoApresentado())) {
     return dialogo([R.ganchosDia[d]], () => { S.ganchosVistos = d + 1; salvar(); interludio(d); }, 'sala-noite');
   }
@@ -1524,6 +1527,8 @@ function epilogo() {
     dialogo([
       ...(meu.seg < 4 ? [{quem: 'senhor', fundo: 'cadeira-alma', fala: R.carimboRapido}] : []),
       {quem: 'demiurgo', fundo: 'cadeira-alma', fala: linha},
+      // 1.6.12: o resultado do livro (e o que ficou de tudo) vem depois do próprio carimbo (gatilho "apos_meu_carimbo").
+      ...falasDe('apos_meu_carimbo', {repetir: true}),
       ...(cat === 'Nova Vida' && E.porque ? [{quem: 'senhor', objeto: 'prato-azul', fundo: 'cozinha', fala: E.porque}] : []),
       {quem: 'demiurgo', fundo: 'cozinha', fala: cat !== 'Nova Vida' ? E.epifaniaMediano : S.caderno && S.caderno !== R.caderno.certa ? E.epifaniaSemCaderno : E.epifania},
       ...(cat === 'Nova Vida' && E.esquecimento ? [{quem: 'senhor', fundo: 'cozinha', fala: E.esquecimento}] : []),
