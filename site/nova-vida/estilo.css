@@ -621,7 +621,8 @@ a.btn{color:var(--tinta)}
 .selo-livro{margin:4px 0 8px;padding:6px 10px;border-radius:10px;font-size:.85rem;line-height:1.3;text-align:center}
 .selo-livro.limpo{background:#e6f4dd;border:1px solid #7aa865}
 .selo-livro.manchado{background:#f6e1da;border:1px solid #b9705a}
-.arquivo .caronte-loja{max-width:min(92vw,440px)}
+.arquivo .caronte-loja,.contas .caronte-loja{max-width:min(92vw,440px)}
+.conta-paga h2{margin-top:4px}
 .cartao.envelope{display:grid;justify-items:center;gap:6px;text-align:center;max-width:min(92vw,420px);margin:10px auto}
 .cartao.envelope .carta-arte{width:96px;height:auto}
 .envelope-aberto h2{margin-top:4px}
@@ -728,3 +729,8 @@ a.btn{color:var(--tinta)}
   .historia{font-size:.88rem;line-height:1.22}
   .barras{font-size:.76rem;line-height:1}
 }
+
+/* 1.6.14 · contas da avenida e óbolo */
+.cartao.conta{display:grid;gap:4px;text-align:left}
+.cartao.conta .btn{justify-self:start}
+.rol .apagado{font-style:italic;opacity:.6}

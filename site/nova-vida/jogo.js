@@ -43,6 +43,8 @@ const FEMININAS = ['Oficina das Estrelas', 'Torre dos Espelhos', 'Fornalha dos G
 const no = n => (FEMININAS.includes(n) ? 'na ' : 'no ') + n;
 const oa = n => (FEMININAS.includes(n) ? 'A ' : 'O ') + n;
 const para = n => (FEMININAS.includes(n) ? 'para a ' : 'para o ') + n;
+const ao = n => (FEMININAS.includes(n) ? 'à ' : 'ao ') + n;
+const da = n => (FEMININAS.includes(n) ? 'da ' : 'do ') + n;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const ultimaFrase = {};
 function frase(tipo, alma, destino) {
@@ -240,6 +242,7 @@ function montar() {
     else if (a.t === 'k') mesa.carta(a.op, a.arg);
     else if (a.t === 'a') mesa.ampulheta();
     else if (a.t === 'g') mesa.gastar(a.n);
+    else if (a.t === 'p' || a.t === 'o') mesa.gastar(a.n);   // 1.6.14: contas da avenida e óbolo
     else if (a.t === 'm') mesa.corrigir(a.id, a.destino, a.custo);
     else mesa.decidir(fila.find(x => x.id === a.id), a.destino, a.seg, a.extra || 0);   // a fila guarda as barras variadas da partida
   }
@@ -369,7 +372,8 @@ function contexto() {
     alzira_exterminada: destinoDe('08.02') === 'exterminio', davi: destinoDe('01.01'), celso: destinoDe('02.10'),
     faltas: s.faltas, avisos: s.avisos, ato: atoDe(Math.max(1, Math.min(S.total, s.livro.length))),
     condenadas: env.dura ? 0 : env.lista.length, tem_alma_parecida: !!almaParecida(),
-    caderno: S.cadernoTentou || S.caderno || ''};   // 1.6.13: a primeira resposta escrita no caderno
+    caderno: S.cadernoTentou || S.caderno || '',
+    pagou_pizza: (S.pagas || []).includes('pizza'), pagou_bicicleta: (S.pagas || []).includes('bicicleta'), pagou_prato: (S.pagas || []).includes('prato')};   // 1.6.13: a primeira resposta escrita no caderno
 }
 const semAc = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function condicao(c, x) {
@@ -470,7 +474,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.13')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.14')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1451,15 +1455,53 @@ function depoisDaCarta(d) {
     }
   }
   if (d >= 2 && !(S.arquivoVisto || []).includes(d) && envelopeDaVez()) return arquivo(d);
+  if (d >= 2 && !(S.contasVistas || []).includes(d) && contasAbertas().length) return contas(d);
   abrirDia(d + 1);
+}
+// ---------- 1.6.14 · contas da avenida ----------
+// Nas noites dos dias 3 e 4, Caronte mostra o que ficou devendo na vida de quem já passou pela mesa. A entrega é na casa
+// onde o Julgador pôs a alma (sem casa, não há onde entregar). Não rende ponto nem muda a média. Cada conta, uma vez.
+function contasAbertas() {
+  const C = R.contas; if (!C) return [];
+  const s = estado(), alzira = s.livro.some(r => r.id === '08.02');
+  return Object.entries(C.itens).filter(([k, it]) => !(S.pagas || []).includes(k) &&
+    (it.alma ? !!(s.livro.find(r => r.id === it.alma) || {}).lado : !alzira)).map(([k, it]) => ({k, ...it}));
+}
+function contas(d) {
+  const C = R.contas, s = estado(), E = mesa.economia;
+  const todas = Object.keys(s.vagas).length >= casas.length;
+  const sair = () => { S.contasVistas = [...(S.contasVistas || []), d]; salvar(); abrirDia(d + 1); };
+  const pagar = it => {
+    const r = s.livro.find(x => x.id === it.alma);
+    mesa.gastar(it.preco); S.acoes.push({t: 'p', n: it.preco, k: it.k}); S.pagas = [...(S.pagas || []), it.k]; salvar();
+    som.tocar('moeda', .6); som.tocar('pena', .5);
+    const txt = it.entrega.replace('{ao_casa}', r ? ao(r.destino) : '').replace('{da_casa}', r ? da(r.destino) : '');
+    const botao = h('button', {class: 'btn grande', onclick: () => contasAbertas().length ? contas(d) : sair()}, 'Seguir ▸');
+    tela('sala-noite', h('div', {class: 'conteudo final'},
+      h('article', {class: 'jornal conta-paga'}, h('p', {class: 'jornal-cab'}, 'ENTREGA DE CARONTE'), h('h2', {}, it.titulo), h('p', {}, txt)), botao));
+    segurar(botao, Math.min(6000, Math.max(2500, txt.split(' ').length * 200)));
+  };
+  const lista = contasAbertas();
+  tela('sala-noite', h('div', {class: 'conteudo final contas'},
+    h('div', {class: 'caronte-loja'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}), h('p', {}, h('b', {}, 'Caronte: '), C.intro)),
+    lista.map(it => {
+      // Não empurra para a lotação: enquanto houver chave à venda, guarda o preço de uma.
+      const pode = s.moedas >= it.preco && (todas || s.moedas - it.preco >= E.preco);
+      return h('div', {class: 'cartao envelope conta'}, h('b', {}, it.titulo), h('small', {}, it.nota),
+        h('button', {class: 'btn', disabled: !pode, onclick: () => pagar(it)}, img('moeda', {class: 'ico'}), ` ${C.paga} ${it.preco}`),
+        !pode && s.moedas >= it.preco ? h('small', {class: 'legenda'}, C.reserva) : null);
+    }),
+    h('small', {class: 'legenda'}, `Você tem ${plural(s.moedas, 'moeda', 'moedas')}.`),
+    h('button', {class: 'btn sec grande', onclick: sair}, C.sair)));
+  som.tocar('gaveta', .5);
 }
 function arquivo(d) {
   const env = envelopeDaVez(), s = estado();
   const marcar = () => { S.arquivoVisto = [...(S.arquivoVisto || []), d]; salvar(); };
-  const seguir = () => { marcar(); abrirDia(d + 1); };
+  const seguir = () => { marcar(); depoisDaCarta(d); };   // 1.6.14: depois do Arquivo vêm as contas da avenida
   const comprar = () => {
     mesa.gastar(env.preco); S.acoes.push({t: 'g', n: env.preco}); marcar(); som.tocar('moeda', .6); som.tocar('folha', .7);
-    const botao = h('button', {class: 'btn grande', onclick: () => envelopeDaVez() ? arquivo(d) : abrirDia(d + 1)}, 'Guardar o envelope ▸');
+    const botao = h('button', {class: 'btn grande', onclick: () => envelopeDaVez() ? arquivo(d) : depoisDaCarta(d)}, 'Guardar o envelope ▸');
     tela('sala-noite', h('div', {class: 'conteudo final'},
       h('article', {class: 'jornal envelope-aberto'}, h('p', {class: 'jornal-cab'}, `ARQUIVO DE CARONTE · envelope ${env.k + 1}`),
         h('h2', {}, env.titulo), h('p', {}, env.texto)), botao));
@@ -1544,11 +1586,47 @@ function epilogo() {
     if (f21[0]) f21[0].som = {pastor: 'pisca', juiz: 'martelo', arbitro: 'apito'}[faceDe()];
     const f23 = falasDe('c23', {repetir: true});
     if (f23[0]) f23[0].som = faceDe() === 'juiz' ? 'martelo' : faceDe() === 'arbitro' ? 'apito' : null;
-    return dialogo([...f21, ...falasDe('c22', {repetir: true}), ...f23], () => {
+    return dialogo([...f21, ...falasDe('c22', {repetir: true})], () => obolo(() => dialogo(f23, () => {
       S.arcanjo = true; salvar();
       dialogo([...falasDe('c24', {repetir: true}), {quem: 'senhor', objeto: 'ampulheta', fundo: 'cadeira-alma', fala: E.relogioArcanjo}],
         () => autoJulgamento(depoisDoCarimbo), 'cadeira-alma');
-    }, 'sala-noite');
+    }, 'sala-noite')), 'sala-noite');
+  }
+  // 1.6.14 · o óbolo. Depois de C22, Caronte já não cobra: quem dá é o Julgador. Por alma exterminada, 6 moedas (ou o que
+  // sobrar) devolvem o nome à lembrança dele. O que restar pode ficar na mesa, para quem sentar depois.
+  function obolo(seguir) {
+    const O = R.obolo; if (!O || S.oboloFeito) return seguir();
+    const st_ = estado(), apagadas = st_.livro.filter(r => r.destino === 'Extermínio' && !(S.lembrados || []).includes(r.id));
+    if (!st_.moedas) { S.oboloFeito = true; salvar(); return seguir(); }
+    const car = {quem: 'caronte', fundo: 'cozinha'};
+    const fim = () => {
+      const m = estado().moedas;
+      if (!m) { S.oboloFeito = true; salvar(); return seguir(); }
+      tela('cozinha', h('div', {class: 'conteudo final'},
+        img(formaDe({quem: 'caronte'}), {class: 'falante'}),
+        h('div', {class: 'balao obolo'}, h('span', {class: 'nome'}, 'Caronte'), O.nada),
+        h('button', {class: 'btn grande ouro deixar-obolo', onclick: () => { mesa.gastar(m); S.acoes.push({t: 'o', n: m}); S.mesaDeixada = m; S.oboloFeito = true; salvar(); som.tocar('moeda', .7); seguir(); }},
+          O.deixar.replace('{moedas}', plural(m, 'moeda', 'moedas'))),
+        h('button', {class: 'btn sec grande guardar-obolo', onclick: () => { S.oboloFeito = true; salvar(); seguir(); }}, O.guardar)));
+    };
+    if (!apagadas.length) return dialogo([{...car, fala: O.ninguem}, {quem: 'demiurgo', fundo: 'cozinha', fala: O.paraQue}], fim, 'cozinha');
+    const escolha = () => {
+      const resta = estado().livro.filter(r => r.destino === 'Extermínio' && !(S.lembrados || []).includes(r.id)), m = estado().moedas;
+      if (!resta.length || !m) return fim();
+      const n = Math.min(6, m);
+      tela('cozinha', h('div', {class: 'conteudo final'},
+        img(formaDe({quem: 'caronte'}), {class: 'falante'}),
+        h('div', {class: 'balao obolo'}, h('span', {class: 'nome'}, 'Caronte'), O.pergunta),
+        resta.slice(0, 4).map(r => h('button', {class: 'btn grande ouro dar-obolo', onclick: () => {
+          const a = almaPorId(r.id);
+          mesa.gastar(n); S.acoes.push({t: 'o', n, id: r.id}); S.lembrados = [...(S.lembrados || []), r.id]; salvar(); som.tocar('pena', .7);
+          const frase = a.historia.split(/(?<=[.!?”])\s+/)[0];
+          dialogo([{quem: 'demiurgo', fundo: 'cozinha', fala: O.lembra.replace('{nome}', a.nome).replace('{frase}', frase)}, {...car, fala: O.aceita}], escolha, 'cozinha');
+        }}, img('moeda', {class: 'ico'}), ' ' + O.dar.replace('{n}', n))),
+        h('small', {class: 'legenda'}, `Você tem ${plural(m, 'moeda', 'moedas')}.`),
+        h('button', {class: 'btn sec grande guardar-obolo', onclick: fim}, O.guardar)));
+    };
+    dialogo([{...car, fala: O.abre.replace('{moedas}', plural(st_.moedas, 'moeda', 'moedas'))}], escolha, 'cozinha');
   }
   // 1.6: depois do próprio carimbo, a reação dele e a epifania. O caco e a mãe já vieram em C21 e C22.
   function depoisDoCarimbo(meu) {
@@ -1595,8 +1673,12 @@ function epilogo() {
   }
   // 1.5: a mesma régua nas moedas (Editor, rodada 6). Uma linha seca, sem acusar.
   const recibo = () => {
-    const linhas = [];
-    if (S.economia && s.moedas >= 10 && R.reciboMoedas) linhas.push(R.reciboMoedas.replace('{n}', s.moedas));
+    const linhas = [], m = estado().moedas;
+    // 1.6.14: o que ele deu antes do que guardou.
+    for (const k of S.pagas || []) if (R.contas?.itens[k]) linhas.push(R.contas.itens[k].folha);
+    if ((S.lembrados || []).length && R.obolo) linhas.push(R.obolo.lembrou.replace('{nomes}', S.lembrados.map(id => almaPorId(id).nome.split(' ')[0]).join(' e ')));
+    if (S.mesaDeixada && R.obolo) linhas.push(R.obolo.deixou.replace('{n}', S.mesaDeixada));
+    if (S.economia && m >= 10 && R.reciboMoedas) linhas.push(R.reciboMoedas.replace('{n}', m));
     if (S.economia && !Object.hasOwn(s.vagas, 'Jardim dos Pequenos') && R.humildesNoPapel) linhas.push(R.humildesNoPapel);
     return linhas.length ? [h('dt', {}, 'As contas'), ...linhas.map(l => h('dd', {}, l))] : [];
   };
@@ -1634,7 +1716,9 @@ function epilogo() {
     const rol = s.livro.map(r => {
       const a = ALMAS.find(x => x.id === r.id);
       return h('li', {}, r.lado ? img(`mini-${slug(r.destino)}`, {class: 'ico'}) : img(r.destino === 'Reencarnação' ? 'portal-mini' : 'vela-apagada', {class: 'ico'}),
-        h('span', {}, a.nome), h('small', {}, r.lado ? nomeCurto(r.destino) : r.destino === 'Reencarnação' ? 'Nova chance' : r.destino));
+        // 1.6.14: a exterminada sumiu da lembrança dele. Só volta o nome de quem ele lembrou com o óbolo.
+        h('span', {class: r.destino === 'Extermínio' && !(S.lembrados || []).includes(r.id) ? 'apagado' : ''}, r.destino === 'Extermínio' && !(S.lembrados || []).includes(r.id) ? 'Um nome apagado' : a.nome),
+        h('small', {}, r.lado ? nomeCurto(r.destino) : r.destino === 'Reencarnação' ? 'Nova chance' : (S.lembrados || []).includes(r.id) ? 'Lembrado' : r.destino));
     });
     const fundo = QUADRO_ARTE[k] || 'final-porta';
     tela(fundo, h('div', {class: 'conteudo final creditos-final'},

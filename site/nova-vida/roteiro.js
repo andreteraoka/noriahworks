@@ -221,6 +221,37 @@ window.ROTEIRO = {
     ],
   },
   reciboMoedas: 'Guardou {n} moedas. O Cofre sem Fundo tinha vaga.',
+  // 1.6.14 · destinos das moedas que sobram (pedido do autor, 15/12). Nas noites dos dias 3 e 4, Caronte mostra contas em
+  // aberto de quem já passou pela mesa. A entrega é na casa onde o Julgador pôs a alma. Não rende ponto.
+  contas: {
+    intro: 'Contas em aberto. Aqui as moedas não compram nada. Mas eu ainda sei o caminho até a casa de cada um.',
+    itens: {
+      pizza: { alma: '01.01', preco: 6, titulo: 'A pizza de Davi', nota: 'Se atrasasse, ele pagaria a pizza.',
+        entrega: 'Levei o recibo {ao_casa}. Pizza paga. Davi ficou olhando o papel um tempão.', folha: 'Pagou a pizza de Davi.' },
+      bicicleta: { alma: '01.09', preco: 10, titulo: 'A bicicleta de Rosa', nota: 'Ela vendeu a bicicleta amassada para pagar a fisioterapia da filha.',
+        entrega: 'Deixei uma bicicleta na porta {da_casa}. Rosa não perguntou quem mandou. Só pediu que fosse sem cesta.', folha: 'Deu uma bicicleta a Rosa.' },
+      prato: { alma: null, preco: 8, titulo: 'Um prato para a senhora do fim da fila', nota: 'Ela espera com as mãos no colo.',
+        entrega: 'Entreguei o prato azul. A senhora guardou no colo. Disse que já tem um, colado, e que este fica para visita.', folha: 'Mandou um prato azul para a senhora do fim da fila.' },
+    },
+    paga: 'Pagar',
+    sair: 'Guardar as moedas',
+    reserva: 'Sobra pouco para a próxima chave. Eu, se fosse o senhor, esperava.',
+  },
+  // 1.6.14 · o óbolo: depois da revelação, Caronte não cobra. É o Julgador quem dá. Com uma alma exterminada, o nome volta.
+  obolo: {
+    abre: 'Na minha barca, a travessia custava uma moeda. Eu não cobro mais. Mas o senhor ainda tem {moedas}.',
+    pergunta: 'Quer dar por alguém que se apagou na sua fila? O nome volta para a sua lembrança.',
+    dar: 'Dar {n} por um nome apagado',
+    lembra: '{nome}. Agora eu lembro: “{frase}”',
+    aceita: 'Não era preço. Era o que o senhor quis dar.',
+    ninguem: 'Na minha barca, a travessia custava uma moeda. Ninguém se apagou na sua fila. E a do senhor está paga faz cem anos.',
+    paraQue: 'Então para que servem estas?',
+    nada: 'Para nada. Por isso dá para dar.',
+    deixar: 'Deixar {moedas} na mesa, para quem sentar depois',
+    guardar: 'Guardar',
+    deixou: 'Deixou {n} moedas na mesa, para quem sentar depois.',
+    lembrou: 'Deu moedas para lembrar {nomes}.',
+  },
   humildesNoPapel: 'O Jardim dos Pequenos, a casa dos humildes, ficou no papel.',
 
   // 0.9 · o Senhor comenta quando a casa combina, mas a história pesa no outro lado (proposta).
