@@ -5164,6 +5164,8 @@ window.CENAS={
           {"quem": "Arcanjo", "texto": "Cem anos, contando esta volta."},
           {"quem": "Julgador", "texto": "Cem anos. Fazendo o quê?"},
           {"quem": "Arcanjo", "texto": "Ninguém chega pronto à porta. Nem você. Esta sala existe para você aprender a se ler."},
+          {"quem": "Julgador", "texto": "E por que a fila trazia gente da minha rua?"},
+          {"quem": "Arcanjo", "texto": "Você esqueceu quem era para ler a sua vida como leu a dos outros."},
           {"quem": "Julgador", "texto": "E as almas? As que eu julguei?"},
           {"quem": "Arcanjo", "texto": "Essa resposta vem depois. Antes, você tem uma escolha."}
         ]
@@ -5201,6 +5203,8 @@ window.CENAS={
           {"quem": "Arcanjo", "texto": "Cem anos, contando esta volta."},
           {"quem": "Julgador", "texto": "Cem anos. Fazendo o quê?"},
           {"quem": "Arcanjo", "texto": "Ninguém chega pronto à porta. Nem você. Esta sala existe para você aprender a se ler."},
+          {"quem": "Julgador", "texto": "E por que a fila trazia gente da minha rua?"},
+          {"quem": "Arcanjo", "texto": "Você esqueceu quem era para ler a sua vida como leu a dos outros."},
           {"quem": "Julgador", "texto": "E as almas? As que eu julguei?"},
           {"quem": "Arcanjo", "texto": "Essa resposta vem depois. Antes, você tem uma escolha."}
         ]
