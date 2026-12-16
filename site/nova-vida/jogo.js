@@ -474,7 +474,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.18')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.19')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1587,7 +1587,7 @@ function derrota(causa) {
 
 // ---------- epílogo ----------
 function epilogo() {
-  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', 'quintal-menino', ...(S.recusadas && S.recusadas.length ? ['julgador-desce'] : []), 'morte-' + faceDe(), ...Object.values(QUADRO_ARTE), 'final-q-aceitar-inferno']);
+  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', 'quintal-menino', ...(S.recusadas && S.recusadas.length ? ['julgador-desce'] : []), 'morte-' + faceDe(), ...Object.values(QUADRO_ARTE), 'final-q-descer']);
   const s = estado(), cat = mesa.final();
   musica.querer('epilogo');
   if (cat !== 'Nova Vida' && cat !== 'A sentença') return derrota(cat);
@@ -1782,7 +1782,7 @@ function epilogo() {
 const QUADRO_ARTE = {aceitar: 'final-q-aceitar', reencarnar: 'final-q-nova-chance', todos: 'final-q-justica', misericordia: 'final-q-misericordia', nada: 'final-q-nada'};
 // 1.6.18: quem aceita o julgamento vai para onde o próprio carimbo mandou. Carimbo no inferno: o quadro desce.
 const desceNoFim = k => k === 'aceitar' && S && S.meuCarimbo && S.meuCarimbo.lado === 'Inferno';
-const arteFinal = k => desceNoFim(k) ? 'final-q-aceitar-inferno' : QUADRO_ARTE[k];
+const arteFinal = k => desceNoFim(k) ? 'final-q-descer' : QUADRO_ARTE[k];
 const textoFinal = k => {
   const f = R.finais[k]; if (!f || !desceNoFim(k) || !R.finais.aceitarInferno) return f;
   const g = R.finais.aceitarInferno;
