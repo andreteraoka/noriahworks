@@ -474,7 +474,7 @@ window.ALMAS=[
     "grupo": "Serviço militar",
     "tipo": "principal",
     "parte": 6,
-    "historia": "Saí do meu posto antes da troca de turno. Na avenida, achei a caixa de pizza no chão e coloquei na cesta da bicicleta. Vi a foto no jornal e fiquei calado por oito meses. Falar custaria minha promoção.",
+    "historia": "Saí do posto antes da troca de turno. Na avenida do acidente, achei a caixa de pizza no chão e coloquei na cesta da bicicleta. Vi a foto no jornal e fiquei calado por oito meses. Falar custaria minha promoção.",
     "atributos": {
       "Humildade": 3,
       "Generosidade": 4,
@@ -1198,7 +1198,7 @@ window.ALMAS=[
     "grupo": "Herdeiros de empresas",
     "tipo": "principal",
     "parte": 10,
-    "historia": "Herdei a empresa que consertava os semáforos. Mandei um estagiário à avenida com uma peça usada. Ele avisou que não servia. Pedi que esperasse ali. Paguei a faculdade dele por quatro anos para ele ficar calado.",
+    "historia": "Herdei a empresa que consertava os semáforos. Mandei um estagiário à avenida do acidente com uma peça usada. Ele avisou que não servia. Pedi que esperasse ali. Paguei a faculdade dele por quatro anos para ele ficar calado.",
     "atributos": {
       "Humildade": 1,
       "Generosidade": 2,
@@ -3389,7 +3389,7 @@ window.DESCRICOES=[
     "nome": "Jardim dos Pequenos",
     "loja": "Sob o telhado de musgo florescem as gentilezas que ninguém viu.",
     "descricao": "Toda manhã, os moradores encontram uma flor nova com uma pequena etiqueta. Uma diz “segurou a escada”. Outra, “fingiu que também estava perdido para acompanhar o velho até em casa”. Certa vez, um homem procurou por toda parte a flor do dia em que salvou uma cidade. Encontrou um canteiro inteiro dedicado à moça que o ensinou a ler.",
-    "caronte": "Cuidado onde pisa. Essa miudinha aí levou uma vida inteira para nascer.",
+    "caronte": "Cuidado onde pisa. Essa florzinha aí levou uma vida inteira para nascer.",
     "explica": "Um jardim onde cada gentileza escondida vira uma flor. Mora quem ajudou sem aparecer e nunca se achou mais importante que ninguém.",
     "chave": "Última chave do céu. Ficou por último porque ninguém pede. Engraçado: é a que mais faz falta."
   },
@@ -3405,9 +3405,9 @@ window.DESCRICOES=[
     "nome": "Lago dos Cristais",
     "loja": "Os cristais guardam as palavras que só podem ser ouvidas por quem as recebeu.",
     "descricao": "Na margem, duas pessoas podem caminhar juntas por anos sem que uma veja o reflexo da outra. É preciso um convite. Um velho casal costuma se encontrar ali depois do jantar. Ele ainda pergunta se pode se sentar ao lado dela. Às vezes ela prefere ficar sozinha. Nessas noites, a água fica tão clara quanto nas outras.",
-    "caronte": "A vista é esplêndida. E as cortinas fecham por dentro.",
+    "caronte": "A vista é linda. E as cortinas fecham por dentro: cada um decide quem entra.",
     "explica": "Um lago onde ninguém vê o reflexo do outro sem convite. Mora quem respeitou o corpo e o espaço das pessoas e foi fiel a quem amava.",
-    "chave": "No Lago, todo mundo espera um convite. No Salão, ninguém espera nada."
+    "chave": "No Lago, todo mundo espera um convite. No Salão, do outro lado, ninguém espera convite."
   },
   {
     "nome": "Pomar da Aurora",
@@ -3421,7 +3421,7 @@ window.DESCRICOES=[
     "nome": "Mosteiro da Serenidade",
     "loja": "O sino do mosteiro toca no instante em que cada morador teve o bastante.",
     "descricao": "À mesa, um homem ouviu o sino depois da segunda fatia de pão. A vizinha, que em vida sempre dizia já ter comido para que sobrasse para os filhos, esperou o toque depois da primeira. Nada. Na terceira, olhou para os lados, passou uma camada bem grossa de manteiga e começou a rir. Só então o sino tocou.",
-    "caronte": "O sino é muito antigo. O senhor ficaria surpreso com a quantidade de vezes que ele manda repetir.",
+    "caronte": "O sino é antigo e não se engana. Muita gente que dizia “já comi” ouve ele mandar repetir.",
     "explica": "Um mosteiro com um sino que toca quando cada um teve o bastante. Mora quem sabia parar: comer, gastar e querer na medida certa.",
     "chave": "O sino deles toca quando basta. No Banquete, do outro lado, ninguém ouve sino nenhum."
   },
@@ -3429,9 +3429,9 @@ window.DESCRICOES=[
     "nome": "Vale do Silêncio",
     "loja": "A areia da grande ampulheta para sempre que alguém precisa de mais tempo.",
     "descricao": "Um professor ensaia há meses a resposta a uma carta de perdão. Todas as tardes, senta-se na varanda e escreve “Minha querida filha”. Do outro lado do vale, ela aprende a começar a própria carta. O carteiro passa pelos dois portões todos os dias. Nunca pergunta se já terminaram.",
-    "caronte": "É a única rua da minha rota em que eu tiro os sapatos.",
+    "caronte": "É a única rua da minha rota em que eu ando na ponta dos pés.",
     "explica": "Um vale onde a ampulheta para quando alguém precisa de mais tempo. Mora quem sabia esperar, ouvir até o fim e não responder de cabeça quente.",
-    "chave": "Aqui ninguém levanta a voz. A Fornalha fica em frente. Mesmo eco, outro volume."
+    "chave": "Aqui ninguém levanta a voz. Na Fornalha, do outro lado, ninguém abaixa."
   },
   {
     "nome": "Oficina das Estrelas",
@@ -3453,7 +3453,7 @@ window.DESCRICOES=[
     "nome": "Cofre sem Fundo",
     "loja": "A fortuna está segura. Todos os dias chega uma conta pelo espaço que ela ocupa.",
     "descricao": "Cada moeda guardada faz o cofre crescer um pouco para dentro da casa. Primeiro some a sala de visitas. Depois, a cozinha. O morador mais rico dorme em pé, espremido entre duas colunas de ouro. Há anos tenta decidir se vale a pena gastar uma moeda para recuperar a cadeira.",
-    "caronte": "A casa é sua. O espaço entre as paredes a gente vende à parte.",
+    "caronte": "A casa é sua. O espaço dentro dela a gente cobra à parte.",
     "explica": "Um cofre que cresce até engolir a casa do dono. Fica lá quem juntou dinheiro e coisas e nunca dividiu, nem quando podia.",
     "chave": "Bom investimento para quem nunca gasta. O senhor, por exemplo, tem quantas moedas mesmo?"
   },
@@ -3463,7 +3463,7 @@ window.DESCRICOES=[
     "descricao": "Uma moradora mandou preparar um jantar com a pessoa que sempre desejou. A conversa foi perfeita. Na segunda noite, também. Na centésima, derrubou de propósito a taça e perguntou ao convidado se ele nunca se irritava. “Se você quiser”, respondeu ele. Desde então, ela espera que alguém bata à porta sem ter sido chamado.",
     "caronte": "Aceitamos pedidos especiais. Até hoje ninguém conseguiu encomendar uma surpresa.",
     "explica": "Um salão onde qualquer fantasia vira verdade e concorda com tudo. Fica lá quem usou as pessoas para o próprio prazer, sem perguntar o que elas queriam.",
-    "chave": "Última chave do inferno. Pouca procura, muita fantasia. O Lago, em frente, tem fila. Educada, mas tem."
+    "chave": "Última chave do inferno. Pouca gente mora aqui. O Lago, do outro lado, tem fila. Educada, mas tem."
   },
   {
     "nome": "Jardim dos Olhos",
@@ -3690,19 +3690,19 @@ window.CENAS={
           {"rubrica": "O Julgador assina. Caronte confere a letra."},
           {"quem": "Caronte", "texto": "Letra de forma, bem redonda. Do jeito que a dona Alzira gostava."},
           {"quem": "Julgador", "texto": "Quem é dona Alzira?"},
-          {"quem": "Caronte", "texto": "Erro de carimbo. Ficha de outro dia. Vamos às chaves."},
+          {"quem": "Caronte", "texto": "Esqueça. Confundi com a ficha de outro dia. Vamos às chaves."},
           {"quem": "Julgador", "texto": "O que é isso tudo?"},
-          {"quem": "Caronte", "texto": "Chaves. Catorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
-          {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Sete camas cada. Lençol é por conta da casa."},
+          {"quem": "Caronte", "texto": "Chaves. São catorze casas: sete no céu, sete no inferno. O senhor começa com duas."},
+          {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Cada casa tem sete vagas. Lençol é por conta da casa."},
           {"quem": "Julgador", "texto": "Como eu escolho?"},
-          {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se combinar, rende moeda."},
+          {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se a alma combinar, rende moeda."},
           {"quem": "Caronte", "texto": "Que tal uma com janela? O senhor sempre gostou de lugar com janela."},
           {"quem": "Julgador", "texto": "Sempre? A gente se conhece?"},
           {"quem": "Caronte", "texto": "Carteiro lê muita ficha. A do senhor estava em cima. Próxima chave."},
           {"quem": "Caronte", "texto": "Duas chaves, catorze vagas, zero moedas. Começo honesto."},
           {"rubrica": "O Julgador gira o chaveiro. Uma inscrição gasta, ilegível."},
           {"quem": "Julgador", "texto": "O que está escrito aqui?"},
-          {"quem": "Caronte", "texto": "Algo sobre casas. Desbotou. Vai voltando com o uso."}
+          {"quem": "Caronte", "texto": "Alguma coisa sobre casas. Está gasto. Com o tempo, o senhor consegue ler."}
         ]
       },
       {
@@ -3711,17 +3711,17 @@ window.CENAS={
           {"rubrica": "Batem na porta. Um corvo de boné e bolsa de carteiro despeja na mesa um chaveiro pesado."},
           {"quem": "Caronte", "texto": "Bom dia. Caronte, correio e obras. Assine aqui, aqui e onde tiver mancha."},
           {"quem": "Julgador", "texto": "O que é isso tudo?"},
-          {"quem": "Caronte", "texto": "Chaves. Catorze casas no projeto. Sete em cima, sete embaixo. O senhor começa com duas."},
-          {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Sete camas cada. Lençol é por conta da casa."},
+          {"quem": "Caronte", "texto": "Chaves. São catorze casas: sete no céu, sete no inferno. O senhor começa com duas."},
+          {"quem": "Caronte", "texto": "Uma no céu, uma no inferno. Cada casa tem sete vagas. Lençol é por conta da casa."},
           {"quem": "Julgador", "texto": "Como eu escolho?"},
-          {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se combinar, rende moeda."},
+          {"quem": "Caronte", "texto": "Cada casa gosta de um jeito de gente. Leia a placa. Se a alma combinar, rende moeda."},
           {"quem": "Caronte", "texto": "Que tal uma com janela? O senhor sempre gostou de lugar com janela."},
           {"quem": "Julgador", "texto": "Sempre? A gente se conhece?"},
           {"quem": "Caronte", "texto": "Carteiro lê muita ficha. A do senhor estava em cima. Próxima chave."},
           {"quem": "Caronte", "texto": "Duas chaves, catorze vagas, zero moedas. Começo honesto."},
           {"rubrica": "O Julgador gira o chaveiro. Uma inscrição gasta, ilegível."},
           {"quem": "Julgador", "texto": "O que está escrito aqui?"},
-          {"quem": "Caronte", "texto": "Algo sobre casas. Desbotou. Vai voltando com o uso."}
+          {"quem": "Caronte", "texto": "Alguma coisa sobre casas. Está gasto. Com o tempo, o senhor consegue ler."}
         ]
       }
     ]
@@ -3894,7 +3894,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A que a moto derrubou."},
           {"quem": "Caronte", "texto": "O entregador da moto. O relógio acabou na ficha dele."},
           {"quem": "Julgador", "texto": "Que entregador? Não lembro de ficha nenhuma."},
-          {"quem": "Caronte", "texto": "No livro, ficou só o carimbo. Guarde a foto. Ela não precisa dele para continuar."},
+          {"quem": "Caronte", "texto": "No livro, ficou só o carimbo. Guarde a foto. A história do acidente continua sem ele."},
           {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
           {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "Família que esconde colhe o que plantou."},
@@ -3912,7 +3912,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A que a moto derrubou."},
           {"quem": "Caronte", "texto": "O entregador da moto. O relógio acabou na ficha dele."},
           {"quem": "Julgador", "texto": "Que entregador? Não lembro de ficha nenhuma."},
-          {"quem": "Caronte", "texto": "No livro, ficou só o carimbo. Guarde a foto. Ela não precisa dele para continuar."},
+          {"quem": "Caronte", "texto": "No livro, ficou só o carimbo. Guarde a foto. A história do acidente continua sem ele."},
           {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
           {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "A responsabilidade começa em casa."},
@@ -3930,7 +3930,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Essa é a bicicleta da menina. A que a moto derrubou."},
           {"quem": "Caronte", "texto": "O entregador da moto. O relógio acabou na ficha dele."},
           {"quem": "Julgador", "texto": "Que entregador? Não lembro de ficha nenhuma."},
-          {"quem": "Caronte", "texto": "No livro, ficou só o carimbo. Guarde a foto. Ela não precisa dele para continuar."},
+          {"quem": "Caronte", "texto": "No livro, ficou só o carimbo. Guarde a foto. A história do acidente continua sem ele."},
           {"quem": "Julgador", "texto": "Uma menina entregando pizza? Tão nova?"},
           {"rubrica": "Ele pensa, sem dizer: “A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "Quem entra no jogo conhece a regra."},
@@ -3968,10 +3968,10 @@ window.CENAS={
           {"rubrica": "Caronte espalha plantas de obra em cima das fichas. O Julgador empilha as moedas."},
           {"quem": "Caronte", "texto": "Seis moedas e uma casa. Nada de troco."},
           {"quem": "Julgador", "texto": "Espera. Um, dois… seis. Deixa eu contar de novo."},
-          {"quem": "Caronte", "texto": "Pode contar. Elas não fogem. Eu já tentei."},
+          {"quem": "Caronte", "texto": "Pode contar à vontade. Moeda não foge. Só some quando a gente gasta."},
           {"quem": "Julgador", "texto": "Seis. Certinho."},
           {"rubrica": "Caronte carimba a planta."},
-          {"quem": "Caronte", "texto": "{casa_comprada}, entregue. Sete camas, prazo cumprido. Anote, porque é raro."},
+          {"quem": "Caronte", "texto": "{casa_comprada}, entregue. Sete vagas novas, no prazo. Anote: obra no prazo é coisa rara."},
           {"quem": "Julgador", "texto": "Mais vagas. Isso quer dizer que eu estou indo bem?"},
           {"quem": "Caronte", "texto": "Quer dizer que cabe mais gente. O resto é com o senhor."},
           {"rubrica": "O Julgador olha a pilha vazia mais uma vez antes da próxima ficha."}
@@ -3989,12 +3989,12 @@ window.CENAS={
         "se": [],
         "falas": [
           {"rubrica": "Caronte segura uma planta antiga. Numa parede sem nada, alguém desenhou uma porta a lápis."},
-          {"quem": "Caronte", "texto": "Essa porta não estava na planta. Alguém insistiu."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Alguém pediu muito por ela."},
           {"quem": "Julgador", "texto": "Ela não rende moeda nenhuma. Nem ponto cheio."},
-          {"quem": "Caronte", "texto": "Não. Nem ocupa cama. É só uma volta para tentar de novo."},
+          {"quem": "Caronte", "texto": "Não. Nem ocupa vaga. A alma só volta para tentar a vida de novo."},
           {"quem": "Julgador", "texto": "Então por que existe?"},
           {"quem": "Caronte", "texto": "Pergunte a quem desenhou. Eu só entrego a correspondência."},
-          {"quem": "Caronte", "texto": "Use com cuidado. Tem quem use a porta só para poupar cama. Ela foi feita para quem precisa de outra chance."}
+          {"quem": "Caronte", "texto": "Use com cuidado. Tem quem use a porta só para poupar vaga. Ela é para quem precisa de outra chance."}
         ]
       }
     ]
@@ -4236,15 +4236,15 @@ window.CENAS={
     "lembrancas": {
       "08.01": [
         {"quem": "Julgador", "texto": "Um dos meninos escondidos no quintal era eu. Vi o flash pela janela."},
-        {"quem": "Caronte", "texto": "Atrás do tanque. Sempre o mesmo lugar."}
+        {"quem": "Caronte", "texto": "Atrás do tanque de lavar roupa. O senhor se escondia sempre no mesmo lugar."}
       ],
       "08.03": [
         {"quem": "Julgador", "texto": "Ela errava sempre a mesma nota. Eu batia o compasso com a colher."},
-        {"quem": "Caronte", "texto": "Na panela de pressão. A casa toda sabia o ritmo."}
+        {"quem": "Caronte", "texto": "Na tampa da panela de pressão. A casa toda sabia o ritmo."}
       ],
       "08.04": [
         {"quem": "Julgador", "texto": "Ele levou dois guarda-chuvas para me buscar. Um era para mim."},
-        {"quem": "Caronte", "texto": "O azul. O senhor esqueceu no ônibus no mesmo dia."}
+        {"quem": "Caronte", "texto": "O guarda-chuva azul. O senhor esqueceu no ônibus no mesmo dia."}
       ],
       "08.05": [
         {"quem": "Julgador", "texto": "O amigo do aluguel era eu. Ele contou a piada no meu casamento. Todo mundo riu. Eu também."},
@@ -4252,11 +4252,11 @@ window.CENAS={
       ],
       "08.06": [
         {"quem": "Julgador", "texto": "Duas passagens no bolso da mala. Eu não perguntei pela segunda."},
-        {"quem": "Caronte", "texto": "Ela guardou a segunda até o papel amassar."}
+        {"quem": "Caronte", "texto": "Ela guardou a segunda passagem até o papel amassar."}
       ],
       "08.07": [
         {"quem": "Julgador", "texto": "Ele ainda guarda uma cama livre na pensão. É para mim?"},
-        {"quem": "Caronte", "texto": "Lençol trocado toda semana. Por via das dúvidas."}
+        {"quem": "Caronte", "texto": "Com lençol trocado toda semana. Caso o senhor aparecesse."}
       ],
       "08.08": [
         {"quem": "Julgador", "texto": "Essa costura torta no forro do casaco. Fui eu que fiz, na primeira noite fora de casa."},
@@ -4280,7 +4280,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Como você sabe disso?"},
           {"quem": "Caronte", "texto": "Está tudo no envelope. Eu leio o envelope."},
           {"quem": "Julgador", "texto": "Quando foi isso?"},
-          {"quem": "Caronte", "texto": "Num outono. Terça, choveu. Bastante outono atrás. Olha, a próxima ficha está esfriando."},
+          {"quem": "Caronte", "texto": "Numa terça de outono, com chuva. Faz muitos anos. Olha, a próxima ficha está esfriando."},
           {"rubrica": "Caronte vira as costas rápido demais. Deixa cair uma pena."}
         ]
       }
@@ -4374,7 +4374,7 @@ window.CENAS={
           {"quem": "Caronte", "texto": "Pagaram para consertar o semáforo. Pagaram de novo para ninguém falar dele."},
           {"quem": "Julgador", "texto": "O herdeiro pagou a faculdade do rapaz. O músico cobrou a fita da mãe."},
           {"quem": "Caronte", "texto": "E a mãe pagou com o dinheiro da bicicleta nova."},
-          {"quem": "Julgador", "texto": "Todo mundo cobrou alguma coisa nessa avenida."},
+          {"quem": "Julgador", "texto": "Todo mundo cobrou alguma coisa nessa avenida do acidente."},
           {"rubrica": "O Julgador olha para a própria pilha de moedas. Afasta um pouco com a mão."},
           {"quem": "Julgador", "texto": "Quanto rende uma alma bem colocada? Três?"},
           {"quem": "Caronte", "texto": "Três, nos dias bons."},
@@ -4395,7 +4395,7 @@ window.CENAS={
         "se": ["ato=4"],
         "falas": [
           {"rubrica": "Caronte já segura a mala de {alma_movida}. O Julgador empurra a pilha de moedas, por costume."},
-          {"quem": "Caronte", "texto": "Sem taxa. Nunca foi a moeda."},
+          {"quem": "Caronte", "texto": "Desta vez, sem taxa. A moeda nunca foi o que importava."},
           {"quem": "Julgador", "texto": "Eu podia ter feito isso antes. Por oito moedas."},
           {"quem": "Caronte", "texto": "Podia."},
           {"rubrica": "Lá embaixo, uma porta range. {alma_movida} sobe a escada devagar, de mala na mão."},
@@ -4405,9 +4405,9 @@ window.CENAS={
           {"quem": "Julgador", "texto": "A porta abriu antes da batida. Quem avisou que ia chegar?"},
           {"quem": "Caronte", "texto": "Ninguém avisou. Lá em cima, não precisa."},
           {"quem": "Julgador", "texto": "Eu fiz a conta de novo. Ela não explica isso."},
-          {"quem": "Caronte", "texto": "A ficha continua a mesma. Os pontos também. O que mudou foi a janela. E o senhor."},
+          {"quem": "Caronte", "texto": "A ficha e os pontos continuam iguais. Mudou a casa onde a alma mora. E mudou o senhor."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Regra da casa: uma mudança por alma. Endereço não é balanço."}
+          {"quem": "Caronte", "texto": "Regra da casa: cada alma muda uma vez só. Ninguém fica subindo e descendo escada."}
         ]
       },
       {
@@ -4423,9 +4423,9 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Agradeceu. Eu só empurrei umas moedas."},
           {"quem": "Caronte", "texto": "A ficha continua a mesma. Os pontos também. No papel, só mudou o endereço."},
           {"quem": "Julgador", "texto": "Então por que parece que mudou mais coisa?"},
-          {"quem": "Caronte", "texto": "O livro não apaga. O que mudou foi a janela. E o senhor."},
+          {"quem": "Caronte", "texto": "O livro não apaga nada. Mas uma janela acendeu lá em cima. E o senhor mudou também."},
           {"rubrica": "Caronte põe o boné de volta."},
-          {"quem": "Caronte", "texto": "Regra da casa: uma mudança por alma. Endereço não é balanço."}
+          {"quem": "Caronte", "texto": "Regra da casa: cada alma muda uma vez só. Ninguém fica subindo e descendo escada."}
         ]
       }
     ]
@@ -4441,7 +4441,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
           {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
-          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"quem": "Caronte", "texto": "Para mandar alguém para pior, não tem formulário. E trocar de casa do mesmo lado não muda nada."},
           {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
           {"quem": "Caronte", "texto": "Isso não se compra."},
           {"rubrica": "Caronte tira o boné. Da bolsa, tira um apito e um relógio de pulso, pulseira vinho. Não diz de quem são."},
@@ -4457,11 +4457,11 @@ window.CENAS={
         "falas": [
           {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
           {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
-          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"quem": "Caronte", "texto": "Para mandar alguém para pior, não tem formulário. E trocar de casa do mesmo lado não muda nada."},
           {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
           {"quem": "Caronte", "texto": "Isso não se compra."},
           {"rubrica": "Caronte tira o boné. Da bolsa, tira uma toga dobrada e um relógio de pulso, pulseira vinho. Não diz de quem são."},
-          {"quem": "Caronte", "texto": "Dobrada com cuidado. Antes de ouvir o último a falar."},
+          {"quem": "Caronte", "texto": "Sempre dobrada antes de ouvir o último a falar."},
           {"quem": "Julgador", "texto": "Isso é meu? Isso não está em envelope nenhum."},
           {"quem": "Caronte", "texto": "Carteiro passa em todo lugar. Até onde não tem caixa de correio."},
           {"rubrica": "Ele guarda tudo, põe o boné e pega a bolsa, como se não tivesse dito nada."},
@@ -4473,7 +4473,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
           {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
-          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"quem": "Caronte", "texto": "Para mandar alguém para pior, não tem formulário. E trocar de casa do mesmo lado não muda nada."},
           {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
           {"quem": "Caronte", "texto": "Isso não se compra."},
           {"rubrica": "Caronte tira o boné. Da bolsa, tira uma Bíblia cheia de fitas e um relógio de pulso, pulseira vinho. Não diz de quem são."},
@@ -4489,7 +4489,7 @@ window.CENAS={
         "falas": [
           {"rubrica": "O Julgador empurra as moedas. Caronte não pega."},
           {"quem": "Julgador", "texto": "Essa alma ficaria melhor em outra casa. Eu pago o que for."},
-          {"quem": "Caronte", "texto": "Para pesar a mão, não tem formulário. E trocar de quarto não muda a viagem."},
+          {"quem": "Caronte", "texto": "Para mandar alguém para pior, não tem formulário. E trocar de casa do mesmo lado não muda nada."},
           {"rubrica": "Caronte devolve as moedas, empurrando com a ponta da asa."},
           {"quem": "Caronte", "texto": "Isso não se compra."},
           {"rubrica": "Caronte tira o boné. Da bolsa, tira um objeto, {objeto_passado}, e põe na mesa. Não diz de quem é."},
@@ -4536,7 +4536,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "“Na casa de meu Pai há muitas moradas.”"},
           {"quem": "Caronte", "texto": "Agora o senhor consegue ler. Antes não dava."},
           {"quem": "Julgador", "texto": "Uma casa para cada jeito de gente."},
-          {"quem": "Caronte", "texto": "E cada uma do céu arruma quem chega do seu jeito. Ninguém entra pronto."},
+          {"quem": "Caronte", "texto": "E cada casa do céu termina de arrumar quem chega. Ninguém entra pronto."},
           {"rubrica": "O Julgador olha para as casas de baixo. Não pergunta nada. Caronte também não diz nada."}
         ]
       }
@@ -4550,15 +4550,15 @@ window.CENAS={
     "lembrancas": {
       "08.01": [
         {"quem": "Julgador", "texto": "Um dos meninos escondidos no quintal era eu. Vi o flash pela janela."},
-        {"quem": "Caronte", "texto": "Atrás do tanque. Sempre o mesmo lugar."}
+        {"quem": "Caronte", "texto": "Atrás do tanque de lavar roupa. O senhor se escondia sempre no mesmo lugar."}
       ],
       "08.03": [
         {"quem": "Julgador", "texto": "Ela errava sempre a mesma nota. Eu batia o compasso com a colher."},
-        {"quem": "Caronte", "texto": "Na panela de pressão. A casa toda sabia o ritmo."}
+        {"quem": "Caronte", "texto": "Na tampa da panela de pressão. A casa toda sabia o ritmo."}
       ],
       "08.04": [
         {"quem": "Julgador", "texto": "Ele levou dois guarda-chuvas para me buscar. Um era para mim."},
-        {"quem": "Caronte", "texto": "O azul. O senhor esqueceu no ônibus no mesmo dia."}
+        {"quem": "Caronte", "texto": "O guarda-chuva azul. O senhor esqueceu no ônibus no mesmo dia."}
       ],
       "08.05": [
         {"quem": "Julgador", "texto": "O amigo do aluguel era eu. Ele contou a piada no meu casamento. Todo mundo riu. Eu também."},
@@ -4566,11 +4566,11 @@ window.CENAS={
       ],
       "08.06": [
         {"quem": "Julgador", "texto": "Duas passagens no bolso da mala. Eu não perguntei pela segunda."},
-        {"quem": "Caronte", "texto": "Ela guardou a segunda até o papel amassar."}
+        {"quem": "Caronte", "texto": "Ela guardou a segunda passagem até o papel amassar."}
       ],
       "08.07": [
         {"quem": "Julgador", "texto": "Ele ainda guarda uma cama livre na pensão. É para mim?"},
-        {"quem": "Caronte", "texto": "Lençol trocado toda semana. Por via das dúvidas."}
+        {"quem": "Caronte", "texto": "Com lençol trocado toda semana. Caso o senhor aparecesse."}
       ],
       "08.08": [
         {"quem": "Julgador", "texto": "Essa costura torta no forro do casaco. Fui eu que fiz, na primeira noite fora de casa."},
@@ -4596,7 +4596,7 @@ window.CENAS={
           {"quem": "Julgador", "texto": "Mais importante que isso?"},
           {"quem": "Caronte", "texto": "Na época, parecia."},
           {"quem": "Julgador", "texto": "Você estava lá também. Não estava?"},
-          {"quem": "Caronte", "texto": "Eu estou em muitos lugares. É a vantagem de ter asa e prazo curto."}
+          {"quem": "Caronte", "texto": "Carteiro passa em muito lugar. É a vantagem de ter asa."}
         ]
       }
     ]
@@ -4614,15 +4614,15 @@ window.CENAS={
           {"rubrica": "Embaixo do tampo, riscos fundos na madeira. Em fileiras de cinco. Muitas fileiras."},
           {"quem": "Julgador", "texto": "Quem riscou isso?"},
           {"rubrica": "Caronte pousa na borda da mesa. Conta os riscos com a ponta da asa, como quem confere recibo."},
-          {"quem": "Caronte", "texto": "O senhor. Com a unha. Um risco por volta. O mais claro é o da última."},
+          {"quem": "Caronte", "texto": "Foi o senhor, com a unha. Um risco a cada volta. O mais novo é o da última."},
           {"quem": "Julgador", "texto": "Volta?"},
-          {"quem": "Caronte", "texto": "Uma fila inteira. Quando o livro fecha, o senhor acorda nesta sala e começa de novo."},
+          {"quem": "Caronte", "texto": "Volta é uma fila inteira. Quando o livro fecha, o senhor acorda nesta sala e começa tudo de novo."},
           {"quem": "Julgador", "texto": "E eu não lembro de nenhuma?"},
           {"quem": "Caronte", "texto": "De nenhuma. O senhor esquece. A mesa, não."},
           {"quem": "Julgador", "texto": "Há quanto tempo eu faço isso?"},
           {"quem": "Caronte", "texto": "Cem anos, mais ou menos. Contagem não é o meu setor."},
           {"quem": "Julgador", "texto": "Cem anos… E por que eu volto?"},
-          {"quem": "Caronte", "texto": "Até ler uma ficha que o senhor ainda não leu. Ninguém chega pronto à porta."},
+          {"quem": "Caronte", "texto": "O senhor volta até ler uma ficha que ainda não leu. Ninguém chega pronto à porta."},
           {"rubrica": "Caronte empurra o caco de volta para baixo do pé. A mesa para. Ele não cobra nada."}
         ]
       },
@@ -4633,15 +4633,15 @@ window.CENAS={
           {"rubrica": "Embaixo do tampo, riscos fundos na madeira. Em fileiras de cinco. Muitas fileiras."},
           {"quem": "Julgador", "texto": "Quem riscou isso?"},
           {"rubrica": "Caronte pousa na borda da mesa. Conta os riscos com a ponta da asa, como quem confere recibo."},
-          {"quem": "Caronte", "texto": "O senhor. Com a unha. Um risco por volta."},
+          {"quem": "Caronte", "texto": "Foi o senhor, com a unha. Um risco a cada volta."},
           {"quem": "Julgador", "texto": "Volta?"},
-          {"quem": "Caronte", "texto": "Uma fila inteira. Quando o livro fecha, o senhor acorda nesta sala e começa de novo."},
+          {"quem": "Caronte", "texto": "Volta é uma fila inteira. Quando o livro fecha, o senhor acorda nesta sala e começa tudo de novo."},
           {"quem": "Julgador", "texto": "E eu não lembro de nenhuma?"},
           {"quem": "Caronte", "texto": "De nenhuma. O senhor esquece. A mesa, não."},
           {"quem": "Julgador", "texto": "Há quanto tempo eu faço isso?"},
           {"quem": "Caronte", "texto": "Cem anos, mais ou menos. Contagem não é o meu setor."},
           {"quem": "Julgador", "texto": "Cem anos… E por que eu volto?"},
-          {"quem": "Caronte", "texto": "Até ler uma ficha que o senhor ainda não leu. Ninguém chega pronto à porta."},
+          {"quem": "Caronte", "texto": "O senhor volta até ler uma ficha que ainda não leu. Ninguém chega pronto à porta."},
           {"rubrica": "Caronte empurra o caco de volta para baixo do pé. A mesa para. Ele não cobra nada."}
         ]
       }
@@ -4944,7 +4944,7 @@ window.CENAS={
           {"rubrica": "O Julgador pega o caco do chão. Encaixa na borda do prato. Serve direitinho."},
           {"quem": "Julgador", "texto": "Esse prato era da minha mãe."},
           {"quem": "Julgador", "texto": "Ela punha este prato para mim toda noite, mesmo lascado. Eu não vinha."},
-          {"quem": "Caronte", "se": ["pagou_prato"], "texto": "O prato novo que o senhor mandou, ela guardou para visita. Na mesa, continuou este."},
+          {"quem": "Caronte", "se": ["pagou_prato"], "texto": "O prato novo que o senhor mandou ficou para visita. Para vir com a ficha, ela escolheu este."},
           {"quem": "Julgador", "texto": "Quando eu vim, ela disse que a casa estava cheia. Tinha dois quartos vazios."},
           {"quem": "Julgador", "texto": "E eu carimbei a ficha dela. Antes de saber. Como a de todo mundo."}
         ]
@@ -5025,7 +5025,7 @@ window.CENAS={
           {"quem": "Caronte", "texto": "De um prato que esperou o senhor por muitos anos. Na noite em que o senhor não veio, caiu."},
           {"quem": "Caronte", "texto": "Fui eu que pedi para calçar a mesa com ele. O resto vem na folha."},
           {"quem": "Julgador", "texto": "Por que você faria isso por mim?"},
-          {"quem": "Caronte", "texto": "Era meu trabalho guardar o senhor. Desde pequeno. Do quintal onde o senhor se escondia até aqui."},
+          {"quem": "Caronte", "texto": "Era meu trabalho cuidar do senhor. Desde menino. Do quintal onde o senhor se escondia até esta sala."},
           {"rubrica": "[quintal] No quintal da pensão, um menino se esconde atrás dos lençóis do varal, e do muro um corvo de boné vigia. Quando um flash pisca na janela, o corvo bate a asa e um lençol do varal cobre o menino."},
           {"quem": "Julgador", "texto": "O lençol. Eu achei que tinha sido o vento."},
           {"quem": "Caronte", "texto": "Vento não tem tanta pontaria."},
@@ -5049,7 +5049,7 @@ window.CENAS={
           {"rubrica": "Uma cozinha à noite, mesa posta para um. O prato azul cai, sem som. Uma ponta de asa com pena branca."},
           {"quem": "Caronte", "texto": "Fui eu que pedi para calçar a mesa com ele. Para o senhor se apoiar em alguma coisa de casa."},
           {"quem": "Julgador", "texto": "Por que você faria isso por mim?"},
-          {"quem": "Caronte", "texto": "Era meu trabalho guardar o senhor. Desde pequeno. Do quintal onde o senhor se escondia até aqui."},
+          {"quem": "Caronte", "texto": "Era meu trabalho cuidar do senhor. Desde menino. Do quintal onde o senhor se escondia até esta sala."},
           {"rubrica": "[quintal] No quintal da pensão, um menino se esconde atrás dos lençóis do varal, e do muro um corvo de boné vigia. Quando um flash pisca na janela, o corvo bate a asa e um lençol do varal cobre o menino."},
           {"quem": "Julgador", "texto": "O lençol. Eu achei que tinha sido o vento."},
           {"quem": "Caronte", "texto": "Vento não tem tanta pontaria."},
@@ -5082,8 +5082,8 @@ window.CENAS={
           {"rubrica": "“A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
-          {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
-          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
+          {"quem": "Julgador", "texto": "Eu nem estava na avenida do acidente. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno dos onze segundos, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5109,8 +5109,8 @@ window.CENAS={
           {"rubrica": "“A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
-          {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
-          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
+          {"quem": "Julgador", "texto": "Eu nem estava na avenida do acidente. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno dos onze segundos, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5136,8 +5136,8 @@ window.CENAS={
           {"rubrica": "“A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
-          {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
-          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
+          {"quem": "Julgador", "texto": "Eu nem estava na avenida do acidente. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno dos onze segundos, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5165,8 +5165,8 @@ window.CENAS={
           {"rubrica": "“A menina trabalhava escondida.”"},
           {"quem": "Julgador", "texto": "Essa frase é minha."},
           {"quem": "Marechal", "texto": "Comentário do convidado. Embaixo da dobra, o nome do senhor."},
-          {"quem": "Julgador", "texto": "Eu nem estava na avenida. Vi a foto na TV e decidi em um segundo. Como a cidade."},
-          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno da avenida, o senhor escreveu a mesma coisa."},
+          {"quem": "Julgador", "texto": "Eu nem estava na avenida do acidente. Vi a foto na TV e decidi em um segundo. Como a cidade."},
+          {"quem": "Marechal", "se": ["caderno=entrega"], "texto": "No caderno dos onze segundos, o senhor escreveu a mesma coisa."},
           {"rubrica": "O Marechal olha o pulso do Julgador. O relógio de pulso, pulseira vinho, um furo a mais."},
           {"quem": "Marechal", "texto": "É uma vida só."},
           {"quem": "Julgador", "texto": "E o relógio da parede? Quem escolheu trinta segundos?"},
@@ -5297,17 +5297,17 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira dois envelopes que não estavam lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois envelopes. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"rubrica": "Segundo envelope. A ficha de {condenada_2}. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda os envelopes e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "Pediu o que não se compra. Desta vez, ninguém cobra."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5321,16 +5321,16 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar um envelope. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "Pediu o que não se compra. Desta vez, ninguém cobra."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5346,12 +5346,12 @@ window.CENAS={
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
           {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
           {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
-          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá em cima, acharam um bom lugar."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "Pediu o que não se compra. Desta vez, ninguém cobra."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5367,17 +5367,17 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira dois envelopes que não estavam lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois envelopes. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"rubrica": "Segundo envelope. A ficha de {condenada_2}. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda os envelopes e põe o boné. Falta uma entrega."},
-          {"quem": "Caronte", "texto": "Pediu por todos. Faltou um nome na lista."},
+          {"quem": "Caronte", "texto": "Pediu por todos. Faltou um nome na lista: o do senhor."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5393,16 +5393,16 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar um envelope. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
-          {"quem": "Caronte", "texto": "Pediu por todos. Faltou um nome na lista."},
+          {"quem": "Caronte", "texto": "Pediu por todos. Faltou um nome na lista: o do senhor."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5420,12 +5420,12 @@ window.CENAS={
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
           {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
           {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
-          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá em cima, acharam um bom lugar."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
-          {"quem": "Caronte", "texto": "Pediu por todos. Faltou um nome na lista."},
+          {"quem": "Caronte", "texto": "Pediu por todos. Faltou um nome na lista: o do senhor."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5439,17 +5439,17 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira dois envelopes que não estavam lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois envelopes. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"rubrica": "Segundo envelope. A ficha de {condenada_2}. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda os envelopes e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "Outra volta. Eu vou estar por perto. Sempre estive."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Continua a lápis. Caronte abre assim mesmo. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Ainda a lápis. Mas é da mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "A porta ainda é de lápis. Mas quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5463,16 +5463,16 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar um envelope. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "Outra volta. Eu vou estar por perto. Sempre estive."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Continua a lápis. Caronte abre assim mesmo. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Ainda a lápis. Mas é da mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "A porta ainda é de lápis. Mas quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5488,12 +5488,12 @@ window.CENAS={
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
           {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
           {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
-          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá em cima, acharam um bom lugar."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "Outra volta. Eu vou estar por perto. Sempre estive."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Continua a lápis. Caronte abre assim mesmo. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Ainda a lápis. Mas é da mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "A porta ainda é de lápis. Mas quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5507,17 +5507,17 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira dois envelopes que não estavam lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar dois. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar dois envelopes. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "Primeiro envelope. A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"rubrica": "Segundo envelope. A ficha de {condenada_2}. O carimbo dele embaixo, o mesmo carimbo por cima, uma janela acesa."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda os envelopes e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "O senhor quis a mesma medida. Ainda assim eu vou junto até a porta."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5531,16 +5531,16 @@ window.CENAS={
           {"quem": "Julgador", "texto": "As luzes… Eles tinham moto, celular, telão. Eram do meu tempo."},
           {"quem": "Caronte", "texto": "Eram. O senhor é que ficou cem anos nesta sala. Lá fora, o tempo andou."},
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
-          {"quem": "Caronte", "texto": "Posso mostrar um. O resto não é da minha conta. Nem da sua."},
+          {"quem": "Caronte", "texto": "Posso mostrar um envelope. O destino dos outros não é da minha conta. Nem da sua."},
           {"rubrica": "A ficha de {condenada_1}, com o carimbo dele. Por cima, outro carimbo: “Recebido com misericórdia”. Atrás, uma janela acesa."},
           {"quem": "Caronte", "texto": "O senhor mandou {condenada_1} para baixo. Leia o carimbo de cima. Não é o seu."},
           {"quem": "Julgador", "texto": "Mas a conta estava certa. Eu conferi."},
-          {"quem": "Caronte", "texto": "Estava. A conta, sim."},
+          {"quem": "Caronte", "texto": "Estava. A conta estava certa. Só que lá em cima não se decide só pela conta."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "O senhor quis a mesma medida. Ainda assim eu vou junto até a porta."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
@@ -5556,12 +5556,12 @@ window.CENAS={
           {"rubrica": "Da bolsa vazia, Caronte tira um envelope que não estava lá."},
           {"quem": "Caronte", "texto": "O senhor não mandou ninguém para baixo. Mesmo assim, mediu cada um."},
           {"rubrica": "A ficha de {decisao_mais_dura}. Por cima, carimbado: “Recebido com misericórdia”. Uma janela acesa."},
-          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá, acharam lugar."},
+          {"quem": "Caronte", "texto": "A alma de {decisao_mais_dura}. O senhor achou que combinava pouco. Lá em cima, acharam um bom lugar."},
           {"quem": "Julgador", "texto": "Eu nunca soube julgar. Só sabia carimbar."},
           {"rubrica": "Caronte guarda o envelope e põe o boné. Falta uma entrega."},
           {"quem": "Caronte", "texto": "O senhor quis a mesma medida. Ainda assim eu vou junto até a porta."},
           {"rubrica": "Na parede sem nada, aparece uma porta desenhada a lápis. Devagar, o lápis vira madeira. Caronte abre. Uma luz de outra cor. Não se vê o outro lado."},
-          {"quem": "Caronte", "texto": "Não estava na planta. Foi a mesma mão do carimbo de cima."},
+          {"quem": "Caronte", "texto": "Essa porta não estava no projeto. Quem desenhou foi a mesma mão do carimbo de cima."},
           {"quem": "Caronte", "texto": "Depois do senhor. É o regulamento. E é também o meu gosto."},
           {"rubrica": "O Julgador passa. A tela fica clara. Fim."}
         ]
