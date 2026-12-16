@@ -474,7 +474,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.16')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.17')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1514,9 +1514,11 @@ function contas(d, volta) {
     lista.map(it => {
       // Não empurra para a lotação: enquanto houver chave à venda, guarda o preço de uma.
       const pode = s.moedas >= it.preco && (todas || s.moedas - it.preco >= E.preco);   // com todas as casas (1.6.15), só o saldo
-      return h('div', {class: 'cartao envelope conta'}, h('b', {}, it.titulo), h('small', {}, it.nota),
-        h('button', {class: 'btn', disabled: !pode, onclick: () => pagar(it)}, img('moeda', {class: 'ico'}), ` ${C.paga} ${it.preco}`),
-        !pode && s.moedas >= it.preco ? h('small', {class: 'legenda'}, C.reserva) : null);
+      // 1.6.16: classe própria (a antiga “conta” pegava a grade do cartão de resultado).
+      return h('div', {class: 'cartao conta-avenida' + (pode ? '' : ' sem-saldo')}, h('h3', {}, it.titulo), h('p', {}, it.nota),
+        h('div', {class: 'conta-pe'},
+          h('button', {class: 'btn', disabled: !pode, onclick: () => pagar(it)}, img('moeda', {class: 'ico'}), ` ${C.paga} ${it.preco}`),
+          !pode ? h('small', {}, s.moedas >= it.preco ? C.reserva : `Faltam ${plural(it.preco - s.moedas, 'moeda', 'moedas')}.`) : null));
     }),
     h('small', {class: 'legenda'}, `Você tem ${plural(s.moedas, 'moeda', 'moedas')}.`),
     h('button', {class: 'btn sec grande', onclick: sair}, C.sair)));
@@ -1913,6 +1915,6 @@ function autoJulgamento(fim) {
 }
 
 // Ganchos para testes automatizados (não afetam o jogo).
-window.__novaVida = {estado: () => mesa && estado(), partida: () => S, fila: () => fila, julgar, preco: () => mesa && mesa.economia.preco, arquivo: d => arquivo(d), figura: figuraAlma, cena: cenaAlmas, derrota};
+window.__novaVida = {estado: () => mesa && estado(), partida: () => S, fila: () => fila, julgar, preco: () => mesa && mesa.economia.preco, arquivo: d => arquivo(d), contas: d => contas(d, () => {}), figura: figuraAlma, cena: cenaAlmas, derrota};
 menu();
 })();

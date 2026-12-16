@@ -731,9 +731,16 @@ a.btn{color:var(--tinta)}
 }
 
 /* 1.6.14 · contas da avenida e óbolo */
-.cartao.conta{display:grid;gap:4px;text-align:left}
-.cartao.conta .btn{justify-self:start}
+.cartao.conta-avenida{display:grid;gap:6px;text-align:left;max-width:min(92vw,420px);margin:10px auto;padding:12px 14px}
+.cartao.conta-avenida h3{margin:0;font-size:1.05rem;line-height:1.2}
+.cartao.conta-avenida p{margin:0;font-size:.92rem;line-height:1.35}
+.conta-pe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.conta-pe .btn{flex:0 0 auto;min-width:0;padding:8px 14px;font-size:.95rem;display:inline-flex;align-items:center;gap:6px}
+.conta-pe .btn .ico{width:20px;height:20px}
+.conta-pe small{font-size:.8rem;font-style:italic;color:var(--vinho)}
+.cartao.conta-avenida.sem-saldo .btn{opacity:.55}
 .rol .apagado{font-style:italic;opacity:.6}
 .correcao-img{display:block;width:100%;max-height:26dvh;object-fit:cover;border-radius:10px;margin-bottom:6px}
 .reacao.sabia{font-style:italic}
 .btn.excedentes{margin:6px auto}
+.contas>.legenda{display:block;text-align:center;color:var(--marfim);text-shadow:0 1px 3px #000;font-size:.92rem;margin:6px 0}
