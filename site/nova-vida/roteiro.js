@@ -135,6 +135,11 @@ window.ROTEIRO = {
       "titulo": "O julgamento",
       "texto": "O Arcanjo fecha o livro com uma ficha a mais. O carimbo na ficha é o dele. Para onde a porta leva, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço. Desta vez, ele não foi embora em um segundo. Ficou até o fim."
     },
+    // 1.6.18: aceitar com o próprio carimbo no inferno. O quadro desce; o texto diz para onde.
+    "aceitarInferno": {
+      "titulo": "O julgamento",
+      "texto": "O Arcanjo fecha o livro com uma ficha a mais. O carimbo na ficha é o dele: {a_casa}. Ele desce sem pedir exceção, com a mesma medida que usou nos outros. Se a porta lá de baixo abre um dia, o livro não diz. Na sala vazia, a mesa da cozinha balança sem calço."
+    },
     "reencarnar": {
       "titulo": "Nova chance",
       "texto": "Ninguém nessa casa sabe quem ele foi. Nem ele. Da cozinha, uma voz chama: “O prato está na mesa. Você vem?” Desta vez, ele vem na primeira chamada."

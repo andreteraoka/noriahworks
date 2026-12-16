@@ -474,7 +474,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.17')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.18')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -1587,7 +1587,7 @@ function derrota(causa) {
 
 // ---------- epílogo ----------
 function epilogo() {
-  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', 'quintal-menino', ...(S.recusadas && S.recusadas.length ? ['julgador-desce'] : []), 'morte-' + faceDe(), ...Object.values(QUADRO_ARTE)]);
+  precarregar(['avenida-noite', 'bicicleta', 'cadeira-alma', 'cozinha', 'caco-azul', 'prato-azul', 'ampulheta', 'final-cozinha', 'final-mesa-longa', 'final-porta', 'o-nada', 'arcanjo', 'caronte-anjo', 'caronte-sem-bone', 'quintal-menino', ...(S.recusadas && S.recusadas.length ? ['julgador-desce'] : []), 'morte-' + faceDe(), ...Object.values(QUADRO_ARTE), 'final-q-aceitar-inferno']);
   const s = estado(), cat = mesa.final();
   musica.querer('epilogo');
   if (cat !== 'Nova Vida' && cat !== 'A sentença') return derrota(cat);
@@ -1754,7 +1754,7 @@ function epilogo() {
     dialogo(quadros, () => quadroFinal(k, () => creditos(k)), quadros[0].fundo);
   }
   function creditos(k) {
-    const f = R.finais[k];
+    const f = textoFinal(k);
     const rol = s.livro.map(r => {
       const a = ALMAS.find(x => x.id === r.id);
       return h('li', {}, r.lado ? img(`mini-${slug(r.destino)}`, {class: 'ico'}) : img(r.destino === 'Reencarnação' ? 'portal-mini' : 'vela-apagada', {class: 'ico'}),
@@ -1762,7 +1762,7 @@ function epilogo() {
         h('span', {class: r.destino === 'Extermínio' && !(S.lembrados || []).includes(r.id) ? 'apagado' : ''}, r.destino === 'Extermínio' && !(S.lembrados || []).includes(r.id) ? 'Um nome apagado' : a.nome),
         h('small', {}, r.lado ? nomeCurto(r.destino) : r.destino === 'Reencarnação' ? 'Nova chance' : (S.lembrados || []).includes(r.id) ? 'Lembrado' : r.destino));
     });
-    const fundo = QUADRO_ARTE[k] || 'final-porta';
+    const fundo = arteFinal(k) || 'final-porta';
     tela(fundo, h('div', {class: 'conteudo final creditos-final'},
       // 1.6: o texto já veio no quadro final; aqui fica só o título.
       h('div', {class: 'balao'}, h('span', {class: 'nome'}, 'Fim'), f.titulo),
@@ -1780,18 +1780,26 @@ function epilogo() {
 // Cada final fecha com uma ilustração própria (lote 6). A imagem aproxima devagar, a luz e as partículas mudam
 // de final para final, e o texto entra frase por frase. Só depois vêm os créditos.
 const QUADRO_ARTE = {aceitar: 'final-q-aceitar', reencarnar: 'final-q-nova-chance', todos: 'final-q-justica', misericordia: 'final-q-misericordia', nada: 'final-q-nada'};
+// 1.6.18: quem aceita o julgamento vai para onde o próprio carimbo mandou. Carimbo no inferno: o quadro desce.
+const desceNoFim = k => k === 'aceitar' && S && S.meuCarimbo && S.meuCarimbo.lado === 'Inferno';
+const arteFinal = k => desceNoFim(k) ? 'final-q-aceitar-inferno' : QUADRO_ARTE[k];
+const textoFinal = k => {
+  const f = R.finais[k]; if (!f || !desceNoFim(k) || !R.finais.aceitarInferno) return f;
+  const g = R.finais.aceitarInferno;
+  return {...f, ...g, texto: g.texto.replace('{a_casa}', oa(S.meuCarimbo.destino).replace(/^./, c => c.toLowerCase())).replace('{para_casa}', para(S.meuCarimbo.destino))};
+};
 const QUADRO_SOM = {aceitar: 'final-aceitar', reencarnar: 'final-nova', todos: 'final-justica', misericordia: 'misericordia', nada: 'final-nada'};
 function quadroFinal(k, depois) {
-  const f = R.finais[k];
+  const f = textoFinal(k);
   if (!f || !QUADRO_ARTE[k]) return depois();
   const frases = f.texto.match(/[^.!?…]+[.!?…]+[”"]?|[^.!?…]+$/g).map(x => x.trim()).filter(Boolean);
   const linhas = frases.map(x => h('span', {class: 'qf-frase'}, x + ' '));
   const toque = h('p', {class: 'qf-toque'}, 'Toque para seguir ▸');
   let pronto = false;
   const seguir = () => { if (pronto) depois(); };
-  app.replaceChildren(h('section', {class: `tela quadro-final qf-${k}`, onclick: seguir, role: 'button', tabindex: '0',
+  app.replaceChildren(h('section', {class: `tela quadro-final qf-${k}${desceNoFim(k) ? ' qf-desce' : ''}`, onclick: seguir, role: 'button', tabindex: '0',
       'aria-label': f.titulo + '. ' + f.texto, onkeydown: e => (e.key === 'Enter' || e.key === ' ') && seguir()},
-    h('div', {class: 'qf-img', style: `background-image:url(arte/${QUADRO_ARTE[k]}.webp)`}),
+    h('div', {class: 'qf-img', style: `background-image:url(arte/${arteFinal(k)}.webp)`}),
     h('div', {class: 'qf-luz'}),
     h('div', {class: 'qf-particulas'}, Array.from({length: 18}, (_, i) => h('i', {style: `--x:${(i * 37) % 100}%;--d:${6 + (i * 7) % 9}s;--a:${(i * 0.73) % 6}s;--s:${3 + (i % 4) * 2}px`}))),
     h('div', {class: 'qf-texto'}, h('h2', {}, f.titulo), h('p', {}, linhas), toque)));

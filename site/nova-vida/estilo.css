@@ -683,6 +683,8 @@ a.btn{color:var(--tinta)}
 .qf-misericordia .qf-particulas i{background:rgba(255,235,250,.9);box-shadow:0 0 10px rgba(200,225,255,.95)}
 .qf-reencarnar .qf-particulas i{background:rgba(255,255,255,.8)}
 .qf-nada .qf-particulas i{background:rgba(200,205,215,.5);box-shadow:none;animation-name:qf-cai}
+.qf-aceitar.qf-desce .qf-luz{background:radial-gradient(ellipse 45% 35% at 50% 78%,rgba(255,120,70,.5),transparent 70%)}
+.qf-desce .qf-particulas i{background:rgba(255,150,90,.85);box-shadow:0 0 8px rgba(255,110,60,.9)}
 @keyframes qf-sobe{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-105vh) translateX(18px)}}
 @keyframes qf-cai{0%{opacity:0;transform:translateY(-100vh)}20%{opacity:.6}100%{opacity:0;transform:translateY(0) translateX(-20px)}}
 .qf-texto{position:absolute;left:0;right:0;bottom:0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
