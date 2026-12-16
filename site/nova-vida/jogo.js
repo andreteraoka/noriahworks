@@ -474,7 +474,7 @@ function menu() {
           e.target.setAttribute('aria-pressed', String(som.ligado)); som.tocar('chave'); }},
           som.ligado ? 'Som: ligado' : 'Som: desligado'),
         h('a', {class: 'btn sec', href: '../', style: 'text-decoration:none;display:grid;place-items:center'}, 'Outros jogos')),
-      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.15')));
+      h('p', {class: 'creditos'}, 'Um jogo Noriah Works · versão 1.6.16')));
 }
 
 // 1.2: abertura fria. Onze segundos contados no escuro, imagens do acidente piscando, a freada e uma frase.
@@ -569,14 +569,16 @@ function julgamento(alma) {
   // 1.5: a Ampulheta de Caronte soma segundos ao prazo desta alma (uma por dia).
   const prazo = () => PRAZO + (em.extra || 0);
   let selecionado = null, inicio = performance.now(), base = em.gasto, pausado = false, encerrado = false;
-  // 1.4: a história fica sozinha na mesa de 5 a 8 segundos. As barras e o relógio vêm depois.
+  // 1.4: a história fica sozinha na mesa de 5 a 8 segundos antes das barras.
+  // 1.6.16 (pedido do autor): o relógio corre desde que a ficha vira, também durante a leitura.
   // Na primeira alma (guia) e numa alma retomada, as barras aparecem logo. Tocar na ficha ou numa casa também mostra.
   let lendo = !S.tutorial || em.gasto > 0 ? false : true;
   const atraso = lendo ? tempoLeitura(alma) : 0;
   // Primeira alma da partida: o Marechal e Caronte explicam a mesa apontando cada parte. O relógio espera.
   let passoGuia = S.tutorial ? -1 : 0, balaoGuia = null, tela_ = null;
   musica.querer('mesa');
-  const gasto = () => pausado || lendo ? base : base + (performance.now() - inicio) / 1000;
+  const gasto = () => pausado ? base : base + (performance.now() - inicio) / 1000;
+  let correndo = false;
   const parte = alma.tipo === 'principal' ? `Os onze segundos · ${alma.parte}/14` : null;
   const fig = figuraAlma(alma);
   const tempo = h('div', {class: 'relogio', role: 'timer', 'aria-label': 'Segundos restantes'}, String(Math.ceil(prazo() - em.gasto)));
@@ -628,11 +630,10 @@ function julgamento(alma) {
     pararLeitura(); ficha.classList.remove('pausada');
     lendo = false; ficha.classList.remove('lendo'); ficha.classList.add('revela'); ficha.removeAttribute('tabindex');
     anunciar(`Barras visíveis. ${Math.ceil(prazo() - gasto())} segundos.`);
-    tempo.classList.remove('espera');
-    if (!encerrado && !pausado && passoGuia < 0) { inicio = performance.now(); tique(); }
+    if (!encerrado && !pausado && passoGuia < 0 && !correndo) { inicio = performance.now(); tique(); }
   }
   if (lendo) {
-    ficha.classList.add('lendo'); tempo.classList.add('espera'); ficha.addEventListener('click', revelar);
+    ficha.classList.add('lendo'); ficha.addEventListener('click', revelar);
     ficha.setAttribute('tabindex', '0'); ficha.setAttribute('aria-label', 'A história primeiro. As barras aparecem em seguida; Enter mostra agora.');
     ficha.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revelar(); } });
   }
@@ -730,6 +731,7 @@ function julgamento(alma) {
   }
   function tique() {
     if (encerrado) return;
+    correndo = true;
     const resta = Math.max(0, prazo() - gasto());
     const n = Math.ceil(resta);
     if (tempo.textContent !== String(n)) {
@@ -743,12 +745,12 @@ function julgamento(alma) {
   }
   function pausar() {
     if (pausado || encerrado) return;
-    base = gasto(); pausado = true; cancelAnimationFrame(relogio); pararLeitura();
+    base = gasto(); pausado = true; correndo = false; cancelAnimationFrame(relogio); pararLeitura();
     S.emCurso.gasto = base; salvar();
     const sair = () => { encerrado = true; document.removeEventListener('visibilitychange', aoOcultar); };
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'),
       h('p', {}, 'A ficha fica escondida. O relógio está parado.'),
-      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (lendo) iniciarLeitura(); else if (passoGuia < 0) tique(); }}, 'Voltar à mesa'),
+      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); pausado = false; inicio = performance.now(); if (lendo) iniciarLeitura(); if (passoGuia < 0) tique(); }}, 'Voltar à mesa'),
       h('button', {class: 'btn sec grande', onclick: () => { sair(); loja(false); }}, 'Casas e loja'),
       // 1.5.1: o som também se liga e desliga na pausa (UX C6).
       h('button', {class: 'btn sec grande', 'aria-pressed': String(som.ligado), onclick: e => {
@@ -768,7 +770,7 @@ function julgamento(alma) {
     catch (e) { encerrado = false; leitura.textContent = 'Não foi possível: ' + e.message; tique(); return; }
     pararLeitura();
     // 1.4.1: 'ler' guarda a espera de leitura, para a ficha do demiurgo não contar quem leu com calma como apressado.
-    S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.floor(segundos * 10) / 10, ...(lido ? {ler: Math.round(lido / 100) / 10} : {}), ...(extra ? {extra} : {})});
+    S.acoes.push({t: 'd', id: alma.id, destino: r.destino, seg: Math.floor(segundos * 10) / 10, ...(extra ? {extra} : {})});
     S.emCurso = null;
     S.pendente = {id: alma.id, aviso: Math.floor(estado().faltas / 3) > Math.floor(antes.faltas / 3)};
     salvar();
@@ -790,7 +792,7 @@ function julgamento(alma) {
   // O relógio só começa depois que a alma termina de entrar.
   tela_ = app.querySelector('.tela');
   if (passoGuia >= 0) setTimeout(mostrarGuia, calmo ? 0 : 600);
-  else if (lendo) iniciarLeitura();
+  else if (lendo) { iniciarLeitura(); inicio = performance.now(); tique(); }
   else setTimeout(() => { if (!encerrado && !pausado) { inicio = performance.now(); tique(); } }, calmo ? 0 : 900);
   // 1.2: a mesa balança de vez em quando (e depois de uma falta). O caco azul calça o pé dela.
   const ultimo = s.livro.at(-1);
@@ -849,7 +851,7 @@ function fichaAlma(alma, semVirada, atraso = 0) {
     h('p', {class: 'historia'}, frases.join(' '), ultima ? h('span', {class: 'virada', style: atraso ? `animation-delay:${(atraso * .45 / 1000).toFixed(2)}s` : null, onanimationstart: () => alma.tipo !== 'avulsa' && alma.tipo !== 'demiurgo' && som.tocar('virada', .35)}, ' ' + ultima) : null),
     h('div', {class: 'barras'}, barras,
       atraso ? h('div', {class: 'espera-barras', 'aria-hidden': 'true'},
-        h('span', {}, 'Leia com calma. As barras já vêm.'), h('small', {}, 'Toque para ver agora'),
+        h('span', {}, 'Leia. As barras já vêm.'), h('small', {}, 'Toque para ver agora'),
         h('b', {}, h('i', {style: `animation-duration:${atraso}ms`}))) : null),
     traco(alma));
 }
@@ -1826,15 +1828,15 @@ function autoJulgamento(fim) {
   let gastoPausa = 0;
   const aoOcultar = (forcar) => {
     if ((!document.hidden && forcar !== true) || encerrado) return;
-    if (lendo && timerLer) {      // 1.5.2: pausa também a espera de leitura
-      lerPara();
-      return app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'), h('p', {}, 'A sua ficha espera. O relógio está parado.'),
-        h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); lerComeca(); }}, 'Voltar à mesa')));
-    }
-    if (!correndo) return;
-    gastoPausa = performance.now() - inicio; correndo = false; cancelAnimationFrame(rel);
+    // 1.6.16: o relógio corre desde que a ficha abre; a pausa para o relógio e a espera de leitura juntos.
+    const lia = lendo && timerLer, corria = correndo;
+    if (!lia && !corria) return;
+    if (lia) lerPara();
+    if (corria) { gastoPausa = performance.now() - inicio; correndo = false; cancelAnimationFrame(rel); }
     app.append(h('div', {class: 'pausado'}, h('h2', {}, 'Pausa'), h('p', {}, 'A sua ficha espera. O relógio está parado.'),
-      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove(); inicio = performance.now() - gastoPausa; correndo = true; tique(); }}, 'Voltar à mesa')));
+      h('button', {class: 'btn grande', onclick: e => { e.target.parentElement.remove();
+        if (lia && lendo) lerComeca();
+        if (corria) { inicio = performance.now() - gastoPausa; correndo = true; tique(); } }}, 'Voltar à mesa')));
   };
   document.addEventListener('visibilitychange', aoOcultar);
   const tempo = h('div', {class: 'relogio', role: 'timer'}, String(PRAZO));
@@ -1844,14 +1846,13 @@ function autoJulgamento(fim) {
   const atraso = tempoLeitura(alma);
   const ficha = fichaAlma(alma, true, atraso);
   let lendo = false, timerLer = null, lerResta = atraso, lerIni = 0;
-  const lerComeca = () => { lendo = true; lerIni = performance.now(); ficha.classList.add('lendo'); ficha.classList.remove('pausada'); tempo.classList.add('espera'); timerLer = setTimeout(revelar, lerResta); };
+  const lerComeca = () => { lendo = true; lerIni = performance.now(); ficha.classList.add('lendo'); ficha.classList.remove('pausada'); timerLer = setTimeout(revelar, lerResta); };
   const lerPara = () => { if (!timerLer) return; clearTimeout(timerLer); timerLer = null; lerResta = Math.max(0, lerResta - (performance.now() - lerIni)); ficha.classList.add('pausada'); };
   function revelar() {
     if (!lendo || encerrado) return;
     clearTimeout(timerLer); timerLer = null; lendo = false;
     ficha.classList.remove('lendo', 'pausada'); ficha.classList.add('revela'); tempo.classList.remove('espera');
-    anunciar(`Barras visíveis. ${PRAZO} segundos.`);
-    inicio = performance.now(); correndo = true; tique();
+    anunciar(`Barras visíveis. ${Math.ceil(PRAZO - (performance.now() - inicio) / 1000)} segundos.`);
   }
   ficha.addEventListener('click', () => lendo && revelar());
   const leitura = h('p', {class: 'leitura'}, R.autoJulgamento.ajuda);
@@ -1908,7 +1909,7 @@ function autoJulgamento(fim) {
   app.querySelector('.tela').append(h('div', {class: 'guia q-caronte', style: 'top:8px'}, img('busto-caronte', {class: 'cabeca-falante', alt: ''}),
     h('p', {}, h('b', {}, 'Caronte: '), R.autoJulgamento.caronte),
     h('div', {class: 'guia-pe'}, h('span', {class: 'pequeno'}, 'Trinta segundos, como todos.'),
-      h('button', {class: 'btn', onclick: e => { e.target.closest('.guia').remove(); lerComeca(); }}, 'Abrir a ficha ▸'))));
+      h('button', {class: 'btn', onclick: e => { e.target.closest('.guia').remove(); lerComeca(); inicio = performance.now(); correndo = true; tique(); }}, 'Abrir a ficha ▸'))));
 }
 
 // Ganchos para testes automatizados (não afetam o jogo).
