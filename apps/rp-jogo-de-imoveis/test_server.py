@@ -174,12 +174,10 @@ class TestRegras(unittest.TestCase):
 
     def test_melhoria_antes_dos_dados(self):
         self.sala["imoveis"]["solo-sagrado"] = {"dono": 1, "nivel": 0}
-        self.assertEqual(server.melhoraveis(self.sala, self.ana), [])  # só 1 bairro da Zona Norte
-        with self.assertRaises(server.ErroJogo):
-            server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado"])  # um único bairro basta
         self.sala["imoveis"]["jardim-nazare"] = {"dono": 1, "nivel": 3}  # já no máximo
-        self.sala["imoveis"]["vila-italia"] = {"dono": 1, "nivel": 0}  # só 1 da Zona Oeste
-        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado"])
+        self.sala["imoveis"]["vila-italia"] = {"dono": 1, "nivel": 0}  # outra região também pode
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado", "vila-italia"])
         self.assertEqual(server.melhoraveis(self.sala, self.bia), [])  # não é a vez dela
         server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")
         self.assertEqual(self.sala["imoveis"]["solo-sagrado"]["nivel"], 1)
@@ -189,9 +187,9 @@ class TestRegras(unittest.TestCase):
             server.melhorar_na_vez(self.sala, self.ana, "solo-sagrado")  # uma por vez
         self.lance(self.ana, 6, 6)  # Represa
         self.lance(self.bia, 6, 6)
-        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado"])  # nova vez, nova melhoria
+        self.assertEqual(server.melhoraveis(self.sala, self.ana), ["solo-sagrado", "vila-italia"])  # nova vez, nova melhoria
         self.ana["dinheiro"] = B["solo-sagrado"]["melhoria"] - 1
-        self.assertEqual(server.melhoraveis(self.sala, self.ana), [])  # sem dinheiro para a obra
+        self.assertNotIn("solo-sagrado", server.melhoraveis(self.sala, self.ana))  # sem dinheiro para esta obra
         self.ana["dinheiro"] = INICIAL
         self.lance(self.ana, 2, 3)  # Eldorado, à venda
         with self.assertRaises(server.ErroJogo):
@@ -713,16 +711,16 @@ class TestHTTP(Base):
         pid = estado["propostas"][0]["id"]
         status, estado = self.jogar(segundo, "proposta", proposta=pid, resposta="aceitar")
         self.assertEqual(estado["imoveis"]["jardim-nazare"]["dono"], id_segundo)
-        # Melhoria antes dos dados: precisa de 2 bairros do mesmo grupo.
+        # Melhoria antes dos dados: apenas um bairro próprio basta.
         id_primeiro = next(i for i, n in quem.items() if n == primeiro)
         status, erro = self.jogar(primeiro, "melhorar", bairro="solo-sagrado")
         self.assertEqual(status, 409)
         server.salas[self.codigo]["imoveis"].update({
-            "solo-sagrado": {"dono": id_primeiro, "nivel": 0}, "nova-esperanca": {"dono": id_primeiro, "nivel": 0}})
+            "solo-sagrado": {"dono": id_primeiro, "nivel": 0}})
         status, estado = self.chamar(f"/api/salas/{self.codigo}/estado?v=0&d={aparelho(primeiro)}")
-        self.assertEqual(estado["eu"]["melhoraveis"], ["solo-sagrado", "nova-esperanca"])
-        status, estado = self.jogar(primeiro, "melhorar", bairro="nova-esperanca")
-        self.assertEqual((status, estado["imoveis"]["nova-esperanca"]["nivel"], estado["eu"]["melhoraveis"]), (200, 1, []))
+        self.assertEqual(estado["eu"]["melhoraveis"], ["solo-sagrado"])
+        status, estado = self.jogar(primeiro, "melhorar", bairro="solo-sagrado")
+        self.assertEqual((status, estado["imoveis"]["solo-sagrado"]["nivel"], estado["eu"]["melhoraveis"]), (200, 1, []))
         # Organizador destrava a vez e encerra.
         status, estado = self.org("jogar_por")
         self.assertEqual(status, 200)
@@ -731,6 +729,41 @@ class TestHTTP(Base):
         self.assertEqual(len(estado["ranking"]), 2)
         status, estado = self.org("nova_partida")
         self.assertEqual((estado["fase"], estado["imoveis"]), ("espera", {}))
+
+    def test_jogador_sem_token_melhora_fora_da_casa(self):
+        self.criar(joga=False)
+        self.entrar(1, "Bia")
+        self.entrar(2, "Caio")
+        self.org("liberar_todos")
+        self.org("iniciar")
+        sala = server.salas[self.codigo]
+        jogador = server.jogador_do_aparelho(sala, aparelho(1))
+        outro = server.jogador_do_aparelho(sala, aparelho(2))
+        sala["ordem"] = [jogador["id"], outro["id"]]
+        sala["vez"] = 0
+        sala["imoveis"] = {
+            "vila-italia": {"dono": jogador["id"], "nivel": 0},
+            "centro": {"dono": outro["id"], "nivel": 0},
+            "solo-sagrado": {"dono": jogador["id"], "nivel": server.REGRAS["max_melhorias"]},
+        }
+        dinheiro = jogador["dinheiro"]
+        self.assertNotEqual(jogador["posicao"], casa("vila-italia"))
+        status, estado = self.chamar(f"/api/salas/{self.codigo}/estado?v=0&d={aparelho(1)}")
+        self.assertEqual((status, estado["org"], estado["eu"]["organizador"]), (200, None, False))
+        self.assertEqual(estado["eu"]["melhoraveis"], ["vila-italia"])
+        # Nem fora da vez, nem em imóvel alheio ou já no limite.
+        for n, bairro in [(2, "centro"), (1, "centro"), (1, "solo-sagrado")]:
+            self.assertEqual(self.jogar(n, "melhorar", bairro=bairro)[0], 409)
+        status, estado = self.jogar(1, "melhorar", bairro="vila-italia")
+        self.assertEqual(status, 200)
+        self.assertEqual(estado["imoveis"]["vila-italia"]["nivel"], 1)
+        self.assertEqual(jogador["dinheiro"], dinheiro - B["vila-italia"]["melhoria"])
+        self.assertEqual((estado["vez"], estado["etapa"], jogador["posicao"]), (jogador["id"], "rolar", 0))
+        self.assertEqual(estado["eu"]["melhoraveis"], [])
+        self.assertEqual(self.jogar(1, "melhorar", bairro="vila-italia")[0], 409)
+        # A melhoria não impede o mesmo jogador de lançar os dados.
+        server.rolar = lambda: (1, 2)
+        self.assertEqual(self.jogar(1, "rolar")[0], 200)
 
     def test_pedidos_estranhos_respondem_com_erro(self):
         self.criar()

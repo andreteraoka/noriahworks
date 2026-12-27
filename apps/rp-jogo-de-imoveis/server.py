@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import cidade as modulo_cidade
 
-VERSAO = "1.7.0"
+VERSAO = "1.7.1"
 HOST = os.environ.get("RPI_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("RPI_PORT", "8030"))
 REVISAO = os.environ.get("RPI_REVISION", "")
@@ -42,9 +42,9 @@ MAX_ESPERANDO = 400
 RODADAS = (12, 16, 24, 30, 40)
 RODADAS_PADRAO = 24
 MAX_PROPOSTAS = 12
-# Quem tem pelo menos 2 bairros do mesmo grupo pode, na vez dele e antes de jogar os dados,
-# fazer uma melhoria num deles (uma por vez), sem precisar cair no bairro.
-BAIRROS_PARA_MELHORAR = 2
+# Qualquer bairro próprio pode receber uma melhoria no início da vez, antes dos dados.
+# Campo mantido em /api/cidade para compatibilidade com os aparelhos já conectados.
+BAIRROS_PARA_MELHORAR = 1
 # Personagens dos jogadores: cada um tem a sua cor e a sua figura em web/personagens/<id>.webp.
 PERSONAGENS = {
     "salim": {"nome": "Vovô Salim", "cor": "#f4a300"},
@@ -773,8 +773,7 @@ def melhoraveis(sala, jogador):
     meus = bairros_de(sala, jogador)
     return [
         bid for bid in meus
-        if sum(b in meus for b in DO_GRUPO[BAIRROS[bid]["grupo"]]) >= min(BAIRROS_PARA_MELHORAR, len(DO_GRUPO[BAIRROS[bid]["grupo"]]))
-        and sala["imoveis"][bid]["nivel"] < REGRAS["max_melhorias"]
+        if sala["imoveis"][bid]["nivel"] < REGRAS["max_melhorias"]
         and jogador["dinheiro"] >= BAIRROS[bid]["melhoria"]
     ]
 
@@ -787,8 +786,8 @@ def melhorar_na_vez(sala, jogador, bid):
     if sala.get("melhorou_na_vez"):
         raise ErroJogo("Uma melhoria por vez. Jogue os dados.", HTTPStatus.CONFLICT)
     if bid not in melhoraveis(sala, jogador):
-        raise ErroJogo(f"Para melhorar sem cair no bairro, tenha {BAIRROS_PARA_MELHORAR} bairros do mesmo grupo, "
-                       f"dinheiro para a obra e menos de {REGRAS['max_melhorias']} melhorias nele.", HTTPStatus.CONFLICT)
+        raise ErroJogo(f"Escolha um bairro seu, tenha dinheiro para a obra e menos de "
+                       f"{REGRAS['max_melhorias']} melhorias nele.", HTTPStatus.CONFLICT)
     jogador["dinheiro"] -= BAIRROS[bid]["melhoria"]
     sala["imoveis"][bid]["nivel"] += 1
     sala["melhorou_na_vez"] = True

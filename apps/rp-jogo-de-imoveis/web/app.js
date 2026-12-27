@@ -1854,7 +1854,7 @@ function comoJogar() {
     [h("span", { class: "passo-emoji" }, "🎲"), ["Na sua vez, toque em ", h("strong", {}, "Jogar os dados"), " e ande pelo tabuleiro. Saíram iguais (🎲🎲)? ", h("strong", {}, "Joga de novo!")]],
     [[img("construcoes/casas-1.webp"), h("span", { class: "etiqueta-preco" }, "R$ 110")], ["Caiu num bairro à venda? ", h("strong", {}, "Compre"), " e ele fica com o seu rosto."]],
     [[rosto("enzo"), h("span", { class: "passo-seta" }, "💵"), rosto("arlete")], ["Caiu no bairro de alguém? ", h("strong", {}, "Pague o aluguel"), " para o dono."]],
-    [[img("construcoes/comercio-1.webp"), h("span", { class: "passo-seta" }, "→"), img("construcoes/comercio-3.webp")], ["Caiu no seu bairro? ", h("strong", {}, "Construa!"), " Cada construção faz o aluguel subir."]],
+    [[img("construcoes/comercio-1.webp"), h("span", { class: "passo-seta" }, "→"), img("construcoes/comercio-3.webp")], ["Antes dos dados, ", h("strong", {}, "melhore um bairro seu!"), " Não precisa cair nele. Cada construção faz o aluguel subir."]],
     [h("span", { class: "passo-emoji" }, "⭐🏠🏠🏠"), ["Junte os ", h("strong", {}, "3 bairros da mesma cor"), ": o aluguel vale o dobro."]],
     [[h("span", { class: "passo-emoji" }, "🏆"), img("personagens/rafinha.webp")], ["No fim das rodadas, ", h("strong", {}, "ganha quem tiver mais"), ": dinheiro + bairros + construções."]],
   ];
@@ -1868,7 +1868,7 @@ function comoJogar() {
       h("li", {}, `Cada pessoa começa com ${grana(r.dinheiro_inicial)}. Para decidir a ordem, todos jogam os dados: quem tirar mais começa, o segundo maior vem depois, e assim por diante. Empatou? Só os empatados jogam de novo.`),
       h("li", {}, "Na sua vez, jogue os dois dados e ande pelo tabuleiro de Rio Preto. Dados iguais (🎲🎲)? Jogue mais uma vez (só uma vez extra por vez)."),
       h("li", {}, "Caiu num bairro à venda? Compre ou passe. Caiu no bairro de alguém? Pague o aluguel."),
-      h("li", {}, `Caiu no seu bairro? Faça uma melhoria (até ${r.max_melhorias}) e o aluguel sobe. Com ${app.cidade.bairros_para_melhorar} bairros da mesma região, dá para fazer uma melhoria por vez antes de jogar os dados. Quem tem a região inteira cobra o dobro de aluguel.`),
+      h("li", {}, `Antes de jogar os dados, você pode melhorar qualquer bairro seu, mesmo sem cair nele ou ter outros da mesma região: uma melhoria por vez, pagando a obra (até ${r.max_melhorias} por bairro). Também pode construir ao cair num bairro seu. Quem tem a região inteira cobra o dobro de aluguel nos bairros sem construção.`),
       h("li", {}, "Notícias da cidade valorizam ou desvalorizam bairros, ou mexem no seu bolso. Toda rodada sai uma notícia nova."),
       h("li", {}, "Negocie quando quiser: ofereça bairros e dinheiro em troca de bairros dos outros."),
       h("li", {}, `Passou pela Saída, recebe ${grana(r.salario)}. Ficou sem dinheiro? Seus bairros mais baratos vão para o banco, mas ninguém sai do jogo.`),
@@ -2164,8 +2164,8 @@ function painelAcao(estado) {
     const deNovo = estado.lance && estado.lance.jogador === eu.id && estado.lance.dupla;
     return h("section", { class: "sua-vez" + (deNovo ? " de-novo" : "") },
       h("h2", {}, deNovo ? "🎲🎲 Dados iguais! Jogue de novo" : "Sua vez!"),
-      botaoDados(),
-      obrasAntesDosDados(estado));
+      obrasAntesDosDados(estado),
+      botaoDados());
   }
   const andando = passeioDe(estado);
   if (andando && andando.jogador === eu.id) {
@@ -2222,7 +2222,7 @@ function escolhaIptu(estado) {
     h("p", { class: "nota" }, "Esse dinheiro fica guardado na Represa 🌳: quem parar lá leva tudo."));
 }
 
-// Com 2 bairros do mesmo grupo, dá para fazer uma melhoria por vez antes de jogar os dados.
+// Uma melhoria em qualquer bairro próprio antes dos dados, sem depender da posição da ficha.
 function obrasAntesDosDados(estado) {
   const lista = estado.eu.melhoraveis || [];
   if (!lista.length) return null;
@@ -2237,15 +2237,16 @@ function obrasAntesDosDados(estado) {
         h("strong", {}, `🔨 ${bairro.nome}: ${nomeDaObra(bairro, imovel.nivel + 1)}`),
         h("small", {}, `${grana(bairro.melhoria)} · aluguel ${grana(imovel.aluguel)} → ${grana(base * mult[imovel.nivel + 1])}`)));
   };
-  // As 4 obras que mais aumentam o aluguel por real gasto ficam à mostra; o resto, em "ver todas".
+  // As obras que mais aumentam o aluguel por real gasto aparecem primeiro.
   const ganho = (bid) => {
     const imovel = estado.imoveis[bid];
     const base = app.cidade.bairro[bid].aluguel * estado.valor[bid].pct / 100;
     return base * (mult[imovel.nivel + 1] - mult[imovel.nivel]) / app.cidade.bairro[bid].melhoria;
   };
   const ordem = [...lista].sort((a, b) => ganho(b) - ganho(a));
-  return h("details", { class: "obras", open: app.verObras, ontoggle: (e) => { app.verObras = e.target.open; } },
-    h("summary", {}, `🔨 Construir antes de jogar (${ordem.length} ${ordem.length === 1 ? "bairro" : "bairros"})`),
+  return h("section", { class: "obras", "aria-label": "Melhorar imóveis antes dos dados" },
+    h("h3", {}, "🔨 Melhore um imóvel antes dos dados"),
+    h("p", { class: "nota" }, "Escolha um bairro seu. Não precisa cair nele: você pode fazer uma melhoria nesta vez."),
     h("ul", {}, ordem.map(botao)));
 }
 
@@ -2453,8 +2454,8 @@ function telaJogador(estado, extras = null) {
 function mostrarOQueFazer() {
   const painel = document.getElementById("o-que-fazer");
   if (!painel) return;
-  // O alvo é o botão principal (dados) ou o cartão da decisão: o resto pode ficar para baixo.
-  const alvo = painel.querySelector(".botao-dados") || painel.querySelector(".acoes, .opcoes-iptu") || painel;
+  // Mostre primeiro as melhorias disponíveis, para que o jogador as veja antes dos dados.
+  const alvo = painel.querySelector(".obras") || painel.querySelector(".botao-dados") || painel.querySelector(".acoes, .opcoes-iptu") || painel;
   const r = alvo.getBoundingClientRect();
   if (r.top < 0 || r.bottom > innerHeight) alvo.scrollIntoView({ behavior: "auto", block: "end" });
 }
@@ -2490,8 +2491,8 @@ function nestaRodada(estado) {
   }
   if (!minha) return dicas.length ? h("div", { class: "vez-outro" }, dicas.map((d) => h("p", {}, d))) : null;
   return h("section", { class: "sua-vez nesta-rodada" },
-    botaoDados(),
     obrasAntesDosDados(estado),
+    botaoDados(),
     dicas.map((d) => h("p", { class: "nota" }, d)));
 }
 
