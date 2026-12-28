@@ -25,6 +25,8 @@ AUMENTO = .05
 CARA_DE_PAU = .035  # blefe sem justificativa nas contas, por vez de jogar
 PESO = [.02, .02, .03, .04, .05, .08, .14, .24, .38, .55, .80, .86, .93, 1.0]
 LIMITE_BLEFE = .36
+CUIDADO = .02  # ganho mínimo (em chance de vencer a mão) para passar por cima do parceiro
+APEGO = .10  # e quanto esse mínimo cresce com o valor da carta que seria gasta
 SINAIS = {"zap": "P", "copas": "C", "espadilha": "E", "ouros": "O", "tres": None, "nada": None}
 
 
@@ -125,6 +127,9 @@ def _escolher(cartas, time, mesa, n_vaza, res):
     if donos == {time} and (len(mesa) == 3 or maior >= 8):
         return cartas[0]
     ganham = [c for c in cartas if c > maior]
+    decide = bool(res) and res[0] in (time, None)
+    if donos == {time} and ganham and not decide and (ganham[0] >= 9 or ganham[0] - maior < 2):
+        return cartas[0]  # o parceiro já ganha: não gasta carta que faz falta depois
     if ganham:
         return ganham[0]
     if maior in cartas and time not in donos and res and res[0] == time:
@@ -277,6 +282,25 @@ def _chance(pv, fins, mundos, total):
     return sum(p for f, (_m, p) in zip(fins, mundos) if f == pv["time"]) / total
 
 
+def _poupar(pv, opcoes, carta, mundos, total):
+    """Se o parceiro já está ganhando a rodada, só passa por cima quando isso rende mais do
+    que a falta que a carta fará nas próximas. Por último na mesa, nunca vale a pena."""
+    maior = max((f for _, f in pv["mesa"]), default=99)
+    if carta <= maior or {l % 2 for l, f in pv["mesa"] if f == maior} != {pv["time"]}:
+        return carta
+    guardam = [c for c in opcoes if c <= maior]
+    if not guardam:
+        return min(opcoes)  # todas passam: vai a menor
+    outra = max(guardam, key=lambda c: (opcoes[c][0], -c))
+    if len(pv["mesa"]) == 3:
+        return outra
+    # Entre as que passam, a mais barata que rende quase o mesmo.
+    vence = lambda c: _chance(pv, opcoes[c][1], mundos, total)
+    melhor = max(vence(c) for c in opcoes if c > maior)
+    carta = min(c for c in opcoes if c > maior and vence(c) >= melhor - .02)
+    return carta if vence(carta) - vence(outra) > CUIDADO + APEGO * PESO[carta] else outra
+
+
 def jogada(pv, jeito, quantos=None):
     """Decide a vez: {"pedir": True} ou {"indice", "coberta"}. Inclui a chance estimada."""
     if pv["tipo"] == "ferro":  # ninguém vê as próprias cartas
@@ -284,6 +308,7 @@ def jogada(pv, jeito, quantos=None):
     mundos, total, opcoes = analisar(pv, quantos)
     ruido = .05 * (1 - pv["nivel"])
     carta = max(opcoes, key=lambda c: opcoes[c][0] - c * .0004 + rng.gauss(0, ruido) if ruido else opcoes[c][0] - c * .0004)
+    carta = _poupar(pv, opcoes, carta, mundos, total)
     ganho, fins = opcoes[carta]
     chance = _chance(pv, fins, mundos, total)
     if pv["pode_pedir"] and _vale_pedir(pv, jeito, mundos, total, fins, ganho, chance):
@@ -291,7 +316,8 @@ def jogada(pv, jeito, quantos=None):
     coberta = False
     if pv["res"] and pv["mesa"]:
         maior = max(f for _, f in pv["mesa"])
-        coberta = carta < maior and rng.random() < .35  # já perdeu mesmo: esconde a informação
+        # Não ganha a rodada e é a carta mais fraca, sem uso depois: às vezes esconde a informação.
+        coberta = carta < min(maior, 8) and carta == min(pv["minhas"]) and rng.random() < .35
     return {"pedir": False, "indice": pv["minhas"].index(carta), "coberta": coberta, "chance": chance}
 
 

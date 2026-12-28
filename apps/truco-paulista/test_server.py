@@ -238,6 +238,27 @@ class Mesa(unittest.TestCase):
             notas = [server.robo.avaliar_pedido(server.robo.ponto_de_vista(mao, l, [5, 5]), 40) for l in (0, 2)]
             self.assertEqual(server.robo.resposta(notas, jeito), "correr")
 
+    def test_robo_nao_desperdica_carta_sobre_o_parceiro(self):
+        jeito = {"agressao": .5, "blefe": 0}
+        carta = lambda lugar, c: {"lugar": lugar, "carta": c, "coberta": False}
+
+        def decide(mesa, minhas, lugar):
+            mao = mao_com([["5E", "5C", "4P"], ["5O", "6E", "6O"], ["4C", "6C", "6P"], ["4E", "JE", "JC"]], vira="7O")
+            mao["vazas"][-1]["cartas"] = [carta(l, c) for l, c in mesa]
+            for l, _c in mesa:
+                mao["maos"][l] = mao["maos"][l][:2]
+            mao["maos"][lugar] = minhas
+            mao["vez"] = lugar
+            pv = server.robo.ponto_de_vista(mao, lugar, [0, 0])
+            pv["pode_pedir"] = False
+            return minhas[server.robo.jogada(pv, jeito)["indice"]]
+
+        for _ in range(15):
+            # Último a jogar e o parceiro ganhando: guarda o zap e o três.
+            self.assertEqual(decide([(3, "5O"), (0, "AE"), (1, "6E")], ["QP", "3C", "4C"], 2), "4C")
+            # Terceiro, com o três do parceiro na mesa: não gasta manilha.
+            self.assertNotIn(decide([(0, "3E"), (1, "6E")], ["QP", "QO", "4C"], 2), ("QP", "QO"))
+
     def test_robo_segura_as_cartas_de_quem_caiu(self):
         sala = self.dupla_na_mesa()
         agora = time.time()
