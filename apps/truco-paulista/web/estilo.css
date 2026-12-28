@@ -27,7 +27,7 @@ main{flex:1;width:100%;display:flex;flex-direction:column}
 .rodape{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding:12px 16px;font-size:.82rem;color:var(--suave);background:rgba(0,0,0,.3)}
 .rodape a{color:var(--ouro)}
 .em-jogo .rodape{display:none}
-.offline::after{content:"Sem conexão, tentando de novo…";position:fixed;inset:auto 0 0;padding:8px;text-align:center;background:var(--fogo);z-index:60}
+.offline::after{content:"Sem conexão. Suas cartas estão guardadas; tentando voltar…";position:fixed;inset:auto 0 0;padding:8px;text-align:center;background:var(--fogo);z-index:60}
 
 .btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid var(--linha);background:var(--painel);font-weight:800;cursor:pointer;line-height:1.15;transition:transform .1s}
 .btn small{font-weight:600;opacity:.85;font-size:.74rem}
@@ -59,7 +59,13 @@ label.check small{display:block;color:var(--suave);font-weight:400}
 .personagem b{font-size:.84rem}.personagem small{color:var(--suave);font-size:.72rem}
 .personagem.ativo{border-color:var(--ouro)}
 .codigo{flex-direction:row;align-items:end}.codigo label{flex:1}.codigo input{text-transform:uppercase;letter-spacing:.3em;font-weight:800}
-.retomar{flex:none}
+.volta{display:flex}.volta:empty{display:none}
+.legenda{margin-top:8px;font-size:.9rem;color:var(--suave);min-height:1.45em}
+summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--suave)}details[open] summary{margin-bottom:8px}
+.espera{padding-bottom:92px}
+body:has(.espera) .rodape{display:none}
+.rodape-fixo{position:fixed;inset:auto 0 0;z-index:10;display:flex;justify-content:center;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--madeira) 30%)}
+.rodape-fixo .btn{max-width:732px}.rodape-fixo p{padding:14px;font-weight:800;color:var(--ouro)}
 .duplas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .dupla{border-radius:14px;padding:10px;background:rgba(0,0,0,.22);border-top:4px solid var(--nos)}.dupla.d1{border-color:var(--eles)}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -84,7 +90,7 @@ label.check small{display:block;color:var(--suave);font-weight:400}
 .rodadas i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 .7rem/1 system-ui;background:rgba(255,255,255,.14);color:var(--suave)}
 .rodadas .atual{outline:2px solid var(--ouro)}.rodadas .nos{background:var(--nos);color:#06351f}.rodadas .eles{background:var(--eles);color:#451604}.rodadas .empate{background:var(--suave);color:var(--madeira)}
 
-.mesa{flex:1;display:grid;grid-template:auto 1fr/minmax(66px,1fr) auto minmax(66px,1fr);align-items:center;justify-items:center;gap:2px 4px;padding:8px 6px 12px;border-radius:26px;
+.mesa{position:relative;flex:1;display:grid;grid-template:auto 1fr/minmax(66px,1fr) auto minmax(66px,1fr);align-items:center;justify-items:center;gap:2px 4px;padding:8px 6px 12px;border-radius:26px;
   background:radial-gradient(ellipse at 50% 45%,#1d6b3c,var(--feltro) 45%,var(--feltro2));border:7px solid #5b3820;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.5)}
 .ferro .mesa{background:radial-gradient(ellipse at 50% 45%,#4a4a55,#26262e)}
 .onze .mesa{border-color:#a5761c}
@@ -93,6 +99,7 @@ label.check small{display:block;color:var(--suave);font-weight:400}
 .retrato{position:relative;width:clamp(58px,min(17vw,10vh),104px);aspect-ratio:1}
 .retrato img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--eles);display:block}
 .nos .retrato img{border-color:var(--nos)}
+.ausente .retrato img{filter:grayscale(1) brightness(.6)}
 .vez .retrato img{box-shadow:0 0 0 4px var(--ouro),0 0 22px var(--ouro)}
 .pe{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--creme);color:#14532d;display:grid;place-items:center;font-size:1rem;line-height:1}
 .nome{font-weight:800;font-size:.8rem;text-align:center;text-shadow:0 1px 3px #000;max-width:96px;line-height:1.1;margin-top:3px}
@@ -122,8 +129,8 @@ label.check small{display:block;color:var(--suave);font-weight:400}
 .contador.bom{background:#1c7a48}.contador.topo-do-baralho{background:var(--ouro);color:#3a2200}
 .centro-mesa{position:relative;width:calc(var(--lc)*3.05);height:calc(var(--lc)*3.75)}
 .centro-mesa>*{position:absolute}
-.vira{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:.95}
-.vira .carta{--l:calc(var(--lc)*.8)}
+.vira{position:absolute;left:8px;top:8px;z-index:1;text-align:center}
+.vira .carta{--l:calc(var(--lc)*.95)}
 .vira small{position:absolute;inset:auto 0 4px;margin:auto;width:max-content;padding:0 8px;border-radius:9px;background:rgba(0,0,0,.72);font-weight:800;font-size:.68rem}
 .jogada{z-index:2}
 .jogada.cima{left:calc(50% - var(--lc)/2);top:0;--de:0,-60%}.jogada.baixo{left:calc(50% - var(--lc)/2);bottom:0;--de:0,90%}
@@ -147,7 +154,9 @@ label.check small{display:block;color:var(--suave);font-weight:400}
 .opcao{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;text-align:left;min-height:46px;padding:5px 10px;border-radius:12px;border:1px solid var(--linha);background:var(--painel);cursor:pointer;line-height:1.15}
 .opcao span{grid-row:1/3;font-size:1.4rem}.opcao b{font-size:.88rem}.opcao small{color:var(--suave);font-size:.75rem}
 
-@media (max-width:520px){.acoes-mesa .linha{flex-wrap:nowrap;gap:6px}.acoes-mesa .btn{padding-inline:10px;font-size:.88rem;flex:0 1 auto;white-space:nowrap}}
+@media (max-width:520px){.acoes-mesa .linha{flex-wrap:nowrap;gap:6px}.acoes-mesa .btn{padding-inline:10px;font-size:.88rem;flex:0 1 auto;white-space:nowrap}
+  .acoes-mesa .linha:has(> :nth-child(4)){gap:4px}.acoes-mesa .linha:has(> :nth-child(4)) .btn{padding-inline:6px;font-size:.8rem}
+  .vira .carta{--l:calc(var(--lc)*.8)}.vira small{bottom:2px}.esquerda .balao,.direita .balao{max-width:min(230px,60vw)}}
 
 /* cartaz de truco, galinha e zap */
 #cartaz{position:fixed;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;overflow:hidden}
@@ -179,14 +188,21 @@ label.check small{display:block;color:var(--suave);font-weight:400}
 @keyframes foge{0%,45%{translate:0}60%{translate:-20px -14px}100%{translate:110vw -30px}}
 
 @media (min-width:760px) and (min-height:700px){.nome{font-size:.95rem;max-width:130px}.balao{font-size:1rem}.carta.mini{--l:30px}}
-@media (max-width:520px){.sala-tag{font-size:.78rem}.cabeca .marca span{display:none}}
+@media (max-width:520px){
+  .inicio{padding:8px 10px 20px;gap:10px}.painel{padding:12px;gap:10px}.capa img{aspect-ratio:2.5}.capa-texto{padding:30px 14px 8px}.capa-texto p{font-size:.9rem}
+  .personagem{padding-bottom:4px}.personagem img{aspect-ratio:1.12}.personagens{gap:6px}
+  .duplas{grid-template-columns:1fr 1fr;gap:8px}.dupla{padding:8px}.dupla h2{font-size:.88rem}.par{grid-template-columns:1fr;gap:6px}
+  .lugar{display:grid;grid-template-columns:46px 1fr;text-align:left;gap:0 8px;padding:6px;line-height:1.15}.lugar img{width:46px;height:46px;grid-row:1/3}.lugar b{font-size:.84rem;align-self:end}
+  .inicio .linha .btn.grande{padding-inline:8px;font-size:1.02rem;white-space:nowrap}.convite{flex-wrap:nowrap}.qr{width:118px;flex:none}.espera{padding-bottom:84px}
+  .sala-tag{font-size:.78rem}.cabeca .marca span{display:none}}
 @media (max-height:730px){
-  :root{--lc:clamp(40px,min(15vw,7.4vh),64px)}
-  .em-jogo .icone{height:34px}.em-jogo .cabeca{padding-block:3px}
+  :root{--lc:clamp(40px,min(16.5vw,8.6vh),64px)}
+  .em-jogo .icone{height:40px}.em-jogo .cabeca{padding-block:3px}
   .carta.grande{--l:clamp(62px,min(22vw,11.6vh),96px)}.minha-mao{min-height:calc(clamp(62px,min(22vw,11.6vh),96px)*1.5 + 12px)}
   .leque{min-height:0}.assento:not(.topo) .leque:not(.aberto){display:none}
   .acoes-mesa{min-height:74px;gap:4px}.acoes-mesa .btn{min-height:44px}.mesa{padding-block:4px;border-width:5px}
 }
+@media (max-height:700px) and (orientation:portrait){:root{--lc:clamp(38px,min(15vw,7.3vh),60px)}}
 /* celular deitado: mesa à esquerda, mão à direita */
 @media (orientation:landscape) and (max-height:520px){
   :root{--lc:clamp(40px,13vh,60px)}

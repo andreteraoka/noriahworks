@@ -190,6 +190,7 @@ class Mesa(unittest.TestCase):
         sala["mao"] = mao_com([["3P", "3E", "3C"], ["6O", "6E", "6C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]])
         server.agendar(sala)
         for espera in (15, 33, 60, 200):
+            server.presenca[sala["codigo"], APARELHO[0]] = time.time() + espera
             server.passo(sala["codigo"], time.time() + espera)
         self.assertEqual([f["situacao"] for f in sala["feed"]].count("demora"), 3)
 
@@ -212,6 +213,61 @@ class Mesa(unittest.TestCase):
                 json.dumps(sala)
         finally:
             robo.MUNDOS = original
+
+    def dupla_na_mesa(self):
+        sala = self.abrir(modo="amigos")
+        server.entrar(sala, {"nome": "Bia", "dispositivo": APARELHO[1]})
+        server.comecar(sala)
+        sala["mao"] = mao_com([["3P", "3E", "3C"], ["6O", "6E", "6C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]], pe=1)
+        server.agendar(sala)  # vez do lugar 2, da Bia
+        return sala
+
+    def test_robo_segura_as_cartas_de_quem_caiu(self):
+        sala = self.dupla_na_mesa()
+        agora = time.time()
+        self.assertIsNone(server.tarefa_de(sala, agora + 5))
+        server.presenca[sala["codigo"], APARELHO[1]] = 0
+        self.assertTrue(server.conferir_presenca(sala, agora))
+        self.assertTrue(server.visao(sala, APARELHO[0])["lugares"][2]["ausente"])
+        self.assertTrue(server.passo(sala["codigo"], agora + 5))
+        self.assertNotEqual((sala["mao"]["vez"], sala["mao"]["etapa"]), (2, "jogar"))
+        server.dar_sinal_de_vida(sala["codigo"], APARELHO[1])
+        self.assertTrue(server.conferir_presenca(sala, agora))
+        self.assertIn("voltou", sala["feed"][-1]["texto"])
+
+    def test_mesa_espera_se_todos_cairem(self):
+        sala = self.dupla_na_mesa()
+        for a in APARELHO[:2]:
+            server.presenca[sala["codigo"], a] = 0
+        self.assertIsNone(server.tarefa_de(sala, time.time() + 500))
+
+    def test_retoma_o_lugar_pelo_nome_so_se_caiu(self):
+        sala = self.dupla_na_mesa()
+        volta = {"nome": "bia", "dispositivo": APARELHO[3]}
+        with self.assertRaises(server.ErroJogo):
+            server.entrar(sala, volta)
+        server.presenca[sala["codigo"], APARELHO[1]] = 0
+        server.entrar(sala, volta)
+        self.assertEqual(server.lugar_do(sala, APARELHO[3]), 2)
+
+    def test_dono_sumido_passa_a_mesa(self):
+        sala = self.abrir(modo="amigos")
+        server.entrar(sala, {"nome": "Bia", "dispositivo": APARELHO[1]})
+        server.presenca[sala["codigo"], APARELHO[0]] = 0
+        server.conferir_presenca(sala, time.time())
+        self.assertEqual(sala["dono"], APARELHO[1])
+        server.dar_sinal_de_vida(sala["codigo"], APARELHO[0])
+        server.conferir_presenca(sala, time.time())
+        self.assertEqual(sala["dono"], APARELHO[0])
+
+    def test_toque_atrasado_nao_vale(self):
+        sala = self.dupla_na_mesa()
+        pedido = {"acao": "jogar", "indice": 0, "dispositivo": APARELHO[1], "ref": server.referencia(sala)}
+        server.acao(sala, pedido)
+        sala["mao"].update(vez=2, etapa="jogar")
+        sala["mao"]["valor"] = 3
+        with self.assertRaises(server.ErroJogo):
+            server.acao(sala, pedido)
 
     def test_sair_passa_o_lugar_e_fecha(self):
         sala = self.abrir(modo="amigos")

@@ -9,6 +9,8 @@ import json
 import os
 import re
 import secrets
+import signal
+import sys
 import threading
 import time
 import traceback
@@ -23,7 +25,7 @@ import truco
 from falas import HUMOR, PERSONAGENS, audio_de
 from truco import ErroRegra, time_de
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
 HOST = os.environ.get("TRUCO_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRUCO_PORT", "8040"))
 REVISAO = os.environ.get("TRUCO_REVISION", "")
@@ -35,7 +37,10 @@ MAX_SALAS = 120
 SALAS_POR_IP_HORA = 40
 VALIDADE_SALA = 12 * 3600
 OCIOSA = 1800  # com a casa cheia, a mesa parada há mais tempo que isto dá lugar a outra
-ESPERA_MAXIMA = 25
+ESPERA_MAXIMA = 10  # curta de propósito: é também o sinal de vida de cada aparelho
+SUMIU = 17  # segundos sem notícia para considerar que a pessoa caiu
+ESPERA_AUSENTE = 3.5  # o robô joga por quem caiu depois disto
+PASSA_MESA = 90  # dono sumido fora da partida: outra pessoa assume
 MAX_ESPERANDO = 400
 PAUSA_VAZA, PAUSA_MAO, PRAZO_PESSOA = 1.9, 8.0, 75.0
 DEMORA = (14, 32, 58)  # segundos parados que rendem provocação
@@ -53,6 +58,9 @@ condicao = threading.Condition(threading.RLock())
 salas = {}
 encerradas = {}
 criacoes_por_ip = {}
+INICIO = time.time()
+SESSAO = secrets.token_hex(4)  # muda a cada início: avisa os aparelhos que a versão pode ter voltado
+presenca = {}  # (código, aparelho) -> último sinal de vida; só em memória
 estado_global = {"sujo": False, "esperando": 0}
 
 
@@ -82,6 +90,49 @@ def alterar(sala):
     sala["versao"] += 1
     estado_global["sujo"] = True
     condicao.notify_all()
+
+
+# ---------------------------------------------------------------- presença
+
+def dar_sinal_de_vida(codigo, dispositivo):
+    if dispositivo:
+        presenca[codigo, dispositivo] = time.time()
+
+
+def ausencia(sala, lugar, agora):
+    """Segundos sem notícia do aparelho deste lugar (0 para robôs)."""
+    dispositivo = sala["lugares"][lugar]["dispositivo"]
+    return agora - presenca.get((sala["codigo"], dispositivo), INICIO) if dispositivo else 0
+
+
+def presentes(sala, agora):
+    return [i for i in humanos(sala) if ausencia(sala, i, agora) <= SUMIU]
+
+
+def conferir_presenca(sala, agora):
+    """Anuncia quem caiu e quem voltou. Devolve True se algo mudou."""
+    aqui = presentes(sala, agora)
+    fora = [sala["lugares"][i]["dispositivo"] for i in humanos(sala) if i not in aqui]
+    antes = sala.get("ausentes", [])
+    mudou = fora != antes
+    for i in humanos(sala):
+        lugar = sala["lugares"][i]
+        if i in aqui and lugar["dispositivo"] in antes:
+            registrar(sala, None, f"{lugar['nome']} voltou para a mesa!")
+        elif i not in aqui and lugar["dispositivo"] not in antes and aqui:
+            registrar(sala, None, f"{lugar['nome']} caiu. O robô segura as cartas até voltar.")
+    sala["ausentes"] = fora
+    titular = lugar_do(sala, sala.get("dono_titular"))
+    if titular in aqui:  # quem abriu a mesa voltou (foi mandar o link, atender o telefone)
+        sala["dono"] = sala.pop("dono_titular")
+        mudou = True
+    dono = lugar_do(sala, sala["dono"])
+    if sala["fase"] != "jogando" and aqui and dono is not None and ausencia(sala, dono, agora) > PASSA_MESA:
+        sala.setdefault("dono_titular", sala["dono"])
+        sala["dono"] = sala["lugares"][aqui[0]]["dispositivo"]
+        registrar(sala, None, f"{sala['lugares'][aqui[0]]['nome']} agora cuida da mesa.")
+        mudou = True
+    return mudou
 
 
 # ---------------------------------------------------------------- salas
@@ -137,6 +188,7 @@ def criar_sala(dados, ip):
     salas[codigo] = sala
     personagem = escolher_personagem(sala, dados.get("personagem"))
     sala["lugares"][0] = {"nome": nome, "personagem": personagem, "dispositivo": dispositivo}
+    dar_sinal_de_vida(codigo, dispositivo)
     for i in (1, 2, 3):
         sala["lugares"][i] = lugar_robo(personagem_livre(sala))
     if dados.get("modo") != "amigos":
@@ -171,7 +223,17 @@ def entrar(sala, dados):
     if lugar_do(sala, dispositivo) is not None:
         return
     nome = normalizar_nome(dados.get("nome"))
-    if any(l["dispositivo"] and l["nome"].casefold() == nome.casefold() for l in sala["lugares"]):
+    dar_sinal_de_vida(sala["codigo"], dispositivo)
+    xara = next((i for i in humanos(sala) if sala["lugares"][i]["nome"].casefold() == nome.casefold()), None)
+    if xara is not None:
+        if ausencia(sala, xara, time.time()) > SUMIU:
+            # Voltou por outro navegador ou aparelho: retoma o próprio lugar pelo nome.
+            for papel in ("dono", "dono_titular"):
+                if sala.get(papel) == sala["lugares"][xara]["dispositivo"]:
+                    sala[papel] = dispositivo
+            sala["lugares"][xara]["dispositivo"] = dispositivo
+            registrar(sala, None, f"{nome} voltou para a mesa!")
+            return
         raise ErroJogo("Já tem alguém com esse nome na mesa. Use um apelido.", HTTPStatus.CONFLICT)
     # No meio da partida, quem chega assume a mão do robô daquele lugar.
     livres = [i for i in (2, 1, 3, 0) if not humano(sala, i)]
@@ -207,6 +269,8 @@ def sair(sala, dispositivo):
 
 def fechar_sala(sala):
     salas.pop(sala["codigo"], None)
+    for chave in [c for c in presenca if c[0] == sala["codigo"]]:
+        del presenca[chave]
     encerradas[sala["codigo"]] = time.time()
     estado_global["sujo"] = True
     condicao.notify_all()
@@ -461,6 +525,12 @@ def mostrar(sala, lugar):
 
 # ---------------------------------------------------------------- ações das pessoas
 
+def referencia(sala):
+    mao = sala["mao"]
+    return "-".join(str(x) for x in (sala["numero_mao"], len(mao["vazas"]), mao["etapa"], mao["valor"],
+                                     mao["pedido"]["valor"] if mao["pedido"] else 0))
+
+
 def acao(sala, dados):
     dispositivo = validar_dispositivo(dados.get("dispositivo"))
     lugar = lugar_do(sala, dispositivo)
@@ -504,6 +574,9 @@ def acao(sala, dados):
         return mostrar(sala, lugar)
     if sala["fase"] != "jogando":
         raise ErroJogo("A partida não está em andamento.", HTTPStatus.CONFLICT)
+    # Toque atrasado (rede lenta, parceiro mais rápido): não vale para uma situação que já mudou.
+    if nome in ("jogar", "pedir", "aceitar", "correr") and dados.get("ref") not in (None, referencia(sala)):
+        raise ErroJogo("A mesa andou enquanto você tocava. Olhe de novo.", HTTPStatus.CONFLICT)
     if nome == "jogar":
         return jogar_carta(sala, lugar, dados.get("indice"), dados.get("coberta") is True)
     if nome == "pedir":
@@ -578,10 +651,16 @@ def tarefa_de(sala, agora):
         return None
     if sala["conselho"] and sala["conselho"] <= agora:
         return "palpite"
+    aqui = presentes(sala, agora)
+    if humanos(sala) and not aqui:
+        return None  # todo mundo caiu: a mesa espera
+    decidem = quem_decide(sala)
+    if agora - sala["vez_desde"] > ESPERA_AUSENTE and any(humano(sala, i) for i in decidem) and not any(i in aqui for i in decidem):
+        return "robo"
     if sala["quando"] and sala["quando"] <= agora:
         return "avancar" if sala["mao"]["etapa"] in ("fim_vaza", "fim_mao") else "robo"
     n = sala["provocacoes"]
-    if n < len(DEMORA) and agora - sala["vez_desde"] > DEMORA[n] and any(humano(sala, i) for i in quem_decide(sala)):
+    if n < len(DEMORA) and agora - sala["vez_desde"] > DEMORA[n] and any(i in aqui for i in decidem):
         return "provocar"
     return None
 
@@ -616,6 +695,9 @@ def rotina_robos():
         time.sleep(.12)
         with condicao:
             agora = time.time()
+            for sala in salas.values():
+                if conferir_presenca(sala, agora):
+                    alterar(sala)
             vencidas = [c for c, s in salas.items() if tarefa_de(s, agora)]
         for codigo in vencidas:
             try:
@@ -624,7 +706,7 @@ def rotina_robos():
                 traceback.print_exc()
                 with condicao:
                     if codigo in salas:
-                        salas[codigo]["quando"] = time.time() + 5
+                        salas[codigo]["quando"] = salas[codigo]["vez_desde"] = time.time() + 5
                         salas[codigo]["conselho"] = None
 
 
@@ -643,10 +725,11 @@ def visao(sala, dispositivo):
     meu_time = None if eu is None else time_de(eu)
     mao = sala["mao"]
     resposta = {
-        "codigo": sala["codigo"], "versao": sala["versao"], "fase": sala["fase"], "eu": eu,
+        "codigo": sala["codigo"], "versao": sala["versao"], "sessao": SESSAO, "fase": sala["fase"], "eu": eu,
         "dono": bool(dispositivo) and sala["dono"] == dispositivo, "pontos": sala["pontos"], "vitorias": sala["vitorias"],
         "opcoes": sala["opcoes"], "vencedor": sala["vencedor"], "numero_mao": sala["numero_mao"],
-        "lugares": [{"nome": l["nome"], "personagem": l["personagem"], "robo": not l["dispositivo"]} for l in sala["lugares"]],
+        "lugares": [{"nome": l["nome"], "personagem": l["personagem"], "robo": not l["dispositivo"],
+                     "ausente": bool(l["dispositivo"]) and l["dispositivo"] in sala.get("ausentes", [])} for l in sala["lugares"]],
         "feed": [{k: v for k, v in f.items() if k != "so"} for f in sala["feed"] if f["so"] is None or f["so"] == meu_time][-20:],
         "stats": sala["stats"] if sala["fase"] == "fim" else None,
         "mao": None,
@@ -669,7 +752,7 @@ def visao(sala, dispositivo):
         "quantas": [len(m) for m in mao["maos"]],
         "minha": [None] * len(minha) if escuro and mao["etapa"] != "fim_mao" else minha,
         "parceiro": parceiro, "mostradas": mao["mostradas"],
-        "decidem": quem_decide(sala),
+        "decidem": quem_decide(sala), "ref": referencia(sala),
         "pode_pedir": eu is not None and sala["fase"] == "jogando" and truco.pode_pedir(mao, eu),
         "sinal_enviado": any(s["lugar"] == eu for s in sala["sinais"]),
         "prazo": round(sala["quando"] - time.time(), 1) if sala["quando"] and any(humano(sala, i) for i in quem_decide(sala)) else None,
@@ -735,13 +818,14 @@ TIPOS = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".svg": "image/svg+xml", ".webp": "image/webp", ".mp3": "audio/mpeg",
 }
-ROTA_SALA = re.compile(r"/api/salas/([A-Za-z0-9]{4})/(estado|entrar|sair|acao)")
+ROTA_SALA = re.compile(r"/api/salas/([A-Za-z0-9]{4})/(estado|entrar|sair|acao|tchau)")
 
 
 class Manipulador(BaseHTTPRequestHandler):
     server_version = "TrucoPaulista"
     sys_version = ""
     protocol_version = "HTTP/1.1"
+    timeout = 60  # conexão de celular que sumiu não fica presa
 
     def log_message(self, formato, *args):
         if os.environ.get("TRUCO_LOG"):
@@ -830,6 +914,11 @@ class Manipulador(BaseHTTPRequestHandler):
             codigo, nome = rota.group(1).upper(), rota.group(2)
             with condicao:
                 sala = buscar_sala(codigo)
+                if nome == "tchau":  # a página fechou: não espera o prazo para o robô assumir
+                    if lugar_do(sala, dados.get("dispositivo")) is not None:
+                        presenca[codigo, dados["dispositivo"]] = time.time() - SUMIU + 3  # 3 s de folga para quem só recarregou
+                    return self.responder_json({})
+                dar_sinal_de_vida(codigo, dados.get("dispositivo") if lugar_do(sala, dados.get("dispositivo")) is not None else None)
                 if nome == "entrar":
                     entrar(sala, dados)
                 elif nome == "sair":
@@ -856,6 +945,11 @@ class Manipulador(BaseHTTPRequestHandler):
             conhecida = 0
         with condicao:
             sala = buscar_sala(codigo)
+            # Página em segundo plano continua consultando, mas não conta como presença.
+            if lugar_do(sala, dispositivo) is not None and not consulta.get("oculta"):
+                dar_sinal_de_vida(codigo, dispositivo)
+            if (consulta.get("s") or [SESSAO])[0] != SESSAO:
+                conhecida = -1
             if conhecida == sala["versao"] and estado_global["esperando"] < MAX_ESPERANDO:
                 estado_global["esperando"] += 1
                 try:
@@ -900,14 +994,31 @@ class Manipulador(BaseHTTPRequestHandler):
             self.wfile.write(conteudo[inicio:fim + 1])
 
 
+class Servidor(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # Celular que fecha a página no meio da resposta é rotina, não erro.
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
+
+
+def encerrar(*_):
+    raise SystemExit(0)
+
+
 def main():
     carregar()
+    signal.signal(signal.SIGTERM, encerrar)  # o Docker para com SIGTERM: grava as mesas antes de sair
     threading.Thread(target=manutencao, daemon=True).start()
     threading.Thread(target=rotina_robos, daemon=True).start()
-    servidor = ThreadingHTTPServer((HOST, PORTA), Manipulador)
-    servidor.daemon_threads = True
+    servidor = Servidor((HOST, PORTA), Manipulador)
     print(f"Truco Paulista {VERSAO} em http://{HOST}:{PORTA}/", flush=True)
-    servidor.serve_forever()
+    try:
+        servidor.serve_forever()
+    finally:
+        with condicao:
+            gravar(json.dumps({"salas": salas}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

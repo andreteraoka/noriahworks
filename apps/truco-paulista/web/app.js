@@ -187,25 +187,42 @@ const aparelho = idAparelho();
 const app = {
   codigo: (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4),
   estado: null, versao: 0, geracao: 0, ultimoFeed: null, balao: {}, coberta: false, menu: null, trocar: null,
-  personagens: [], personagem: guardado.ler("personagem") || "tiao", cartasVistas: new Set(), enviando: false,
+  personagens: [], personagem: guardado.ler("personagem") || "tiao", sessao: "", guarda: 0, botoes: "", vigia: null, cartasVistas: new Set(), enviando: false,
 };
+
+// Rede de celular pode deixar um pedido pendurado para sempre: todo pedido tem prazo.
+async function buscar(url, opcoes, prazo) {
+  const controle = new AbortController();
+  const guia = setTimeout(() => controle.abort(), prazo);
+  if (opcoes.vigia) app.vigia = controle;
+  try {
+    const resposta = await fetch(url, { ...opcoes, signal: controle.signal });
+    const dados = await resposta.json().catch(() => ({}));
+    return { ok: resposta.ok, status: resposta.status, dados };
+  } finally {
+    clearTimeout(guia);
+  }
+}
 
 async function enviar(caminho, corpo = {}) {
   let resposta;
   try {
-    resposta = await fetch(API + caminho, {
+    resposta = await buscar(API + caminho, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...corpo, dispositivo: aparelho }),
-    });
+    }, 10000);
   } catch {
     throw new Error("Sem conexão. Confira a internet e tente de novo.");
   }
-  const dados = await resposta.json().catch(() => ({}));
+  const dados = resposta.dados;
   if (!resposta.ok) throw new Error(dados.erro || "Algo deu errado. Tente de novo.");
   return dados;
 }
 
 async function agir(acao, extra = {}) {
   if (app.enviando) return;
+  // Os botões acabaram de trocar: um toque duplo no "Desce!" não pode virar truco.
+  if (Date.now() < app.guarda && ["pedir", "aceitar", "correr", "seguir"].includes(acao)) return;
+  if (app.estado.mao) extra.ref = app.estado.mao.ref;
   app.enviando = true;
   app.menu = null;
   try {
@@ -223,8 +240,10 @@ async function acompanhar() {
   while (minha === app.geracao) {
     try {
       const anterior = app.versao;
-      const resposta = await fetch(`${API}salas/${app.codigo}/estado?v=${app.versao}&d=${aparelho}`, { cache: "no-store" });
-      const dados = await resposta.json().catch(() => ({}));
+      // Sem conexão, pede resposta imediata: o aviso some assim que a rede volta.
+      const conhecida = document.body.classList.contains("offline") ? 0 : app.versao;
+      const resposta = await buscar(`${API}salas/${app.codigo}/estado?v=${conhecida}&s=${app.sessao}&d=${aparelho}${document.hidden ? "&oculta=1" : ""}`, { cache: "no-store", vigia: true }, 16000);
+      const { dados } = resposta;
       if (minha !== app.geracao) return;
       if (resposta.status === 404) {
         if (guardado.ler("sala") === app.codigo) guardado.apagar("sala");
@@ -233,19 +252,52 @@ async function acompanhar() {
         return;
       }
       if (!resposta.ok) throw new Error(dados.erro);
-      aplicar(dados);
       document.body.classList.remove("offline");
-      if (dados.versao === anterior) await esperar(500);
-    } catch (erro) {
-      console.error(erro);
+      aplicar(dados);
+      if (dados.versao === anterior) await esperar(300);
+    } catch {
+      if (minha !== app.geracao) return;
       document.body.classList.add("offline");
-      await esperar(2500);
+      await esperar(1500);
     }
   }
 }
 
+// Voltou para a aba, a rede voltou ou o celular acordou: consulta já, sem esperar o pedido antigo vencer.
+function retomar() {
+  if (!app.codigo || !app.estado || document.hidden) return;
+  if (app.vigia) app.vigia.abort();
+  acompanhar();
+  manterTelaAcesa();
+}
+window.addEventListener("online", retomar);
+window.addEventListener("offline", () => { if (app.estado) document.body.classList.add("offline"); });
+window.addEventListener("pageshow", (ev) => { if (ev.persisted) retomar(); });
+document.addEventListener("visibilitychange", retomar);
+window.addEventListener("pagehide", () => {
+  if (app.estado && app.estado.eu != null && navigator.sendBeacon) navigator.sendBeacon(`${API}salas/${app.codigo}/tchau`, JSON.stringify({ dispositivo: aparelho }));
+});
+
+let telaAcesa = null;
+async function manterTelaAcesa() {
+  if (!navigator.wakeLock || document.hidden || telaAcesa || !app.estado || app.estado.fase !== "jogando") return;
+  try {
+    telaAcesa = await navigator.wakeLock.request("screen");
+    telaAcesa.addEventListener("release", () => { telaAcesa = null; });
+  } catch { /* bateria fraca ou sem permissão */ }
+}
+
+// O "voltar" do Android fecha janelas e menus; na mesa, pergunta antes de sair.
+window.addEventListener("popstate", () => {
+  const aberta = document.querySelector("dialog[open]");
+  if (aberta) aberta.close();
+  if (!app.estado || app.estado.eu == null) { if (app.codigo && !aberta) voltarAoInicio(); return; }
+  history.pushState({ mesa: true }, "");
+  if (app.menu) { app.menu = null; desenhar(); } else if (!aberta) confirmarSaida();
+});
+
 function abrirSala(codigo) {
-  Object.assign(app, { codigo, estado: null, versao: 0, ultimoFeed: null, balao: {}, menu: null, trocar: null, cartasVistas: new Set() });
+  Object.assign(app, { codigo, estado: null, versao: 0, sessao: "", ultimoFeed: null, balao: {}, menu: null, trocar: null, cartasVistas: new Set() });
   history.replaceState(null, "", "?sala=" + codigo);
   acompanhar();
 }
@@ -259,16 +311,36 @@ function voltarAoInicio() {
 }
 
 function aplicar(estado) {
-  if (!estado || !estado.codigo || estado.versao < app.versao) return;
+  if (!estado || !estado.codigo) return;
   const antes = app.estado;
-  if (antes && antes.versao === estado.versao) return;
+  // Depois de um reinício do servidor a versão pode ser menor: a sessão nova manda.
+  if (antes && estado.sessao === app.sessao && estado.versao <= antes.versao) return;
+  app.sessao = estado.sessao;
   app.estado = estado;
   app.versao = estado.versao;
-  if (estado.eu != null) guardado.gravar("sala", estado.codigo);
+  if (estado.eu != null) {
+    guardado.gravar("sala", estado.codigo);
+    if (!history.state || !history.state.mesa) history.pushState({ mesa: true }, "");
+  }
+  manterTelaAcesa();
   if (!antes) som.ajustar();
   if (!podeCobrir()) app.coberta = false;
-  novidades(antes, estado);
-  desenhar();
+  const m = estado.mao;
+  const botoes = m ? [m.etapa, m.vez === estado.eu, m.decidem.includes(estado.eu), m.pedido && m.pedido.valor].join() : "";
+  if (botoes !== app.botoes) Object.assign(app, { botoes, guarda: Date.now() + 450 });
+  try {
+    novidades(antes, estado);
+    desenhar();
+  } catch (erro) {
+    console.error(erro);
+    telaDefeito();
+  }
+}
+
+function telaDefeito() {
+  $app.replaceChildren(h("div", { class: "inicio centro" }, h("h1", null, "Ih, a mesa balançou."),
+    h("p", { class: "lead" }, "Suas cartas estão guardadas. Recarregue para continuar de onde parou."),
+    h("button", { class: "btn truco grande", onclick: () => location.reload() }, "↩️ Voltar ao jogo")));
 }
 
 // ------------------------------------------------------------ falas, cartazes e efeitos
@@ -278,6 +350,9 @@ function novidades(antes, agora) {
   if (app.ultimoFeed == null) {
     app.ultimoFeed = feed.length ? feed[Math.max(0, feed.length - 2)].id : 0;
   }
+  // Voltou depois de um tempo fora: mostra só o fim da conversa, sem despejar tudo de uma vez.
+  const novos = feed.filter((f) => f.id > app.ultimoFeed);
+  if (novos.length > 5) app.ultimoFeed = novos.at(-3).id;
   for (const item of feed.filter((f) => f.id > app.ultimoFeed)) {
     app.ultimoFeed = item.id;
     const nome = item.lugar == null ? "" : agora.lugares[item.lugar].nome + ": ";
@@ -386,8 +461,6 @@ function podeCobrir() {
 function desenhar() {
   const e = app.estado;
   if (!e) return;
-  // Não apaga o que a pessoa está digitando.
-  if (e.eu == null && document.activeElement && document.activeElement.tagName === "INPUT" && $app.contains(document.activeElement)) return;
   document.body.classList.toggle("em-jogo", e.fase !== "espera" && e.eu != null);
   desenharTopo();
   if (e.eu == null) return telaEntrar(e);
@@ -436,11 +509,11 @@ function assento(e, lugar, posicao) {
   let humor = ativo && ativo.humor;
   if (!humor && m.etapa === "fim_mao" && m.vencedor != null) humor = m.vencedor === time(lugar) ? "feliz" : "tenso";
   const cartas = mostradas || parceiro || Array(m.quantas[lugar]).fill(null);
-  return h("div", { class: `assento ${posicao} ${time(lugar) === time(e.eu) ? "nos" : "eles"} ${vez ? "vez" : ""} ${mostradas || parceiro ? "mostra" : ""}` },
+  return h("div", { class: `assento ${posicao} ${time(lugar) === time(e.eu) ? "nos" : "eles"} ${vez ? "vez" : ""} ${mostradas || parceiro ? "mostra" : ""} ${l.ausente ? "ausente" : ""}` },
     h("div", { class: "retrato" },
       h("img", { src: figura(l.personagem, humor || "calmo"), alt: "" }),
       m.pe === lugar && h("span", { class: "pe", title: "Deu as cartas" }, "🂠")),
-    h("span", { class: "nome" }, l.nome),
+    h("span", { class: "nome" }, l.ausente ? "📵 " + l.nome : l.nome),
     posicao !== "eu" && h("div", { class: "leque" + (mostradas || parceiro ? " aberto" : "") },
       cartas.map((c) => elCarta(c, { manilha: m.manilha, classe: "mini" }))),
     ativo && h("div", { class: `balao ${ativo.tipo}` }, ativo.tipo === "sinal" ? "🤫 " + ativo.texto : ativo.texto));
@@ -450,7 +523,6 @@ function centro(e) {
   const m = e.mao;
   const vaza = m.vazas.at(-1);
   const caixa = h("div", { class: "centro-mesa" });
-  caixa.append(h("div", { class: "vira" }, elCarta(m.vira, { classe: "media" }), h("small", null, "vira")));
   const posicoes = ["baixo", "direita", "cima", "esquerda"];
   for (const j of vaza.cartas) {
     const pos = posicoes[(j.lugar - e.eu + 4) % 4];
@@ -517,7 +589,7 @@ function acoes(e) {
     else if (m.etapa === "onze") texto = "Mão de onze: eles estão decidindo…";
     else if (m.etapa === "fim_vaza") texto = "Recolhendo as cartas…";
     const menu = (id, rotulo) => h("button", { class: "btn menor" + (app.menu === id ? " ativo" : ""), "aria-expanded": String(app.menu === id), onclick: () => { app.menu = app.menu === id ? null : id; desenhar(); } }, rotulo);
-    caixa.append(h("p", { class: "pergunta" + (minhaVez ? " minha" : "") }, texto, m.prazo && minhaVez ? h("small", null, " · o robô joga por você se demorar demais") : null),
+    caixa.append(h("p", { class: "pergunta" + (minhaVez ? " minha" : "") }, texto, null),
       h("div", { class: "linha" },
         h("button", { class: "btn truco", disabled: !(minhaVez && m.pode_pedir), onclick: () => agir("pedir") }, `🔥 ${NOME_VALOR[PROXIMO[m.valor]] || "DOZE!"}`),
         podeCobrir() && h("button", { class: "btn menor" + (app.coberta ? " ativo" : ""), "aria-pressed": String(app.coberta), onclick: () => { app.coberta = !app.coberta; desenhar(); } }, "🙈 Coberta"),
@@ -541,6 +613,7 @@ function telaMesa(e) {
   $app.replaceChildren(h("div", { class: "jogo" + (m.tipo !== "normal" ? " " + m.tipo : "") },
     placar(e),
     h("section", { class: "mesa", "aria-label": "Mesa" },
+      h("div", { class: "vira" }, elCarta(e.mao.vira, { classe: "media" }), h("small", null, "vira")),
       assento(e, pos(2), "topo"), assento(e, pos(3), "esquerda"), centro(e), assento(e, pos(1), "direita")),
     h("section", { class: "eu-area", "aria-label": "Suas cartas" },
       assento(e, e.eu, "eu"), minhaMao(e), acoes(e)),
@@ -565,14 +638,21 @@ function telaFim(e) {
 
 // ------------------------------------------------------------ início, entrada e espera
 
+const nomeCurto = (nome) => nome.replace(/^(Dona|Nonno|Professora|Doutor) /, "").split(" ")[0];
+
 function escolhaPersonagem() {
   const grade = h("div", { class: "personagens", role: "radiogroup", "aria-label": "Seu personagem" });
-  const pintar = () => grade.replaceChildren(...app.personagens.map((p) => h("button", {
+  const legenda = h("p", { class: "legenda" });
+  const pintar = () => {
+    const eu = app.personagens.find((p) => p.id === app.personagem);
+    legenda.replaceChildren(h("b", null, eu.nome), " · " + eu.papel);
+    grade.replaceChildren(...app.personagens.map((p) => h("button", {
     type: "button", role: "radio", "aria-checked": String(p.id === app.personagem), class: "personagem" + (p.id === app.personagem ? " ativo" : ""),
     onclick: () => { app.personagem = p.id; guardado.gravar("personagem", p.id); pintar(); grade.querySelector(".ativo").focus({ preventScroll: true }); },
-  }, h("img", { src: figura(p.id, p.id === app.personagem ? "feliz" : "calmo"), alt: "", loading: "lazy" }), h("b", null, p.nome), h("small", null, p.papel))));
+  }, h("img", { src: figura(p.id, p.id === app.personagem ? "feliz" : "calmo"), alt: "" }), h("b", null, nomeCurto(p.nome)))));
+  };
   pintar();
-  return grade;
+  return [grade, legenda];
 }
 
 function campoNome() {
@@ -580,9 +660,18 @@ function campoNome() {
 }
 
 function telaInicio() {
+  window.scrollTo(0, 0);
   document.body.classList.remove("em-jogo");
   desenharTopo();
   const antiga = guardado.ler("sala");
+  // Só oferece voltar se a mesa ainda existe e o lugar ainda é desta pessoa.
+  const volta = h("div", { class: "volta" });
+  if (antiga) {
+    buscar(`${API}salas/${antiga}/estado?v=0&d=${aparelho}`, { cache: "no-store" }, 8000).then(({ ok, status, dados }) => {
+      if (ok && dados.eu != null) volta.append(h("button", { class: "btn aceitar grande", onclick: () => abrirSala(antiga) }, `↩️ Voltar para a mesa ${antiga}`));
+      else if (ok || status === 404) guardado.apagar("sala");
+    }).catch(() => {});
+  }
   const abrir = async (modo) => {
     const nome = form.elements.nome.value.trim();
     if (!form.reportValidity()) return;
@@ -599,23 +688,29 @@ function telaInicio() {
   const form = h("form", { class: "painel", onsubmit: (ev) => { ev.preventDefault(); abrir("robos"); } },
     campoNome(),
     h("div", null, h("h2", null, "Quem é você na mesa?"), escolhaPersonagem()),
-    h("div", { class: "duas" },
-      h("label", null, "Os robôs jogam", h("select", { name: "nivel" }, h("option", { value: "raiz" }, "No nível raiz (blefam de verdade)"), h("option", { value: "sossegado" }, "Sossegados, para aprender"))),
-      h("label", { class: "check" }, h("input", { type: "checkbox", name: "terceira", checked: true }), h("span", null, "Na 3ª rodada, parceiros veem a carta um do outro"))),
     h("div", { class: "linha" },
       h("button", { class: "btn truco grande" }, "🔥 Jogar agora"),
-      h("button", { class: "btn grande", type: "button", onclick: () => abrir("amigos") }, "👥 Chamar amigos")));
+      h("button", { class: "btn grande", type: "button", onclick: () => abrir("amigos") }, "👥 Com amigos")),
+    h("details", null, h("summary", null, "Opções da partida"), h("div", { class: "duas" },
+      h("label", null, "Os robôs jogam", h("select", { name: "nivel" }, h("option", { value: "raiz" }, "No nível raiz (blefam de verdade)"), h("option", { value: "sossegado" }, "Sossegados, para aprender"))),
+      h("label", { class: "check" }, h("input", { type: "checkbox", name: "terceira", checked: true }), h("span", null, "Na 3ª rodada, parceiros veem a carta um do outro")))));
   const entrar = h("form", { class: "painel codigo", onsubmit: (ev) => { ev.preventDefault(); const c = entrar.elements.codigo.value.trim().toUpperCase(); if (/^[A-Z0-9]{4}$/.test(c)) abrirSala(c); else avisar("O código tem 4 letras ou números."); } },
     h("label", null, "Recebeu um código?", h("input", { name: "codigo", maxlength: 4, autocomplete: "off", autocapitalize: "characters", placeholder: "ABCD" })),
     h("button", { class: "btn" }, "Entrar na mesa"));
   $app.replaceChildren(h("div", { class: "inicio" },
     h("section", { class: "capa" }, h("img", { src: "capa.webp", alt: "Quatro personagens jogando truco numa mesa de bar do interior", width: 1280, height: 853 }),
       h("div", { class: "capa-texto" }, h("h1", null, "Truco Paulista"), h("p", null, "Quatro na mesa, zap na testa e muito blefe."))),
-    antiga && h("button", { class: "btn aceitar grande retomar", onclick: () => abrirSala(antiga) }, `↩️ Voltar para a mesa ${antiga}`),
+    volta,
     form, entrar));
 }
 
 function telaEntrar(e) {
+  // A mesa muda a cada segundo: o formulário só é refeito se mudar o que ele oferece, para não apagar o nome digitado.
+  const caidos = e.lugares.some((l) => l.ausente);
+  const molde = [e.codigo, e.fase === "jogando", caidos, e.lugares.some((l) => l.robo)].join();
+  const atual = $app.querySelector("[data-molde]");
+  if (atual && atual.dataset.molde === molde) return;
+  const digitado = atual && atual.querySelector("[name=nome]") ? atual.querySelector("[name=nome]") : null;
   const form = h("form", { class: "painel", onsubmit: async (ev) => {
     ev.preventDefault();
     const nome = form.elements.nome.value.trim();
@@ -623,10 +718,16 @@ function telaEntrar(e) {
     document.activeElement?.blur();
     try { aplicar(await enviar(`salas/${app.codigo}/entrar`, { nome, personagem: app.personagem })); } catch (erro) { avisar(erro.message); }
   } }, campoNome(), h("div", null, h("h2", null, "Quem é você na mesa?"), escolhaPersonagem()),
-    h("button", { class: "btn truco grande" }, e.fase === "jogando" ? "Sentar no lugar de um robô" : "Sentar à mesa"));
+    h("button", { class: "btn truco grande" }, e.fase === "jogando" ? (e.lugares.some((l) => l.robo) ? "Sentar no lugar de um robô" : "Retomar meu lugar") : "Sentar à mesa"));
+  const focado = digitado && document.activeElement === digitado;
+  if (digitado) form.elements.nome.value = digitado.value;
+  if (!atual) window.scrollTo(0, 0);
+  form.classList.add("entrada");
   const pessoas = e.lugares.filter((l) => !l.robo).map((l) => l.nome).join(", ");
-  $app.replaceChildren(h("div", { class: "inicio" }, h("div", { class: "centro" }, h("h1", null, `Mesa ${e.codigo}`), h("p", { class: "lead" }, `Já sentaram: ${pessoas}.`)),
-    e.lugares.some((l) => l.robo) ? form : h("div", { class: "painel centro" }, h("p", null, "A mesa já está com quatro pessoas."), h("button", { class: "btn", onclick: voltarAoInicio }, "Abrir outra mesa"))));
+  $app.replaceChildren(h("div", { class: "inicio", "data-molde": molde }, h("div", { class: "centro" }, h("h1", null, `Mesa ${e.codigo}`), h("p", { class: "lead" }, `Já sentaram: ${pessoas}.`)),
+    caidos && h("p", { class: "nota" }, "Você já estava nesta mesa e caiu? Entre com o mesmo nome para retomar seu lugar."),
+    caidos || e.lugares.some((l) => l.robo) ? form : h("div", { class: "painel centro" }, h("p", null, "A mesa já está com quatro pessoas."), h("button", { class: "btn", onclick: voltarAoInicio }, "Abrir outra mesa"))));
+  if (focado) form.elements.nome.focus();
 }
 
 function qr(texto) {
@@ -654,14 +755,16 @@ function telaEspera(e) {
     const l = e.lugares[i];
     return h("button", { class: `lugar d${time(i)} ${app.trocar === i ? "ativo" : ""}`, disabled: !e.dono, onclick: () => {
       if (app.trocar == null) { app.trocar = i; desenhar(); } else { const a = app.trocar; app.trocar = null; if (a === i) desenhar(); else agir("trocar_lugar", { a, b: i }); }
-    } }, h("img", { src: figura(l.personagem, l.robo ? "calmo" : "feliz"), alt: "" }), h("b", null, l.nome), h("small", null, l.robo ? "🤖 robô" : i === e.eu ? "você" : "pessoa"));
+    } }, h("img", { src: figura(l.personagem, l.robo ? "calmo" : "feliz"), alt: "" }), h("b", null, l.nome), h("small", null, l.robo ? "🤖 robô" : i === e.eu ? "você" : l.ausente ? "📵 caiu" : "chegou"));
   };
-  $app.replaceChildren(h("div", { class: "inicio" },
-    h("div", { class: "centro" }, h("h1", null, `Mesa ${e.codigo}`), h("p", { class: "lead" }, "Chame os amigos. Lugar vazio fica com um robô.")),
+  if (!$app.querySelector(".espera")) window.scrollTo(0, 0);
+  const dono = e.dono;
+  $app.replaceChildren(h("div", { class: "inicio espera" },
+    h("div", { class: "centro" }, h("h1", null, `Mesa ${e.codigo}`), h("p", { class: "lead" }, dono ? "Lugar vazio fica com um robô." : "Você já está na mesa!")),
+    h("section", { class: "painel convite" }, qr(link), h("div", null, h("b", null, "Chame os amigos"), h("small", null, "Eles apontam a câmera ou abrem o link."), h("button", { class: "btn aceitar", type: "button", onclick: compartilhar }, "📲 Mandar o link"))),
     h("section", { class: "painel duplas" }, [0, 1].map((t) => h("div", { class: "dupla d" + t }, h("h2", null, t ? "Dupla do Alho" : "Dupla do Feijão"), h("div", { class: "par" }, lugar(t), lugar(t + 2)))),
       e.dono && h("p", { class: "nota" }, app.trocar == null ? "Toque em dois lugares para trocar as duplas." : "Agora toque em quem vai para o lugar.")),
-    h("section", { class: "painel convite" }, qr(link), h("div", null, h("p", null, "Aponte a câmera ou mande o link:"), h("button", { class: "btn", type: "button", onclick: compartilhar }, "📲 Mandar o link"))),
-    e.dono ? h("button", { class: "btn truco grande", onclick: () => agir("comecar") }, "🔥 Dar as cartas") : h("p", { class: "centro lead" }, "Esperando o dono da mesa dar as cartas…")));
+    h("div", { class: "rodape-fixo" }, dono ? h("button", { class: "btn truco grande", onclick: () => agir("comecar") }, "🔥 Dar as cartas") : h("p", null, "⏳ Esperando darem as cartas…"))));
 }
 
 // ------------------------------------------------------------ janelas
@@ -703,7 +806,7 @@ function abrirRegras() {
 }
 
 function confirmarSaida() {
-  const d = janela("Sair da mesa?", h("p", null, "Um robô assume suas cartas. Se não sobrar ninguém, a mesa fecha."),
+  const d = janela("Sair da mesa?", h("p", null, "Um robô assume suas cartas. Se não sobrar ninguém, a mesa fecha. Só precisa atender o telefone? Pode trocar de aplicativo: seu lugar fica guardado."),
     h("div", { class: "linha" }, h("button", { class: "btn", onclick: () => d.close() }, "Ficar"), h("button", { class: "btn correr", onclick: () => { d.close(); sairDaMesa(); } }, "🐔 Sair")));
 }
 
@@ -719,10 +822,10 @@ async function sairDaMesa() {
 
 (async () => {
   try {
-    app.personagens = await (await fetch(API + "personagens")).json();
+    app.personagens = (await buscar(API + "personagens", {}, 12000)).dados;
     if (!app.personagens.some((p) => p.id === app.personagem)) app.personagem = "tiao";
   } catch {
-    $app.replaceChildren(h("p", { class: "carregando" }, "Sem conexão com a mesa. Recarregue a página."));
+    $app.replaceChildren(h("div", { class: "carregando" }, h("p", null, "Sem conexão com a mesa."), h("button", { class: "btn", onclick: () => location.reload() }, "Tentar de novo")));
     return;
   }
   if (app.codigo.length === 4) abrirSala(app.codigo); else telaInicio();

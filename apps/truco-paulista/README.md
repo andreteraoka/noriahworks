@@ -43,3 +43,12 @@ python3 -m unittest -v test_server    # testes
 | `TRUCO_REVISION` | vazio | Commit exibido em `api/versao` |
 
 Até 120 mesas; com a casa cheia, a mais antiga parada há 30 minutos dá lugar. Mesas sem uso por 12 horas são apagadas. Com duas ou mais pessoas, quem passa de 75 s sem agir tem a jogada feita pelo robô.
+
+### Quedas e saídas
+
+- Cada consulta do aparelho (a cada 10 s, no máximo) vale como sinal de vida; página em segundo plano não conta. Depois de 17 s sem sinal (3 s se a página fechou), a pessoa aparece como 📵 e o robô joga por ela até voltar.
+- Se todas as pessoas caírem, a partida espera (até 12 horas).
+- Quem voltar pelo mesmo navegador retoma direto. Em outro aparelho, basta entrar com o mesmo nome, enquanto o lugar estiver marcado como caído. Não há senha: quem tem o link e sabe o nome pode assumir um lugar caído.
+- Fora da partida, se quem abriu a mesa sumir por 90 s, outra pessoa passa a cuidar dela, até o titular voltar.
+- As mesas são gravadas também ao receber SIGTERM. A `sessao` muda a cada início do servidor, para o aparelho aceitar uma versão anterior.
+- As ações levam `ref`: um toque atrasado é recusado se a mesa já mudou.
