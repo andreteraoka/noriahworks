@@ -112,6 +112,12 @@ def pedir(mao, lugar):
         mao["valor"] = mao["pedido"]["valor"]
     mao["pedido"] = {"quem": lugar, "time": time_de(lugar), "valor": proximo_valor(mao["valor"])}
     mao["etapa"] = "pedido"
+    # O que quem pediu tinha na hora: a mesa confere depois, com as cartas que forem abertas.
+    mesa = mao["vazas"][-1]["cartas"]
+    mao.setdefault("momentos", {})[str(lugar)] = {
+        "res": resultados(mao), "mesa": [dict(j) for j in mesa],
+        "cartas": mao["maos"][lugar] + [j["carta"] for j in mesa if j["lugar"] == lugar and not j["coberta"]],
+    }
     return mao["pedido"]["valor"]
 
 

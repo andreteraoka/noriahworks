@@ -259,6 +259,53 @@ class Mesa(unittest.TestCase):
             # Terceiro, com o três do parceiro na mesa: não gasta manilha.
             self.assertNotIn(decide([(0, "3E"), (1, "6E")], ["QP", "QO", "4C"], 2), ("QP", "QO"))
 
+    def test_correr_do_ultimo_pedido_de_quem_ja_jogou_tudo(self):
+        # O robô 1 já abriu a última carta, pediu seis e a dupla corre: a mão tem de fechar sem erro.
+        for _ in range(12):
+            sala = self.abrir()
+            mao = sala["mao"] = mao_com([["3P", "4P", "3C"], ["6O", "6E", "6C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]], pe=0)
+            mao["maos"] = [["3P"], [], ["7O"], ["QO"]]
+            mao["vazas"] = [{"cartas": [], "fechada": True, "time": t, "quem": t} for t in (0, 1)] + [
+                {"cartas": [{"lugar": 1, "carta": "6O", "coberta": False}], "fechada": False, "time": None, "quem": None}]
+            mao.update(vez=2, etapa="jogar")
+            server.fazer_pedido(sala, 2)
+            server.fazer_pedido(sala, 1)
+            server.responder(sala, 0, False)
+            self.assertEqual((mao["etapa"], sala["pontos"]), ("fim_mao", [0, 3]))
+
+    def test_memoria_de_blefe_so_com_cartas_vistas(self):
+        sala = self.abrir()
+        mao = sala["mao"] = mao_com([["3P", "4P", "3C"], ["6O", "6E", "4C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]], pe=0)
+        server.fazer_pedido(sala, 1)
+        self.assertTrue(mao["blefes"]["1"])
+        antes = server.visao_robo(sala, 0)["blefes"][1]
+        server.responder(sala, 0, True)
+        mao.update(etapa="fim_mao", vencedor=0, ganhos=3, motivo="cartas")
+        server.fim_da_mao(sala)
+        self.assertEqual(sala["perfil"][1]["vistos"], 0)  # ninguém viu as cartas
+        server.mostrar(sala, 1)
+        server.aprender_blefe(sala, 1, True)
+        self.assertEqual((sala["perfil"][1]["vistos"], sala["perfil"][1]["blefes"]), (1, 1))
+        self.assertGreater(server.visao_robo(sala, 0)["blefes"][1], antes)
+
+    def test_zap_na_mesa_nao_e_blefe(self):
+        sala = self.abrir()
+        mao = sala["mao"] = mao_com([["3P", "4P", "3C"], ["6O", "6E", "4C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]], pe=0)
+        mao["maos"][1] = ["4C"]
+        mao["vazas"] = [{"cartas": [], "fechada": True, "time": 1, "quem": 1},
+                        {"cartas": [{"lugar": 1, "carta": "5P", "coberta": False}], "fechada": False, "time": None, "quem": None}]
+        mao["vez"] = 2
+        server.fazer_pedido(sala, 2)
+        server.fazer_pedido(sala, 1)
+        self.assertFalse(mao["blefes"]["1"])
+
+    def test_aumento_que_nao_custa_nada(self):
+        # Perder valendo 3 já entrega a partida aos rivais com 9: o robô aumenta.
+        mao = mao_com([["3P", "4P", "3C"], ["6O", "6E", "6C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]], pe=3, pontos=(3, 9))
+        mao.update(valor=3, ultimo_time=1)
+        d = server.robo.jogada(server.robo.ponto_de_vista(mao, 0, [3, 9]), {"agressao": .3, "blefe": .05}, 60)
+        self.assertTrue(d["pedir"])
+
     def test_robo_segura_as_cartas_de_quem_caiu(self):
         sala = self.dupla_na_mesa()
         agora = time.time()

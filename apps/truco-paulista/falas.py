@@ -40,7 +40,7 @@ PERSONAGENS = {
         },
     },
     "cida": {
-        "nome": "Dona Cida", "papel": "Vovó doce. Blefa sem piscar", "agressao": .45, "blefe": .62, "tremor": .08,
+        "nome": "Dona Cida", "papel": "Vovó doce. Blefa sem piscar", "agressao": .45, "blefe": 0.8, "tremor": .08,
         "voz": "shimmer", "tom": "Vovó brasileira doce e muito esperta, voz macia, ligeira e tagarela, com malícia.",
         "falas": {
             "oi": ["Oi, meus amores. Trouxe bolinho de chuva e nenhuma piedade."],
@@ -61,7 +61,7 @@ PERSONAGENS = {
         },
     },
     "genaro": {
-        "nome": "Nonno Genaro", "papel": "Da Mooca, grita até para pedir água", "agressao": .82, "blefe": .45, "tremor": .35,
+        "nome": "Nonno Genaro", "papel": "Da Mooca, grita até para pedir água", "agressao": .82, "blefe": 0.35, "tremor": .35,
         "voz": "onyx", "tom": "Avô ítalo-paulistano da Mooca, sotaque italiano cantado, falastrão, despeja as palavras, gritalhão e engraçado.",
         "falas": {
             "oi": ["Ô, belo! Aqui na Mooca o truco é no grito, meu!"],
@@ -82,7 +82,7 @@ PERSONAGENS = {
         },
     },
     "keiko": {
-        "nome": "Professora Keiko", "papel": "Matemática. Calcula até o seu suor", "agressao": .4, "blefe": .22, "tremor": .2,
+        "nome": "Professora Keiko", "papel": "Matemática. Calcula até o seu suor", "agressao": .4, "blefe": 0.05, "tremor": .2,
         "voz": "sage", "tom": "Professora de matemática brasileira, irônica e segura, raciocínio rápido, resposta na ponta da língua, humor seco. Sem sotaque estrangeiro.",
         "falas": {
             "oi": ["Bom dia, turma. Hoje a prova é surpresa."],
@@ -103,7 +103,7 @@ PERSONAGENS = {
         },
     },
     "juninho": {
-        "nome": "Juninho do Grau", "papel": "Motoboy. Joga em alta rotação", "agressao": .85, "blefe": .55, "tremor": .45,
+        "nome": "Juninho do Grau", "papel": "Motoboy. Joga em alta rotação", "agressao": .85, "blefe": 0.6, "tremor": .45,
         "voz": "verse", "tom": "Motoboy jovem da periferia de São Paulo, gíria paulistana, acelerado, empolgado, zoeiro.",
         "falas": {
             "oi": ["Salve, família! Cheguei antes da pizza!"],
@@ -124,7 +124,7 @@ PERSONAGENS = {
         },
     },
     "creuza": {
-        "nome": "Creuza da Feira", "papel": "Feirante. Vende blefe a preço de zap", "agressao": .7, "blefe": .58, "tremor": .25,
+        "nome": "Creuza da Feira", "papel": "Feirante. Vende blefe a preço de zap", "agressao": .7, "blefe": 0.7, "tremor": .25,
         "voz": "coral", "tom": "Feirante paulistana brasileira, voz forte e aberta, metralhadora de palavras como em pregão de feira, debochada.",
         "falas": {
             "oi": ["Chega mais, freguesia! Hoje tem truco fresquinho!"],
@@ -145,7 +145,7 @@ PERSONAGENS = {
         },
     },
     "osvaldo": {
-        "nome": "Doutor Osvaldo", "papel": "Advogado. Recorre até de carta batida", "agressao": .3, "blefe": .3, "tremor": .5,
+        "nome": "Doutor Osvaldo", "papel": "Advogado. Recorre até de carta batida", "agressao": .3, "blefe": 0.15, "tremor": .5,
         "voz": "fable", "tom": "Advogado idoso brasileiro de cidade pequena, vaidoso e cômico, fala depressa como quem tem só um minuto para defender o réu. Português do Brasil.",
         "falas": {
             "oi": ["Data vênia, declaro aberta a sessão de truco."],
@@ -166,7 +166,7 @@ PERSONAGENS = {
         },
     },
     "caramelo": {
-        "nome": "Caramelo", "papel": "Vira-lata. Ninguém sabe se ele sabe jogar", "agressao": .6, "blefe": .7, "tremor": .5,
+        "nome": "Caramelo", "papel": "Vira-lata. Ninguém sabe se ele sabe jogar", "agressao": .6, "blefe": 0.95, "tremor": .5,
         "voz": "ballad", "tom": "Cachorro vira-lata falante de desenho animado, brasileiro, voz esganiçada, agitado e feliz, fala atropelado, late de verdade nos au au.",
         "falas": {
             "oi": ["Au! Cheguei! Alguém vai comer essa coxinha?"],

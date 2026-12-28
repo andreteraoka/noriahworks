@@ -22,9 +22,10 @@ rng = random.SystemRandom()
 MUNDOS = 260
 MARGEM = .03  # quanto o pedido precisa render a mais para compensar o risco de aumento
 AUMENTO = .05
-CARA_DE_PAU = .035  # blefe sem justificativa nas contas, por vez de jogar
+CARA_DE_PAU = .06  # blefe sem justificativa nas contas, por vez de jogar
 PESO = [.02, .02, .03, .04, .05, .08, .14, .24, .38, .55, .80, .86, .93, 1.0]
 LIMITE_BLEFE = .36
+AP_PEDIR, AP_PAGAR, AP_AUMENTAR = .04, .075, .04  # quanto o apetite de risco pesa em cada decisão
 CUIDADO = .02  # ganho mínimo (em chance de vencer a mão) para passar por cima do parceiro
 APEGO = .10  # e quanto esse mínimo cresce com o valor da carta que seria gasta
 SINAIS = {"zap": "P", "copas": "C", "espadilha": "E", "ouros": "O", "tres": None, "nada": None}
@@ -66,6 +67,19 @@ def situacao_de(res, time):
     return 1 if res[0] == time else -1
 
 
+def forca_do_pedido(cartas, momento, lugar, manilha):
+    """Força de quem pediu, na hora em que pediu: as cartas dele e a que a dupla já tinha ganhando na mesa."""
+    time = time_de(lugar)
+    situacao = situacao_de(momento["res"], time)
+    f = lambda c: forca_carta(c, manilha)
+    nota = forca_mao([f(c) for c in cartas] or [0], situacao)
+    mesa = [(j["lugar"], -1 if j["coberta"] else f(j["carta"])) for j in momento["mesa"]]
+    maior = max((x for _, x in mesa), default=-1)
+    if maior >= 0 and {time_de(l) for l, x in mesa if x == maior} == {time}:
+        nota = max(nota, forca_mao([maior], situacao))
+    return nota
+
+
 def ponto_de_vista(mao, lugar, pontos, sinais=(), ve_parceiro=False, blefes=None, nivel=1.0, corre=None):
     """Recorta do estado só o que este lugar pode saber."""
     m = mao["manilha"]
@@ -83,6 +97,7 @@ def ponto_de_vista(mao, lugar, pontos, sinais=(), ve_parceiro=False, blefes=None
     if ve_parceiro:
         vistas.update(mao["maos"][parceiro])
     fora = [c for c in BARALHO if c not in vistas]
+    tres_abertos = {j["lugar"] for v in mao["vazas"] for j in v["cartas"] if not j["coberta"] and f(j["carta"]) == 9}
     dicas = []
     for s in sinais:
         if s["lugar"] == lugar or s["lugar"] in fixas:
@@ -91,10 +106,18 @@ def ponto_de_vista(mao, lugar, pontos, sinais=(), ve_parceiro=False, blefes=None
             if m + SINAIS[s["sinal"]] in fora:
                 dicas.append((s["lugar"], "carta", f(m + SINAIS[s["sinal"]])))
         elif s["sinal"] == "tres":
-            dicas.append((s["lugar"], "carta", 9))
+            if s["lugar"] not in tres_abertos:
+                dicas.append((s["lugar"], "carta", 9))
         else:
             dicas.append((s["lugar"], "nada", 0))
-    pedidos = mao.get("quem_pediu", [])
+    # De quem pediu, só entram as cartas que ele já abriu na mesa: contam a favor da palavra dele.
+    pediram = []
+    for q in dict.fromkeys(mao.get("quem_pediu", [])):
+        momento = mao.get("momentos", {}).get(str(q))
+        if q != lugar and momento:
+            abriu = [c for c in momento["cartas"] if c in abertas]
+            pediram.append({"lugar": q, "abriu": [f(c) for c in abriu], "situacao": situacao_de(momento["res"], time_de(q)),
+                            "piso": forca_do_pedido([], momento, q, m)})
     return {
         "lugar": lugar, "time": time_de(lugar), "pontos": list(pontos),
         "minhas": [f(c) for c in mao["maos"][lugar]],
@@ -104,7 +127,7 @@ def ponto_de_vista(mao, lugar, pontos, sinais=(), ve_parceiro=False, blefes=None
         "mesa": na_mesa, "res": resultados(mao), "vez": mao["vez"],
         "valor": mao["valor"], "pedido": mao["pedido"], "tipo": mao["tipo"],
         "pode_pedir": pode_pedir(mao, lugar),
-        "pediram": [q for q in pedidos if q != lugar],
+        "pediram": pediram,
         "blefes": blefes or [.25] * 4, "nivel": nivel,
         "corre": corre or [.4, .4],
     }
@@ -188,11 +211,11 @@ def _mundos(pv, quantos):
         for lugar, tipo, _f in pv["dicas"]:
             if tipo == "nada" and max(maos[lugar], default=0) >= 9:
                 peso *= .2
-        for quem in pv["pediram"]:
-            if maos[quem]:
-                nota = forca_mao(maos[quem], situacao_de(pv["res"], quem % 2))
-                b = pv["blefes"][quem]
-                peso *= b + (1 - b) * _curva(nota, .5, .09)
+        for q in pv["pediram"]:
+            # Bayes: b é a chance de blefe dado que pediu; .45 e .55 são as fatias de mãos fortes e fracas.
+            nota = max(q["piso"], forca_mao(maos[q["lugar"]] + q["abriu"] or [0], q["situacao"]))
+            forte, b = _curva(nota, LIMITE_BLEFE, .05), pv["blefes"][q["lugar"]]
+            peso *= (1 - forte) * b / .55 + forte * (1 - b) / .45
         saida.append((maos, peso))
     return saida
 
@@ -245,7 +268,14 @@ def _aceita(pv, maos, time, valor):
     if not notas:
         return .5
     nota = notas[0] + .22 * (notas[1] if len(notas) > 1 else 0)
-    return max(.06, _curva(nota, {3: .58, 6: .7, 9: .78, 12: .82}[valor] + .3 * (corre - .4), .08))
+    # O que o placar exige para valer a pena pagar: c se correr, p se perder, g se ganhar.
+    eles, nos = pv["pontos"][time], pv["pontos"][1 - time]
+    c = chance_partida(eles, min(12, nos + {3: 1, 6: 3, 9: 6, 12: 9}[valor]))
+    p = chance_partida(eles, min(12, nos + valor))
+    g = chance_partida(min(12, eles + valor), nos)
+    if c <= p:
+        return .999  # correr não salva nada (não é 1.0, que quer dizer certeza de ganhar)
+    return min(.98, max(.03, _curva(nota, -.21 + 1.56 * (c - p) / (g - p) + .6 * (corre - .4), .15)))
 
 
 def _equidade(pv, venceu, valor):
@@ -294,11 +324,13 @@ def _poupar(pv, opcoes, carta, mundos, total):
     outra = max(guardam, key=lambda c: (opcoes[c][0], -c))
     if len(pv["mesa"]) == 3:
         return outra
+    # Se levar esta rodada encerra a mão, não há próxima para a qual guardar.
+    encerra = bool(pv["res"]) and pv["res"][0] in (None, pv["time"])
     # Entre as que passam, a mais barata que rende quase o mesmo.
     vence = lambda c: _chance(pv, opcoes[c][1], mundos, total)
     melhor = max(vence(c) for c in opcoes if c > maior)
-    carta = min(c for c in opcoes if c > maior and vence(c) >= melhor - .02)
-    return carta if vence(carta) - vence(outra) > CUIDADO + APEGO * PESO[carta] else outra
+    carta = min(c for c in opcoes if c > maior and vence(c) >= melhor - (0 if encerra else .02))
+    return carta if vence(carta) - vence(outra) > (0 if encerra else CUIDADO + APEGO * PESO[carta]) else outra
 
 
 def jogada(pv, jeito, quantos=None):
@@ -321,11 +353,19 @@ def jogada(pv, jeito, quantos=None):
     return {"pedir": False, "indice": pv["minhas"].index(carta), "coberta": coberta, "chance": chance}
 
 
+def _de_graca(pv, valor):
+    """Perder a mão por `valor` já perde a partida, e ganhar ainda não basta: aumentar não custa nada."""
+    nos, eles = pv["pontos"][pv["time"]], pv["pontos"][1 - pv["time"]]
+    return eles + valor >= PONTOS_PARTIDA > nos + valor
+
+
 def _vale_pedir(pv, jeito, mundos, total, fins, ganho, chance):
     novo = proximo_valor(pv["valor"])
     eles = 1 - pv["time"]
     if chance < .42 and _certeza(pv, [[]] * 4, eles):
         return False  # a carta que ganha está aberta na mesa: não há quem acredite
+    if chance > .004 and _de_graca(pv, pv["valor"]):
+        return True
     com_pedido = sabem = 0.0
     for f, (maos, p) in zip(fins, mundos):
         a = _aceita(pv, maos, eles, novo)
@@ -335,14 +375,14 @@ def _vale_pedir(pv, jeito, mundos, total, fins, ganho, chance):
     if chance < .42 and sabem / total > .3:
         return False  # pelas cartas que saíram, é provável que eles já saibam que ganharam
     # Aceito, a outra dupla ainda pode aumentar: isso custa um pouco a quem está fraco.
-    margem = MARGEM + .025 * (1 - chance) - .012 * (jeito["agressao"] - .5)
+    margem = MARGEM + .025 * (1 - chance) - AP_PEDIR * (jeito["agressao"] - .575)
     if chance < .42:
         # Blefe: só parte das vezes, senão a mesa aprende. O temperamento manda.
         if rng.random() < jeito["blefe"] * CARA_DE_PAU and ganho - com_pedido < .09:
             return True  # blefe de teimosia: raro, mas é ele que faz os trucos sérios serem pagos
-        if rng.random() > jeito["blefe"] * pv["nivel"]:
+        if rng.random() > jeito["blefe"] * pv["nivel"] * (.4 + 1.5 * pv["corre"][eles]):  # quem corre muito leva mais blefe
             return False
-        margem -= .015 * jeito["blefe"]
+        margem -= .015 * jeito["blefe"] + .11 * max(0, pv["corre"][eles] - .4)
     elif chance > .82 and not pv["res"] and rng.random() < .4:
         return False  # mão boa demais: deixa a outra dupla se animar
     return com_pedido - ganho > margem
@@ -365,7 +405,8 @@ def avaliar_pedido(pv, quantos=None):
             a = _aceita(pv, maos, pedido["time"], novo)
             aumentar += p * ((1 - a) * _equidade(pv, pv["time"], pedido["valor"]) + a * _equidade(pv, fim, novo))
     return {"correr": correr, "aceitar": aceitar / total, "aumentar": aumentar / total if novo else 0.0,
-            "chance": vitorias / total, "sabem": sabem / total}
+            "chance": vitorias / total, "sabem": sabem / total,
+            "de_graca": bool(novo) and _de_graca(pv, pedido["valor"])}
 
 
 def blefe_vivo(notas):
@@ -377,17 +418,21 @@ def resposta(notas, jeito, nivel=1.0):
     """Junta a leitura dos dois parceiros e decide: "correr", "aceitar" ou "aumentar"."""
     # Quem tem certeza (as cartas que saíram não deixam dúvida) decide pela dupla.
     certas = [n for n in notas if n["chance"] > .995]
-    if not certas and min(n["chance"] for n in notas) < .004 and not blefe_vivo(notas):
+    if not certas and notas[0]["correr"] > 0 and min(n["chance"] for n in notas) < .004 and not blefe_vivo(notas):
         return "correr"
     notas = certas or notas
     media = {k: sum(n[k] for n in notas) / len(notas) for k in notas[0]}
     ruido = rng.gauss(0, .012 + .03 * (1 - nivel))
-    corre, aceita = media["correr"], media["aceitar"] + ruido + .016 * (jeito["agressao"] - .45)
-    aumenta = media["aumentar"] - AUMENTO - .03 * (1 - media["chance"]) + .012 * (jeito["agressao"] - .5)
+    corre, aceita = media["correr"], media["aceitar"] + ruido + AP_PAGAR * (jeito["agressao"] - .575)
+    aumenta = media["aumentar"] - AUMENTO - .03 * (1 - media["chance"]) + AP_AUMENTAR * (jeito["agressao"] - .575)
     if media["chance"] < .42 and max(n["sabem"] for n in notas) > .3:
         aumenta = 0
     if media["chance"] < .42 and rng.random() > jeito["blefe"] * .6 * nivel:
         aumenta = 0
+    if media["chance"] > .004 and notas[0]["de_graca"]:
+        return "aumentar"
+    if corre <= 0:
+        return "aumentar" if aumenta > aceita else "aceitar"  # correr entregaria a partida
     if aumenta > max(corre, aceita):
         return "aumentar"
     if media["chance"] < .004:
@@ -395,9 +440,10 @@ def resposta(notas, jeito, nivel=1.0):
     return "aceitar" if aceita >= corre else "correr"
 
 
-def decidir_onze(pv, quantos=None):
+def decidir_onze(pv, jeito=None, quantos=None):
     """Mão de onze: joga valendo 3 ou entrega 1 ponto. A dupla vê as cartas um do outro."""
     mundos = _mundos(pv, quantos)
     total = sum(p for _, p in mundos)
     joga = sum(p * _equidade(pv, _jogar_ate_o_fim(m, [], [], pv["vez"]), 3) for m, p in mundos) / total
-    return joga >= _equidade(pv, 1 - pv["time"], 1)
+    coragem = AP_PAGAR * (jeito["agressao"] - .575) if jeito else 0
+    return joga + coragem >= _equidade(pv, 1 - pv["time"], 1)

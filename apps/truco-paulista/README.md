@@ -44,6 +44,14 @@ python3 -m unittest -v test_server    # testes
 
 Até 120 mesas; com a casa cheia, a mais antiga parada há 30 minutos dá lugar. Mesas sem uso por 12 horas são apagadas. Com duas ou mais pessoas, quem passa de 75 s sem agir tem a jogada feita pelo robô.
 
+### Memória e temperamento dos robôs
+
+- **Blefes:** cada lugar tem uma ficha com os pedidos conferidos e quantos eram blefe. Só entra o que a mesa viu: todas as cartas que a pessoa tinha ao pedir foram abertas, ou ela as mostrou depois. A chance estimada é `(blefes + 0,5) / (vistos + 2)` e pesa, por Bayes, na leitura das mãos de quem pediu.
+- **Corridas:** quem corre muito recebe mais blefe; quem paga sempre, menos.
+- A ficha vale para pessoas e robôs, atravessa mãos e partidas da mesma mesa e zera quando alguém senta ou sai.
+- **Apetite de risco:** `agressao` e `blefe` de cada personagem em `falas.py`, mais uma variação de até ±0,12 sorteada quando o robô nasce na mesa (`veia`). O peso em cada decisão está em `AP_PEDIR`, `AP_PAGAR` e `AP_AUMENTAR`, em `robo.py`.
+- **Aumentos:** alternados entre as duplas; quem fez o último não pede de novo. Quem corre entrega o valor vigente.
+
 ### Quedas e saídas
 
 - Cada consulta do aparelho (a cada 10 s, no máximo) vale como sinal de vida; página em segundo plano não conta. Depois de 17 s sem sinal (3 s se a página fechou), a pessoa aparece como 📵 e o robô joga por ela até voltar.

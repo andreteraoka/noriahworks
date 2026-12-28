@@ -25,7 +25,7 @@ import truco
 from falas import HUMOR, PERSONAGENS, audio_de
 from truco import ErroRegra, time_de
 
-VERSAO = "1.2.1"
+VERSAO = "1.3.0"
 HOST = os.environ.get("TRUCO_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRUCO_PORT", "8040"))
 REVISAO = os.environ.get("TRUCO_REVISION", "")
@@ -138,7 +138,8 @@ def conferir_presenca(sala, agora):
 # ---------------------------------------------------------------- salas
 
 def lugar_robo(personagem):
-    return {"nome": PERSONAGENS[personagem]["nome"], "personagem": personagem, "dispositivo": None}
+    return {"nome": PERSONAGENS[personagem]["nome"], "personagem": personagem, "dispositivo": None,
+            "veia": round(sorte.uniform(-.12, .12), 2)}  # cada robô nasce um pouco mais ou menos ousado
 
 
 def personagem_livre(sala):
@@ -358,7 +359,7 @@ def ve_parceiro(sala, lugar):
 
 
 def visao_robo(sala, lugar):
-    blefes = [(p["blefes"] + 1) / (p["vistos"] + 4) for p in sala["perfil"]]
+    blefes = [(p["blefes"] + .5) / (p["vistos"] + 2) for p in sala["perfil"]]
     corre = [(sum(sala["perfil"][i]["corridas"] for i in (t, t + 2)) + 2) / (sum(sala["perfil"][i]["respostas"] for i in (t, t + 2)) + 5)
              for t in (0, 1)]
     return robo.ponto_de_vista(
@@ -367,7 +368,10 @@ def visao_robo(sala, lugar):
 
 
 def jeito(sala, lugar):
-    return PERSONAGENS[sala["lugares"][lugar]["personagem"]]
+    lugar = sala["lugares"][lugar]
+    base, veia = PERSONAGENS[lugar["personagem"]], lugar.get("veia", 0)
+    entre = lambda x: min(1.0, max(.02, x))
+    return {**base, "agressao": entre(base["agressao"] + veia), "blefe": entre(base["blefe"] + veia)}
 
 
 def quem_decide(sala):
@@ -405,20 +409,13 @@ def agendar(sala):
             sala["quando"] = agora + PRAZO_PESSOA
 
 
-def forca_do(sala, lugar):
-    mao = sala["mao"]
-    cartas = mao["maos"][lugar]
-    if not cartas:
-        # Sem cartas na mão, vale a que está na mesa.
-        cartas = [j["carta"] for j in mao["vazas"][-1]["cartas"] if j["lugar"] == lugar and not j["coberta"]]
-    return robo.forca_mao([truco.forca_carta(c, mao["manilha"]) for c in cartas] or [0],
-                          robo.situacao_de(truco.resultados(mao), time_de(lugar)))
-
-
 def fazer_pedido(sala, lugar):
     mao = sala["mao"]
-    blefando = max(forca_do(sala, lugar), forca_do(sala, (lugar + 2) % 4) * .6) < robo.LIMITE_BLEFE
+    if mao["etapa"] == "pedido":
+        sala["perfil"][lugar]["respostas"] += 1  # responder aumentando também é não correr
     valor = truco.pedir(mao, lugar)
+    momento = mao["momentos"][str(lugar)]
+    blefando = robo.forca_do_pedido(momento["cartas"], momento, lugar, mao["manilha"]) < robo.LIMITE_BLEFE
     mao["quem_pediu"].append(lugar)
     mao["blefes"][str(lugar)] = blefando
     sala["stats"][lugar]["pedidos"] += 1
@@ -473,6 +470,15 @@ def avancar(sala):
         dar_cartas(sala, (mao["pe"] + 1) % 4)
 
 
+def aprender_blefe(sala, lugar, blefe):
+    """Uma vez por mão: guarda na memória da mesa se o pedido deste lugar era blefe."""
+    if lugar in sala["mao"].setdefault("conferidos", []):
+        return
+    sala["mao"]["conferidos"].append(lugar)
+    sala["perfil"][lugar]["vistos"] += 1
+    sala["perfil"][lugar]["blefes"] += bool(blefe)
+
+
 def fim_da_mao(sala):
     mao = sala["mao"]
     ganhou = mao["vencedor"]
@@ -481,9 +487,11 @@ def fim_da_mao(sala):
         lugar = int(lugar)
         if blefe:
             sala["stats"][lugar]["blefes"] += 1
-        if not correram:  # cartas na mesa: todos viram se era blefe
-            sala["perfil"][lugar]["vistos"] += 1
-            sala["perfil"][lugar]["blefes"] += bool(blefe)
+        # A mesa só aprende o que viu: todas as cartas que a pessoa tinha ao pedir foram abertas.
+        abertas = {j["carta"] for v in mao["vazas"] for j in v["cartas"] if not j["coberta"]}
+        momento = mao.get("momentos", {}).get(str(lugar))  # mão iniciada numa versão anterior não tem
+        if momento and set(momento["cartas"]) <= abertas:
+            aprender_blefe(sala, lugar, blefe)
     if ganhou is None:
         registrar(sala, None, "Tudo empatado! Ninguém leva ponto.", "destaque")
         return
@@ -495,7 +503,8 @@ def fim_da_mao(sala):
         return
     if correram:
         autor = mao["quem_pediu"][-1] if mao["quem_pediu"] else None
-        if autor is not None and mao["blefes"].get(str(autor)) and not humano(sala, autor) and sorte.random() < .55:
+        # Mostra às vezes, com jogo ou sem: quem só mostra blefe ensina errado à mesa.
+        if autor is not None and mao["maos"][autor] and not humano(sala, autor) and sorte.random() < .5:
             mostrar(sala, autor)
         return
     falar(sala, ganhou + sorte.choice((0, 2)), "ganha")
@@ -513,8 +522,7 @@ def mostrar(sala, lugar):
     mao["mostradas"][str(lugar)] = list(mao["maos"][lugar])
     blefe = mao["blefes"].get(str(lugar))
     if blefe is not None:
-        sala["perfil"][lugar]["vistos"] += 1
-        sala["perfil"][lugar]["blefes"] += bool(blefe)
+        aprender_blefe(sala, lugar, blefe)
     if blefe and mao["vencedor"] == time_de(lugar):
         falar(sala, lugar, "blefe")
 
@@ -603,7 +611,7 @@ def pensar(sala):
     lugares = quem_decide(sala)
     lugar = sorte.choice(lugares)
     if mao["etapa"] == "onze":
-        return lugar, robo.decidir_onze(visao_robo(sala, lugar))
+        return lugar, robo.decidir_onze(visao_robo(sala, lugar), jeito(sala, lugar))
     notas = [robo.avaliar_pedido(visao_robo(sala, i)) for i in lugares]
     return lugar, robo.resposta(notas, jeito(sala, lugar), NIVEIS[sala["opcoes"]["nivel"]])
 
@@ -625,7 +633,7 @@ def palpite(sala):
     """O parceiro robô cochicha se aceitaria. Devolve (lugar, situação)."""
     lugar = next(i for i in quem_decide(sala) if not humano(sala, i))
     if sala["mao"]["etapa"] == "onze":
-        bom = robo.decidir_onze(visao_robo(sala, lugar))
+        bom = robo.decidir_onze(visao_robo(sala, lugar), jeito(sala, lugar))
     else:
         nota = robo.avaliar_pedido(visao_robo(sala, lugar))
         bom = nota["aceitar"] >= nota["correr"]
