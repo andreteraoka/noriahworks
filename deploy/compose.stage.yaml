@@ -96,11 +96,34 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: ["ALL"]
+  truco:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TRUCO_HOST: "0.0.0.0"
+      TRUCO_PORT: "8040"
+      TRUCO_REVISION: "${NORIAH_TRUCO_REVISION:-}"
+      TRUCO_DATA_DIR: "/var/lib/truco"
+    volumes:
+      - ${NORIAH_TRUCO_SOURCE:?Defina NORIAH_TRUCO_SOURCE}:/app:ro,Z
+      - truco_salas:/var/lib/truco
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8040/api/versao', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
 volumes:
   santa_bruma_saves:
   brincadeira_salas:
   roda_salas:
   rp_imoveis_salas:
+  truco_salas:
 networks:
   default:
     name: noriahworks-apps

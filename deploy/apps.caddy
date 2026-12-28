@@ -36,6 +36,14 @@ handle_path /rp-jogo-de-imoveis/* {
   }
 }
 
+# Truco Paulista: mesmo arranjo.
+redir /truco-paulista /truco-paulista/ 308
+handle_path /truco-paulista/* {
+  reverse_proxy truco:8040 {
+    header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+  }
+}
+
 @santa_start path /santa-bruma /santa-bruma/ /decisoes
 redir @santa_start /santa-bruma/decisoes 308
 handle /santa-bruma/decisoes {
