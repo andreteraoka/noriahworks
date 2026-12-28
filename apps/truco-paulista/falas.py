@@ -20,7 +20,7 @@ HUMOR = {
 PERSONAGENS = {
     "tiao": {
         "nome": "Tião do Zap", "papel": "Caipira raiz, mestre do zap imaginário", "agressao": .6, "blefe": .5, "tremor": .3,
-        "voz": "ash", "tom": "Homem caipira do interior de São Paulo, cinquentão, R retroflexo bem puxado, animado, falando alto no bar.",
+        "voz": "ash", "tom": "Caipira do interior de São Paulo, cinquentão, R retroflexo, elétrico e falador, conversa animada de bar.",
         "falas": {
             "oi": ["Tarde! Puxa a cadeira que hoje tem zap até na botina."],
             "truco": ["TRUCO, ladrão!", "TRUCO, papudo! Quero ver segurar!", "TRUUUCO! E ó que eu nem olhei a carta direito!"],
@@ -41,7 +41,7 @@ PERSONAGENS = {
     },
     "cida": {
         "nome": "Dona Cida", "papel": "Vovó doce. Blefa sem piscar", "agressao": .45, "blefe": .62, "tremor": .08,
-        "voz": "shimmer", "tom": "Vovó brasileira muito doce, idosa, voz macia e trêmula, com uma pontinha de malícia.",
+        "voz": "shimmer", "tom": "Vovó brasileira doce e muito esperta, voz macia, ligeira e tagarela, com malícia.",
         "falas": {
             "oi": ["Oi, meus amores. Trouxe bolinho de chuva e nenhuma piedade."],
             "truco": ["Truco, meu bem. Come um bolinho pra passar o susto.", "TRUCO! Ai, desculpa, a vovó se empolgou.", "Truquinho, filhinho. Coisa boba."],
@@ -62,7 +62,7 @@ PERSONAGENS = {
     },
     "genaro": {
         "nome": "Nonno Genaro", "papel": "Da Mooca, grita até para pedir água", "agressao": .82, "blefe": .45, "tremor": .35,
-        "voz": "onyx", "tom": "Avô ítalo-paulistano da Mooca, sotaque italiano forte e cantado, exagerado, dramático, gritalhão e engraçado.",
+        "voz": "onyx", "tom": "Avô ítalo-paulistano da Mooca, sotaque italiano cantado, falastrão, despeja as palavras, gritalhão e engraçado.",
         "falas": {
             "oi": ["Ô, belo! Aqui na Mooca o truco é no grito, meu!"],
             "truco": ["TRUCO, porca miséria!", "TRUCO! Corre, que o molho tá fervendo!", "TRUCO, meu! Vai encarar o nonno?"],
@@ -83,7 +83,7 @@ PERSONAGENS = {
     },
     "keiko": {
         "nome": "Professora Keiko", "papel": "Matemática. Calcula até o seu suor", "agressao": .4, "blefe": .22, "tremor": .2,
-        "voz": "sage", "tom": "Professora de matemática brasileira, precisa, irônica e segura, humor seco. Sem sotaque estrangeiro.",
+        "voz": "sage", "tom": "Professora de matemática brasileira, irônica e segura, raciocínio rápido, resposta na ponta da língua, humor seco. Sem sotaque estrangeiro.",
         "falas": {
             "oi": ["Bom dia, turma. Hoje a prova é surpresa."],
             "truco": ["Truco. A probabilidade está do meu lado.", "TRUCO! E mostre os cálculos.", "Truco. Vale nota."],
@@ -125,7 +125,7 @@ PERSONAGENS = {
     },
     "creuza": {
         "nome": "Creuza da Feira", "papel": "Feirante. Vende blefe a preço de zap", "agressao": .7, "blefe": .58, "tremor": .25,
-        "voz": "coral", "tom": "Feirante paulistana brasileira, voz forte e aberta, ritmo de pregão de feira, muito bem-humorada e debochada.",
+        "voz": "coral", "tom": "Feirante paulistana brasileira, voz forte e aberta, metralhadora de palavras como em pregão de feira, debochada.",
         "falas": {
             "oi": ["Chega mais, freguesia! Hoje tem truco fresquinho!"],
             "truco": ["TRUCO, freguesa! Tá fresquinho!", "É TRUCO! Moça bonita não paga, mas também não leva!", "TRUCO! Pode apertar, que tá madurinho!"],
@@ -146,7 +146,7 @@ PERSONAGENS = {
     },
     "osvaldo": {
         "nome": "Doutor Osvaldo", "papel": "Advogado. Recorre até de carta batida", "agressao": .3, "blefe": .3, "tremor": .5,
-        "voz": "fable", "tom": "Advogado idoso brasileiro de cidade pequena, pomposo, formal, dicção empolada de tribunal, cômico. Português do Brasil.",
+        "voz": "fable", "tom": "Advogado idoso brasileiro de cidade pequena, vaidoso e cômico, fala depressa como quem tem só um minuto para defender o réu. Português do Brasil.",
         "falas": {
             "oi": ["Data vênia, declaro aberta a sessão de truco."],
             "truco": ["TRUCO, excelência!", "Venho, por meio deste, requerer: TRUCO!", "Truco! E consigne-se em ata!"],
@@ -167,7 +167,7 @@ PERSONAGENS = {
     },
     "caramelo": {
         "nome": "Caramelo", "papel": "Vira-lata. Ninguém sabe se ele sabe jogar", "agressao": .6, "blefe": .7, "tremor": .5,
-        "voz": "ballad", "tom": "Cachorro vira-lata falante de desenho animado, brasileiro, voz esganiçada, ofegante e feliz, late de verdade nos au au.",
+        "voz": "ballad", "tom": "Cachorro vira-lata falante de desenho animado, brasileiro, voz esganiçada, agitado e feliz, fala atropelado, late de verdade nos au au.",
         "falas": {
             "oi": ["Au! Cheguei! Alguém vai comer essa coxinha?"],
             "truco": ["AU! AU! TRUCO!", "TRUCO! Joga a bolinha! Quer dizer, a carta!", "Au au! Em cachorrês, isso é TRUCO!"],

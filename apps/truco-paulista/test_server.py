@@ -222,6 +222,23 @@ class Mesa(unittest.TestCase):
         server.agendar(sala)  # vez do lugar 2, da Bia
         return sala
 
+    def test_robo_nao_blefa_contra_carta_vencedora_aberta(self):
+        # Eles fizeram a primeira e já puseram o zap na mesa na segunda: a mão acabou.
+        jeito = {"agressao": 1, "blefe": 1}
+        mao = mao_com([["5E", "5C", "4P"], ["5O", "6E", "6O"], ["4C", "6C", "6P"], ["4E", "JE", "JC"]], vira="7O")
+        m = mao["manilha"]
+        mao["vazas"] = [{"cartas": [], "fechada": True, "time": 1, "quem": 3},
+                        {"cartas": [{"lugar": 3, "carta": m + "P", "coberta": False}], "fechada": False, "time": None, "quem": None}]
+        mao["maos"] = [["5E", "5C"], ["5O", "6E"], ["4C", "6C"], ["4E"]]
+        mao.update(vez=0, etapa="jogar", quem_pediu=[])
+        self.assertEqual(m, "Q")
+        for _ in range(150):
+            self.assertFalse(server.robo.jogada(server.robo.ponto_de_vista(mao, 0, [5, 5]), jeito, 40)["pedir"])
+        mao["pedido"], mao["etapa"] = {"quem": 3, "time": 1, "valor": 3}, "pedido"
+        for _ in range(60):
+            notas = [server.robo.avaliar_pedido(server.robo.ponto_de_vista(mao, l, [5, 5]), 40) for l in (0, 2)]
+            self.assertEqual(server.robo.resposta(notas, jeito), "correr")
+
     def test_robo_segura_as_cartas_de_quem_caiu(self):
         sala = self.dupla_na_mesa()
         agora = time.time()

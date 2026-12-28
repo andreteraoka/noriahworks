@@ -196,10 +196,47 @@ def _curva(x, centro, largura):
     return 1 / (1 + math.exp(-(x - centro) / largura))
 
 
-def _aceita(maos, time, res, valor, corre=.4):
-    """Chance de a dupla topar um pedido naquele mundo. corre: quanto ela já correu nesta mesa."""
+def _certeza(pv, maos, time):
+    """A dupla `time` já sabe, sem adivinhar, que ganha a mão? Usa as cartas que saíram:
+    a maior carta viva na mesa ou na mão de alguém da dupla decide quando basta uma rodada."""
+    res, mesa = pv["res"], pv["mesa"]
+    vivas = pv["fora"] + pv["minhas"] + [c for l in pv["fixas"] for c in pv["fixas"][l]] + [f for _, f in mesa]
+    if not vivas:
+        return False
+    vivas.sort(reverse=True)
+    topo, unica = vivas[0], len(vivas) == 1 or vivas[1] < vivas[0]
+    fez_a_primeira = bool(res) and res[0] == time
+    basta_uma = bool(res) and (fez_a_primeira or res[0] is None or len(res) == 2)
+    vence = lambda f: f == topo and (unica or fez_a_primeira)  # empate serve a quem fez a primeira
+    if basta_uma and any(l % 2 == time and vence(f) for l, f in mesa):
+        return True
+    ja_jogou = {l for l, _ in mesa}
+    for l in (time, time + 2):
+        mao = maos[l]
+        if not mao:
+            continue
+        if basta_uma and vence(max(mao)) and (l not in ja_jogou or (fez_a_primeira and len(res) == 1)):
+            return True
+        # Precisa de duas rodadas e tem as duas maiores (zap e copas, por exemplo).
+        if not basta_uma and len(mao) >= 2 and l not in ja_jogou and sorted(mao, reverse=True)[:2] == vivas[:2] and vivas[1] >= 10:
+            return True
+    return False
+
+
+def _aceita(pv, maos, time, valor):
+    """Chance de a dupla topar um pedido naquele mundo, sabendo o que já saiu na mesa."""
+    if _certeza(pv, maos, time):
+        return 1.0
+    # Se a carta que decide já está aberta do nosso lado, ninguém paga para ver.
+    if _certeza(pv, [[]] * 4, 1 - time):
+        return 0.0
+    res, corre = pv["res"], pv["corre"][time]
     situacao = situacao_de(res, time)
     notas = sorted((forca_mao(maos[l], situacao) for l in range(4) if l % 2 == time and maos[l]), reverse=True)
+    # A carta que a dupla já pôs na mesa também conta: quem jogou a maior não corre fácil.
+    maior = max((f for _, f in pv["mesa"]), default=-1)
+    if maior >= 0 and any(l % 2 == time and f == maior for l, f in pv["mesa"]):
+        notas = sorted(notas + [forca_mao([maior], situacao)], reverse=True)
     if not notas:
         return .5
     nota = notas[0] + .22 * (notas[1] if len(notas) > 1 else 0)
@@ -261,11 +298,16 @@ def jogada(pv, jeito, quantos=None):
 def _vale_pedir(pv, jeito, mundos, total, fins, ganho, chance):
     novo = proximo_valor(pv["valor"])
     eles = 1 - pv["time"]
-    com_pedido = 0.0
+    if chance < .42 and _certeza(pv, [[]] * 4, eles):
+        return False  # a carta que ganha está aberta na mesa: não há quem acredite
+    com_pedido = sabem = 0.0
     for f, (maos, p) in zip(fins, mundos):
-        a = _aceita(maos, eles, pv["res"], novo, pv["corre"][eles])
+        a = _aceita(pv, maos, eles, novo)
+        sabem += p * (a == 1.0)
         com_pedido += p * ((1 - a) * _equidade(pv, pv["time"], pv["valor"]) + a * _equidade(pv, f, novo))
     com_pedido /= total
+    if chance < .42 and sabem / total > .3:
+        return False  # pelas cartas que saíram, é provável que eles já saibam que ganharam
     # Aceito, a outra dupla ainda pode aumentar: isso custa um pouco a quem está fraco.
     margem = MARGEM + .025 * (1 - chance) - .012 * (jeito["agressao"] - .5)
     if chance < .42:
@@ -287,28 +329,43 @@ def avaliar_pedido(pv, quantos=None):
     total = sum(p for _, p in mundos) or 1e-9
     correr = _equidade(pv, 1 - pv["time"], pv["valor"])
     novo = proximo_valor(pedido["valor"])
-    aceitar = aumentar = vitorias = 0.0
+    aceitar = aumentar = vitorias = sabem = 0.0
     for maos, p in mundos:
         fim = _jogar_ate_o_fim(maos, pv["mesa"], pv["res"], pv["vez"])
         vitorias += p * (fim == pv["time"])
+        sabem += p * _certeza(pv, maos, pedido["time"])
         aceitar += p * _equidade(pv, fim, pedido["valor"])
         if novo:
-            a = _aceita(maos, pedido["time"], pv["res"], novo, pv["corre"][pedido["time"]])
+            a = _aceita(pv, maos, pedido["time"], novo)
             aumentar += p * ((1 - a) * _equidade(pv, pv["time"], pedido["valor"]) + a * _equidade(pv, fim, novo))
     return {"correr": correr, "aceitar": aceitar / total, "aumentar": aumentar / total if novo else 0.0,
-            "chance": vitorias / total}
+            "chance": vitorias / total, "sabem": sabem / total}
+
+
+def blefe_vivo(notas):
+    """Aumentar sem chance de ganhar só faz sentido se a outra dupla ainda pode ter dúvida."""
+    return min(n["sabem"] for n in notas) < .3
 
 
 def resposta(notas, jeito, nivel=1.0):
     """Junta a leitura dos dois parceiros e decide: "correr", "aceitar" ou "aumentar"."""
+    # Quem tem certeza (as cartas que saíram não deixam dúvida) decide pela dupla.
+    certas = [n for n in notas if n["chance"] > .995]
+    if not certas and min(n["chance"] for n in notas) < .004 and not blefe_vivo(notas):
+        return "correr"
+    notas = certas or notas
     media = {k: sum(n[k] for n in notas) / len(notas) for k in notas[0]}
     ruido = rng.gauss(0, .012 + .03 * (1 - nivel))
     corre, aceita = media["correr"], media["aceitar"] + ruido + .016 * (jeito["agressao"] - .45)
     aumenta = media["aumentar"] - AUMENTO - .03 * (1 - media["chance"]) + .012 * (jeito["agressao"] - .5)
+    if media["chance"] < .42 and max(n["sabem"] for n in notas) > .3:
+        aumenta = 0
     if media["chance"] < .42 and rng.random() > jeito["blefe"] * .6 * nivel:
         aumenta = 0
     if aumenta > max(corre, aceita):
         return "aumentar"
+    if media["chance"] < .004:
+        return "correr"
     return "aceitar" if aceita >= corre else "correr"
 
 

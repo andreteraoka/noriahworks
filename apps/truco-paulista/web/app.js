@@ -84,9 +84,12 @@ function avisar(texto) {
 const prefs = Object.fromEntries([["musica", true], ["vozes", true], ["efeitos", true], ["contador", false]]
   .map(([k, padrao]) => [k, guardado.ler("pref:" + k) == null ? padrao : guardado.ler("pref:" + k) === "1"]));
 
+const MATERIAL = 2; // aumente ao regravar vozes ou figuras: fura o cache dos aparelhos
+const MODAS = ["musica", "musica-2", "musica-3", "musica-4"];
+
 // Tudo passa pelo Web Audio: no iPhone, só assim o som toca fora do instante do toque.
 const som = {
-  ctx: null, canalMusica: null, canalVoz: null, musica: null, atual: null,
+  ctx: null, canalMusica: null, canalVoz: null, musica: null, atual: null, moda: Math.floor(Math.random() * MODAS.length),
   buffers: new Map(), fila: [], falando: false,
   liberar() {
     const Contexto = window.AudioContext || window.webkitAudioContext;
@@ -104,7 +107,7 @@ const som = {
   },
   carregar(arquivo) {
     if (!this.buffers.has(arquivo)) {
-      const pedido = fetch(`sons/${arquivo}.mp3`).then((r) => { if (!r.ok) throw new Error(arquivo); return r.arrayBuffer(); })
+      const pedido = fetch(`sons/${arquivo}.mp3?v=${MATERIAL}`).then((r) => { if (!r.ok) throw new Error(arquivo); return r.arrayBuffer(); })
         .then((dados) => new Promise((ok, erro) => this.ctx.decodeAudioData(dados, ok, erro)));
       pedido.catch(() => this.buffers.delete(arquivo));
       this.buffers.set(arquivo, pedido);
@@ -156,14 +159,25 @@ const som = {
     if (!prefs.vozes) { this.fila = []; if (this.atual) this.atual.stop(); }
     const quer = () => prefs.musica && Boolean(app.estado);
     if (!quer()) {
-      if (this.musica) this.musica.stop();
+      const tocando = this.musica;
       this.musica = null;
+      if (tocando) tocando.stop();
     } else if (!this.musica) {
       try {
-        const buffer = await this.carregar("musica");
+        // Cada moda toca duas vezes e dá lugar à próxima.
+        const nome = MODAS[this.moda];
+        const buffer = await this.carregar(nome);
         if (this.musica || !quer()) return;
-        this.musica = this.tocar(buffer, this.canalMusica);
-        this.musica.loop = true;
+        const fonte = this.musica = this.tocar(buffer, this.canalMusica);
+        fonte.loop = true;
+        fonte.stop(this.ctx.currentTime + buffer.duration * 2);
+        fonte.onended = () => {
+          if (this.musica !== fonte) return;
+          this.musica = null;
+          this.buffers.delete(nome); // a música decodificada ocupa memória
+          this.moda = (this.moda + 1) % MODAS.length;
+          this.ajustar();
+        };
       } catch { /* sem música */ }
     }
   },
@@ -402,7 +416,7 @@ function cartaz(personagem, humor, texto, classe) {
 
 // ------------------------------------------------------------ cartas
 
-const COR = { O: "#b87a00", E: "#24458f", C: "#b9242b", P: "#17633a" };
+const COR = { O: "#c8161d", E: "#171412", C: "#c8161d", P: "#171412" };
 const FORMA = {
   O: "M10 0 18 10 10 20 2 10Z",
   C: "M10 19C2 12 0 8 2 4 4 0 9 1 10 5 11 1 16 0 18 4 20 8 18 12 10 19Z",
@@ -425,7 +439,7 @@ function svgCarta(carta) {
   else if (r === "A") meio = naipe(50, 75, 3.1);
   else {
     const f = { Q: "dama", J: "valete", K: "rei" }[r];
-    meio = `<image href="baralho/${f}-${n}.webp" x="7" y="38" width="86" height="86" preserveAspectRatio="xMidYMid slice"/>`;
+    meio = `<image href="baralho/${f}-${n}.webp?v=${MATERIAL}" x="7" y="38" width="86" height="86" preserveAspectRatio="xMidYMid slice"/>`;
   }
   return `<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="1" y="1" width="98" height="148" rx="9" fill="#fbf4e4" stroke="#cdbf9f"/>` +
     `<g fill="${COR[n]}">${meio}${canto}<g transform="rotate(180 50 75)">${canto}</g></g></svg>`;
@@ -782,7 +796,7 @@ function abrirAjustes() {
   const chave = (nome, titulo, detalhe) => h("label", { class: "check" },
     h("input", { type: "checkbox", checked: prefs[nome], onchange: (ev) => mudarPref(nome, ev.target.checked) }), h("span", null, h("b", null, titulo), h("small", null, detalhe)));
   janela("Som e ajustes",
-    chave("musica", "🎵 Música", "Moda de viola ao fundo."),
+    chave("musica", "🎵 Música", "Quatro modas de viola se revezam ao fundo."),
     chave("vozes", "🗣️ Vozes", "Os personagens falam e gritam. Vozes geradas por IA."),
     chave("efeitos", "🔊 Efeitos", "Carta na mesa, tapa, galinha e zap."),
     chave("contador", "🔢 Cartas mais fortes", "Mostra em cada carta sua quantas das 40 do baralho ainda podem ganhar dela, tirando as que você já viu."));

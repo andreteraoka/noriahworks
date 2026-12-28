@@ -27,7 +27,7 @@ Sorteia 260 distribuições possíveis para as cartas que não vê, joga cada um
 
 ## Sons e imagens
 
-As vozes, os personagens, as figuras do baralho e a capa foram gerados com a API da OpenAI; a música e os efeitos são sintetizados em `gerar_sons.py`. Cada fala tem um MP3 com o nome derivado do texto: ao mudar uma fala em `falas.py`, rode `python3 gerar_sons.py` com `OPENAI_API_KEY` definida (o teste acusa áudio faltando). As vozes são baixadas só quando tocam.
+As vozes, os personagens, as figuras do baralho e a capa foram gerados com a API da OpenAI; a música e os efeitos são sintetizados em `gerar_sons.py`. Cada fala tem um MP3 com o nome derivado do texto: ao mudar uma fala em `falas.py`, rode `python3 gerar_sons.py` com `OPENAI_API_KEY` definida (o teste acusa áudio faltando). Ao regravar um arquivo sem mudar o nome, aumente `MATERIAL` em `web/app.js` para furar o cache dos aparelhos. As vozes são baixadas só quando tocam.
 
 ## Execução
 

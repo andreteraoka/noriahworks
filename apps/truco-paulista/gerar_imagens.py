@@ -9,7 +9,7 @@ Uso (fora do servidor do jogo):
 Cada personagem sai numa folha 2 x 2 com quatro expressões, cortada em
 web/personagens/<id>-<humor>.webp. A folha <id>-reacoes usa os retratos prontos como referência e
 traz galinha, zap na testa, tapa na mesa e impaciência. As figuras saem numa folha 2 x 2 com os quatro naipes,
-cortada em web/baralho/<figura>-<naipe>.webp. Precisa do Pillow.
+cortada em web/baralho/<figura>-<naipe>.webp. Precisa do Pillow e do NumPy.
 """
 import argparse
 import base64
@@ -105,6 +105,27 @@ def multipart(campos, arquivos):
     return b"".join(partes) + f"--{borda}--\r\n".encode(), f"multipart/form-data; boundary={borda}"
 
 
+def cores_tradicionais(imagem, naipe):
+    """Ouros e copas em vermelho; espadas e paus em preto. Só mexe na cor de destaque, não na pele nem no papel."""
+    import numpy as np
+    from PIL import Image
+    h, s, v = [x.astype(float) for x in np.moveaxis(np.asarray(imagem.convert("HSV")), 2, 0)]
+    if naipe == "O":
+        alvo = np.clip((s - 135) / 35, 0, 1) * ((h > 18) & (h < 45))
+        cor = np.stack([v * .86, v * .13, v * .12], 2)
+    elif naipe == "C":
+        return imagem
+    else:
+        frio = (h > 45) & (h < 190)
+        alvo = np.clip((s - 40) / 40, 0, 1) * frio
+        cinza = 26 + v * .22
+        cor = np.stack([cinza, cinza * .97, cinza * .95], 2)
+    base = np.asarray(imagem.convert("RGB")).astype(float)
+    if naipe in "EP":  # rendas e brilhos claros perdem o tom azul ou verde
+        base = np.where(frio[..., None], base.mean(2, keepdims=True), base)
+    return Image.fromarray((base * (1 - alvo[..., None]) + cor * alvo[..., None]).clip(0, 255).astype("uint8"))
+
+
 def gravar(imagem, tamanho, destino, qualidade=80):
     from PIL import Image
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -131,7 +152,10 @@ def gerar(nome, args):
     meio, corte = folha.width // 2, 6  # o corte tira a emenda entre os quadros
     for i, parte in enumerate(partes):
         x, y = (i % 2) * meio, (i // 2) * meio
-        gravar(folha.crop((x + corte, y + corte, x + meio - corte, y + meio - corte)), (320, 320), WEB / pasta / f"{nome}-{parte}.webp")
+        quadro = folha.crop((x + corte, y + corte, x + meio - corte, y + meio - corte))
+        if pasta == "baralho":
+            quadro = cores_tradicionais(quadro, parte)
+        gravar(quadro, (320, 320), WEB / pasta / f"{nome}-{parte}.webp")
     return nome
 
 

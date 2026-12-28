@@ -25,7 +25,7 @@ import truco
 from falas import HUMOR, PERSONAGENS, audio_de
 from truco import ErroRegra, time_de
 
-VERSAO = "1.1.0"
+VERSAO = "1.2.0"
 HOST = os.environ.get("TRUCO_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRUCO_PORT", "8040"))
 REVISAO = os.environ.get("TRUCO_REVISION", "")

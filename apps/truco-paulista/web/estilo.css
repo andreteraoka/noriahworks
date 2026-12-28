@@ -130,7 +130,8 @@ body:has(.espera) .rodape{display:none}
 .centro-mesa{position:relative;width:calc(var(--lc)*3.05);height:calc(var(--lc)*3.75)}
 .centro-mesa>*{position:absolute}
 .vira{position:absolute;left:8px;top:8px;z-index:1;text-align:center}
-.vira .carta{--l:calc(var(--lc)*.95)}
+.mesa{--vira:clamp(58px,min(17.5vw,10.5vh),104px)}
+.vira .carta{--l:var(--vira)}
 .vira small{position:absolute;inset:auto 0 4px;margin:auto;width:max-content;padding:0 8px;border-radius:9px;background:rgba(0,0,0,.72);font-weight:800;font-size:.68rem}
 .jogada{z-index:2}
 .jogada.cima{left:calc(50% - var(--lc)/2);top:0;--de:0,-60%}.jogada.baixo{left:calc(50% - var(--lc)/2);bottom:0;--de:0,90%}
@@ -156,7 +157,7 @@ body:has(.espera) .rodape{display:none}
 
 @media (max-width:520px){.acoes-mesa .linha{flex-wrap:nowrap;gap:6px}.acoes-mesa .btn{padding-inline:10px;font-size:.88rem;flex:0 1 auto;white-space:nowrap}
   .acoes-mesa .linha:has(> :nth-child(4)){gap:4px}.acoes-mesa .linha:has(> :nth-child(4)) .btn{padding-inline:6px;font-size:.8rem}
-  .vira .carta{--l:calc(var(--lc)*.8)}.vira small{bottom:2px}.esquerda .balao,.direita .balao{max-width:min(230px,60vw)}}
+  .vira{left:5px;top:5px}.assento.topo{margin-left:44px}.esquerda .balao,.direita .balao{max-width:min(230px,60vw)}.esquerda .balao{left:calc(var(--vira) + 6px)}}
 
 /* cartaz de truco, galinha e zap */
 #cartaz{position:fixed;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;overflow:hidden}
