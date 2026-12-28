@@ -179,8 +179,7 @@ def criar_sala(dados, ip):
     sala = {
         "codigo": codigo, "criada": agora, "atualizada": agora, "versao": 1, "seq": 0,
         "dono": dispositivo, "fase": "espera", "lugares": [None] * 4, "pontos": [0, 0], "vitorias": [0, 0],
-        "opcoes": {"terceira": dados.get("terceira") is not False,
-                   "nivel": dados.get("nivel") if dados.get("nivel") in NIVEIS else "raiz"},
+        "opcoes": {"nivel": dados.get("nivel") if dados.get("nivel") in NIVEIS else "raiz"},
         "mao": None, "numero_mao": 0, "vencedor": None, "feed": [], "ditas": [], "sinais": [],
         "quando": None, "provocacoes": 0, "vez_desde": agora, "conselho": None,
         "stats": novas_stats(), "perfil": novo_perfil(),
@@ -353,12 +352,9 @@ def dar_sinal(sala, lugar, sinal):
 
 
 def ve_parceiro(sala, lugar):
+    """Parceiros só veem as cartas um do outro na mão de onze da própria dupla."""
     mao = sala["mao"]
-    if not mao or mao["tipo"] == "ferro":
-        return False
-    if mao["tipo"] == "onze" and mao["time_onze"] == time_de(lugar):
-        return True
-    return sala["opcoes"]["terceira"] and len(mao["vazas"]) == 3
+    return bool(mao) and mao["tipo"] == "onze" and mao["time_onze"] == time_de(lugar)
 
 
 def visao_robo(sala, lugar):
@@ -555,8 +551,6 @@ def acao(sala, dados):
     if nome == "opcoes":
         if not dono or sala["fase"] == "jogando":
             raise ErroJogo("As opções mudam só antes da partida.", HTTPStatus.CONFLICT)
-        if isinstance(dados.get("terceira"), bool):
-            sala["opcoes"]["terceira"] = dados["terceira"]
         if dados.get("nivel") in NIVEIS:
             sala["opcoes"]["nivel"] = dados["nivel"]
         return None

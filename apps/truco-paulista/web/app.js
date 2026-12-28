@@ -692,7 +692,7 @@ function telaInicio() {
     guardado.gravar("nome", nome);
     form.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     try {
-      const { codigo } = await enviar("salas", { nome, modo, personagem: app.personagem, terceira: form.elements.terceira.checked, nivel: form.elements.nivel.value });
+      const { codigo } = await enviar("salas", { nome, modo, personagem: app.personagem, nivel: form.elements.nivel.value });
       abrirSala(codigo);
     } catch (erro) {
       avisar(erro.message);
@@ -706,8 +706,7 @@ function telaInicio() {
       h("button", { class: "btn truco grande" }, "🔥 Jogar agora"),
       h("button", { class: "btn grande", type: "button", onclick: () => abrir("amigos") }, "👥 Com amigos")),
     h("details", null, h("summary", null, "Opções da partida"), h("div", { class: "duas" },
-      h("label", null, "Os robôs jogam", h("select", { name: "nivel" }, h("option", { value: "raiz" }, "No nível raiz (blefam de verdade)"), h("option", { value: "sossegado" }, "Sossegados, para aprender"))),
-      h("label", { class: "check" }, h("input", { type: "checkbox", name: "terceira", checked: true }), h("span", null, "Na 3ª rodada, parceiros veem a carta um do outro")))));
+      h("label", null, "Os robôs jogam", h("select", { name: "nivel" }, h("option", { value: "raiz" }, "No nível raiz (blefam de verdade)"), h("option", { value: "sossegado" }, "Sossegados, para aprender"))))));
   const entrar = h("form", { class: "painel codigo", onsubmit: (ev) => { ev.preventDefault(); const c = entrar.elements.codigo.value.trim().toUpperCase(); if (/^[A-Z0-9]{4}$/.test(c)) abrirSala(c); else avisar("O código tem 4 letras ou números."); } },
     h("label", null, "Recebeu um código?", h("input", { name: "codigo", maxlength: 4, autocomplete: "off", autocapitalize: "characters", placeholder: "ABCD" })),
     h("button", { class: "btn" }, "Entrar na mesa"));
@@ -816,7 +815,7 @@ function abrirRegras() {
       h("h3", null, "Mão de onze e de ferro"),
       h("p", null, "Com 11 feijões, a dupla vê as cartas um do outro e decide: jogar valendo 3 ou correr e entregar 1. Não pode truco. Com 11 a 11, ninguém vê as próprias cartas."),
       h("h3", null, "Malandragem"),
-      h("p", null, "Da segunda rodada em diante dá para jogar carta coberta, que não vale nada. O sinal vai só para o parceiro, um por mão, e um rival pode flagrar. Na terceira rodada, se a opção estiver ligada, parceiros veem a carta um do outro. E repare nas caras: quem sua nem sempre está blefando.")));
+      h("p", null, "Da segunda rodada em diante dá para jogar carta coberta, que não vale nada. O sinal vai só para o parceiro, um por mão, e um rival pode flagrar. Só na mão de onze os parceiros veem as cartas um do outro. E repare nas caras: quem sua nem sempre está blefando.")));
 }
 
 function confirmarSaida() {

@@ -8,7 +8,7 @@ Truco de quatro lugares, em duas duplas, no navegador. Dá para jogar sozinho co
 - Truco (3), seis, nove e doze, sempre na vez de quem pede. Quem corre entrega o valor anterior. Numa dupla com duas pessoas, vale a primeira resposta.
 - Empate na primeira: decide a segunda. Empate na segunda ou na terceira: leva quem fez a primeira. Tudo empatado: ninguém pontua. Quem empatou por último sai jogando.
 - **Mão de onze:** a dupla vê as cartas um do outro e decide se joga valendo 3 ou entrega 1. **Mão de ferro** (11 a 11): ninguém vê as próprias cartas.
-- **Terceira rodada:** parceiros veem a última carta um do outro. É uma opção da mesa, ligada por padrão.
+- Fora da mão de onze, ninguém vê as cartas do parceiro, nem na terceira rodada.
 - Carta coberta da segunda rodada em diante. Um sinal por mão ao parceiro, com 12% de chance de um robô rival flagrar.
 
 ## Arquivos

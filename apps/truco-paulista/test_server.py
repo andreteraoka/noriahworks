@@ -158,7 +158,7 @@ class Mesa(unittest.TestCase):
         truco.jogar(sala["mao"], 1, 1, True)
         self.assertNotIn("6C", json.dumps(server.visao(sala, APARELHO[0])))
 
-    def test_parceiro_visivel_so_na_terceira_e_na_mao_de_onze(self):
+    def test_parceiro_visivel_so_na_mao_de_onze(self):
         sala = self.abrir()
         sala["mao"] = mao_com([["3P", "4P", "3C"], ["6O", "6E", "6C"], ["7O", "7E", "7C"], ["QO", "QE", "QC"]])
         self.assertIsNone(server.visao(sala, APARELHO[0])["mao"]["parceiro"])
@@ -166,8 +166,7 @@ class Mesa(unittest.TestCase):
             for _i in range(4):
                 truco.jogar(sala["mao"], sala["mao"]["vez"], 0)
             truco.seguir(sala["mao"])
-        self.assertEqual(server.visao(sala, APARELHO[0])["mao"]["parceiro"], ["7C"])
-        sala["opcoes"]["terceira"] = False
+        self.assertEqual(server.visao(sala, APARELHO[0])["mao"]["minha"], ["3C"])
         self.assertIsNone(server.visao(sala, APARELHO[0])["mao"]["parceiro"])
         sala["mao"] = truco.nova_mao(0, [11, 3])
         self.assertEqual(len(server.visao(sala, APARELHO[0])["mao"]["parceiro"]), 3)
