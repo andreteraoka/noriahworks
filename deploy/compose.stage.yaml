@@ -118,12 +118,35 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: ["ALL"]
+  treta:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TRETA_HOST: "0.0.0.0"
+      TRETA_PORT: "8050"
+      TRETA_REVISION: "${NORIAH_TRETA_REVISION:-}"
+      TRETA_DATA_DIR: "/var/lib/treta"
+    volumes:
+      - ${NORIAH_TRETA_SOURCE:?Defina NORIAH_TRETA_SOURCE}:/app:ro,Z
+      - treta_salas:/var/lib/treta
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8050/api/versao', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
 volumes:
   santa_bruma_saves:
   brincadeira_salas:
   roda_salas:
   rp_imoveis_salas:
   truco_salas:
+  treta_salas:
 networks:
   default:
     name: noriahworks-apps

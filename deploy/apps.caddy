@@ -44,6 +44,14 @@ handle_path /truco-paulista/* {
   }
 }
 
+# Treta em Família: mesmo arranjo.
+redir /treta-em-familia /treta-em-familia/ 308
+handle_path /treta-em-familia/* {
+  reverse_proxy treta:8050 {
+    header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+  }
+}
+
 @santa_start path /santa-bruma /santa-bruma/ /decisoes
 redir @santa_start /santa-bruma/decisoes 308
 handle /santa-bruma/decisoes {

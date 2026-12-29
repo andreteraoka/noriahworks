@@ -114,7 +114,7 @@ export NORIAH_SANTA_REVISION="${NORIAH_SANTA_SOURCE##*/}"
 export NORIAH_RELEASES="$work/releases"
 
 # Aplicativos mantidos neste repositório, em apps/ (Brincadeira dos Números, Roda de
-# Perguntas, RP Jogo de Imóveis e Truco Paulista). Exporta a última revisão que alterou cada pasta, sem os testes, para um
+# Perguntas, RP Jogo de Imóveis, Truco Paulista e Treta em Família). Exporta a última revisão que alterou cada pasta, sem os testes, para um
 # diretório por revisão. Imprime "revisão diretório".
 export_app() {
   local app=$1 revision source staging
@@ -138,6 +138,7 @@ export_app() {
 
 export NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE NORIAH_RODA_REVISION NORIAH_RODA_SOURCE
 export NORIAH_RPI_REVISION NORIAH_RPI_SOURCE NORIAH_TRUCO_REVISION NORIAH_TRUCO_SOURCE
+export NORIAH_TRETA_REVISION NORIAH_TRETA_SOURCE
 read -r NORIAH_BRINCADEIRA_REVISION NORIAH_BRINCADEIRA_SOURCE < <(export_app brincadeira-dos-numeros)
 [ -n "$NORIAH_BRINCADEIRA_SOURCE" ] || exit 1
 printf 'Brincadeira dos Números %s\n' "$NORIAH_BRINCADEIRA_REVISION"
@@ -150,6 +151,9 @@ printf 'RP Jogo de Imóveis %s\n' "$NORIAH_RPI_REVISION"
 read -r NORIAH_TRUCO_REVISION NORIAH_TRUCO_SOURCE < <(export_app truco-paulista)
 [ -n "$NORIAH_TRUCO_SOURCE" ] || exit 1
 printf 'Truco Paulista %s\n' "$NORIAH_TRUCO_REVISION"
+read -r NORIAH_TRETA_REVISION NORIAH_TRETA_SOURCE < <(export_app treta-em-familia)
+[ -n "$NORIAH_TRETA_SOURCE" ] || exit 1
+printf 'Treta em Família %s\n' "$NORIAH_TRETA_REVISION"
 
 python3 "$project_root/deploy/prepare_static.py" \
   --engenharia "$engineering" --radar "$radar" --releases "$NORIAH_RELEASES"
@@ -175,7 +179,7 @@ if ! "${compose[@]}" exec -T gateway cat /etc/caddy/apps.caddy | cmp -s - "$proj
   "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 60 gateway
 fi
 
-for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao' '/rp-jogo-de-imoveis/' '/rp-jogo-de-imoveis/app.js' '/rp-jogo-de-imoveis/api/versao' '/rp-jogo-de-imoveis/personagens/salim-rosto.webp' '/rp-jogo-de-imoveis/lugares/cristo.webp' '/truco-paulista/' '/truco-paulista/app.js' '/truco-paulista/api/versao' '/truco-paulista/capa.webp' '/truco-paulista/sons/musica.mp3'; do
+for route in '/engenharia-livre/' '/engenharia-livre/app.mjs' '/radar-ifs/' '/radar-ifs/ranking-data.json' '/radar-ifs/instituicao?id=C0084686' '/santa-bruma/decisoes' '/web/decisoes.js' '/api/versao' '/brincadeira-dos-numeros/' '/brincadeira-dos-numeros/app.js' '/brincadeira-dos-numeros/api/versao' '/roda-de-perguntas/' '/roda-de-perguntas/app.js' '/roda-de-perguntas/api/versao' '/rp-jogo-de-imoveis/' '/rp-jogo-de-imoveis/app.js' '/rp-jogo-de-imoveis/api/versao' '/rp-jogo-de-imoveis/personagens/salim-rosto.webp' '/rp-jogo-de-imoveis/lugares/cristo.webp' '/truco-paulista/' '/truco-paulista/app.js' '/truco-paulista/api/versao' '/truco-paulista/capa.webp' '/truco-paulista/sons/musica.mp3' '/treta-em-familia/' '/treta-em-familia/app.js' '/treta-em-familia/api/versao' '/treta-em-familia/capa.webp' '/treta-em-familia/sons/musica.mp3'; do
   curl --fail --silent --show-error --retry 3 --retry-connrefused --max-time 15 \
     --output /dev/null "http://127.0.0.1:18080$route"
   printf 'OK %s\n' "$route"
@@ -240,10 +244,10 @@ cleanup() {
     git -C "$mirror" reflog expire --expire=now --all
     git -C "$mirror" gc --quiet --prune=now
   done
-  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/ "$work/checkouts/roda-de-perguntas"/*/ "$work/checkouts/rp-jogo-de-imoveis"/*/ "$work/checkouts/truco-paulista"/*/; do
+  for dir in "$work/checkouts/brincadeira-dos-numeros"/*/ "$work/checkouts/roda-de-perguntas"/*/ "$work/checkouts/rp-jogo-de-imoveis"/*/ "$work/checkouts/truco-paulista"/*/ "$work/checkouts/treta-em-familia"/*/; do
     dir=${dir%/}
     [ -d "$dir" ] || continue
-    case "$dir" in "$NORIAH_BRINCADEIRA_SOURCE" | "$NORIAH_RODA_SOURCE" | "$NORIAH_RPI_SOURCE" | "$NORIAH_TRUCO_SOURCE") continue ;; esac
+    case "$dir" in "$NORIAH_BRINCADEIRA_SOURCE" | "$NORIAH_RODA_SOURCE" | "$NORIAH_RPI_SOURCE" | "$NORIAH_TRUCO_SOURCE" | "$NORIAH_TRETA_SOURCE") continue ;; esac
     if in_use "$dir"; then
       printf 'Mantido (em uso): %s\n' "$dir"
       continue

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treta em Família · Noriahworks</title>
+<meta name="description" content="Jogo de cartas para 2 a 6 pessoas no navegador: combine cor ou número, mande boletos e visitas surpresa e grite que está acabando. Com robôs ou com a família, cada um no seu celular.">
+<meta name="theme-color" content="#221436">
+<meta property="og:title" content="Treta em Família · Noriahworks">
+<meta property="og:description" content="Boleto, chinelada e visita surpresa. Quem ficar sem cartas primeiro ganha a treta.">
+<meta property="og:image" content="https://noriahworks.tech/treta-em-familia/capa.webp">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<script src="vendor/qrcode.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="cabeca">
+  <a class="marca" href="./">Treta <span>em Família</span></a>
+  <div id="topo-acoes" class="topo-acoes"></div>
+</header>
+<main id="app"><p class="carregando">Embaralhando…</p></main>
+<div id="anuncio" class="so-leitor" aria-live="polite"></div>
+<div id="cartaz" aria-hidden="true"></div>
+<footer class="rodape">
+  <p><strong>Só para brincar.</strong> A treta acaba quando o jogo acaba. Sem apostas em dinheiro.</p>
+  <p><a href="/">Noriahworks</a></p>
+</footer>
+<noscript><p>Ative o JavaScript para jogar.</p></noscript>
+</body>
+</html>
