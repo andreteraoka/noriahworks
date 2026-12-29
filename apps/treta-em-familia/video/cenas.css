@@ -1,0 +1,29 @@
+/* Vídeo das regras: palco de 360 × 640, gravado em 1080 × 1920. Usa também o estilo do jogo. */
+html,body{width:360px;height:640px;overflow:hidden;background:#221436}
+#palco{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 38%,#4b2a7c,#221436 72%)}
+.cena{position:absolute;inset:0;opacity:0}
+.cena>*,.p{position:absolute;left:0;top:0}
+.titulo{left:0;right:0;top:26px;text-align:center;font:900 34px/1.05 Georgia,serif;color:#ffc53d;text-shadow:0 3px 0 #1a0d2b,0 6px 16px rgba(0,0,0,.6)}
+.titulo.livre{left:auto;right:auto;white-space:nowrap}
+.legenda-v{position:absolute;left:14px;right:14px;top:506px;height:112px;display:grid;place-items:center;text-align:center;font:800 20.5px/1.24 system-ui,"Segoe UI",Roboto,sans-serif;color:#fff6e0;text-wrap:balance}
+.legenda-v span{grid-area:1/1;opacity:0;padding:9px 14px;border-radius:16px;background:rgba(20,8,36,.72)}
+.legenda-v .fala{background:#fff6e0;color:#33204f}
+.barra{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ffc53d;transform-origin:0 0;transform:scaleX(0)}
+.etiq{padding:6px 14px;border-radius:99px;font:900 18px/1.15 system-ui,Roboto,sans-serif;white-space:nowrap;background:#fff6e0;color:#33204f;box-shadow:0 4px 14px rgba(0,0,0,.45);text-align:center}
+.etiq.sim{background:#2b9348;color:#fff}.etiq.nao{background:#e8452c;color:#fff}.etiq.ouro{background:#ffc53d}
+.etiq.botao{border-radius:14px;border:3px solid #fff;padding:12px 18px}
+.marca-v{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:900 28px/1 system-ui;color:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.marca-v.sim{background:#2b9348}.marca-v.nao{background:#e8452c}
+.quem{width:var(--w);height:var(--w)}.quem img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:4px solid #cfbfe6;object-fit:cover}
+.quem b{position:absolute;left:50%;top:calc(100% + 3px);translate:-50% 0;font:800 14px/1.1 system-ui,Roboto;color:#fff6e0;white-space:nowrap;text-shadow:0 1px 3px #000}
+.vezv{border-radius:50%;box-shadow:0 0 0 5px #ffc53d,0 0 26px 6px rgba(255,197,61,.8)}
+.contador{min-width:36px;height:36px;padding:0 9px;border-radius:12px;background:#fff6e0;color:#33204f;font:900 20px/36px system-ui,Roboto;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.contador.fogo{background:#e8452c;color:#fff;border:3px solid #fff;line-height:32px;height:38px}
+.mesa-v{border-radius:50%;background:radial-gradient(circle,#6a3fb0,#2d1a48);border:6px solid #ffc53d;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cores-v{width:64px;height:64px;border-radius:18px;border:3px solid #fff6e0;display:grid;place-items:center}.cores-v svg{width:34px}
+.tela-v{overflow:hidden;border-radius:22px;border:4px solid #ffc53d;box-shadow:0 14px 40px rgba(0,0,0,.6);background:#221436}.tela-v img{display:block;width:100%}
+.capa-v{width:720px;mask-image:linear-gradient(transparent,#000 22%)}.veu{width:360px;height:640px;background:linear-gradient(rgba(34,20,54,.15),rgba(34,20,54,.9) 80%)}
+.emoji{font-size:54px;line-height:1}.nome-carta{font:900 19px Georgia,serif;color:#fff6e0;white-space:nowrap}
+.seta-v{width:230px;height:230px;color:#ffc53d}
+.anel{border-radius:14px;border:5px solid #ffc53d;box-shadow:0 0 24px #ffc53d}
+.faixa-v{height:12px;width:230px;border-radius:9px;background:#e8452c;border:2px solid #fff}

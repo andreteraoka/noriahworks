@@ -11,7 +11,7 @@ from http.server import ThreadingHTTPServer
 import robo
 import server
 import treta
-from falas import HUMOR, PERSONAGENS, SITUACOES, audio_de, todas
+from falas import HUMOR, NOME_ESTILO, PERSONAGENS, SITUACOES, audio_de, todas
 
 APARELHO = ["aparelho-numero-%04d" % i for i in range(8)]
 FAMILIA = {"tao", "rafa", "hector", "micke", "carol", "tera", "massa"}
@@ -166,7 +166,7 @@ class Robos(unittest.TestCase):
                     if r["vencedor"] is not None:
                         break
                     i = r["vez"]
-                    d = robo.jogada(robo.ponto_de_vista(r, i), .5, .5, k % 3 == 0)
+                    d = robo.jogada(robo.ponto_de_vista(r, i), list(robo.ESTILOS)[(i + k) % 7], .1, k % 3 == 0)
                     if d["carta"]:
                         treta.jogar(r, i, d["carta"], d["cor"], d["alvo"])
                     elif r["comprada"]:
@@ -179,6 +179,22 @@ class Robos(unittest.TestCase):
     def test_segura_quem_vai_ganhar(self):
         r = rodada([["V1", "VB", "V3", "A2"], ["G1"], ["V1"] * 5])
         self.assertEqual(robo.jogada(robo.ponto_de_vista(r, 0))["carta"], "VB")
+
+    def test_estilos_escolhem_diferente(self):
+        """Mesma mão, sem ninguém perto de ganhar: quem pressiona manda o boleto, quem espera guarda."""
+        r = rodada([["VB", "V1", "V3", "A2", "G4"], ["G1"] * 7, ["Z1"] * 7])
+        joga = lambda estilo: {robo.jogada(robo.ponto_de_vista(r, 0), estilo)["carta"] for _ in range(20)}
+        self.assertEqual(joga("pressao"), {"VB"})
+        self.assertNotIn("VB", joga("oportunista"))
+        self.assertNotIn("VB", joga("paciente"))
+        r["maos"][1] = ["G1"]  # o próximo vai ganhar: todos os estilos seguram
+        for estilo in robo.ESTILOS:
+            self.assertEqual(joga(estilo), {"VB"}, estilo)
+
+    def test_todo_personagem_tem_estilo(self):
+        self.assertEqual({p["estilo"] for p in PERSONAGENS.values()}, set(robo.ESTILOS))
+        self.assertEqual(set(NOME_ESTILO), set(robo.ESTILOS))
+        self.assertEqual(len({p["estilo"] for p in PERSONAGENS.values() if p["grupo"] == "familia"}), 7)
 
     def test_troca_so_quando_compensa(self):
         r = rodada([["*T", "V1", "A2", "A3", "G4", "G6"], ["G1"], ["V1"] * 5])
@@ -196,6 +212,13 @@ class Conteudo(unittest.TestCase):
             self.assertEqual(set(p["falas"]), SITUACOES, pid)
             for humor in {*HUMOR.values(), "calmo"}:
                 self.assertTrue((server.WEB / "personagens" / f"{pid}-{humor}.webp").exists(), f"{pid}-{humor}")
+            self.assertTrue(all("TÁ CABANDO" in t for t in p["falas"]["uma"]), pid)
+
+    def test_falas_cabem_no_balao_e_nao_se_repetem(self):
+        for pid, p in PERSONAGENS.items():
+            ditas = [t for lista in p["falas"].values() for t in lista]
+            self.assertEqual(len(ditas), len(set(ditas)), pid)
+            self.assertLessEqual(max(map(len, ditas)), 70, pid)
             self.assertTrue(all("TÁ CABANDO" in t for t in p["falas"]["uma"]), pid)
 
     def test_toda_fala_tem_audio(self):
@@ -304,7 +327,12 @@ class Mesa(unittest.TestCase):
         with self.assertRaises(server.ErroJogo):
             self.faz(sala, "dedurar", 1, alvo=0)
         self.assertEqual(server.visao(sala, APARELHO[1])["rodada"]["dedurar"], [])
-        sala["devendo_desde"]["0"] -= 2
+        self.assertGreater(server.visao(sala, APARELHO[0])["rodada"]["folga"], 1.8)
+        sala["devendo_desde"]["0"] -= 2  # os dois segundos de quem esqueceu são só dele
+        with self.assertRaises(server.ErroJogo):
+            self.faz(sala, "dedurar", 1, alvo=0)
+        self.assertTrue(server.visao(sala, APARELHO[0])["rodada"]["pode_gritar"])
+        sala["devendo_desde"]["0"] -= .4
         self.assertEqual(server.visao(sala, APARELHO[1])["rodada"]["dedurar"], [0])
         self.faz(sala, "dedurar", 1, alvo=0)
         self.assertEqual((len(sala["rodada"]["maos"][0]), sala["stats"][1]["deduradas"]), (3, 1))
@@ -381,7 +409,7 @@ class Http(unittest.TestCase):
                 return erro.code, erro.read()
 
     def test_paginas_e_api(self):
-        for caminho in ("/", "/treta-em-familia/", "/app.js", "/estilo.css", "/capa.webp", "/sons/musica.mp3", "/api/personagens"):
+        for caminho in ("/", "/treta-em-familia/", "/app.js", "/estilo.css", "/capa.webp", "/sons/musica.mp3", "/app.webmanifest", "/icone-192.png", "/regras.mp4", "/regras.webp", "/api/personagens"):
             self.assertEqual(self.pede(caminho)[0], 200, caminho)
         self.assertEqual(json.loads(self.pede("/treta-em-familia/api/versao")[1])["app"], "treta-em-familia")
         for caminho in ("/../server.py", "/%2e%2e/server.py", "/nada", "/api/nada", "/api/salas/ZZZZ/estado"):

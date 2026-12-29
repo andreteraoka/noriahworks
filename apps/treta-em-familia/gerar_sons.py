@@ -66,8 +66,8 @@ def pedir_voz(item, modelo):
 def aparar(dados):
     """Tira o silêncio das pontas e encurta as pausas do meio. Devolve WAV."""
     return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "pipe:0", "-af",
-                           "silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.16:stop_silence=0.11:stop_threshold=-38dB,"
-                           "areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse", "-ac", "1", "-ar", "24000", "-f", "s16le", "pipe:1"],
+                           "silenceremove=start_periods=1:start_silence=0.07:start_threshold=-46dB:stop_periods=-1:stop_duration=0.16:stop_silence=0.11:stop_threshold=-38dB,"
+                           "areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-46dB,areverse", "-ac", "1", "-ar", "24000", "-f", "s16le", "pipe:1"],
                           input=dados, capture_output=True, check=True).stdout
 
 

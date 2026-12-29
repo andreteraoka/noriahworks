@@ -1,0 +1,182 @@
+[
+ {
+  "id": "abertura",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Bem-vindo à Treta em Família! O objetivo é simples: ficar sem cartas antes de todo mundo. Manter a paz é opcional."
+   }
+  ]
+ },
+ {
+  "id": "mesa",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "A mesa tem de dois a seis lugares, com gente, robôs ou os dois misturados. Cada um começa com sete cartas. Chegou no meio? Entra com sete também."
+   }
+  ]
+ },
+ {
+  "id": "jogada",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Na sua vez, jogue uma carta que combine com a da mesa. Pode ser pela cor: azul sobre azul."
+   },
+   {
+    "quem": "narrador",
+    "texto": "Ou pelo número: sete sobre sete. Nos números, o desenho é só enfeite. Todo sete tem esse gato na caixa."
+   },
+   {
+    "quem": "narrador",
+    "texto": "Já nas cartas especiais, o desenho é o efeito, e também combina: Soneca vai em cima de Soneca, mesmo de outra cor. Meia-volta, Boleto e Faxina, igualzinho."
+   },
+   {
+    "quem": "narrador",
+    "texto": "As de quatro cores servem em qualquer cor. Você escolhe a próxima, e aí só vale a cor escolhida, ou outra carta de quatro cores."
+   },
+   {
+    "quem": "narrador",
+    "texto": "Não precisa decorar: as cartas que servem já aparecem separadas, em cima."
+   }
+  ]
+ },
+ {
+  "id": "comprar",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Nada serve? Compre uma. Se ela servir, jogue na hora, ou guarde e passe a vez."
+   }
+  ]
+ },
+ {
+  "id": "soneca",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Agora, os efeitos. Soneca: o próximo perde a vez."
+   },
+   {
+    "quem": "tao",
+    "texto": "Dorme um pouquinho."
+   }
+  ]
+ },
+ {
+  "id": "volta",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Meia-volta: o jogo muda de sentido. Com só dois na mesa, você joga de novo."
+   }
+  ]
+ },
+ {
+  "id": "boleto",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Boleto: o próximo compra duas e ainda perde a vez. Boleto é assim mesmo."
+   }
+  ]
+ },
+ {
+  "id": "faxina",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Faxina: leva junto, de uma vez, todas as suas cartas da mesma cor."
+   },
+   {
+    "quem": "tera",
+    "texto": "Era isso que o tio tava guardando!"
+   }
+  ]
+ },
+ {
+  "id": "camaleao",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Camaleão: serve em tudo, e você escolhe a cor. Só não serve para rebater conta. Já, já eu explico."
+   }
+  ]
+ },
+ {
+  "id": "visita",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Visita surpresa: o próximo compra quatro e perde a vez. E você escolhe a cor."
+   }
+  ]
+ },
+ {
+  "id": "chinelada",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Chinelada: todos os outros compram uma, e você escolhe a cor. Sobrou para todo mundo!"
+   }
+  ]
+ },
+ {
+  "id": "marmita",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Troca de marmita: troque a sua mão inteira com a de quem quiser, e escolha a cor."
+   }
+  ]
+ },
+ {
+  "id": "conta",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "E a tal da conta? Recebeu um boleto? Rebata com outro boleto, ou com uma visita. Visita, só se rebate com visita. A soma vai passando para o próximo, até alguém pagar tudo e perder a vez. Achou cruel? Dá para desligar nas opções."
+   }
+  ]
+ },
+ {
+  "id": "cabando",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Atenção, que esta regra pega todo mundo! Vai ficar com uma carta só? Tem que avisar a mesa. Antes de jogar a penúltima, aperte o botão:"
+   },
+   {
+    "quem": "rafa",
+    "texto": "TÁ CABANDO!"
+   },
+   {
+    "quem": "narrador",
+    "texto": "Quer dizer: cuidado, estou quase ganhando! Esqueceu de avisar? O botão continua na tela, e você tem dois segundos garantidos para apertar."
+   },
+   {
+    "quem": "narrador",
+    "texto": "Depois disso, podem dedurar você. Dedurar é flagrar quem ficou com uma carta e não avisou. Apareceu o botão Dedurar? Aperte rápido! Quem esqueceu compra duas."
+   }
+  ]
+ },
+ {
+  "id": "vitoria",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Ficou sem cartas, ganhou a rodada! A partida vai até uma, duas ou três rodadas vencidas. O padrão é duas."
+   }
+  ]
+ },
+ {
+  "id": "fim",
+  "falas": [
+   {
+    "quem": "narrador",
+    "texto": "Pronto, já dá para jogar. Chame a família e venha para noriah works ponto tech. Se der briga, a culpa é do baralho."
+   }
+  ]
+ }
+]

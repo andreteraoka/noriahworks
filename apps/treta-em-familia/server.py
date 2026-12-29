@@ -21,10 +21,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import robo
 import treta
-from falas import HUMOR, PERSONAGENS, audio_de
+from falas import HUMOR, NOME_ESTILO, PERSONAGENS, audio_de
 from treta import ErroRegra
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
 HOST = os.environ.get("TRETA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRETA_PORT", "8050"))
 REVISAO = os.environ.get("TRETA_REVISION", "")
@@ -43,7 +43,8 @@ PASSA_MESA = 90  # dono sumido fora da partida: outra pessoa assume
 MAX_ESPERANDO = 400
 PAUSA_RODADA, PRAZO_PESSOA = 11.0, 75.0
 DEMORA = (14, 32, 58)  # segundos parados que rendem provocação
-FOLGA_AVISO = 1.2  # quem esqueceu de avisar tem este tempo antes de poder ser dedurado
+AVISO = 2.0  # quem esqueceu de avisar tem estes segundos, na tela, só para si
+FOLGA_AVISO = AVISO + .3  # antes disso ninguém pode dedurar; a sobra cobre a demora da rede
 MEMORIA_ROBO = {"sossegado": .7, "raiz": .88}  # chance de o robô lembrar de gritar que está acabando
 OLHO_VIVO = {"sossegado": .35, "raiz": .8}  # chance de um robô reparar em quem esqueceu
 ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -357,7 +358,7 @@ def agendar(sala):
     if not humano(sala, r["vez"]):
         curto, longo = (.7, 1.2) if r["comprada"] else (1.8, 2.8) if r["pena"] else (1.2, 2.2)
         if r["devendo"]:  # dá tempo de alguém reparar em quem esqueceu de avisar
-            curto, longo = 3.4, 4.6
+            curto, longo = 4.0, 5.2
         sala["quando"] = agora + sorte.uniform(curto, longo)
     elif len(humanos(sala)) > 1:
         sala["quando"] = agora + PRAZO_PESSOA
@@ -378,7 +379,7 @@ def vigiar_avisos(sala):
             sala["lembretes"].append({"quando": agora + sorte.uniform(3.6, 6), "tipo": "gritar", "alvo": i})
         fofoqueiros = robos_da(sala, menos=(i,))
         if fofoqueiros and sorte.random() < OLHO_VIVO[sala["opcoes"]["nivel"]]:
-            sala["lembretes"].append({"quando": agora + sorte.uniform(2.6, 4.2), "tipo": "dedurar", "alvo": i, "lugar": sorte.choice(fofoqueiros)})
+            sala["lembretes"].append({"quando": agora + sorte.uniform(FOLGA_AVISO + .8, FOLGA_AVISO + 2.4), "tipo": "dedurar", "alvo": i, "lugar": sorte.choice(fofoqueiros)})
 
 
 def contar(sala, evento):
@@ -551,8 +552,8 @@ def pensar(sala, lugar):
     """Decisão do robô (ou de quem caiu ou estourou o prazo). Não altera nada."""
     dados = sala["lugares"][lugar]
     base = PERSONAGENS[dados["personagem"]]
-    ousadia = min(1.0, max(.02, base["ousadia"] + dados.get("veia", 0)))
-    return robo.jogada(robo.ponto_de_vista(sala["rodada"], lugar, sala["faltas"]), ousadia, base["caos"], sala["opcoes"]["nivel"] == "sossegado")
+    return robo.jogada(robo.ponto_de_vista(sala["rodada"], lugar, sala["faltas"]), base["estilo"], dados.get("veia", 0),
+                       sala["opcoes"]["nivel"] == "sossegado")
 
 
 def executar(sala, lugar, decisao):
@@ -682,6 +683,7 @@ def visao(sala, dispositivo):
         "gritaram": r["gritou"],
         "pode_gritar": eu is not None and sala["fase"] == "jogando" and treta.pode_gritar(r, eu),
         "devo": eu in r["devendo"],
+        "folga": round(max(0, AVISO - agora + sala["devendo_desde"].get(str(eu), agora)), 2) if eu in r["devendo"] else 0,
         "dedurar": [i for i in r["devendo"] if eu is not None and i != eu and agora - sala["devendo_desde"].get(str(i), agora) >= FOLGA_AVISO],
         "dica": robo.jogada(robo.ponto_de_vista(r, eu, sala["faltas"])) if minha_vez else None,
         "maos": r["maos"] if acabou else None,  # fim da rodada: cartas na mesa
@@ -748,6 +750,7 @@ def manutencao():
 TIPOS = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".svg": "image/svg+xml", ".webp": "image/webp", ".mp3": "audio/mpeg",
+    ".mp4": "video/mp4", ".png": "image/png", ".webmanifest": "application/manifest+json",
 }
 ROTA_SALA = re.compile(r"/api/salas/([A-Za-z0-9]{4})/(estado|entrar|sair|acao|tchau)")
 
@@ -821,7 +824,8 @@ class Manipulador(BaseHTTPRequestHandler):
             if caminho == "/api/versao":
                 return self.responder_json({"app": "treta-em-familia", "versao": VERSAO, "revisao": REVISAO})
             if caminho == "/api/personagens":
-                return self.responder_json([{"id": i, "nome": p["nome"], "papel": p["papel"], "grupo": p["grupo"]} for i, p in PERSONAGENS.items()])
+                return self.responder_json([{"id": i, "nome": p["nome"], "papel": p["papel"], "grupo": p["grupo"],
+                                             "estilo": NOME_ESTILO[p["estilo"]]} for i, p in PERSONAGENS.items()])
             rota = ROTA_SALA.fullmatch(caminho)
             if rota and rota.group(2) == "estado":
                 return self.estado(rota.group(1).upper())
@@ -918,7 +922,7 @@ class Manipulador(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         if status == HTTPStatus.PARTIAL_CONTENT:
             self.send_header("Content-Range", f"bytes {inicio}-{fim}/{len(conteudo)}")
-        self.send_header("Cache-Control", "public, max-age=86400" if alvo.suffix in (".webp", ".mp3") else "no-cache")
+        self.send_header("Cache-Control", "public, max-age=86400" if alvo.suffix in (".webp", ".mp3", ".mp4", ".png") else "no-cache")
         self.cabecalhos_comuns()
         self.end_headers()
         if self.command != "HEAD":

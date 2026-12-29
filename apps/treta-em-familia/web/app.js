@@ -56,7 +56,7 @@ const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const figura = (personagem, humor = "calmo") => `personagens/${personagem}-${humor}.webp`;
 
 let temporizadorAviso = 0;
-function avisar(texto) {
+function avisar(texto, dura = 3600) {
   let caixa = document.getElementById("toast");
   if (!caixa) {
     caixa = h("div", { id: "toast", role: "status" });
@@ -65,7 +65,7 @@ function avisar(texto) {
   caixa.textContent = texto;
   caixa.className = "toast mostrar";
   clearTimeout(temporizadorAviso);
-  temporizadorAviso = setTimeout(() => caixa.classList.remove("mostrar"), 3600);
+  temporizadorAviso = setTimeout(() => caixa.classList.remove("mostrar"), dura);
 }
 
 // ------------------------------------------------------------ preferências e som
@@ -92,7 +92,7 @@ const som = {
       this.canalVoz.connect(this.ctx.destination);
       this.ajustar();
     }
-    if (this.ctx.state !== "running" && !document.hidden) this.ctx.resume().catch(() => {});
+    if (this.ctx.state !== "running" && !document.hidden && !this.calado) this.ctx.resume().catch(() => {});
   },
   carregar(arquivo) {
     if (!this.buffers.has(arquivo)) {
@@ -143,6 +143,10 @@ const som = {
     if (this.fila.length) this.proxima();
     else this.canalMusica.gain.setTargetAtTime(0.2, this.ctx.currentTime, 0.3);
   },
+  calar(sim) { // o vídeo das regras tem voz própria: o jogo se cala enquanto ele toca
+    this.calado = sim;
+    if (this.ctx) (sim ? this.ctx.suspend() : this.ctx.resume()).catch(() => {});
+  },
   async ajustar() {
     if (!this.ctx) return;
     if (!prefs.vozes) { this.fila = []; if (this.atual) this.atual.stop(); }
@@ -174,7 +178,7 @@ const som = {
 // Os navegadores só liberam som depois de um toque.
 for (const evento of ["click", "keydown", "touchend"]) document.addEventListener(evento, () => som.liberar(), { capture: true });
 document.addEventListener("visibilitychange", () => {
-  if (som.ctx) (document.hidden ? som.ctx.suspend() : som.ctx.resume()).catch(() => {});
+  if (som.ctx) (document.hidden || som.calado ? som.ctx.suspend() : som.ctx.resume()).catch(() => {});
 });
 
 function mudarPref(nome, valor) {
@@ -190,7 +194,7 @@ const aparelho = idAparelho();
 const app = {
   codigo: (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4),
   estado: null, versao: 0, geracao: 0, ultimoFeed: null, balao: {}, menu: null, escolha: null, trocar: null, rolagem: {},
-  personagens: [], personagem: guardado.ler("personagem") || "rafa", sessao: "", guarda: 0, botoes: "", vigia: null, ultimaVista: null, minhas: null, enviando: false,
+  personagens: [], personagem: guardado.ler("personagem") || "rafa", sessao: "", guarda: 0, botoes: "", vigia: null, ultimaVista: null, minhas: null, enviando: false, folgaAte: 0, aulas: {},
 };
 
 // Rede de celular pode deixar um pedido pendurado para sempre: todo pedido tem prazo.
@@ -280,6 +284,13 @@ document.addEventListener("visibilitychange", retomar);
 window.addEventListener("pagehide", () => {
   if (app.estado && app.estado.eu != null && navigator.sendBeacon) navigator.sendBeacon(`${API}salas/${app.codigo}/tchau`, JSON.stringify({ dispositivo: aparelho }));
 });
+
+// Some com as barras do navegador: no celular, sobra bem mais mesa. Aberto pelo ícone da tela inicial, já vem assim.
+const podeTelaCheia = () => document.fullscreenEnabled && !matchMedia("(display-mode:standalone),(display-mode:fullscreen)").matches || !!document.fullscreenElement;
+async function telaCheia() {
+  try { await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: "hide" })); } catch { avisar("Este navegador não abriu a tela cheia."); }
+}
+document.addEventListener("fullscreenchange", () => { if (app.estado) desenhar(); });
 
 let telaAcesa = null;
 async function manterTelaAcesa() {
@@ -378,6 +389,12 @@ function novidades(antes, agora) {
     som.efeito("dar");
     app.minhas = null;
   }
+  app.folgaAte = Date.now() + (r.folga || 0) * 1000;
+  const passou = antes && antes.rodada;
+  if (r.devo && !(passou && antes.rodada.devo) && navigator.vibrate) navigator.vibrate([90, 60, 90]);
+  if (r.devo) ensinar("esqueci", "Você ficou com 1 carta e não avisou! Aperte TÁ CABANDO! antes que alguém dedure: quem é dedurado compra 2.");
+  else if (r.pode_gritar) ensinar("avisar", "Você vai ficar com 1 carta só. Antes de jogar, aperte TÁ CABANDO! Quem não avisa pode ser dedurado e compra 2.");
+  else if (r.dedurar.length) ensinar("dedurar", `${agora.lugares[r.dedurar[0]].nome} ficou com 1 carta e não avisou. Aperte Dedurar: quem esqueceu compra 2!`);
   const u = r.ultima;
   if (u && u.id !== app.ultimaVista) {
     if (antes) contarJogada(agora, u);
@@ -389,6 +406,15 @@ function novidades(antes, agora) {
     som.efeito("vez", 0.4);
     if (navigator.vibrate) navigator.vibrate(60);
   }
+}
+
+// Explica cada botão nas duas primeiras vezes em que ele aparece neste aparelho.
+function ensinar(chave, texto) {
+  const vezes = Number(guardado.ler("aula:" + chave) || 0), agora = Date.now();
+  if (vezes >= 2 || agora - (app.aulas[chave] || 0) < 20000) return;
+  app.aulas[chave] = agora;
+  guardado.gravar("aula:" + chave, String(vezes + 1));
+  avisar(texto, 6500);
 }
 
 function contarJogada(e, u) {
@@ -507,8 +533,9 @@ function desenhar() {
 function desenharTopo() {
   const e = app.estado;
   $topo.replaceChildren(
-    ...(e ? [h("span", { class: "sala-tag" }, "Mesa ", h("b", null, e.codigo))] : []),
+    ...(e ? [h("span", { class: "sala-tag" }, h("span", null, "Mesa "), h("b", null, e.codigo))] : []),
     ...(e && e.eu != null && e.fase === "jogando" ? [h("button", { class: "icone", onclick: () => compartilhar(e), "aria-label": "Chamar mais gente" }, "📲")] : []),
+    ...(e && e.eu != null && e.fase !== "espera" && podeTelaCheia() ? [h("button", { class: "icone", onclick: telaCheia, "aria-label": document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia" }, "⛶")] : []),
     h("button", { class: "icone", onclick: abrirRegras, "aria-label": "Regras" }, "❔"),
     h("button", { class: "icone", onclick: abrirAjustes, "aria-label": "Som e ajustes" }, "⚙️"),
     ...(e && e.eu != null ? [h("button", { class: "icone", onclick: confirmarSaida, "aria-label": "Sair da mesa" }, "🚪")] : []));
@@ -535,7 +562,7 @@ function assento(e, lugar, classe) {
       h("img", { src: figura(l.personagem, humor || "calmo"), alt: "" }),
       h("span", { class: "quantas", "aria-label": `${n} ${n === 1 ? "carta" : "cartas"}` }, h("i"), n),
       ganho && ganho[1] > 0 && h("span", { class: "ganho" }, "+" + ganho[1])),
-    h("span", { class: "nome" }, l.ausente ? "📵 " + l.nome : lugar === e.eu ? "Você" : l.nome),
+    h("span", { class: "nome" }, l.ausente ? "📵 " + l.nome : lugar === e.eu ? "Você" : l.robo ? nomeCurto(l.nome) : l.nome),
     trofeus(e, lugar),
     ativo && h("div", { class: `balao ${ativo.tipo}` }, ativo.texto));
 }
@@ -598,8 +625,10 @@ function minhaMao(e) {
   let marcou = false;
   const fila = (id, cartas, desenho) => h("div", { class: "fila " + id, "data-fila": id }, cartas.map(desenho));
   return h("div", { class: "minha-mao" + (vez ? " vez" : "") },
-    h("div", { class: "rotulo" }, h("b", null, podem.length), vez ? (podem.length === 1 ? " serve agora" : " servem agora") : " combinam com a mesa",
-      resto.length > 0 && h("span", null, `${resto.length} guardada${resto.length > 1 ? "s" : ""}`)),
+    h("div", { class: "rotulo" }, h("p", null, h("b", null, podem.length), vez ? (podem.length === 1 ? " serve" : " servem") : (podem.length === 1 ? " combina" : " combinam")),
+      resto.length > 0 && h("span", null, `${resto.length} guardada${resto.length > 1 ? "s" : ""}`),
+      e.fase === "jogando" && h("button", { class: "icone falar" + (app.menu === "falar" ? " ativo" : ""), "aria-label": "Falar", "aria-expanded": String(app.menu === "falar"),
+        onclick: () => { app.escolha = null; app.menu = app.menu ? null : "falar"; desenhar(); } }, "💬")),
     fila("podem", podem, (c) => {
       const el = elCarta(c, { classe: `grande ${chegou(c) ? "chegou" : ""} ${app.escolha && app.escolha.carta === c ? "escolhida" : ""}`, tag: "button", type: "button", disabled: !vez, onclick: () => tocarCarta(c) });
       el.setAttribute("aria-label", `Jogar ${nomeCarta(c)}`);
@@ -664,12 +693,24 @@ function acoes(e) {
     texto = r.possiveis.length ? "Sua vez: toque numa carta" : "Nada serve. Compre uma carta!";
     comprar = h("button", { class: "btn compra" + (r.possiveis.length ? "" : " forte"), onclick: () => agir("comprar") }, "🃏 Comprar");
   }
-  caixa.append(h("p", { class: "pergunta" + (vez ? " minha" : "") }, texto),
+  const folga = r.devo ? Math.max(0, app.folgaAte - Date.now()) / 1000 : 0;
+  if (r.devo) texto = folga > 0 ? "Esqueceu de avisar! Aperte já 👇" : "Avise logo, ou vão dedurar você!";
+  else if (r.pode_gritar) texto = "Vai ficar com 1 carta: avise antes!";
+  else if (r.dedurar.length && !vez) texto = `${e.lugares[r.dedurar[0]].nome} tem 1 carta e não avisou!`;
+  const grito = r.pode_gritar && h("button", { class: "btn grito", onclick: () => agir("gritar") }, "📢 TÁ CABANDO!");
+  if (grito && folga > 0) { // faixa que encolhe: enquanto ela durar, ninguém pode dedurar
+    const faixa = h("i", { class: "folga" });
+    faixa.style.setProperty("--dura", folga + "s");
+    faixa.style.setProperty("--parte", folga / 2);
+    grito.append(faixa);
+    clearTimeout(app.guiaFolga);
+    app.guiaFolga = setTimeout(() => { if (app.estado && app.estado.rodada && app.estado.rodada.devo) desenhar(); }, folga * 1000 + 30);
+  }
+  caixa.append(h("p", { class: "pergunta" + (vez || r.devo ? " minha" : "") }, texto),
     h("div", { class: "linha" },
-      r.pode_gritar && h("button", { class: "btn grito", onclick: () => agir("gritar") }, "📢 TÁ CABANDO!"),
-      r.dedurar.slice(0, 1).map((i) => h("button", { class: "btn dedurar", onclick: () => agir("dedurar", { alvo: i }) }, `👉 Dedurar ${nomeCurto(e.lugares[i].nome)}`)),
-      comprar,
-      h("button", { class: "btn menor falar" + (app.menu === "falar" ? " ativo" : ""), "aria-label": "Falar", "aria-expanded": String(app.menu === "falar"), onclick: () => { app.escolha = null; app.menu = app.menu ? null : "falar"; desenhar(); } }, h("span", null, "💬", h("i", null, " Falar")))));
+      grito,
+      r.dedurar.slice(0, 1).map((i) => h("button", { class: "btn dedurar", onclick: () => agir("dedurar", { alvo: i }) }, "👉 Dedurar", h("small", null, `${nomeCurto(e.lugares[i].nome)} não avisou`))),
+      comprar));
   if (app.escolha && vez) caixa.append(escolherCor(e));
   else if (app.menu === "falar") {
     caixa.append(h("div", { class: "menu" }, FALAS.map(([id, icone, nome]) => h("button", { class: "opcao", onclick: () => agir("falar", { situacao: id }) }, h("span", null, icone), h("b", null, nome)))));
@@ -735,7 +776,7 @@ function escolhaPersonagem() {
   let aberto = app.personagens.some((p) => p.id === app.personagem && p.grupo !== "familia");
   const pintar = () => {
     const eu = app.personagens.find((p) => p.id === app.personagem);
-    legenda.replaceChildren(h("b", null, eu.nome), " · " + eu.papel);
+    legenda.replaceChildren(h("b", null, eu.nome), " · " + eu.papel + ". ", h("span", null, "No jogo, " + eu.estilo + "."));
     const grade = (grupo, nome) => h("div", { class: "personagens", role: "radiogroup", "aria-label": nome }, app.personagens.filter((p) => p.grupo === grupo).map(botao));
     caixa.replaceChildren(grade("familia", "A família"), legenda,
       h("details", { open: aberto, ontoggle: (ev) => { aberto = ev.target.open; } }, h("summary", null, "Visitas: a turma do truco"), grade("truco", "A turma do truco")));
@@ -804,6 +845,7 @@ function telaInicio() {
     h("section", { class: "capa" }, h("img", { src: "capa.webp", alt: "A família em volta da mesa do quintal, com cartas coloridas voando para todo lado", width: 1280, height: 853 }),
       h("div", { class: "capa-texto" }, h("h1", null, "Treta em Família"), h("p", null, "Boleto, chinelada e visita surpresa. De 2 a 6 na mesa."))),
     volta,
+    h("button", { class: "btn ver-regras", type: "button", onclick: () => abrirRegras(true) }, "▶ Aprenda a jogar: vídeo de 3 min"),
     form, entrar));
 }
 
@@ -900,20 +942,28 @@ function abrirAjustes() {
     chave("dica", "💡 Dica de jogada", "Na sua vez, marca uma boa carta entre as que servem."));
 }
 
-function abrirRegras() {
+function abrirRegras(tocar = false) {
   const linha = (carta, chave) => h("li", null, elCarta(carta, { classe: "regra" }), h("div", null, h("b", null, carta[0] === "*" ? NOME_CURINGA[carta[1]] : NOME_FACE[carta[1]]), h("p", null, EFEITO[chave])));
-  janela("Como se joga",
+  const video = h("video", { class: "video-regras", src: "regras.mp4", poster: "regras.webp", controls: true, playsinline: true, preload: "none" });
+  for (const evento of ["play", "pause", "ended"]) video.addEventListener(evento, () => som.calar(evento === "play"));
+  const d = janela("Como se joga",
     h("div", { class: "regras" },
+      video,
       h("p", null, "Cada um começa com 7 cartas. Na sua vez, jogue uma que tenha a mesma ", h("b", null, "cor"), " ou o mesmo ", h("b", null, "número ou desenho"), " da carta da mesa. Ficou sem cartas, ganhou a rodada."),
+      h("p", null, "Nos números, o desenho é só enfeite: todo 7 tem o mesmo gato. Nas cartas de treta, o desenho é o efeito e também combina: soneca vai em cima de soneca de qualquer cor."),
       h("p", null, "As cartas que servem já aparecem separadas, em cima. Nada serve? Compre uma: se ela servir, pode jogar na hora."),
       h("h3", null, "Tá cabando!"),
-      h("p", null, "Com 2 cartas na mão, aperte ", h("b", null, "📢 TÁ CABANDO!"), " antes de jogar a penúltima. Esqueceu? Ainda dá para gritar, se ninguém dedurar primeiro. Quem é dedurado compra 2."),
+      h("p", null, "É o aviso obrigatório de quem vai ficar com ", h("b", null, "uma carta só"), ". Com 2 na mão, aperte ", h("b", null, "📢 TÁ CABANDO!"), " antes de jogar a penúltima. Esqueceu? O botão continua na tela: você tem 2 segundos garantidos para apertar."),
+      h("h3", null, "Dedurar"),
+      h("p", null, "É flagrar quem ficou com uma carta e não avisou. Passados os 2 segundos, aparece para os outros o botão ", h("b", null, "👉 Dedurar"), ". Se alguém apertar primeiro, quem esqueceu compra 2. Se ninguém reparar até a vez dele voltar, escapou."),
       h("h3", null, "Cartas de treta"),
       h("ul", { class: "lista-cartas" }, linha("ZS", "S"), linha("GM", "M"), linha("VB", "B"), linha("AF", "F"), ...["*C", "*V", "*H", "*T"].map((c) => linha(c, c))),
       h("h3", null, "Conta acumulada"),
       h("p", null, "Levou um boleto? Rebata com outro boleto ou com uma visita, e a conta passa somada para o próximo. Visita só se rebate com outra visita. Dá para desligar nas opções da partida."),
       h("h3", null, "A mesa"),
       h("p", null, "De 2 a 6 lugares, com gente e robôs. Quem chega no meio entra com 7 cartas; quem sai deixa um robô no lugar.")));
+  if (tocar === true) video.play().catch(() => {}); // o toque no botão já libera o som
+  d.addEventListener("close", () => { if (!video.paused) { video.pause(); som.calar(false); } });
 }
 
 function confirmarSaida() {
