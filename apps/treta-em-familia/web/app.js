@@ -221,7 +221,7 @@ async function enviar(caminho, corpo = {}) {
     throw new Error("Sem conexão. Confira a internet e tente de novo.");
   }
   const dados = resposta.dados;
-  if (!resposta.ok) throw new Error(dados.erro || "Algo deu errado. Tente de novo.");
+  if (!resposta.ok) throw Object.assign(new Error(dados.erro || "Algo deu errado. Tente de novo."), { motivo: dados.motivo });
   return dados;
 }
 
@@ -557,12 +557,12 @@ function assento(e, lugar, classe) {
   if (!humor && r.vencedor != null) humor = r.vencedor === lugar ? "feliz" : "tenso";
   if (!humor && n >= 12) humor = "comprou";
   if (!humor && n === 1) humor = "uma";
-  return h("div", { class: `assento ${classe} ${lugar === e.eu ? "eu" : ""} ${vez ? "vez" : ""} ${l.ausente ? "ausente" : ""} ${n === 1 ? "quase" : ""}` },
+  return h("div", { class: `assento ${classe} ${lugar === e.eu ? "eu" : ""} ${vez ? "vez" : ""} ${l.ausente ? "ausente" : l.instavel && lugar !== e.eu ? "instavel" : ""} ${n === 1 ? "quase" : ""}` },
     h("div", { class: "retrato" },
       h("img", { src: figura(l.personagem, humor || "calmo"), alt: "" }),
       h("span", { class: "quantas", "aria-label": `${n} ${n === 1 ? "carta" : "cartas"}` }, h("i"), n),
       ganho && ganho[1] > 0 && h("span", { class: "ganho" }, "+" + ganho[1])),
-    h("span", { class: "nome" }, l.ausente ? "📵 " + l.nome : lugar === e.eu ? "Você" : l.robo ? nomeCurto(l.nome) : l.nome),
+    h("span", { class: "nome" }, l.ausente ? "📵 " + l.nome : l.instavel && lugar !== e.eu ? "📶 " + l.nome : lugar === e.eu ? "Você" : l.robo ? nomeCurto(l.nome) : l.nome),
     trofeus(e, lugar),
     ativo && h("div", { class: `balao ${ativo.tipo}` }, ativo.texto));
 }
@@ -681,7 +681,8 @@ function acoes(e) {
   const caixa = h("div", { class: "acoes-mesa" });
   if (e.fase === "fim" || r.vencedor != null) return caixa;
   const vez = r.vez === e.eu;
-  let texto = `Vez de ${e.lugares[r.vez].nome}`;
+  const daVez = e.lugares[r.vez];
+  let texto = daVez.ausente ? `📵 ${daVez.nome} caiu: um robô joga` : daVez.instavel && !vez ? `📶 Conexão de ${daVez.nome} falhando…` : `Vez de ${daVez.nome}`;
   let comprar = null;
   if (vez && r.pena) {
     texto = r.possiveis.length ? `Conta de ${r.pena}! Rebata ou compre.` : `Conta de ${r.pena} cartas. Não tem como rebater!`;
@@ -807,7 +808,7 @@ function telaInicio() {
   const volta = h("div", { class: "volta" });
   if (antiga) {
     buscar(`${API}salas/${antiga}/estado?v=0&d=${aparelho}`, { cache: "no-store" }, 8000).then(({ ok, status, dados }) => {
-      if (ok && dados.eu != null) volta.append(h("button", { class: "btn aceitar grande", onclick: () => abrirSala(antiga) }, `↩️ Voltar para a mesa ${antiga}`));
+      if (ok && (dados.eu != null || dados.guardado)) volta.append(h("button", { class: "btn aceitar grande", onclick: () => abrirSala(antiga) }, `↩️ Voltar para a mesa ${antiga}`));
       else if (ok || status === 404) guardado.apagar("sala");
     }).catch(() => {});
   }
@@ -849,12 +850,29 @@ function telaInicio() {
     form, entrar));
 }
 
+// Mesmo nome já sentado: quase sempre é a própria pessoa, vinda de outro aparelho ou navegador.
+function perguntarSeSouEu(nome) {
+  const texto = h("p", null, `Já tem “${nome}” nesta mesa. É você, voltando de outro aparelho?`);
+  const sim = h("button", { class: "btn forte", onclick: async () => {
+    sim.disabled = true;
+    texto.textContent = "Esperando a conexão antiga cair. Leva alguns segundos…";
+    for (let k = 0; k < 10 && d.open; k++) {
+      try { const estado = await enviar(`salas/${app.codigo}/entrar`, { nome, personagem: app.personagem }); d.close(); return aplicar(estado); }
+      catch (erro) { if (erro.motivo !== "xara") { d.close(); return avisar(erro.message); } }
+      await esperar(1000);
+    }
+    texto.textContent = "O outro aparelho ainda está jogando. Feche o jogo nele e tente de novo.";
+    sim.disabled = false;
+  } }, "Sou eu: retomar meu lugar");
+  const d = janela("Você caiu?", texto, h("div", { class: "linha" }, sim, h("button", { class: "btn", onclick: () => d.close() }, "Usar outro apelido")));
+}
+
 function telaEntrar(e) {
   // A mesa muda a cada segundo: o formulário só é refeito se mudar o que ele oferece, para não apagar o nome digitado.
   const caidos = e.lugares.some((l) => l.ausente);
   const cheia = e.lugares.length >= e.maximo;
   const robo = e.lugares.some((l) => l.robo);
-  const molde = [e.codigo, e.fase === "jogando", caidos, cheia, robo].join();
+  const molde = [e.codigo, e.fase === "jogando", caidos, cheia, robo, e.guardado].join();
   const atual = $app.querySelector("[data-molde]");
   if (atual && atual.dataset.molde === molde) return;
   const digitado = atual && atual.querySelector("[name=nome]") ? atual.querySelector("[name=nome]") : null;
@@ -863,16 +881,17 @@ function telaEntrar(e) {
     const nome = form.elements.nome.value.trim();
     guardado.gravar("nome", nome);
     document.activeElement?.blur();
-    try { aplicar(await enviar(`salas/${app.codigo}/entrar`, { nome, personagem: app.personagem })); } catch (erro) { avisar(erro.message); }
-  } }, campoNome(), h("div", null, h("h2", null, "Quem é você na família?"), escolhaPersonagem()),
-    h("button", { class: "btn forte grande" }, cheia ? (robo ? "Sentar no lugar de um robô" : "Retomar meu lugar") : e.fase === "jogando" ? "Entrar na partida" : "Sentar à mesa"));
+    try { aplicar(await enviar(`salas/${app.codigo}/entrar`, { nome, personagem: app.personagem })); } catch (erro) { if (erro.motivo === "xara") perguntarSeSouEu(nome); else avisar(erro.message); }
+  } }, campoNome(), !e.guardado && h("div", null, h("h2", null, "Quem é você na família?"), escolhaPersonagem()),
+    h("button", { class: "btn forte grande" }, e.guardado ? "↩️ Voltar ao meu lugar" : cheia ? (robo ? "Sentar no lugar de um robô" : "Retomar meu lugar") : e.fase === "jogando" ? "Entrar na partida" : "Sentar à mesa"));
   const focado = digitado && document.activeElement === digitado;
   if (digitado) form.elements.nome.value = digitado.value;
   if (!atual) window.scrollTo(0, 0);
   form.classList.add("entrada");
   const pessoas = e.lugares.filter((l) => !l.robo).map((l) => l.nome).join(", ");
   $app.replaceChildren(h("div", { class: "inicio", "data-molde": molde }, h("div", { class: "centro" }, h("h1", null, `Mesa ${e.codigo}`), h("p", { class: "lead" }, `Já sentaram: ${pessoas}.`)),
-    !cheia && e.fase === "jogando" && h("p", { class: "nota" }, "A partida já começou: você entra agora mesmo, com 7 cartas."),
+    e.guardado && h("p", { class: "nota" }, "Um robô está segurando seu lugar, com as suas cartas e os seus troféus."),
+    !e.guardado && !cheia && e.fase === "jogando" && h("p", { class: "nota" }, "A partida já começou: você entra agora mesmo, com 7 cartas."),
     caidos && h("p", { class: "nota" }, "Você já estava nesta mesa e caiu? Entre com o mesmo nome para retomar seu lugar."),
     caidos || robo || !cheia ? form : h("div", { class: "painel centro" }, h("p", null, "A mesa já está com seis pessoas."), h("button", { class: "btn", onclick: voltarAoInicio }, "Abrir outra mesa"))));
   if (focado) form.elements.nome.focus();
@@ -904,7 +923,7 @@ function telaEspera(e) {
   const lugar = (l, i) => h("div", { class: "vaga" },
     h("button", { class: "lugar" + (app.trocar === i ? " ativo" : ""), disabled: !e.dono, onclick: () => {
       if (app.trocar == null) { app.trocar = i; desenhar(); } else { const a = app.trocar; app.trocar = null; if (a === i) desenhar(); else agir("trocar_lugar", { a, b: i }); }
-    } }, h("img", { src: figura(l.personagem, l.robo ? "calmo" : "feliz"), alt: "" }), h("b", null, l.nome), h("small", null, l.robo ? "🤖 robô" : i === e.eu ? "você" : l.ausente ? "📵 caiu" : "chegou"),
+    } }, h("img", { src: figura(l.personagem, l.robo ? "calmo" : "feliz"), alt: "" }), h("b", null, l.nome), h("small", null, l.robo ? "🤖 robô" : i === e.eu ? "você" : l.ausente ? "📵 caiu" : l.instavel ? "📶 conexão falhando" : "chegou"),
     e.vitorias[i] > 0 && h("small", null, `🏆 ${e.vitorias[i]}`)),
     e.dono && l.robo && h("button", { class: "tirar", "aria-label": `Tirar ${l.nome}`, onclick: () => { app.trocar = null; agir("menos_robo", { lugar: i }); } }, "✕"));
   if (!$app.querySelector(".espera")) window.scrollTo(0, 0);
@@ -967,15 +986,14 @@ function abrirRegras(tocar = false) {
 }
 
 function confirmarSaida() {
-  const d = janela("Sair da mesa?", h("p", null, "Se a partida estiver rolando, um robô assume suas cartas. Se não sobrar ninguém, a mesa fecha. Só precisa atender o telefone? Pode trocar de aplicativo: seu lugar fica guardado."),
+  const d = janela("Sair da mesa?", h("p", null, "Um robô assume suas cartas e guarda seu lugar: dá para voltar pelo início ou pelo mesmo link. Se não sobrar ninguém, a mesa fecha. Só precisa atender o telefone? Pode trocar de aplicativo: seu lugar fica guardado."),
     h("div", { class: "linha" }, h("button", { class: "btn", onclick: () => d.close() }, "Ficar"), h("button", { class: "btn correr", onclick: () => { d.close(); sairDaMesa(); } }, "🚪 Sair")));
 }
 
 async function sairDaMesa() {
   const codigo = app.codigo;
   app.geracao++;
-  guardado.apagar("sala");
-  try { await enviar(`salas/${codigo}/sair`); } catch { /* a mesa expira sozinha */ }
+  try { if ((await enviar(`salas/${codigo}/sair`)).encerrada) guardado.apagar("sala"); } catch { /* a mesa expira sozinha */ }
   voltarAoInicio();
 }
 

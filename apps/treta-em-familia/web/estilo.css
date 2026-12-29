@@ -92,7 +92,7 @@ body:has(.espera) .rodape{display:none}
 .retrato{position:relative;width:var(--retrato);aspect-ratio:1}
 .retrato img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--suave);display:block}
 .assento.eu .retrato img{border-color:var(--nos)}
-.ausente .retrato img{filter:grayscale(1) brightness(.6)}
+.ausente .retrato img{filter:grayscale(1) brightness(.6)}.instavel .retrato img{opacity:.6;border-style:dashed}
 .vez .retrato img{border-color:var(--ouro);box-shadow:0 0 0 3px var(--ouro),0 0 22px var(--ouro)}
 .quantas{position:absolute;right:-8px;bottom:-2px;display:flex;align-items:center;gap:3px;padding:2px 7px 2px 5px;border-radius:9px;background:var(--creme);color:#33204f;font-weight:900;font-size:.86rem;line-height:1.1;box-shadow:0 2px 5px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
 .quantas i{width:9px;height:13px;border-radius:2px;background:#6a3fb0;border:1px solid #33204f}

@@ -365,6 +365,36 @@ class Mesa(unittest.TestCase):
         self.assertEqual(sala["fase"], "fim")
         json.dumps(sala)
 
+    def test_sair_e_voltar_devolve_o_lugar(self):
+        sala = self.nova()
+        self.entra(sala, 1)
+        self.faz(sala, "comecar")
+        sala["rodada"]["maos"][1] = ["V1"] * 20
+        sala["pontos"][1] = 1
+        server.sair(sala, APARELHO[1])
+        self.assertTrue(server.visao(sala, APARELHO[1])["guardado"])
+        self.entra(sala, 2)  # outra pessoa não toma o lugar guardado nem as cartas
+        self.entra(sala, 1, "Outro nome")
+        self.assertEqual([l["dispositivo"] for l in sala["lugares"]], [APARELHO[0], APARELHO[1], APARELHO[2]])
+        self.assertEqual((len(sala["rodada"]["maos"][1]), sala["pontos"][1]), (20, 1))
+        server.sair(sala, APARELHO[1])
+        self.entra(sala, 3, "outro nome")  # de outro aparelho, vale o nome
+        self.assertEqual(server.lugar_do(sala, APARELHO[3]), 1)
+
+    def test_conexao_instavel_e_retomada_pelo_nome(self):
+        sala = self.nova()
+        self.entra(sala, 1, "Bia")
+        self.faz(sala, "comecar")
+        with self.assertRaises(server.ErroJogo) as erro:
+            self.entra(sala, 2, "Bia")
+        self.assertEqual(erro.exception.motivo, "xara")
+        server.presenca[sala["codigo"], APARELHO[1]] = time.time() - server.INSTAVEL - 1
+        self.assertTrue(server.conferir_presenca(sala, time.time()))
+        lugar = server.visao(sala, APARELHO[0])["lugares"][1]
+        self.assertEqual((lugar["instavel"], lugar["ausente"]), (True, False))
+        self.entra(sala, 2, "bia")
+        self.assertEqual(server.lugar_do(sala, APARELHO[2]), 1)
+
     def test_ausente_e_mesa_parada(self):
         sala = self.nova()
         self.entra(sala, 1)

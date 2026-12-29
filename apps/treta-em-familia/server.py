@@ -24,7 +24,7 @@ import treta
 from falas import HUMOR, NOME_ESTILO, PERSONAGENS, audio_de
 from treta import ErroRegra
 
-VERSAO = "1.1.0"
+VERSAO = "1.2.0"
 HOST = os.environ.get("TRETA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRETA_PORT", "8050"))
 REVISAO = os.environ.get("TRETA_REVISION", "")
@@ -36,7 +36,8 @@ MAX_SALAS = 120
 SALAS_POR_IP_HORA = 40
 VALIDADE_SALA = 12 * 3600
 OCIOSA = 1800  # com a casa cheia, a mesa parada há mais tempo que isto dá lugar a outra
-ESPERA_MAXIMA = 10  # curta de propósito: é também o sinal de vida de cada aparelho
+ESPERA_MAXIMA = 4  # curta de propósito: é também o sinal de vida de cada aparelho
+INSTAVEL = 6.5  # segundos sem notícia para avisar a mesa de que a conexão da pessoa falhou
 SUMIU = 17  # segundos sem notícia para considerar que a pessoa caiu
 ESPERA_AUSENTE = 3.5  # o robô joga por quem caiu depois disto
 PASSA_MESA = 90  # dono sumido fora da partida: outra pessoa assume
@@ -64,9 +65,10 @@ estado_global = {"sujo": False, "esperando": 0}
 
 
 class ErroJogo(Exception):
-    def __init__(self, mensagem, status=HTTPStatus.BAD_REQUEST):
+    def __init__(self, mensagem, status=HTTPStatus.BAD_REQUEST, motivo=None):
         super().__init__(mensagem)
         self.status = status
+        self.motivo = motivo
 
 
 # ---------------------------------------------------------------- entradas
@@ -120,7 +122,9 @@ def conferir_presenca(sala, agora):
             registrar(sala, None, f"{lugar['nome']} voltou para a mesa!")
         elif i not in aqui and lugar["dispositivo"] not in antes and aqui:
             registrar(sala, None, f"{lugar['nome']} caiu. Um robô segura as cartas até voltar.")
-    sala["ausentes"] = fora
+    oscila = [sala["lugares"][i]["dispositivo"] for i in aqui if ausencia(sala, i, agora) > INSTAVEL]
+    mudou = mudou or oscila != sala.get("instaveis", [])
+    sala["ausentes"], sala["instaveis"] = fora, oscila
     titular = lugar_do(sala, sala.get("dono_titular"))
     if titular in aqui:  # quem abriu a mesa voltou (foi mandar o link, atender o telefone)
         sala["dono"] = sala.pop("dono_titular")
@@ -156,7 +160,8 @@ def escolher_personagem(sala, pedido):
         if l["personagem"] == pedido:
             if l["dispositivo"]:
                 return personagem_livre(sala)
-            sala["lugares"][i] = lugar_robo(personagem_livre(sala, pedido))  # robô cede o personagem a quem chegou
+            novo = lugar_robo(personagem_livre(sala, pedido))  # robô cede o personagem a quem chegou
+            sala["lugares"][i] = {**novo, "saiu": l["saiu"]} if l.get("saiu") else novo
     return pedido
 
 
@@ -243,6 +248,15 @@ def robos_da(sala, menos=()):
     return [i for i in range(len(sala["lugares"])) if not humano(sala, i) and i not in menos]
 
 
+def lugar_guardado(sala, dispositivo, nome=None):
+    """O lugar que um robô segura para quem saiu: reconhece o aparelho ou, vindo de outro, o nome."""
+    saidas = [(i, l["saiu"]) for i, l in enumerate(sala["lugares"]) if not l["dispositivo"] and l.get("saiu")]
+    do_aparelho = next((i for i, s in saidas if dispositivo and s["dispositivo"] == dispositivo), None)
+    if do_aparelho is not None or not nome:
+        return do_aparelho
+    return next((i for i, s in saidas if s["nome"].casefold() == nome.casefold()), None)
+
+
 def entrar(sala, dados):
     dispositivo = validar_dispositivo(dados.get("dispositivo"))
     if lugar_do(sala, dispositivo) is not None:
@@ -251,7 +265,7 @@ def entrar(sala, dados):
     dar_sinal_de_vida(sala["codigo"], dispositivo)
     xara = next((i for i in humanos(sala) if sala["lugares"][i]["nome"].casefold() == nome.casefold()), None)
     if xara is not None:
-        if ausencia(sala, xara, time.time()) > SUMIU:
+        if ausencia(sala, xara, time.time()) > INSTAVEL:
             # Voltou por outro navegador ou aparelho: retoma o próprio lugar pelo nome.
             for papel in ("dono", "dono_titular"):
                 if sala.get(papel) == sala["lugares"][xara]["dispositivo"]:
@@ -259,13 +273,20 @@ def entrar(sala, dados):
             sala["lugares"][xara]["dispositivo"] = dispositivo
             registrar(sala, None, f"{nome} voltou para a mesa!")
             return
-        raise ErroJogo("Já tem alguém com esse nome na mesa. Use um apelido.", HTTPStatus.CONFLICT)
+        raise ErroJogo("Já tem alguém com esse nome na mesa. Use um apelido.", HTTPStatus.CONFLICT, motivo="xara")
+    guardado = lugar_guardado(sala, dispositivo, nome)
+    if guardado is not None:  # saiu e voltou: mesmo lugar, mesmas cartas e mesmos troféus
+        sala["lugares"][guardado] = {"nome": nome, "personagem": sala["lugares"][guardado]["personagem"], "dispositivo": dispositivo}
+        registrar(sala, None, f"{nome} voltou para a mesa!")
+        if sala["fase"] == "jogando":
+            agendar(sala)
+        return
     cheia = len(sala["lugares"]) >= treta.MAX_JOGADORES
     if cheia and not robos_da(sala):
         raise ErroJogo("A mesa já está com seis pessoas.", HTTPStatus.CONFLICT)
     pessoa = {"nome": nome, "personagem": escolher_personagem(sala, dados.get("personagem")), "dispositivo": dispositivo}
     if cheia:  # mesa completa: quem chega assume o lugar (e as cartas) de um robô
-        lugar = robos_da(sala)[0]
+        lugar = min(robos_da(sala), key=lambda i: bool(sala["lugares"][i].get("saiu")))  # por último, os guardados
         sala["lugares"][lugar] = pessoa
     else:
         lugar = por_lugar(sala, pessoa)
@@ -283,7 +304,7 @@ def sair(sala, dispositivo):
     if sala["fase"] == "espera":
         tirar_lugar(sala, lugar)
     else:
-        sala["lugares"][lugar] = lugar_robo(sala["lugares"][lugar]["personagem"])
+        sala["lugares"][lugar] = {**lugar_robo(sala["lugares"][lugar]["personagem"]), "saiu": {"dispositivo": dispositivo, "nome": nome}}
     restantes = humanos(sala)
     if not restantes:
         fechar_sala(sala)
@@ -663,8 +684,10 @@ def visao(sala, dispositivo):
         "codigo": sala["codigo"], "versao": sala["versao"], "sessao": SESSAO, "fase": sala["fase"], "eu": eu,
         "dono": bool(dispositivo) and sala["dono"] == dispositivo, "pontos": sala["pontos"], "vitorias": sala["vitorias"],
         "opcoes": sala["opcoes"], "vencedor": sala["vencedor"], "numero_rodada": sala["numero_rodada"], "maximo": treta.MAX_JOGADORES,
+        "guardado": eu is None and lugar_guardado(sala, dispositivo) is not None,
         "lugares": [{"nome": l["nome"], "personagem": l["personagem"], "robo": not l["dispositivo"],
-                     "ausente": bool(l["dispositivo"]) and l["dispositivo"] in sala.get("ausentes", [])} for l in sala["lugares"]],
+                     "ausente": bool(l["dispositivo"]) and l["dispositivo"] in sala.get("ausentes", []),
+                     "instavel": bool(l["dispositivo"]) and l["dispositivo"] in sala.get("instaveis", [])} for l in sala["lugares"]],
         "feed": sala["feed"][-20:],
         "stats": sala["stats"] if sala["fase"] == "fim" else None,
         "rodada": None,
@@ -792,8 +815,8 @@ class Manipulador(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(dados)
 
-    def erro(self, mensagem, status):
-        self.responder_json({"erro": mensagem}, status)
+    def erro(self, mensagem, status, motivo=None):
+        self.responder_json({"erro": mensagem, "motivo": motivo} if motivo else {"erro": mensagem}, status)
 
     def ler_json(self):
         try:
@@ -869,7 +892,7 @@ class Manipulador(BaseHTTPRequestHandler):
         except ErroRegra as erro:
             self.erro(str(erro), HTTPStatus.CONFLICT)
         except ErroJogo as erro:
-            self.erro(str(erro), erro.status)
+            self.erro(str(erro), erro.status, erro.motivo)
 
     def estado(self, codigo):
         consulta = parse_qs(urlsplit(self.path).query)

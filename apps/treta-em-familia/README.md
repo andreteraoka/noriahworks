@@ -23,7 +23,7 @@ Jogo de cartas de cor e número para 2 a 6 lugares, no navegador. Dá para jogar
 
 ### Mesa aberta
 
-Não há número fixo de lugares. Quem abre a mesa põe ou tira robôs e começa com 2 a 6. Quem chega com a partida em andamento ganha um lugar novo e 7 cartas; com seis lugares ocupados, assume o de um robô. Quem sai deixa um robô.
+Não há número fixo de lugares. Quem abre a mesa põe ou tira robôs e começa com 2 a 6. Quem chega com a partida em andamento ganha um lugar novo e 7 cartas; com seis lugares ocupados, assume o de um robô. Quem sai deixa um robô guardando o lugar: ao voltar, pelo mesmo aparelho ou com o mesmo nome, recebe de volta as cartas e os troféus. A mesa vê 📶 após 6,5 s sem notícia de alguém e 📵 após 17 s, quando um robô passa a jogar por essa pessoa.
 
 ### Mão grande
 
