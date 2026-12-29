@@ -101,7 +101,7 @@ body:has(.espera) .rodape{display:none}
 .nos .retrato img{border-color:var(--nos)}
 .ausente .retrato img{filter:grayscale(1) brightness(.6)}
 .vez .retrato img{box-shadow:0 0 0 4px var(--ouro),0 0 22px var(--ouro)}
-.pe{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--creme);color:#14532d;display:grid;place-items:center;font-size:1rem;line-height:1}
+.pe{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);padding:2px 7px;border-radius:9px;background:var(--creme);color:#14532d;font-size:.62rem;font-weight:800;line-height:1.25;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .nome{font-weight:800;font-size:.8rem;text-align:center;text-shadow:0 1px 3px #000;max-width:96px;line-height:1.1;margin-top:3px}
 .topo .nome{max-width:none}
 .leque{display:flex;justify-content:center;margin-top:3px;min-height:36px}

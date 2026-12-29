@@ -527,7 +527,7 @@ function assento(e, lugar, posicao) {
   return h("div", { class: `assento ${posicao} ${time(lugar) === time(e.eu) ? "nos" : "eles"} ${vez ? "vez" : ""} ${mostradas || parceiro ? "mostra" : ""} ${l.ausente ? "ausente" : ""}` },
     h("div", { class: "retrato" },
       h("img", { src: figura(l.personagem, humor || "calmo"), alt: "" }),
-      m.pe === lugar && h("span", { class: "pe", title: "Deu as cartas" }, "🂠")),
+      m.pe === lugar && h("span", { class: "pe", title: "Deu as cartas e joga por último na primeira rodada" }, "deu cartas")),
     h("span", { class: "nome" }, l.ausente ? "📵 " + l.nome : l.nome),
     posicao !== "eu" && h("div", { class: "leque" + (mostradas || parceiro ? " aberto" : "") },
       cartas.map((c) => elCarta(c, { manilha: m.manilha, classe: "mini" }))),
