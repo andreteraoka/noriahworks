@@ -559,6 +559,7 @@ function assento(e, lugar, classe) {
   if (!humor && n === 1) humor = "uma";
   return h("div", { class: `assento ${classe} ${lugar === e.eu ? "eu" : ""} ${vez ? "vez" : ""} ${l.ausente ? "ausente" : l.instavel && lugar !== e.eu ? "instavel" : ""} ${n === 1 ? "quase" : ""}` },
     h("div", { class: "retrato" },
+      vez && h("span", { class: "da-vez" }, lugar === e.eu ? "sua vez" : "jogando"),
       h("img", { src: figura(l.personagem, humor || "calmo"), alt: "" }),
       h("span", { class: "quantas", "aria-label": `${n} ${n === 1 ? "carta" : "cartas"}` }, h("i"), n),
       ganho && ganho[1] > 0 && h("span", { class: "ganho" }, "+" + ganho[1])),
@@ -724,10 +725,13 @@ function telaMesa(e) {
   const n = e.lugares.length;
   if (!$app.querySelector(".jogo")) window.scrollTo(0, 0);
   const foco = document.activeElement && $app.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") || document.activeElement.textContent : null;
+  // A mesa é refeita a cada novidade: o atraso negativo mantém a aura no mesmo compasso.
+  document.documentElement.style.setProperty("--compasso", `-${Date.now() % 14400}ms`);
+  const alguem = e.fase === "jogando" && r.vencedor == null;
   const roda = RODA[n - 1].map((onde, k) => ({ onde, lugar: (e.eu + k + 1) % n }));
   const topo = roda.filter((x) => x.onde === "topo").reverse();
   const lado = (qual) => { const x = roda.find((y) => y.onde === qual); return x && assento(e, x.lugar, qual); };
-  $app.replaceChildren(h("div", { class: "jogo" },
+  $app.replaceChildren(h("div", { class: "jogo" + (alguem ? " valendo" : "") + (alguem && r.vez === e.eu ? " minha-vez" : "") },
     h("section", { class: `mesa cor-${r.cor} n${n}`, "aria-label": "Mesa" },
       topo.length > 0 && h("div", { class: "topo-mesa" }, topo.map((x, i) => assento(e, x.lugar, "topo t" + (topo.length === 1 ? "u" : i === 0 ? "e" : i === topo.length - 1 ? "d" : "m")))),
       lado("esq"), centro(e), lado("dir")),

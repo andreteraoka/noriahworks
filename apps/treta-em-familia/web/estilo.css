@@ -93,7 +93,20 @@ body:has(.espera) .rodape{display:none}
 .retrato img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--suave);display:block}
 .assento.eu .retrato img{border-color:var(--nos)}
 .ausente .retrato img{filter:grayscale(1) brightness(.6)}.instavel .retrato img{opacity:.6;border-style:dashed}
-.vez .retrato img{border-color:var(--ouro);box-shadow:0 0 0 3px var(--ouro),0 0 22px var(--ouro)}
+/* de quem é a vez: aura dourada que gira e pulsa, etiqueta, e os outros um pouco apagados */
+.retrato{isolation:isolate}
+.assento.vez{z-index:3}.vez .retrato{scale:1.1}
+.vez .retrato img{border-color:var(--ouro);box-shadow:0 0 0 2px #fff6e0}
+.vez .retrato::before{content:"";position:absolute;z-index:-1;inset:-11px;border-radius:50%;background:conic-gradient(#ffc53d,#fff6e0,#ff7a2f,#ffc53d,#fff6e0,#ff7a2f,#ffc53d);filter:blur(4px);animation:gira 2.4s linear infinite;animation-delay:var(--compasso)}
+.vez .retrato::after{content:"";position:absolute;z-index:-1;inset:-6px;border-radius:50%;border:4px solid var(--ouro);animation:onda 1.6s ease-out infinite;animation-delay:var(--compasso)}
+.vez .nome{position:relative;z-index:1;top:6px;margin:-1px -8px;padding:1px 8px;border-radius:99px;background:var(--ouro);color:#33204f;text-shadow:none}
+.da-vez{position:absolute;z-index:2;left:50%;top:-13px;translate:-50% 0;padding:2px 8px;border-radius:99px;background:var(--ouro);color:#33204f;border:2px solid #fff6e0;font-weight:900;font-size:.68rem;line-height:1.15;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.eu .da-vez{display:none}
+.valendo .assento:not(.vez):not(.ausente) .retrato img{filter:brightness(.68) saturate(.85)}
+.eu-area::before{content:"";position:absolute;z-index:-1;inset:-3px -5px;border-radius:20px;pointer-events:none}
+.minha-vez .eu-area::before{background:rgba(255,197,61,.1);box-shadow:inset 0 0 0 2px var(--ouro),0 0 22px rgba(255,197,61,.55);animation:respira 1.6s ease-in-out infinite;animation-delay:var(--compasso)}
+@keyframes onda{0%{transform:scale(.95);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+@keyframes respira{50%{opacity:.5}}
 .quantas{position:absolute;right:-8px;bottom:-2px;display:flex;align-items:center;gap:3px;padding:2px 7px 2px 5px;border-radius:9px;background:var(--creme);color:#33204f;font-weight:900;font-size:.86rem;line-height:1.1;box-shadow:0 2px 5px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
 .quantas i{width:9px;height:13px;border-radius:2px;background:#6a3fb0;border:1px solid #33204f}
 .dir .quantas{right:auto;left:-10px}.dir .ganho{left:auto;right:-6px}
@@ -132,7 +145,7 @@ body:has(.espera) .rodape{display:none}
 .sentido{position:absolute;left:50%;top:calc(14px + var(--lc)*.75);width:calc(var(--lc)*2.95);aspect-ratio:1;translate:-50% -50%;color:rgba(255,246,224,.3);pointer-events:none}
 .sentido svg{display:block;width:100%;height:100%;animation:gira 14s linear infinite reverse;scale:-1 1}.sentido.volta svg{scale:1 1;animation-direction:normal}
 
-.eu-area{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;width:min(760px,100%);margin-inline:auto}
+.eu-area{position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;width:min(760px,100%);margin-inline:auto}
 .assento.eu .retrato{width:clamp(48px,min(14vw,9vh),92px)}
 .minha-mao{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 .rotulo{display:flex;gap:4px;align-items:center;font-size:.8rem;font-weight:700;color:var(--suave)}.rotulo b{color:var(--creme);font-size:1rem}.rotulo span{margin-left:auto}.rotulo .falar{margin-left:auto;flex:none;border:2px solid var(--linha)}.rotulo span+.falar{margin-left:6px}.falar.ativo{border-color:var(--ouro)}

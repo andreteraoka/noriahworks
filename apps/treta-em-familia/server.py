@@ -24,7 +24,7 @@ import treta
 from falas import HUMOR, NOME_ESTILO, PERSONAGENS, audio_de
 from treta import ErroRegra
 
-VERSAO = "1.2.0"
+VERSAO = "1.2.1"
 HOST = os.environ.get("TRETA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRETA_PORT", "8050"))
 REVISAO = os.environ.get("TRETA_REVISION", "")
@@ -377,9 +377,9 @@ def agendar(sala):
         sala["quando"] = agora + PAUSA_RODADA
         return
     if not humano(sala, r["vez"]):
-        curto, longo = (.7, 1.2) if r["comprada"] else (1.8, 2.8) if r["pena"] else (1.2, 2.2)
+        curto, longo = (1.2, 1.7) if r["comprada"] else (2.3, 3.3) if r["pena"] else (1.7, 2.7)
         if r["devendo"]:  # dá tempo de alguém reparar em quem esqueceu de avisar
-            curto, longo = 4.0, 5.2
+            curto, longo = 4.5, 5.7
         sala["quando"] = agora + sorte.uniform(curto, longo)
     elif len(humanos(sala)) > 1:
         sala["quando"] = agora + PRAZO_PESSOA
@@ -403,10 +403,16 @@ def vigiar_avisos(sala):
             sala["lembretes"].append({"quando": agora + sorte.uniform(FOLGA_AVISO + .8, FOLGA_AVISO + 2.4), "tipo": "dedurar", "alvo": i, "lugar": sorte.choice(fofoqueiros)})
 
 
+def avisar_embaralho(sala):
+    if sala["rodada"].pop("embaralhou", None):
+        registrar(sala, None, "O monte acabou! As cartas jogadas foram embaralhadas.")
+
+
 def contar(sala, evento):
     """Depois de cada jogada: memória dos robôs, estatísticas e quem abre a boca."""
     r, lugar, stats, faltas = sala["rodada"], evento["lugar"], sala["stats"], sala["faltas"]
     sala["ultima"] = {**evento, "id": f"{sala['numero_rodada']}-{r['passos']}"}
+    avisar_embaralho(sala)
     carta = evento.get("carta")
     for quem, quantas in evento["compraram"]:
         stats[quem]["compradas"] += quantas
@@ -478,6 +484,7 @@ def dedurar(sala, delator, alvo):
     sala["stats"][alvo]["compradas"] += quantas
     sala["ultima"] = {"tipo": "dedurou", "lugar": delator, "alvo": alvo, "compraram": [[alvo, quantas]],
                       "id": f"{sala['numero_rodada']}-{sala['rodada']['passos']}-d{alvo}"}
+    avisar_embaralho(sala)
     falar(sala, delator, "dedurou", "dedurou")
     falar(sala, alvo, "esqueceu")
     vigiar_avisos(sala)

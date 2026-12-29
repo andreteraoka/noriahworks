@@ -112,6 +112,20 @@ class Regras(unittest.TestCase):
         r.update(monte=[], descarte=["G1", "G2", "V5"])
         treta.puxar(r, 0, 5)
         self.assertEqual((len(r["maos"][0]), r["descarte"]), (4, ["V5"]))
+        self.assertTrue(r["embaralhou"])
+
+    def test_monte_acaba_com_seis_na_mesa(self):
+        """Mesa cheia, monte esgotado várias vezes: nenhuma carta some nem se repete."""
+        r = treta.nova_rodada(6, 0)
+        voltas = 0
+        for _ in range(400):
+            r["descarte"][:0], r["maos"][r["vez"]] = r["maos"][r["vez"]][7:], r["maos"][r["vez"]][:7]
+            r["pena"], topo = 9, treta.topo(r)
+            treta.comprar(r, r["vez"])
+            self.assertEqual(treta.topo(r), topo)
+            self.assertEqual(Counter(c for m in r["maos"] for c in m) + Counter(r["monte"]) + Counter(r["descarte"]), Counter(treta.BARALHO))
+            voltas += bool(r.pop("embaralhou", None))
+        self.assertGreater(voltas, 5)
 
     def test_ta_cabando(self):
         r = rodada([["V1", "V2"], ["V3", "V4", "V6"], ["V7", "V8", "V9"]])
@@ -364,6 +378,15 @@ class Mesa(unittest.TestCase):
             server.passo(sala["codigo"], agora)
         self.assertEqual(sala["fase"], "fim")
         json.dumps(sala)
+
+    def test_mesa_avisa_quando_embaralha(self):
+        sala = self.nova()
+        self.entra(sala, 1)
+        self.faz(sala, "comecar")
+        r = sala["rodada"]
+        r.update(maos=[["A1", "A2"], ["G7", "G8"]], descarte=["Z1", "Z2", "V5"], cor="V", vez=0, monte=[])
+        server.contar(sala, treta.comprar(r, 0))
+        self.assertEqual(sum("embaralhadas" in f["texto"] for f in sala["feed"]), 1)
 
     def test_sair_e_voltar_devolve_o_lugar(self):
         sala = self.nova()

@@ -14,12 +14,16 @@ Jogo de cartas de cor e número para 2 a 6 lugares, no navegador. Dá para jogar
 | Meia-volta | 8 | Inverte o sentido. Entre dois, quem jogou joga de novo. |
 | Boleto | 8 | O próximo compra 2 e perde a vez. |
 | Faxina | 4 | Leva junto todas as suas cartas da mesma cor. |
-| Camaleão | 4 | Serve em tudo; escolhe a cor. |
-| Visita surpresa | 4 | O próximo compra 4; escolhe a cor. |
-| Chinelada | 2 | Todos os outros compram 1; escolhe a cor. |
-| Troca de marmita | 2 | Troca a mão com quem quiser; escolhe a cor. |
+| Camaleão | 5 | Serve em tudo; escolhe a cor. |
+| Visita surpresa | 3 | O próximo compra 4; escolhe a cor. |
+| Chinelada | 3 | Todos os outros compram 1; escolhe a cor. |
+| Troca de marmita | 1 | Troca a mão com quem quiser; escolhe a cor. |
 
 **Conta acumulada** (ligada por padrão): boleto se rebate com boleto ou visita; visita, só com visita. A soma passa adiante até alguém pagar.
+
+**Monte vazio:** as cartas jogadas são embaralhadas e viram o novo monte; só a do topo fica na mesa, e todos recebem um aviso.
+
+As quantidades foram escolhidas com simulações de 9 a 16 mil rodadas por opção. A Troca de marmita e a Visita são as mais fortes na mão de quem as tem, por isso são raras.
 
 ### Mesa aberta
 

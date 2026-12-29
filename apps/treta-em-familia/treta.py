@@ -15,7 +15,7 @@ MULTA = 2  # quem esquece de avisar que está acabando
 PENA = {"B": 2, "V": 4}
 BARALHO = (
     [c + f for c in CORES for f in "0123456789123456789SSMMBBF"]
-    + ["*C"] * 4 + ["*V"] * 4 + ["*H"] * 2 + ["*T"] * 2
+    + ["*C"] * 5 + ["*V"] * 3 + ["*H"] * 3 + ["*T"]
 )
 
 
@@ -73,6 +73,7 @@ def repor_monte(r):
     if not r["monte"] and len(r["descarte"]) > 1:
         r["monte"], r["descarte"] = r["descarte"][:-1], r["descarte"][-1:]
         sorte.shuffle(r["monte"])
+        r["embaralhou"] = True  # a mesa avisa e apaga a marca
 
 
 def puxar(r, lugar, quantas):
