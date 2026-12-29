@@ -25,7 +25,7 @@ import truco
 from falas import HUMOR, PERSONAGENS, audio_de
 from truco import ErroRegra, time_de
 
-VERSAO = "1.3.0"
+VERSAO = "1.4.0"
 HOST = os.environ.get("TRUCO_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRUCO_PORT", "8040"))
 REVISAO = os.environ.get("TRUCO_REVISION", "")
@@ -289,9 +289,11 @@ def registrar(sala, lugar, texto, tipo="info", humor=None, so=None, audio=None, 
 def falar(sala, lugar, situacao, tipo="fala", so=None, humor=None):
     personagem = sala["lugares"][lugar]["personagem"]
     opcoes = PERSONAGENS[personagem]["falas"][situacao]
-    novas = [t for t in opcoes if t not in sala["ditas"]] or opcoes
-    texto = sorte.choice(novas)
-    sala["ditas"] = [*sala["ditas"], texto][-60:]
+    ditas = sala["ditas"]
+    # Primeiro o que ainda não saiu nesta mesa; depois, a metade ouvida há mais tempo.
+    antigas = sorted((t for t in opcoes if t in ditas), key=ditas.index)
+    texto = sorte.choice([t for t in opcoes if t not in ditas] or antigas[:(len(antigas) + 1) // 2])
+    sala["ditas"] = [*(t for t in ditas if t != texto), texto][-900:]
     registrar(sala, lugar, texto, tipo, humor or HUMOR[situacao], so, audio_de(personagem, texto), situacao)
 
 
@@ -753,6 +755,8 @@ def visao(sala, dispositivo):
         } for v in mao["vazas"]],
         "quantas": [len(m) for m in mao["maos"]],
         "minha": [None] * len(minha) if escuro and mao["etapa"] != "fim_mao" else minha,
+        # Só o dono sabe o que jogou coberto (no escuro, nem ele).
+        "cobertas": [] if escuro or eu is None else [j["carta"] for v in mao["vazas"] for j in v["cartas"] if j["coberta"] and j["lugar"] == eu],
         "parceiro": parceiro, "mostradas": mao["mostradas"],
         "decidem": quem_decide(sala), "ref": referencia(sala),
         "pode_pedir": eu is not None and sala["fase"] == "jogando" and truco.pode_pedir(mao, eu),

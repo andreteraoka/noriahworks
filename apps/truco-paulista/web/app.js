@@ -459,10 +459,11 @@ function elCarta(carta, { manilha, classe = "", tag = "div", ...extra } = {}) {
   return el;
 }
 
-// Quantas cartas que ainda não apareceram ganham desta.
+// Das cartas que você ainda não viu (fora a vira, a sua mão e as que já saíram), quantas ganham desta.
 function maisFortes(carta, mao) {
-  const vistas = new Set([mao.vira, ...mao.minha, ...(mao.parceiro || []), ...mao.vazas.flatMap((v) => v.cartas.map((j) => j.carta))]);
-  return BARALHO.filter((c) => !vistas.has(c) && forca(c, mao.manilha) > forca(carta, mao.manilha)).length;
+  const vistas = new Set([mao.vira, ...mao.minha, ...(mao.cobertas || []), ...(mao.parceiro || []), ...mao.vazas.flatMap((v) => v.cartas.map((j) => j.carta))]);
+  const escondidas = BARALHO.filter((c) => !vistas.has(c));
+  return [escondidas.filter((c) => forca(c, mao.manilha) > forca(carta, mao.manilha)).length, escondidas.length];
 }
 
 // ------------------------------------------------------------ mesa
@@ -562,9 +563,9 @@ function minhaMao(e) {
     });
     if (c) el.setAttribute("aria-label", `Jogar ${nomeCarta(c)}${app.coberta ? " coberta" : ""}`);
     if (c && prefs.contador) {
-      const n = maisFortes(c, m);
-      el.append(h("span", { class: "contador " + (n === 0 ? "topo-do-baralho" : n <= 6 ? "bom" : ""), title: `${n} das 40 cartas ainda podem ganhar desta` },
-        n === 0 ? "👑 0/40" : `▲ ${n}/40`));
+      const [n, total] = maisFortes(c, m);
+      el.append(h("span", { class: "contador " + (n === 0 ? "topo-do-baralho" : n <= 6 ? "bom" : ""), title: `${n} das ${total} cartas que você ainda não viu ganham desta` },
+        `${n === 0 ? "👑" : "▲"} ${n}/${total}`));
     }
     return el;
   }));
@@ -652,7 +653,7 @@ function telaFim(e) {
 
 // ------------------------------------------------------------ início, entrada e espera
 
-const nomeCurto = (nome) => nome.replace(/^(Dona|Nonno|Professora|Doutor) /, "").split(" ")[0];
+const nomeCurto = (nome) => nome.replace(/^(Seu|Dona|Nonno|Professora|Doutor) /, "").split(" ")[0];
 
 function escolhaPersonagem() {
   const grade = h("div", { class: "personagens", role: "radiogroup", "aria-label": "Seu personagem" });
@@ -798,7 +799,7 @@ function abrirAjustes() {
     chave("musica", "🎵 Música", "Quatro modas de viola se revezam ao fundo."),
     chave("vozes", "🗣️ Vozes", "Os personagens falam e gritam. Vozes geradas por IA."),
     chave("efeitos", "🔊 Efeitos", "Carta na mesa, tapa, galinha e zap."),
-    chave("contador", "🔢 Cartas mais fortes", "Mostra em cada carta sua quantas das 40 do baralho ainda podem ganhar dela, tirando as que você já viu."));
+    chave("contador", "🔢 Cartas mais fortes", "Em cada carta sua: das que você ainda não viu, quantas ganham dela. Já desconta a sua mão, a vira e as que saíram."));
 }
 
 function abrirRegras() {

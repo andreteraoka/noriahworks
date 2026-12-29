@@ -88,7 +88,9 @@ def voz(item, modelo):
         raise SystemExit(f"Gravação ruim: {texto}")
     ritmo = letras / (len(melhor) / 48000)
     acelera = 1.0 if len(melhor) / 48000 < 1.3 else min(1.18, max(1.0, RITMO / ritmo))
-    ffmpeg(melhor, VOZES / f"{audio_de(pid, texto)}.mp3", "40k", f"atempo={acelera:.3f},loudnorm=I=-16:TP=-1.5", "-f", "s16le", "-ar", "24000", "-ac", "1")
+    altura = PERSONAGENS[pid].get("altura", 1.0)  # acima de 1, voz mais aguda (criança) no mesmo ritmo
+    agudo = f"asetrate={24000 * altura:.0f},aresample=24000," if altura != 1 else ""
+    ffmpeg(melhor, VOZES / f"{audio_de(pid, texto)}.mp3", "40k", f"{agudo}atempo={acelera / altura:.3f},loudnorm=I=-16:TP=-1.5", "-f", "s16le", "-ar", "24000", "-ac", "1")
 
 
 def musica_e_efeitos():

@@ -306,6 +306,17 @@ class Mesa(unittest.TestCase):
         d = server.robo.jogada(server.robo.ponto_de_vista(mao, 0, [3, 9]), {"agressao": .3, "blefe": .05}, 60)
         self.assertTrue(d["pedir"])
 
+    def test_carta_coberta_so_aparece_para_quem_jogou(self):
+        sala = self.abrir()
+        mao = sala["mao"]
+        lugar = server.lugar_do(sala, APARELHO[0])
+        mao["vazas"] = [{"cartas": [{"lugar": lugar, "carta": "5P", "coberta": True}, {"lugar": 1, "carta": "6P", "coberta": True}],
+                         "fechada": False, "time": None, "quem": None}]
+        self.assertEqual(server.visao(sala, APARELHO[0])["mao"]["cobertas"], ["5P"])
+        self.assertEqual(server.visao(sala, None)["mao"]["cobertas"], [])
+        mao["tipo"] = "ferro"
+        self.assertEqual(server.visao(sala, APARELHO[0])["mao"]["cobertas"], [])
+
     def test_robo_segura_as_cartas_de_quem_caiu(self):
         sala = self.dupla_na_mesa()
         agora = time.time()

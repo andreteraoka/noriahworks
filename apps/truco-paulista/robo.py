@@ -20,9 +20,9 @@ from truco import (BARALHO, PONTOS_PARTIDA, decidir_mao, forca_carta, pode_pedir
 
 rng = random.SystemRandom()
 MUNDOS = 260
-MARGEM = .03  # quanto o pedido precisa render a mais para compensar o risco de aumento
+MARGEM = .05  # regula a frequência do truco (.03: 77% das mãos; .045: 55%; .06: 36%); quanto o pedido precisa render a mais para compensar o risco de aumento
 AUMENTO = .05
-CARA_DE_PAU = .06  # blefe sem justificativa nas contas, por vez de jogar
+CARA_DE_PAU = .05  # blefe sem justificativa nas contas, por vez de jogar
 PESO = [.02, .02, .03, .04, .05, .08, .14, .24, .38, .55, .80, .86, .93, 1.0]
 LIMITE_BLEFE = .36
 AP_PEDIR, AP_PAGAR, AP_AUMENTAR = .04, .075, .04  # quanto o apetite de risco pesa em cada decisão

@@ -55,6 +55,9 @@ PERSONAGENS = {
     "creuza": ("#f28b4b orange", "a Black Brazilian street market fruit seller in her forties, colorful headscarf with fruit pattern, big hoop earrings, green apron, full of personality."),
     "osvaldo": ("#8c9bb5 gray blue", "an elderly Brazilian small-town lawyer, pale skin, thin gray combed-over hair, pointed white goatee, monocle, brown three-piece suit and bow tie."),
     "caramelo": ("#e9674f warm red", "a caramel-colored Brazilian mixed-breed street dog, floppy ears, one ear up, big expressive eyes, a blue bandana around the neck, anthropomorphic expressions."),
+    "dirceu": ("#2f7f86 deep teal", "a Brazilian apartment building doorman in his sixties, brown skin, short gray hair, neat thin gray mustache, light blue uniform shirt with a navy tie, a big ring of keys hanging on his chest and a small vintage radio earphone in one ear."),
+    "valquiria": ("#8e2f5c deep plum", "a glamorous veteran Brazilian soap opera actress in her sixties, olive skin, voluminous silver-streaked auburn wavy hair, dramatic eye makeup, emerald sequin gown with a cream feather boa and large vintage star-shaped earrings."),
+    "duda": ("#a8d94a lime green", "a mischievous ten-year-old Brazilian girl, light brown skin with freckles, two uneven curly dark brown hair puffs with mismatched hair ties, a missing front tooth, a dinosaur bandage on one cheek, purple hoodie and a bright yellow school backpack."),
 }
 FIGURA = (
     "Four playing card court portraits arranged as a perfectly even 2x2 grid with four equal square panels, no gaps, no borders, no text, no letters, "

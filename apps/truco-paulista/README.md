@@ -17,7 +17,7 @@ Truco de quatro lugares, em duas duplas, no navegador. Dá para jogar sozinho co
 | --- | --- |
 | `truco.py` | Regras, sem rede nem relógio. |
 | `robo.py` | Decisão dos robôs. `ponto_de_vista` é a única função que lê o estado completo e recorta o que o lugar pode saber. |
-| `falas.py` | Personagens: temperamento, voz e 304 falas. |
+| `falas.py` | Personagens: temperamento, voz e 792 falas (72 por personagem). |
 | `server.py` | Salas, tempo, visão de cada aparelho e HTTP. |
 | `gerar_imagens.py`, `gerar_sons.py` | Geram imagens e sons (não vão para a VPS). |
 
@@ -50,6 +50,7 @@ Até 120 mesas; com a casa cheia, a mais antiga parada há 30 minutos dá lugar.
 - **Corridas:** quem corre muito recebe mais blefe; quem paga sempre, menos.
 - A ficha vale para pessoas e robôs, atravessa mãos e partidas da mesma mesa e zera quando alguém senta ou sai.
 - **Apetite de risco:** `agressao` e `blefe` de cada personagem em `falas.py`, mais uma variação de até ±0,12 sorteada quando o robô nasce na mesa (`veia`). O peso em cada decisão está em `AP_PEDIR`, `AP_PAGAR` e `AP_AUMENTAR`, em `robo.py`.
+- **Frequência do truco:** `MARGEM` em `robo.py`; com 0,05, sai truco em cerca de metade das mãos entre robôs.
 - **Aumentos:** alternados entre as duplas; quem fez o último não pede de novo. Quem corre entrega o valor vigente.
 
 ### Quedas e saídas
