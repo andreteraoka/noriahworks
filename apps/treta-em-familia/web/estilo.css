@@ -99,7 +99,7 @@ body:has(.espera) .rodape{display:none}
 .vez .retrato img{border-color:var(--ouro);box-shadow:0 0 0 2px #fff6e0}
 .vez .retrato::before{content:"";position:absolute;z-index:-1;inset:-11px;border-radius:50%;background:conic-gradient(#ffc53d,#fff6e0,#ff7a2f,#ffc53d,#fff6e0,#ff7a2f,#ffc53d);filter:blur(4px);animation:gira 2.4s linear infinite;animation-delay:var(--compasso)}
 .vez .retrato::after{content:"";position:absolute;z-index:-1;inset:-6px;border-radius:50%;border:4px solid var(--ouro);animation:onda 1.6s ease-out infinite;animation-delay:var(--compasso)}
-.vez .nome{position:relative;z-index:1;top:6px;margin:-1px -8px;padding:1px 8px;border-radius:99px;background:var(--ouro);color:#33204f;text-shadow:none}
+.vez .nome{position:relative;z-index:1;top:6px;margin:-1px -6px;padding:1px 6px;max-width:92px;border-radius:99px;background:var(--ouro);color:#33204f;text-shadow:none}
 .da-vez{position:absolute;z-index:2;left:50%;top:-13px;translate:-50% 0;padding:2px 8px;border-radius:99px;background:var(--ouro);color:#33204f;border:2px solid #fff6e0;font-weight:900;font-size:.68rem;line-height:1.15;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .eu .da-vez{display:none}
 .valendo .assento:not(.vez):not(.ausente) .retrato img{filter:brightness(.68) saturate(.85)}
