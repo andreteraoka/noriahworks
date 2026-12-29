@@ -24,7 +24,7 @@ import treta
 from falas import HUMOR, NOME_ESTILO, PERSONAGENS, audio_de
 from treta import ErroRegra
 
-VERSAO = "1.2.1"
+VERSAO = "1.2.2"
 HOST = os.environ.get("TRETA_HOST", "127.0.0.1")
 PORTA = int(os.environ.get("TRETA_PORT", "8050"))
 REVISAO = os.environ.get("TRETA_REVISION", "")

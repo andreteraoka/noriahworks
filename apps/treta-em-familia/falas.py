@@ -50,7 +50,7 @@ PERSONAGENS = {
         "tom": "Menina brasileira de oito anos, esperta e mandona, voz aguda e clara, fala rápido e com muita certeza de tudo.",
         "falas": {
             "oi": ["Oi! Eu sou a chefe, tá? Já combinei comigo.", "Cheguei! Trouxe glitter e nenhuma pena de vocês!", "Sentei! Hoje todo mundo joga na cor que eu quiser!"],
-            "uma": ["TÁ CABANDO! TÁ CABANDO! TÁ CABANDO!", "TÁ CABANDO! Só umazinha! Chora, neném!", "TÁ CABANDO! E eu nem usei meu poder ainda!", "TÁ CABANDO! E a cor da mesa é a minha!"],
+            "uma": ["TÁ CABANDO! Pode chorar, eu empresto lenço!", "TÁ CABANDO! Só umazinha! Chora, neném!", "TÁ CABANDO! E eu nem usei meu poder ainda!", "TÁ CABANDO! E a cor da mesa é a minha!"],
             "ataque": ["Toma! É de presente e não tem troca!", "Fiz com carinho! E com maldade!", "Abre a mão que lá vem chuva de carta!", "Isso é por você ter comido meu brigadeiro!", "Essa eu escolhi só pra você! De nada!", "Toma, toma, toma! Eu tava guardando desde ontem!", "Você falou que era grande! Então aguenta!"],
             "bloqueio": ["Castigo! Vai pensar no que você fez!", "Pulei você! Pulei, pulei, pulei!", "Você tá de estátua! Não vale mexer!", "Agora não é você! Fui eu que fiz a fila!", "Vai pro cantinho! Já, já eu te chamo!"],
             "volta": ["Volta tudo! Eu que mando no trânsito!", "Virei a fila! Agora o último é o primeiro!", "Olha a cobra! É mentira! Volta tudo!"],
@@ -336,7 +336,7 @@ PERSONAGENS = {
         "tom": "Cachorro vira-lata falante de desenho animado, brasileiro, voz esganiçada, agitado e feliz, fala atropelado, late de verdade nos au au.",
         "falas": {
             "oi": ["Au! Oi! Oi! Oi! Tem petisco?", "Cheguei correndo! De quê? Não sei!"],
-            "uma": ["TÁ CABANDO! Au, au, au! TÁ CABANDO!", "TÁ CABANDO! Posso morder a última?"],
+            "uma": ["TÁ CABANDO! Au! Meu rabo não para!", "TÁ CABANDO! Posso morder a última?"],
             "ataque": ["Trouxe pra você! Tava enterrado!", "Pega! Pega! Agora é sua vez de buscar!", "Au! Fiz isso no seu tapete!", "Olha o que eu achei no lixo! É seu!"],
             "bloqueio": ["Senta! Fica! Funcionou!", "Deitei em cima da sua vez!", "Late pra mim! Não? Então perdeu a vez!"],
             "volta": ["Vou correr atrás do rabo! Volta!", "O carteiro! Pra lá! Não, pra cá!"],

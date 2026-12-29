@@ -379,6 +379,25 @@ class Mesa(unittest.TestCase):
         self.assertEqual(sala["fase"], "fim")
         json.dumps(sala)
 
+    def test_aviso_sai_uma_vez_so(self):
+        for p in server.PERSONAGENS.values():
+            for fala in p["falas"]["uma"]:
+                self.assertEqual(fala.upper().count("CABANDO"), 1, fala)  # repetido, parece defeito do som
+
+    def test_apertar_de_novo_nao_repete_o_aviso(self):
+        sala = self.nova()
+        self.entra(sala, 1)
+        self.faz(sala, "comecar")
+        avisos = lambda: sum(f["tipo"] == "uma" for f in sala["feed"])
+        sala["rodada"].update(maos=[["V1", "V2"], ["A7", "G7", "G8"]], descarte=["V5"], cor="V", vez=0)
+        self.faz(sala, "gritar")
+        with self.assertRaises(treta.ErroRegra):
+            self.faz(sala, "gritar")
+        self.faz(sala, "jogar", carta="V1", cor=None)
+        with self.assertRaises(treta.ErroRegra):  # avisou antes: depois de jogar não precisa avisar outra vez
+            self.faz(sala, "gritar")
+        self.assertEqual(avisos(), 1)
+
     def test_mesa_avisa_quando_embaralha(self):
         sala = self.nova()
         self.entra(sala, 1)

@@ -320,6 +320,7 @@ function voltarAoInicio() {
   app.geracao++;
   Object.assign(app, { codigo: "", estado: null, versao: 0 });
   history.replaceState(null, "", location.pathname);
+  document.title = TITULO;
   som.ajustar();
   telaInicio();
 }
@@ -402,9 +403,12 @@ function novidades(antes, agora) {
   }
   if (!antes) return;
   if (r.vencedor != null && antes.rodada && antes.rodada.vencedor == null) setTimeout(() => som.efeito(r.vencedor === agora.eu ? "ganhou" : "perdeu", 0.45), 250);
-  if (r.vez === agora.eu && (!antes.rodada || antes.rodada.vez !== agora.eu)) {
-    som.efeito("vez", 0.4);
-    if (navigator.vibrate) navigator.vibrate(60);
+  // Também conta quando a vez volta direto para você (soneca ou meia-volta entre dois).
+  const outraVez = u && u.lugar === agora.eu && u.tipo === "carta" && antes.rodada && (antes.rodada.ultima || {}).id !== u.id;
+  if (agora.fase === "jogando" && r.vencedor == null && r.vez === agora.eu && (!antes.rodada || antes.rodada.vez !== agora.eu || outraVez)) {
+    Object.assign(app, { vezDesde: Date.now(), vezDeNovo: Boolean(outraVez) });
+    som.efeito("vez", 0.8);
+    if (navigator.vibrate) navigator.vibrate([70, 60, 70]);
   }
 }
 
@@ -568,6 +572,8 @@ function assento(e, lugar, classe) {
     ativo && h("div", { class: `balao ${ativo.tipo}` }, ativo.texto));
 }
 
+const TITULO = document.title;
+
 // Quem joga depois de você senta à direita; a roda segue até a esquerda.
 const RODA = [[], ["topo"], ["dir", "esq"], ["dir", "topo", "esq"], ["dir", "topo", "topo", "esq"], ["dir", "topo", "topo", "topo", "esq"]];
 
@@ -728,14 +734,17 @@ function telaMesa(e) {
   // A mesa é refeita a cada novidade: o atraso negativo mantém a aura no mesmo compasso.
   document.documentElement.style.setProperty("--compasso", `-${Date.now() % 14400}ms`);
   const alguem = e.fase === "jogando" && r.vencedor == null;
+  const minha = alguem && r.vez === e.eu;
+  document.documentElement.style.setProperty("--vez-ha", `-${Math.min(9000, Date.now() - (app.vezDesde || 0))}ms`);
+  document.title = minha ? "👇 Sua vez! · Treta em Família" : TITULO;
   const roda = RODA[n - 1].map((onde, k) => ({ onde, lugar: (e.eu + k + 1) % n }));
   const topo = roda.filter((x) => x.onde === "topo").reverse();
   const lado = (qual) => { const x = roda.find((y) => y.onde === qual); return x && assento(e, x.lugar, qual); };
-  $app.replaceChildren(h("div", { class: "jogo" + (alguem ? " valendo" : "") + (alguem && r.vez === e.eu ? " minha-vez" : "") },
+  $app.replaceChildren(h("div", { class: "jogo" + (alguem ? " valendo" : "") + (minha ? " minha-vez" : "") },
     h("section", { class: `mesa cor-${r.cor} n${n}`, "aria-label": "Mesa" },
       topo.length > 0 && h("div", { class: "topo-mesa" }, topo.map((x, i) => assento(e, x.lugar, "topo t" + (topo.length === 1 ? "u" : i === 0 ? "e" : i === topo.length - 1 ? "d" : "m")))),
       lado("esq"), centro(e), lado("dir")),
-    h("section", { class: "eu-area", "aria-label": "Suas cartas" }, assento(e, e.eu, "eu"), minhaMao(e), acoes(e)),
+    h("section", { class: "eu-area", "aria-label": "Suas cartas" }, minha && h("div", { class: "faixa-vez" }, app.vezDeNovo ? "👇 SUA VEZ DE NOVO!" : "👇 SUA VEZ!"), assento(e, e.eu, "eu"), minhaMao(e), acoes(e)),
     e.fase === "fim" ? telaFim(e) : r.vencedor != null && telaRodada(e)));
   arrumarFilas();
   if (foco) [...$app.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.textContent) === foco)?.focus({ preventScroll: true });
